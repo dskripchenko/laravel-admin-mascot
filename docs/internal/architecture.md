@@ -2,6 +2,25 @@
 
 Черновик. Решения, на которых он стоит: [ADR-001](../adr/ADR-001-core-frontend-extension.md) (доставка фронтенда через расширение ядра), [ADR-002](../adr/ADR-002-svg-renderer.md) (SVG и CSS), [ADR-003](../adr/ADR-003-state-vocabulary-packs.md) (словарь состояний и паки), [ADR-004](../adr/ADR-004-events-without-values.md) (события без значений). Требования: [requirements.md](requirements.md).
 
+## 0. Сводка решений
+
+| Тема | Решение |
+|---|---|
+| Доставка фронтенда | Расширение ядра: плагин отдаёт свои ассеты, у ядра появляются публичное фронтенд-API и шина событий. Выпуск `laravel-admin 1.83.0` ([ADR-001](../adr/ADR-001-core-frontend-extension.md)) |
+| Рендерер | SVG и CSS с Web Animations, без WASM и тяжёлых рантаймов ([ADR-002](../adr/ADR-002-svg-renderer.md)) |
+| Паки | Словарь состояний v1. Пак описывает персонажа, а не поведение, и подключается файлами проекта ([ADR-003](../adr/ADR-003-state-vocabulary-packs.md)) |
+| События | Только типы и несекретные признаки, без значений ([ADR-004](../adr/ADR-004-events-without-values.md), предложен) |
+| Рантайм | Без Vue: один веб-компонент на TypeScript в теневом DOM. Предварительно, проверяется прототипом (вопрос O-01) |
+| Режиссёр | Чистая функция `reduce(state, input)`, время подаётся снаружи |
+| Глобальные настройки | `admin_settings` ядра, ключи `mascot.*` |
+| Личные настройки | Собственная таблица `admin_mascot_preferences`. Предложение (вопрос O-02) |
+| API | Конверт ядра `{ success, payload }`. Права и ограничение частоты на сервере |
+| Права | `admin.mascot.view`, `admin.mascot.configure` |
+| PHP и Laravel | PHP ^8.2, Laravel 11, 12, 13, `dskripchenko/laravel-admin` ^1.83 |
+| База данных | PostgreSQL. SQLite не используется (`STACK-03`) |
+| Пространство имён | `Dskripchenko\LaravelAdminMascot\` |
+| CSP | Без `eval`, WASM и inline-скриптов |
+
 ## 1. Границы
 
 ```mermaid

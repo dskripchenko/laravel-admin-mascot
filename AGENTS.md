@@ -20,9 +20,9 @@ the import line from `templates/claude-import.md`.
 | End-to-end | Python (`E2E-01`). The package has no site, so the scenarios live in the demo repository; the folder is decided at roadmap phase P3 |
 | Tracker key | none |
 | Branches | `feature/<slug>`, `design/<slug>` for design changes (`GIT-02`) |
-| Docs language | Public README and `docs/en`, `docs/ru` in English with translations. Internal notes, requirements and ADR in Russian (`LANG-01`) |
+| Docs language | Public README and `docs/en` in English, the Russian translation in `docs/ru` and `docs/ru/README.md` (`LANG-01`). Internal notes in `docs/internal`, requirements and ADR in Russian |
 | ADR folder | `docs/adr` |
-| Check commands | Now (docs only): relative links between the documents are checked by hand. From P1: `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`, `vendor/bin/pest`, `vue-tsc --noEmit`, `eslint`, `vitest run`, `composer audit`, `npm audit` |
+| Check commands | Now (docs only): relative links, the page headers and the en/ru parity are checked by hand. From P1: `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`, `vendor/bin/pest`, `vue-tsc --noEmit`, `eslint`, `vitest run`, `composer audit`, `npm audit` |
 
 ## Project notes
 
@@ -30,6 +30,10 @@ the import line from `templates/claude-import.md`.
   the owner approves `docs/internal/requirements.md` (its status line).
 - **Where things are.** `docs/internal/README.md` is the index. Decisions are
   in `docs/adr`. Open questions are in section 14 of the requirements.
+- **Docs layout.** It follows `laravel-admin` (`../core/docs/README.md`): English pages in `docs/en`, the same
+  paths in `docs/ru` with `translated_from` and `translated_at` in the header, working notes in `docs/internal`.
+  A user page is `status: draft` while no code stands behind it. Change an English page and its Russian copy in
+  the same change (`DOC-01`).
 - **Requirement ids** (`PRS-01`, `BHV-03`, `EXT-02`) belong to this project.
   They are not rule codes of the standards (`CORE-01`, `PKG-01`). Cite both
   kinds by their full code.

@@ -1,42 +1,79 @@
 # dskripchenko/laravel-admin-mascot
 
-An animated mascot for [`dskripchenko/laravel-admin`](https://github.com/dskripchenko/laravel-admin)
-panels: a small character that reacts to what people do in the panel, points
-them to help and documentation, and can be replaced with your own.
+> 🌐 **English** · [Русский](docs/ru/README.md)
 
-> **Status: design phase.** There is no code and no release yet. This
-> repository holds the requirements, the architecture and the decisions the
-> package will be built from. Nothing here is installable.
+An animated mascot for [`dskripchenko/laravel-admin`](https://github.com/dskripchenko/laravel-admin) panels: a small
+character that reacts to what people do in the panel, points them to help and documentation, and can be replaced with
+your own.
 
-## What it is going to do
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Status](https://img.shields.io/badge/status-design%20phase-orange)](docs/en/roadmap.md)
 
-- **React to the panel's life without getting in the way.** Think during long
-  requests and exports, look at the search, turn serious before a destructive
-  action, close its eyes while a password or another secret is typed, cheer or
-  wince at results.
-- **Help.** Contextual hints, search in the documentation, optionally a local
-  language model, and a way to reach your support.
-- **Be yours.** One mascot ships in the package. A project can plug in its own
-  as a pack of SVG and CSS files described by a `mascot.json`.
-- **Stay quiet by default.** People and administrators can pause, mute or turn
-  it off. It follows `prefers-reduced-motion`, and it never reads what is typed.
+> **Status: design phase.** There is no code and no release yet. This repository holds the requirements, the
+> architecture and the decisions the package will be built from. Nothing here is installable. The sections below
+> describe what version 0.1 is planned to do.
+
+```php
+// config/admin-mascot.php (planned, a sketch)
+return [
+    'enabled'      => true,
+    'default_pack' => 'cube',
+    'packs'        => [resource_path('mascots')],
+    'size'         => 'm',
+];
+```
+
+## What's inside (planned)
+
+- **Reactions** - thinks during long requests and exports, looks at the search palette, turns serious before a
+  destructive action, closes its eyes while a secret is typed, reacts to success and to errors.
+- **Quiet by default** - no sound, never takes focus, speaks rarely and never twice in a row. Pause, quiet mode and
+  "do not disturb" for every person, a policy for administrators.
+- **Help** - hints for the current screen, search in the documentation, a way to your support and, optionally, a
+  language model through `laravel-llm`, on an explicit question only (0.3 and 0.4).
+- **Your own character** - one mascot ships in the package. A project plugs in its own as a pack of SVG and CSS files
+  with a `mascot.json`, checked by `php artisan mascot:validate`.
+- **Private by design** - it receives event types only, never typed text, queries, records or messages. No telemetry,
+  no third-party requests.
+- **Accessible** - follows `prefers-reduced-motion`, a pause for any repeating animation, decorative for screen readers.
+- **Light** - loads nothing while switched off. CSS and Web Animations, no WASM, works under a strict CSP.
+- **Per panel and per person** - settings for each panel, personal settings stored on the server.
+- **Localised** - English and Russian first.
+
+## Install (planned)
+
+```bash
+composer require dskripchenko/laravel-admin-mascot
+php artisan migrate
+php artisan admin:publish
+```
+
+This does not work yet. The package needs `dskripchenko/laravel-admin` ^1.83, the release planned to add the frontend
+extension API ([details, in Russian](docs/internal/core-extension.md)).
 
 ## Documentation
 
-The design documents are internal notes and are written in Russian. User
-documentation in English and Russian will appear with the first release.
+- [Getting started](docs/en/getting-started.md)
+- [Concepts](docs/en/concepts.md)
+- [Configuration](docs/en/configuration.md)
+- [Your own character](docs/en/packs.md)
+- [Privacy and security](docs/en/privacy.md)
+- [Roadmap](docs/en/roadmap.md)
+- [Glossary](docs/en/glossary.md)
+
+The user pages are drafts until the first release. The working documents are internal notes and are written in
+Russian:
 
 - [Index of the design documents](docs/internal/README.md)
 - [Requirements](docs/internal/requirements.md)
 - [Architecture](docs/internal/architecture.md)
 - [Decisions (ADR)](docs/adr)
-- [Roadmap](docs/internal/roadmap.md)
 
-## Requirements (planned)
+How the documentation is organised: [docs/README.md](docs/README.md).
 
-PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.83,
-the release that is planned to add the frontend extension API this package
-needs ([details](docs/internal/core-extension.md)).
+## Requirements
+
+PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.83.
 
 ## Security
 
@@ -44,4 +81,4 @@ Please report vulnerabilities privately, see [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+[MIT](LICENSE) © Denis Skripchenko
