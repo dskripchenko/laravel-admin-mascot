@@ -1,6 +1,7 @@
 import { baseCss } from './baseCss'
 import type { Corner, Size } from './config'
 import type { MascotState, Modifiers } from './Director'
+import type { MenuItemSpec } from './menuItems'
 import { SvgRenderer } from './SvgRenderer'
 import type { LoadedPack } from './pack'
 import type { Prefs } from './storage'
@@ -23,6 +24,8 @@ export interface MountOptions {
   size: Size
   labels: MascotLabels
   prefs: Prefs
+  /** The project's own items, drawn above the built-in ones. */
+  items?: readonly MenuItemSpec[]
 }
 
 function applyStyles(root: ShadowRoot, sheets: string[]): void {
@@ -51,6 +54,9 @@ function applyStyles(root: ShadowRoot, sheets: string[]): void {
 export class MascotElement extends HTMLElement {
   /** Called when the person picks a menu item. */
   onAction: ((action: MenuAction) => void) | null = null
+
+  /** Called with the id of a project item of the "event" kind. */
+  onSelect: ((id: string) => void) | null = null
 
   readonly #renderer = new SvgRenderer()
   #trigger: HTMLButtonElement | null = null
@@ -136,6 +142,7 @@ export class MascotElement extends HTMLElement {
 
     this.#renderer.mount(character, options.pack)
     this.setPrefs(options.prefs)
+    this.setItems(options.items ?? [])
 
     // One frame later, so the opacity transition has something to start from.
     requestAnimationFrame(() => root.setAttribute('data-ready', ''))
@@ -172,6 +179,21 @@ export class MascotElement extends HTMLElement {
     const rect = this.#character?.getBoundingClientRect()
     if (rect === undefined || (rect.width === 0 && rect.height === 0)) return null
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+  }
+
+  /** Replaces the project's items; an empty list takes them and the divider away. */
+  setItems(items: readonly MenuItemSpec[]): void {
+    const menu = this.#menu
+    if (menu === null) return
+    for (const node of Array.from(menu.querySelectorAll('[data-custom]'))) node.remove()
+    if (items.length === 0) return
+
+    const separator = document.createElement('div')
+    separator.className = 'separator'
+    separator.setAttribute('role', 'separator')
+    separator.setAttribute('data-custom', '')
+    separator.setAttribute('data-testid', 'mascot-menu-separator')
+    menu.prepend(...items.map((item) => this.#customItem(item)), separator)
   }
 
   setPrefs(prefs: Prefs): void {
@@ -225,8 +247,36 @@ export class MascotElement extends HTMLElement {
     return item
   }
 
-  #items(): HTMLButtonElement[] {
-    return Array.from(this.#menu?.querySelectorAll<HTMLButtonElement>('.item') ?? [])
+  /** A link when the item has an address, a button that reports its id otherwise. */
+  #customItem(spec: MenuItemSpec): HTMLElement {
+    const item = document.createElement(spec.href !== null ? 'a' : 'button')
+    item.className = 'item'
+    item.setAttribute('role', 'menuitem')
+    item.setAttribute('data-custom', '')
+    item.setAttribute('data-testid', `mascot-menu-item-${spec.id}`)
+    // Text, never markup: the label came in the page's source.
+    item.textContent = spec.label
+
+    if (item instanceof HTMLAnchorElement && spec.href !== null) {
+      item.href = spec.href
+      if (spec.newTab) {
+        item.target = '_blank'
+        item.rel = 'noopener noreferrer'
+      }
+      // A same-tab link leaves the page, so the focus only returns after a new tab.
+      item.addEventListener('click', () => this.closeMenu(spec.newTab))
+    } else if (item instanceof HTMLButtonElement) {
+      item.type = 'button'
+      item.addEventListener('click', () => {
+        this.closeMenu(true)
+        this.onSelect?.(spec.id)
+      })
+    }
+    return item
+  }
+
+  #items(): HTMLElement[] {
+    return Array.from(this.#menu?.querySelectorAll<HTMLElement>('.item') ?? [])
   }
 
   #toggleMenu(): void {
@@ -248,7 +298,8 @@ export class MascotElement extends HTMLElement {
 
   #onMenuKey(event: KeyboardEvent): void {
     const items = this.#items()
-    const index = items.indexOf(this.shadowRoot?.activeElement as HTMLButtonElement)
+    const current = this.shadowRoot?.activeElement as HTMLElement | null
+    const index = items.indexOf(current as HTMLElement)
     if (event.key === 'Escape') {
       event.preventDefault()
       this.closeMenu(true)
@@ -258,6 +309,16 @@ export class MascotElement extends HTMLElement {
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
       items[(index - 1 + items.length) % items.length]?.focus()
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      items[0]?.focus()
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      items[items.length - 1]?.focus()
+    } else if (event.key === ' ' && current instanceof HTMLAnchorElement) {
+      // A link answers Enter by itself; a menu item answers Space too.
+      event.preventDefault()
+      current.click()
     } else if (event.key === 'Tab') {
       this.closeMenu()
     }

@@ -37,6 +37,8 @@ export interface BusEvents {
   'auth:change': { authenticated: boolean; impersonating: boolean; rolePreview: boolean }
   'theme:change': { theme: 'light' | 'dark' }
   'locale:change': { locale: string }
+  /** The panel read `ctx.config` again, after a sign-in without a reload. Newer cores only. */
+  'config:change': Empty
 }
 
 export type BusEventName = keyof BusEvents

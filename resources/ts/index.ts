@@ -10,6 +10,7 @@ import { parseConfig, type MascotConfig } from './config'
 import { FRONTEND_API, type BusEventName, type FrontendPlugin, type PluginContext } from './contract'
 import { createDirector, reduce, type DirectorEffect, type DirectorInput, type DirectorState } from './Director'
 import { defineMascotElement, type MascotElement, type MenuAction } from './MascotElement'
+import { resolveItems, SELECT_EVENT, type MenuItemSpec } from './menuItems'
 import { ballPack } from './pack'
 import { Phrases, type PhraseId } from './phrases'
 import { loadPrefs, loadWelcomeAt, savePrefs, saveWelcomeAt, type Prefs } from './storage'
@@ -42,7 +43,7 @@ const LISTENED: ReadonlySet<BusEventName> = new Set<BusEventName>([
 
 class Mascot {
   readonly #ctx: PluginContext
-  readonly #config: MascotConfig
+  #config: MascotConfig
   readonly #phrases: Phrases
   #prefs: Prefs = loadPrefs()
   #director: DirectorState
@@ -76,6 +77,8 @@ class Mascot {
   }
 
   start(): () => void {
+    this.#warnDropped()
+
     const wide = window.matchMedia(MIN_WIDTH)
     const onWidth = (): void => (wide.matches ? this.#show() : this.#hide())
     wide.addEventListener('change', onWidth)
@@ -85,6 +88,8 @@ class Mascot {
     this.#offBus = this.#ctx.events.onAny((name, payload) => {
       if (LISTENED.has(name)) this.#feed({ type: 'event', name, payload })
     })
+    // A page opened on the login form holds the guest's config; the panel reads it again after a sign-in.
+    this.#cleanup.push(this.#ctx.events.on('config:change', () => this.#rereadMenu()))
 
     // The page the panel already shows when this script arrives.
     if (this.#ctx.page !== null) this.#feed({ type: 'event', name: 'page:enter', payload: { kind: this.#ctx.page } })
@@ -138,6 +143,7 @@ class Mascot {
     defineMascotElement()
     const element = document.createElement('admin-mascot') as MascotElement
     element.onAction = (action) => this.#onAction(action)
+    element.onSelect = (id) => this.#onSelect(id)
     // Added hidden when the login page is not to show it, so nothing flashes.
     element.hidden = !this.#visibleOnThisPage()
     document.body.append(element)
@@ -146,6 +152,7 @@ class Mascot {
       corner: this.#config.corner,
       size: this.#config.size,
       prefs: this.#prefs,
+      items: this.#menuItems(),
       labels: {
         open: this.#phrases.get('menu.open'),
         pause: this.#phrases.get('menu.pause'),
@@ -172,9 +179,17 @@ class Mascot {
     const result = reduce(before, input, Date.now(), this.#config.director)
     this.#director = result.state
 
+    // What the previous person was given must not outlive the sign-out, nor show to the next one before the new config arrives.
+    if (input.type === 'event' && input.name === 'auth:change' && !result.state.authenticated) {
+      this.#config = { ...this.#config, menu: { items: [], dropped: 0 } }
+    }
+
     if (this.#element !== null) {
       if (input.type === 'event' && input.name === 'page:enter') {
         this.#element.hidden = !this.#visibleOnThisPage()
+      }
+      if (input.type === 'event' && input.name === 'auth:change') {
+        this.#element.setItems(this.#menuItems())
       }
       if (result.state.state !== before.state || !sameModifiers(result.state, before)) {
         this.#element.render(result.state.state, result.state.modifiers)
@@ -221,6 +236,29 @@ class Mascot {
     const id: PhraseId = effect.phrase
     const name = (this.#ctx.user?.name ?? '').trim().split(/\s+/)[0] ?? ''
     this.#element?.say(this.#phrases.get(id, { name }))
+  }
+
+  /** The project's items, only for a signed-in person: the server sends none to a guest, and a sign-out takes them away. */
+  #menuItems(): MenuItemSpec[] {
+    return this.#director.authenticated ? resolveItems(this.#config.menu.items, this.#ctx.locale) : []
+  }
+
+  #rereadMenu(): void {
+    const menu = parseConfig(this.#ctx.config).menu
+    this.#config = { ...this.#config, menu }
+    this.#warnDropped()
+    this.#element?.setItems(this.#menuItems())
+  }
+
+  #warnDropped(): void {
+    if (this.#config.menu.dropped > 0) {
+      this.#ctx.warn(`${this.#config.menu.dropped} project menu item(s) were left out: over the limit of the menu.max_items setting.`)
+    }
+  }
+
+  /** Only the id of the item leaves the mascot; what to do about it is the project's script. */
+  #onSelect(id: string): void {
+    window.dispatchEvent(new CustomEvent(SELECT_EVENT, { detail: { id } }))
   }
 
   #onAction(action: MenuAction): void {

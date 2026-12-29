@@ -1,4 +1,4 @@
-const g = {
+const b = {
   privacy: 1,
   danger: 2,
   offline: 3,
@@ -13,7 +13,7 @@ const g = {
   welcome: 8,
   idle: 9,
   sleep: 9
-}, y = {
+}, v = {
   thinkingMs: 1200,
   longWaitMs: 8e3,
   sleepMs: 300 * 1e3,
@@ -21,20 +21,20 @@ const g = {
   cooldownMs: { success: 3e4, error: 1e4, speak: 2e4 },
   welcomeEveryMs: 480 * 60 * 1e3
 };
-function W(a) {
+function N(n) {
   return {
     state: "idle",
-    modifiers: { disguise: !1, dark: !1, reduced: !1, paused: !1, ...a.modifiers },
-    quiet: a.quiet ?? !1,
-    authenticated: a.authenticated,
+    modifiers: { disguise: !1, dark: !1, reduced: !1, paused: !1, ...n.modifiers },
+    quiet: n.quiet ?? !1,
+    authenticated: n.authenticated,
     greeted: !1,
-    lastWelcomeAt: a.lastWelcomeAt,
-    lastActivityAt: a.now,
+    lastWelcomeAt: n.lastWelcomeAt,
+    lastActivityAt: n.now,
     field: !1,
     reveal: !1,
     danger: !1,
     search: !1,
-    browserOffline: a.browserOffline ?? !1,
+    browserOffline: n.browserOffline ?? !1,
     networkDown: !1,
     requests: {},
     longWaitSpoken: !1,
@@ -42,20 +42,20 @@ function W(a) {
     cooldownUntil: { success: 0, error: 0, speak: 0 }
   };
 }
-function d(a, t) {
-  return a.name === t ? a.payload : null;
+function f(n, t) {
+  return n.name === t ? n.payload : null;
 }
-function _(a, t, e, n = y) {
+function W(n, t, e, a = v) {
   const s = {
-    ...a,
-    modifiers: { ...a.modifiers },
-    requests: { ...a.requests },
-    cooldownUntil: { ...a.cooldownUntil }
+    ...n,
+    modifiers: { ...n.modifiers },
+    requests: { ...n.requests },
+    cooldownUntil: { ...n.cooldownUntil }
   }, i = [];
   s.moment !== null && e >= s.moment.until && (s.moment = null);
-  const o = (l) => {
-    s.quiet || e < s.cooldownUntil.speak || (s.cooldownUntil.speak = e + n.cooldownMs.speak, i.push({ type: "speak", phrase: l }));
-  }, r = (l) => s.moment !== null && g[s.moment.kind] < g[l] ? !1 : (s.moment = { kind: l, until: e + n.momentMs[l] }, !0);
+  const o = (u) => {
+    s.quiet || e < s.cooldownUntil.speak || (s.cooldownUntil.speak = e + a.cooldownMs.speak, i.push({ type: "speak", phrase: u }));
+  }, r = (u) => s.moment !== null && b[s.moment.kind] < b[u] ? !1 : (s.moment = { kind: u, until: e + a.momentMs[u] }, !0);
   switch (t.type) {
     case "activity":
       s.lastActivityAt = e;
@@ -72,77 +72,128 @@ function _(a, t, e, n = y) {
     case "tick":
       break;
     case "event": {
-      const l = d(t, "page:enter");
-      l !== null && (l.kind === "forbidden" && r("blocked"), l.kind === "notFound" && r("lost"), s.authenticated && !s.greeted && l.kind !== "login" && (s.greeted = !0, (s.lastWelcomeAt === null || e - s.lastWelcomeAt >= n.welcomeEveryMs) && r("welcome") && (s.lastWelcomeAt = e, i.push({ type: "persist", lastWelcomeAt: e }), o("welcome"))));
-      const x = d(t, "request:start");
+      const u = f(t, "page:enter");
+      u !== null && (u.kind === "forbidden" && r("blocked"), u.kind === "notFound" && r("lost"), s.authenticated && !s.greeted && u.kind !== "login" && (s.greeted = !0, (s.lastWelcomeAt === null || e - s.lastWelcomeAt >= a.welcomeEveryMs) && r("welcome") && (s.lastWelcomeAt = e, i.push({ type: "persist", lastWelcomeAt: e }), o("welcome"))));
+      const x = f(t, "request:start");
       x !== null && (s.requests[x.id] = { at: e, background: x.background });
-      const p = d(t, "request:end");
-      if (p !== null) {
-        const E = s.requests[p.id];
-        delete s.requests[p.id], Object.keys(s.requests).length === 0 && (s.longWaitSpoken = !1), p.ok ? s.networkDown = !1 : p.error === "network" ? s.networkDown = !0 : p.error === "server" && E?.background !== !0 && u();
+      const g = f(t, "request:end");
+      if (g !== null) {
+        const T = s.requests[g.id];
+        delete s.requests[g.id], Object.keys(s.requests).length === 0 && (s.longWaitSpoken = !1), g.ok ? s.networkDown = !1 : g.error === "network" ? s.networkDown = !0 : g.error === "server" && T?.background !== !0 && c();
       }
-      const M = d(t, "toast");
-      M?.level === "success" && e >= s.cooldownUntil.success && (s.cooldownUntil.success = e + n.cooldownMs.success, r("success")), M?.level === "error" && u(), d(t, "confirm:open")?.destructive === !0 && !s.danger && (s.danger = !0, o("danger")), t.name === "confirm:close" && (s.danger = !1), t.name === "reveal:open" && (s.reveal = !0), t.name === "reveal:close" && (s.reveal = !1);
-      const q = d(t, "field:focus");
-      q !== null && (s.field = q.sensitive), t.name === "field:blur" && (s.field = !1), t.name === "search:open" && (s.search = !0), t.name === "search:close" && (s.search = !1), d(t, "search:results")?.empty === !0 && s.search && r("shrug");
-      const v = d(t, "auth:change");
-      v !== null && (s.authenticated = v.authenticated, v.authenticated || (s.greeted = !1), s.modifiers.disguise = v.impersonating || v.rolePreview);
-      const S = d(t, "theme:change");
-      S !== null && (s.modifiers.dark = S.theme === "dark");
+      const E = f(t, "toast");
+      E?.level === "success" && e >= s.cooldownUntil.success && (s.cooldownUntil.success = e + a.cooldownMs.success, r("success")), E?.level === "error" && c(), f(t, "confirm:open")?.destructive === !0 && !s.danger && (s.danger = !0, o("danger")), t.name === "confirm:close" && (s.danger = !1), t.name === "reveal:open" && (s.reveal = !0), t.name === "reveal:close" && (s.reveal = !1);
+      const S = f(t, "field:focus");
+      S !== null && (s.field = S.sensitive), t.name === "field:blur" && (s.field = !1), t.name === "search:open" && (s.search = !0), t.name === "search:close" && (s.search = !1), f(t, "search:results")?.empty === !0 && s.search && r("shrug");
+      const y = f(t, "auth:change");
+      y !== null && (s.authenticated = y.authenticated, y.authenticated || (s.greeted = !1), s.modifiers.disguise = y.impersonating || y.rolePreview);
+      const q = f(t, "theme:change");
+      q !== null && (s.modifiers.dark = q.theme === "dark");
       break;
     }
   }
-  function u() {
-    e < s.cooldownUntil.error || (s.cooldownUntil.error = e + n.cooldownMs.error, r("error") && o("error"));
+  function c() {
+    e < s.cooldownUntil.error || (s.cooldownUntil.error = e + a.cooldownMs.error, r("error") && o("error"));
   }
-  const m = e - s.lastActivityAt >= n.sleepMs, b = D(s), c = b === null ? 0 : e - b;
-  let h = m ? "sleep" : "idle";
-  const f = (l) => {
-    g[l] < g[h] && (h = l);
+  const d = e - s.lastActivityAt >= a.sleepMs, h = P(s), l = h === null ? 0 : e - h;
+  let m = d ? "sleep" : "idle";
+  const p = (u) => {
+    b[u] < b[m] && (m = u);
   };
-  return (s.field || s.reveal) && f("privacy"), s.danger && f("danger"), (s.browserOffline || s.networkDown) && f("offline"), c >= n.longWaitMs ? f("long-wait") : c >= n.thinkingMs && f("thinking"), s.search && f("search"), s.moment !== null && g[s.moment.kind] <= g[h] && (h = s.moment.kind), s.state = h, c >= n.longWaitMs && !s.longWaitSpoken && (s.longWaitSpoken = !0, o("long-wait")), { state: s, effects: i, wakeAt: N(s, e, n, b) };
+  return (s.field || s.reveal) && p("privacy"), s.danger && p("danger"), (s.browserOffline || s.networkDown) && p("offline"), l >= a.longWaitMs ? p("long-wait") : l >= a.thinkingMs && p("thinking"), s.search && p("search"), s.moment !== null && b[s.moment.kind] <= b[m] && (m = s.moment.kind), s.state = m, l >= a.longWaitMs && !s.longWaitSpoken && (s.longWaitSpoken = !0, o("long-wait")), { state: s, effects: i, wakeAt: C(s, e, a, h) };
 }
-function D(a) {
+function P(n) {
   let t = null;
-  for (const e of Object.values(a.requests))
+  for (const e of Object.values(n.requests))
     e.background || (t === null || e.at < t) && (t = e.at);
   return t;
 }
-function N(a, t, e, n) {
+function C(n, t, e, a) {
   const s = [];
-  a.moment !== null && s.push(a.moment.until), n !== null && s.push(n + e.thinkingMs, n + e.longWaitMs), s.push(a.lastActivityAt + e.sleepMs);
+  n.moment !== null && s.push(n.moment.until), a !== null && s.push(a + e.thinkingMs, a + e.longWaitMs), s.push(n.lastActivityAt + e.sleepMs);
   const i = s.filter((o) => o > t);
   return i.length === 0 ? null : Math.min(...i);
 }
-const C = ["bottom-right", "bottom-left", "top-right", "top-left"], I = ["s", "m", "l"];
-function k(a) {
-  return typeof a == "object" && a !== null && !Array.isArray(a) ? a : {};
+const j = "admin-mascot:select", F = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
+function A(n) {
+  return typeof n == "object" && n !== null && !Array.isArray(n) ? n : {};
 }
-function A(a, t) {
-  return typeof a == "number" && Number.isFinite(a) && a > 0 ? a : t;
-}
-function F(a) {
-  const t = k(a), e = k(t.thresholds), n = {};
-  for (const [o, r] of Object.entries(k(t.phrases))) {
-    const u = Object.entries(k(r)).filter((m) => typeof m[1] == "string");
-    n[o] = Object.fromEntries(u);
+function R(n, t) {
+  if (n === "" || /\s/.test(n) || n.startsWith("//")) return null;
+  try {
+    const e = new URL(n, t);
+    if (e.protocol !== "http:" && e.protocol !== "https:") return null;
+  } catch {
+    return null;
   }
-  const s = C.find((o) => o === t.corner) ?? "bottom-right", i = I.find((o) => o === t.size) ?? "m";
+  return n.startsWith("/") || /^https?:\/\//i.test(n) ? n : null;
+}
+function U(n, t) {
+  const e = A(n), a = Array.isArray(e.items) ? e.items : [], s = [], i = /* @__PURE__ */ new Set();
+  for (const r of a) {
+    const c = A(r), d = c.id;
+    if (typeof d != "string" || !F.test(d) || i.has(d)) continue;
+    const h = {};
+    for (const [l, m] of Object.entries(A(c.label)))
+      typeof m == "string" && m.trim() !== "" && (h[l] = m);
+    if (Object.keys(h).length !== 0) {
+      if (c.kind === "link") {
+        const l = typeof c.url == "string" ? R(c.url, t) : null;
+        if (l === null) continue;
+        s.push({ id: d, labels: h, kind: "link", url: l, newTab: c.new_tab === !0 });
+      } else if (c.kind === "event")
+        s.push({ id: d, labels: h, kind: "event", url: null, newTab: !1 });
+      else
+        continue;
+      i.add(d);
+    }
+  }
+  const o = e.dropped;
+  return { items: s, dropped: typeof o == "number" && Number.isInteger(o) && o > 0 ? o : 0 };
+}
+function Y(n, t, e) {
+  const a = t.split(/[-_]/)[0] ?? t;
+  return n[t] ?? n[a] ?? n.en ?? Object.values(n)[0] ?? e;
+}
+function B(n, t) {
+  return n.map((e) => ({
+    id: e.id,
+    label: Y(e.labels, t, e.id),
+    kind: e.kind,
+    href: e.url,
+    newTab: e.newTab
+  }));
+}
+const $ = ["bottom-right", "bottom-left", "top-right", "top-left"], H = ["s", "m", "l"];
+function k(n) {
+  return typeof n == "object" && n !== null && !Array.isArray(n) ? n : {};
+}
+function M(n, t) {
+  return typeof n == "number" && Number.isFinite(n) && n > 0 ? n : t;
+}
+function _(n, t = location.href) {
+  const e = k(n), a = k(e.thresholds), s = {};
+  for (const [r, c] of Object.entries(k(e.phrases))) {
+    const d = Object.entries(k(c)).filter((h) => typeof h[1] == "string");
+    s[r] = Object.fromEntries(d);
+  }
+  const i = $.find((r) => r === e.corner) ?? "bottom-right", o = H.find((r) => r === e.size) ?? "m";
   return {
-    corner: s,
-    size: i,
-    showOnLogin: t.show_on_login === !0,
-    quiet: t.quiet === !0,
-    phrases: n,
+    corner: i,
+    size: o,
+    showOnLogin: e.show_on_login === !0,
+    quiet: e.quiet === !0,
+    phrases: s,
+    menu: U(e.menu, t),
     director: {
-      ...y,
-      thinkingMs: A(e.thinking_ms, y.thinkingMs),
-      longWaitMs: A(e.long_wait_ms, y.longWaitMs),
-      sleepMs: A(e.sleep_ms, y.sleepMs)
+      ...v,
+      thinkingMs: M(a.thinking_ms, v.thinkingMs),
+      longWaitMs: M(a.long_wait_ms, v.longWaitMs),
+      sleepMs: M(a.sleep_ms, v.sleepMs)
     }
   };
 }
-const R = 1, U = `
+const G = 1, K = `
 :host {
   --mascot-gap: 16px;
   --mascot-size: 72px;
@@ -232,8 +283,14 @@ const R = 1, U = `
 
 .menu {
   min-width: 200px;
+  max-width: min(320px, calc(100vw - 32px));
   padding: 4px;
   pointer-events: auto;
+}
+.separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--uid-color-border, #e4e4e7);
 }
 .item {
   all: unset;
@@ -285,7 +342,7 @@ svg[data-modifiers~="paused"] * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .root, .bubble { transition: none; }
 }
-`, j = `/*
+`, V = `/*
  * Ball: the built-in character of laravel-admin-mascot.
  *
  * The pack only dresses the states. What the runtime sets on the root <svg>:
@@ -505,7 +562,7 @@ svg[data-modifiers~="disguise"] .glasses { opacity: 1; }
   33% { transform: translate(2.4px, -1.6px); }
   66% { transform: translate(0.8px, 2.4px); }
 }
-`, Y = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+`, X = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
   <defs>
     <clipPath id="ball-clip">
       <circle cx="48" cy="50" r="34"/>
@@ -559,48 +616,48 @@ svg[data-modifiers~="disguise"] .glasses { opacity: 1; }
   <path class="mark mark-check" d="M68 24l7 7l13-15"/>
   <path class="mark mark-bang" d="M80 12v15M80 35v.1"/>
 </svg>
-`, B = 1, $ = "ball", G = { en: "Ball", ru: "Шарик" }, H = "0.1.0", K = "Denis Skripchenko", X = "MIT", V = "svg", J = { image: "ball.svg", styles: "ball.css" }, Q = { width: 96, height: 96 }, Z = { x: 0.5, y: 0.2 }, tt = { group: "eyes", radius: 3 }, et = { idle: {}, sleep: {}, welcome: { duration: 2500 }, thinking: {}, "long-wait": {}, search: {}, shrug: { duration: 1500 }, success: { duration: 1200 }, error: { duration: 1500 }, danger: {}, privacy: {}, blocked: { duration: 2e3 }, lost: { duration: 2e3 }, offline: {} }, st = { light: { "--mascot-body": "#18181b", "--mascot-outline": "#18181b", "--mascot-sclera": "#ffffff", "--mascot-pupil": "#18181b", "--mascot-face": "#fafafa", "--mascot-accent": "#0d9488", "--mascot-danger": "#e11d48", "--mascot-warn": "#d97706", "--mascot-muted": "#a1a1aa", "--mascot-ground": "#18181b" }, dark: { "--mascot-body": "#3f3f46", "--mascot-outline": "#71717a", "--mascot-sclera": "#fafafa", "--mascot-pupil": "#18181b", "--mascot-face": "#fafafa", "--mascot-accent": "#2dd4bf", "--mascot-danger": "#fb7185", "--mascot-warn": "#fbbf24", "--mascot-muted": "#71717a", "--mascot-ground": "#000000" } }, nt = {
-  schema: B,
-  id: $,
-  name: G,
-  version: H,
-  author: K,
-  license: X,
-  renderer: V,
-  files: J,
-  size: Q,
-  anchor: Z,
-  look: tt,
-  states: et,
-  variables: st
-}, at = {
+`, J = 1, Q = "ball", Z = { en: "Ball", ru: "Шарик" }, tt = "0.1.0", et = "Denis Skripchenko", st = "MIT", nt = "svg", at = { image: "ball.svg", styles: "ball.css" }, it = { width: 96, height: 96 }, ot = { x: 0.5, y: 0.2 }, rt = { group: "eyes", radius: 3 }, lt = { idle: {}, sleep: {}, welcome: { duration: 2500 }, thinking: {}, "long-wait": {}, search: {}, shrug: { duration: 1500 }, success: { duration: 1200 }, error: { duration: 1500 }, danger: {}, privacy: {}, blocked: { duration: 2e3 }, lost: { duration: 2e3 }, offline: {} }, ct = { light: { "--mascot-body": "#18181b", "--mascot-outline": "#18181b", "--mascot-sclera": "#ffffff", "--mascot-pupil": "#18181b", "--mascot-face": "#fafafa", "--mascot-accent": "#0d9488", "--mascot-danger": "#e11d48", "--mascot-warn": "#d97706", "--mascot-muted": "#a1a1aa", "--mascot-ground": "#18181b" }, dark: { "--mascot-body": "#3f3f46", "--mascot-outline": "#71717a", "--mascot-sclera": "#fafafa", "--mascot-pupil": "#18181b", "--mascot-face": "#fafafa", "--mascot-accent": "#2dd4bf", "--mascot-danger": "#fb7185", "--mascot-warn": "#fbbf24", "--mascot-muted": "#71717a", "--mascot-ground": "#000000" } }, dt = {
+  schema: J,
+  id: Q,
+  name: Z,
+  version: tt,
+  author: et,
+  license: st,
+  renderer: nt,
+  files: at,
+  size: it,
+  anchor: ot,
+  look: rt,
+  states: lt,
+  variables: ct
+}, ut = {
   "long-wait": ["thinking", "idle"],
   shrug: ["search", "idle"],
   blocked: ["error", "idle"],
   offline: ["error", "idle"],
   lost: ["shrug", "search", "idle"]
-}, it = {
-  manifest: nt,
-  svg: Y,
-  css: j
+}, ht = {
+  manifest: dt,
+  svg: X,
+  css: V
 };
-function ot(a, t) {
-  if (t.states[a] !== void 0) return a;
-  for (const e of at[a] ?? ["idle"])
+function mt(n, t) {
+  if (t.states[n] !== void 0) return n;
+  for (const e of ut[n] ?? ["idle"])
     if (t.states[e] !== void 0) return e;
   return null;
 }
-function rt(a, t) {
-  return (t.dark ? a.variables?.dark : a.variables?.light) ?? {};
+function ft(n, t) {
+  return (t.dark ? n.variables?.dark : n.variables?.light) ?? {};
 }
-class lt {
+class pt {
   capabilities = { look: !0 };
   svg = null;
   pack = null;
   current = null;
   mount(t, e) {
-    const n = new DOMParser().parseFromString(e.svg, "image/svg+xml"), s = n.documentElement;
-    if (s.localName !== "svg" || n.querySelector("parsererror") !== null)
+    const a = new DOMParser().parseFromString(e.svg, "image/svg+xml"), s = a.documentElement;
+    if (s.localName !== "svg" || a.querySelector("parsererror") !== null)
       throw new Error(`The pack "${e.manifest.id}" has no readable SVG`);
     const i = document.importNode(s, !0);
     i.setAttribute("aria-hidden", "true"), i.setAttribute("focusable", "false"), t.replaceChildren(i), this.svg = i, this.pack = e, this.current = null;
@@ -608,15 +665,15 @@ class lt {
   /** Draws a state; one the pack cannot draw is replaced along its chain. */
   play(t) {
     if (this.svg === null || this.pack === null) return;
-    const e = ot(t, this.pack.manifest);
+    const e = mt(t, this.pack.manifest);
     e === null || e === this.current || (this.current = e, this.svg.setAttribute("data-state", e));
   }
   setModifiers(t) {
     if (this.svg === null || this.pack === null) return;
-    const e = Object.keys(t).filter((n) => t[n]).sort();
+    const e = Object.keys(t).filter((a) => t[a]).sort();
     this.svg.setAttribute("data-modifiers", e.join(" "));
-    for (const [n, s] of Object.entries(rt(this.pack.manifest, t)))
-      this.svg.style.setProperty(n, s);
+    for (const [a, s] of Object.entries(ft(this.pack.manifest, t)))
+      this.svg.style.setProperty(a, s);
   }
   /** The direction of the gaze, -1..1 on both axes. */
   look(t, e) {
@@ -626,42 +683,44 @@ class lt {
     this.svg?.remove(), this.svg = null, this.pack = null, this.current = null;
   }
 }
-const T = "admin-mascot";
-function ct(a, t) {
-  if ("adoptedStyleSheets" in a && typeof CSSStyleSheet < "u" && "replaceSync" in CSSStyleSheet.prototype) {
-    a.adoptedStyleSheets = t.map((e) => {
-      const n = new CSSStyleSheet();
-      return n.replaceSync(e), n;
+const O = "admin-mascot";
+function gt(n, t) {
+  if ("adoptedStyleSheets" in n && typeof CSSStyleSheet < "u" && "replaceSync" in CSSStyleSheet.prototype) {
+    n.adoptedStyleSheets = t.map((e) => {
+      const a = new CSSStyleSheet();
+      return a.replaceSync(e), a;
     });
     return;
   }
   for (const e of t) {
-    const n = document.createElement("style");
-    n.textContent = e, a.append(n);
+    const a = document.createElement("style");
+    a.textContent = e, n.append(a);
   }
 }
-class dt extends HTMLElement {
+class bt extends HTMLElement {
   /** Called when the person picks a menu item. */
   onAction = null;
-  #s = new lt();
-  #n = null;
+  /** Called with the id of a project item of the "event" kind. */
+  onSelect = null;
+  #s = new pt();
+  #t = null;
   #o = null;
   #a = null;
+  #n = null;
   #e = null;
-  #t = null;
   #r = null;
-  #p = null;
+  #f = null;
   #i = null;
-  #g = 0;
+  #p = 0;
   #l = null;
   constructor() {
     super(), this.attachShadow({ mode: "open" });
   }
   mount(t) {
     const e = this.shadowRoot;
-    e.replaceChildren(), ct(e, [U, t.pack.css]), this.setAttribute("data-testid", "mascot"), this.setAttribute("data-corner", t.corner), this.setAttribute("data-size", t.size), this.setAttribute("data-state", "idle"), this.setAttribute("data-modifiers", "");
-    const n = document.createElement("div");
-    n.className = "root";
+    e.replaceChildren(), gt(e, [K, t.pack.css]), this.setAttribute("data-testid", "mascot"), this.setAttribute("data-corner", t.corner), this.setAttribute("data-size", t.size), this.setAttribute("data-state", "idle"), this.setAttribute("data-modifiers", "");
+    const a = document.createElement("div");
+    a.className = "root";
     const s = document.createElement("div");
     s.className = "bubble", s.setAttribute("role", "status"), s.setAttribute("aria-live", "polite"), s.setAttribute("data-testid", "mascot-bubble");
     const i = document.createElement("button");
@@ -669,26 +728,26 @@ class dt extends HTMLElement {
     const o = document.createElement("div");
     o.className = "character", o.setAttribute("data-testid", "mascot-character"), i.append(o);
     const r = document.createElement("div");
-    r.className = "menu", r.setAttribute("role", "menu"), r.setAttribute("data-testid", "mascot-menu"), r.hidden = !0, r.addEventListener("keydown", (h) => this.#u(h));
-    const u = this.#d(t.labels.pause, "mascot-menu-pause", "menuitemcheckbox", "pause"), m = this.#d(t.labels.quiet, "mascot-menu-quiet", "menuitemcheckbox", "quiet"), b = this.#d(t.labels.hide, "mascot-menu-hide", "menuitem", "hide");
-    r.append(u, m, b);
-    const c = document.createElement("button");
-    c.type = "button", c.className = "restore", c.hidden = !0, c.setAttribute("data-testid", "mascot-restore"), c.setAttribute("aria-label", t.labels.show), c.addEventListener("click", () => this.onAction?.("show")), n.append(s, i, r, c), e.append(n), this.#n = i, this.#o = o, this.#a = s, this.#e = r, this.#t = c, this.#r = u, this.#p = m, this.#s.mount(o, t.pack), this.setPrefs(t.prefs), requestAnimationFrame(() => n.setAttribute("data-ready", ""));
+    r.className = "menu", r.setAttribute("role", "menu"), r.setAttribute("data-testid", "mascot-menu"), r.hidden = !0, r.addEventListener("keydown", (m) => this.#b(m));
+    const c = this.#c(t.labels.pause, "mascot-menu-pause", "menuitemcheckbox", "pause"), d = this.#c(t.labels.quiet, "mascot-menu-quiet", "menuitemcheckbox", "quiet"), h = this.#c(t.labels.hide, "mascot-menu-hide", "menuitem", "hide");
+    r.append(c, d, h);
+    const l = document.createElement("button");
+    l.type = "button", l.className = "restore", l.hidden = !0, l.setAttribute("data-testid", "mascot-restore"), l.setAttribute("aria-label", t.labels.show), l.addEventListener("click", () => this.onAction?.("show")), a.append(s, i, r, l), e.append(a), this.#t = i, this.#o = o, this.#a = s, this.#n = r, this.#e = l, this.#r = c, this.#f = d, this.#s.mount(o, t.pack), this.setPrefs(t.prefs), this.setItems(t.items ?? []), requestAnimationFrame(() => a.setAttribute("data-ready", ""));
   }
   render(t, e) {
     this.setAttribute("data-state", t);
-    const n = Object.keys(e).filter((s) => e[s]).sort();
-    this.setAttribute("data-modifiers", n.join(" ")), this.#s.play(t), this.#s.setModifiers(e);
+    const a = Object.keys(e).filter((s) => e[s]).sort();
+    this.setAttribute("data-modifiers", a.join(" ")), this.#s.play(t), this.#s.setModifiers(e);
   }
   /** Moves the character up by this many pixels, away from the toast stack. */
   setLift(t) {
-    this.#g = t, this.style.setProperty("--mascot-lift", `${t}px`);
+    this.#p = t, this.style.setProperty("--mascot-lift", `${t}px`);
   }
   /** The place the character takes with no lift, or null while it is not drawn. */
   naturalBox() {
     if (!(this.getAttribute("data-corner") ?? "").startsWith("bottom")) return null;
     const t = this.getBoundingClientRect();
-    return t.width === 0 && t.height === 0 ? null : { left: t.left, right: t.right, bottom: t.bottom + this.#g };
+    return t.width === 0 && t.height === 0 ? null : { left: t.left, right: t.right, bottom: t.bottom + this.#p };
   }
   look(t, e) {
     this.#s.look(t, e);
@@ -698,51 +757,67 @@ class dt extends HTMLElement {
     const t = this.#o?.getBoundingClientRect();
     return t === void 0 || t.width === 0 && t.height === 0 ? null : { x: t.left + t.width / 2, y: t.top + t.height / 2 };
   }
+  /** Replaces the project's items; an empty list takes them and the divider away. */
+  setItems(t) {
+    const e = this.#n;
+    if (e === null) return;
+    for (const s of Array.from(e.querySelectorAll("[data-custom]"))) s.remove();
+    if (t.length === 0) return;
+    const a = document.createElement("div");
+    a.className = "separator", a.setAttribute("role", "separator"), a.setAttribute("data-custom", ""), a.setAttribute("data-testid", "mascot-menu-separator"), e.prepend(...t.map((s) => this.#g(s)), a);
+  }
   setPrefs(t) {
-    this.#r?.setAttribute("aria-checked", String(t.paused)), this.#p?.setAttribute("aria-checked", String(t.quiet)), this.toggleAttribute("data-hidden", t.hidden), this.#n !== null && (this.#n.hidden = t.hidden), this.#t !== null && (this.#t.hidden = !t.hidden), t.hidden && (this.closeMenu(), this.#f());
+    this.#r?.setAttribute("aria-checked", String(t.paused)), this.#f?.setAttribute("aria-checked", String(t.quiet)), this.toggleAttribute("data-hidden", t.hidden), this.#t !== null && (this.#t.hidden = t.hidden), this.#e !== null && (this.#e.hidden = !t.hidden), t.hidden && (this.closeMenu(), this.#m());
   }
   /** One bubble at a time; the text is set as text, never as markup. */
   say(t, e = 4500) {
-    this.#a === null || this.hasAttribute("data-hidden") || (this.#i !== null && clearTimeout(this.#i), this.#a.textContent = t, this.#a.setAttribute("data-visible", ""), this.#i = setTimeout(() => this.#f(), e));
+    this.#a === null || this.hasAttribute("data-hidden") || (this.#i !== null && clearTimeout(this.#i), this.#a.textContent = t, this.#a.setAttribute("data-visible", ""), this.#i = setTimeout(() => this.#m(), e));
   }
   closeMenu(t = !1) {
-    this.#e === null || this.#e.hidden || (this.#e.hidden = !0, this.#n?.setAttribute("aria-expanded", "false"), this.#l !== null && document.removeEventListener("pointerdown", this.#l, !0), this.#l = null, t && this.#n?.focus());
+    this.#n === null || this.#n.hidden || (this.#n.hidden = !0, this.#t?.setAttribute("aria-expanded", "false"), this.#l !== null && document.removeEventListener("pointerdown", this.#l, !0), this.#l = null, t && this.#t?.focus());
   }
   destroy() {
-    this.closeMenu(), this.#f(), this.#s.destroy(), this.remove();
+    this.closeMenu(), this.#m(), this.#s.destroy(), this.remove();
   }
-  #d(t, e, n, s) {
+  #c(t, e, a, s) {
     const i = document.createElement("button");
-    return i.type = "button", i.className = "item", i.setAttribute("role", n), i.setAttribute("data-testid", e), i.textContent = t, i.addEventListener("click", () => {
+    return i.type = "button", i.className = "item", i.setAttribute("role", a), i.setAttribute("data-testid", e), i.textContent = t, i.addEventListener("click", () => {
       this.onAction?.(s), s === "hide" && this.closeMenu();
     }), i;
   }
-  #m() {
-    return Array.from(this.#e?.querySelectorAll(".item") ?? []);
+  /** A link when the item has an address, a button that reports its id otherwise. */
+  #g(t) {
+    const e = document.createElement(t.href !== null ? "a" : "button");
+    return e.className = "item", e.setAttribute("role", "menuitem"), e.setAttribute("data-custom", ""), e.setAttribute("data-testid", `mascot-menu-item-${t.id}`), e.textContent = t.label, e instanceof HTMLAnchorElement && t.href !== null ? (e.href = t.href, t.newTab && (e.target = "_blank", e.rel = "noopener noreferrer"), e.addEventListener("click", () => this.closeMenu(t.newTab))) : e instanceof HTMLButtonElement && (e.type = "button", e.addEventListener("click", () => {
+      this.closeMenu(!0), this.onSelect?.(t.id);
+    })), e;
+  }
+  #u() {
+    return Array.from(this.#n?.querySelectorAll(".item") ?? []);
   }
   #h() {
-    if (this.#e !== null) {
-      if (!this.#e.hidden) {
+    if (this.#n !== null) {
+      if (!this.#n.hidden) {
         this.closeMenu();
         return;
       }
-      this.#f(), this.#e.hidden = !1, this.#n?.setAttribute("aria-expanded", "true"), this.#m()[0]?.focus(), this.#l = (t) => {
+      this.#m(), this.#n.hidden = !1, this.#t?.setAttribute("aria-expanded", "true"), this.#u()[0]?.focus(), this.#l = (t) => {
         t.composedPath().includes(this) || this.closeMenu();
       }, document.addEventListener("pointerdown", this.#l, !0);
     }
   }
-  #u(t) {
-    const e = this.#m(), n = e.indexOf(this.shadowRoot?.activeElement);
-    t.key === "Escape" ? (t.preventDefault(), this.closeMenu(!0)) : t.key === "ArrowDown" ? (t.preventDefault(), e[(n + 1) % e.length]?.focus()) : t.key === "ArrowUp" ? (t.preventDefault(), e[(n - 1 + e.length) % e.length]?.focus()) : t.key === "Tab" && this.closeMenu();
+  #b(t) {
+    const e = this.#u(), a = this.shadowRoot?.activeElement, s = e.indexOf(a);
+    t.key === "Escape" ? (t.preventDefault(), this.closeMenu(!0)) : t.key === "ArrowDown" ? (t.preventDefault(), e[(s + 1) % e.length]?.focus()) : t.key === "ArrowUp" ? (t.preventDefault(), e[(s - 1 + e.length) % e.length]?.focus()) : t.key === "Home" ? (t.preventDefault(), e[0]?.focus()) : t.key === "End" ? (t.preventDefault(), e[e.length - 1]?.focus()) : t.key === " " && a instanceof HTMLAnchorElement ? (t.preventDefault(), a.click()) : t.key === "Tab" && this.closeMenu();
   }
-  #f() {
+  #m() {
     this.#i !== null && clearTimeout(this.#i), this.#i = null, this.#a?.removeAttribute("data-visible");
   }
 }
-function ut() {
-  customElements.get(T) === void 0 && customElements.define(T, dt);
+function yt() {
+  customElements.get(O) === void 0 && customElements.define(O, bt);
 }
-const ht = {
+const vt = {
   welcome: "Hello, :name",
   "long-wait": "Still working on it",
   error: "Something went wrong",
@@ -753,18 +828,18 @@ const ht = {
   "menu.hide": "Hide",
   "menu.show": "Show the mascot"
 };
-class mt {
+class kt {
   constructor(t, e) {
     this.books = t, this.locale = e;
   }
   books;
   locale;
   get(t, e = {}) {
-    const n = this.locale(), s = n.split(/[-_]/)[0] ?? n;
-    return (this.books[n]?.[t] ?? this.books[s]?.[t] ?? this.books.en?.[t] ?? ht[t]).replace(/:([a-z]+)/g, (o, r) => e[r] ?? o);
+    const a = this.locale(), s = a.split(/[-_]/)[0] ?? a;
+    return (this.books[a]?.[t] ?? this.books[s]?.[t] ?? this.books.en?.[t] ?? vt[t]).replace(/:([a-z]+)/g, (o, r) => e[r] ?? o);
   }
 }
-const L = "admin-mascot:prefs:v1", P = "admin-mascot:welcome-at:v1", O = { quiet: !1, paused: !1, hidden: !1 };
+const I = "admin-mascot:prefs:v1", D = "admin-mascot:welcome-at:v1", L = { quiet: !1, paused: !1, hidden: !1 };
 function w() {
   try {
     return window.localStorage;
@@ -772,44 +847,44 @@ function w() {
     return null;
   }
 }
-function ft() {
+function wt() {
   try {
-    const a = JSON.parse(w()?.getItem(L) ?? "null");
-    if (typeof a != "object" || a === null) return { ...O };
-    const t = a;
+    const n = JSON.parse(w()?.getItem(I) ?? "null");
+    if (typeof n != "object" || n === null) return { ...L };
+    const t = n;
     return {
       quiet: t.quiet === !0,
       paused: t.paused === !0,
       hidden: t.hidden === !0
     };
   } catch {
-    return { ...O };
+    return { ...L };
   }
 }
-function pt(a) {
+function xt(n) {
   try {
-    w()?.setItem(L, JSON.stringify(a));
+    w()?.setItem(I, JSON.stringify(n));
   } catch {
   }
 }
-function gt() {
+function At() {
   try {
-    const a = Number(w()?.getItem(P));
-    return Number.isFinite(a) && a > 0 ? a : null;
+    const n = Number(w()?.getItem(D));
+    return Number.isFinite(n) && n > 0 ? n : null;
   } catch {
     return null;
   }
 }
-function bt(a) {
+function Mt(n) {
   try {
-    w()?.setItem(P, String(a));
+    w()?.setItem(D, String(n));
   } catch {
   }
 }
-function vt(a, t, e) {
-  return a.height <= 0 || a.right <= t.left || a.left >= t.right ? 0 : Math.max(0, Math.ceil(t.bottom - (a.top - e)));
+function Et(n, t, e) {
+  return n.height <= 0 || n.right <= t.left || n.left >= t.right ? 0 : Math.max(0, Math.ceil(t.bottom - (n.top - e)));
 }
-const yt = "(min-width: 768px)", z = "(prefers-reduced-motion: reduce)", kt = 1e3, wt = ".uid-toast-list", xt = 8, At = /* @__PURE__ */ new Set([
+const St = "(min-width: 768px)", z = "(prefers-reduced-motion: reduce)", qt = 1e3, Tt = ".uid-toast-list", Ot = 8, Lt = /* @__PURE__ */ new Set([
   "page:enter",
   "request:start",
   "request:end",
@@ -826,26 +901,26 @@ const yt = "(min-width: 768px)", z = "(prefers-reduced-motion: reduce)", kt = 1e
   "auth:change",
   "theme:change"
 ]);
-class Mt {
+class zt {
   #s;
-  #n;
+  #t;
   #o;
-  #a = ft();
-  #e;
-  #t = null;
+  #a = wt();
+  #n;
+  #e = null;
   #r = null;
-  #p = 0;
+  #f = 0;
   #i = 0;
-  #g = null;
+  #p = null;
   #l = null;
-  #d = [];
-  #m = null;
-  #h = null;
+  #c = [];
+  #g = null;
+  #u = null;
   constructor(t, e) {
-    this.#s = t, this.#n = e, this.#o = new mt(e.phrases, () => t.locale), this.#e = W({
+    this.#s = t, this.#t = e, this.#o = new kt(e.phrases, () => t.locale), this.#n = N({
       now: Date.now(),
       authenticated: t.session.authenticated,
-      lastWelcomeAt: gt(),
+      lastWelcomeAt: At(),
       quiet: e.quiet || this.#a.quiet,
       browserOffline: typeof navigator < "u" && navigator.onLine === !1,
       modifiers: {
@@ -857,34 +932,36 @@ class Mt {
     });
   }
   start() {
-    const t = window.matchMedia(yt), e = () => t.matches ? this.#f() : this.#v();
-    t.addEventListener("change", e), this.#d.push(() => t.removeEventListener("change", e)), e(), this.#l = this.#s.events.onAny((o, r) => {
-      At.has(o) && this.#c({ type: "event", name: o, payload: r });
-    }), this.#s.page !== null && this.#c({ type: "event", name: "page:enter", payload: { kind: this.#s.page } }), this.#u(window, "online", () => this.#c({ type: "online", online: !0 })), this.#u(window, "offline", () => this.#c({ type: "online", online: !1 })), this.#u(document, "visibilitychange", () => this.#w());
-    const n = window.matchMedia(z), s = () => this.#c({ type: "modifier", name: "reduced", on: n.matches });
-    n.addEventListener("change", s), this.#d.push(() => n.removeEventListener("change", s));
+    this.#x();
+    const t = window.matchMedia(St), e = () => t.matches ? this.#b() : this.#m();
+    t.addEventListener("change", e), this.#c.push(() => t.removeEventListener("change", e)), e(), this.#l = this.#s.events.onAny((o, r) => {
+      Lt.has(o) && this.#d({ type: "event", name: o, payload: r });
+    }), this.#c.push(this.#s.events.on("config:change", () => this.#S())), this.#s.page !== null && this.#d({ type: "event", name: "page:enter", payload: { kind: this.#s.page } }), this.#h(window, "online", () => this.#d({ type: "online", online: !0 })), this.#h(window, "offline", () => this.#d({ type: "online", online: !1 })), this.#h(document, "visibilitychange", () => this.#A());
+    const a = window.matchMedia(z), s = () => this.#d({ type: "modifier", name: "reduced", on: a.matches });
+    a.addEventListener("change", s), this.#c.push(() => a.removeEventListener("change", s));
     const i = { passive: !0, capture: !0 };
-    return this.#u(window, "pointermove", (o) => {
-      this.#b(), this.#q(o);
-    }, i), this.#u(window, "pointerdown", () => this.#b(), i), this.#u(window, "keydown", () => this.#b(), i), () => this.stop();
+    return this.#h(window, "pointermove", (o) => {
+      this.#v(), this.#O(o);
+    }, i), this.#h(window, "pointerdown", () => this.#v(), i), this.#h(window, "keydown", () => this.#v(), i), () => this.stop();
   }
   stop() {
-    this.#l?.(), this.#l = null, this.#h?.disconnect(), this.#h = null, this.#m = null, this.#r !== null && clearTimeout(this.#r), cancelAnimationFrame(this.#i);
-    for (const t of this.#d.splice(0)) t();
-    this.#v();
+    this.#l?.(), this.#l = null, this.#u?.disconnect(), this.#u = null, this.#g = null, this.#r !== null && clearTimeout(this.#r), cancelAnimationFrame(this.#i);
+    for (const t of this.#c.splice(0)) t();
+    this.#m();
   }
-  #u(t, e, n, s) {
-    t.addEventListener(e, n, s), this.#d.push(() => t.removeEventListener(e, n, s));
+  #h(t, e, a, s) {
+    t.addEventListener(e, a, s), this.#c.push(() => t.removeEventListener(e, a, s));
   }
-  #f() {
-    if (this.#t !== null) return;
-    ut();
+  #b() {
+    if (this.#e !== null) return;
+    yt();
     const t = document.createElement("admin-mascot");
-    t.onAction = (e) => this.#M(e), t.hidden = !this.#y(), document.body.append(t), t.mount({
-      pack: it,
-      corner: this.#n.corner,
-      size: this.#n.size,
+    t.onAction = (e) => this.#T(e), t.onSelect = (e) => this.#q(e), t.hidden = !this.#k(), document.body.append(t), t.mount({
+      pack: ht,
+      corner: this.#t.corner,
+      size: this.#t.size,
       prefs: this.#a,
+      items: this.#y(),
       labels: {
         open: this.#o.get("menu.open"),
         pause: this.#o.get("menu.pause"),
@@ -892,71 +969,86 @@ class Mt {
         hide: this.#o.get("menu.hide"),
         show: this.#o.get("menu.show")
       }
-    }), this.#t = t, t.render(this.#e.state, this.#e.modifiers);
+    }), this.#e = t, t.render(this.#n.state, this.#n.modifiers);
   }
-  #v() {
-    this.#t?.destroy(), this.#t = null;
+  #m() {
+    this.#e?.destroy(), this.#e = null;
   }
-  #y() {
-    return this.#n.showOnLogin || this.#s.page !== null && this.#s.page !== "login";
+  #k() {
+    return this.#t.showOnLogin || this.#s.page !== null && this.#s.page !== "login";
   }
-  #c(t) {
-    const e = this.#e, n = _(e, t, Date.now(), this.#n.director);
-    this.#e = n.state, this.#t !== null && (t.type === "event" && t.name === "page:enter" && (this.#t.hidden = !this.#y()), (n.state.state !== e.state || !qt(n.state, e)) && this.#t.render(n.state.state, n.state.modifiers)), t.type === "event" && t.name === "toast" && this.#x();
-    for (const s of n.effects) this.#A(s);
-    this.#r !== null && clearTimeout(this.#r), this.#r = null, n.wakeAt !== null && (this.#r = setTimeout(() => this.#c({ type: "tick" }), Math.max(0, n.wakeAt - Date.now()) + 5));
+  #d(t) {
+    const e = this.#n, a = W(e, t, Date.now(), this.#t.director);
+    this.#n = a.state, t.type === "event" && t.name === "auth:change" && !a.state.authenticated && (this.#t = { ...this.#t, menu: { items: [], dropped: 0 } }), this.#e !== null && (t.type === "event" && t.name === "page:enter" && (this.#e.hidden = !this.#k()), t.type === "event" && t.name === "auth:change" && this.#e.setItems(this.#y()), (a.state.state !== e.state || !_t(a.state, e)) && this.#e.render(a.state.state, a.state.modifiers)), t.type === "event" && t.name === "toast" && this.#M();
+    for (const s of a.effects) this.#E(s);
+    this.#r !== null && clearTimeout(this.#r), this.#r = null, a.wakeAt !== null && (this.#r = setTimeout(() => this.#d({ type: "tick" }), Math.max(0, a.wakeAt - Date.now()) + 5));
   }
   /** The stack is the kit's; it is looked up when a toast appears and followed while it grows. */
-  #x() {
+  #M() {
     if (typeof ResizeObserver > "u") return;
-    const t = document.querySelector(wt);
-    t === null || t === this.#m || (this.#h?.disconnect(), this.#m = t, this.#h = new ResizeObserver(() => this.#k(t)), this.#h.observe(t), this.#k(t));
+    const t = document.querySelector(Tt);
+    t === null || t === this.#g || (this.#u?.disconnect(), this.#g = t, this.#u = new ResizeObserver(() => this.#w(t)), this.#u.observe(t), this.#w(t));
   }
-  #k(t) {
-    const e = this.#t, n = e?.naturalBox() ?? null;
+  #w(t) {
+    const e = this.#e, a = e?.naturalBox() ?? null;
     if (e === null) return;
     const s = t.getBoundingClientRect(), i = { left: s.left, right: s.right, top: s.top, height: s.height };
-    e.setLift(n === null ? 0 : vt(i, n, xt));
+    e.setLift(a === null ? 0 : Et(i, a, Ot));
   }
-  #A(t) {
+  #E(t) {
     if (t.type === "persist") {
-      bt(t.lastWelcomeAt);
+      Mt(t.lastWelcomeAt);
       return;
     }
-    const e = t.phrase, n = (this.#s.user?.name ?? "").trim().split(/\s+/)[0] ?? "";
-    this.#t?.say(this.#o.get(e, { name: n }));
+    const e = t.phrase, a = (this.#s.user?.name ?? "").trim().split(/\s+/)[0] ?? "";
+    this.#e?.say(this.#o.get(e, { name: a }));
   }
-  #M(t) {
-    const e = { ...this.#a };
-    t === "pause" && (e.paused = !e.paused), t === "quiet" && (e.quiet = !e.quiet), t === "hide" && (e.hidden = !0), t === "show" && (e.hidden = !1), this.#a = e, pt(e), this.#t?.setPrefs(e), this.#c({ type: "quiet", on: this.#n.quiet || e.quiet }), this.#w();
+  /** The project's items, only for a signed-in person: the server sends none to a guest, and a sign-out takes them away. */
+  #y() {
+    return this.#n.authenticated ? B(this.#t.menu.items, this.#s.locale) : [];
   }
-  #w() {
-    this.#c({ type: "modifier", name: "paused", on: this.#a.paused || document.hidden });
+  #S() {
+    const t = _(this.#s.config).menu;
+    this.#t = { ...this.#t, menu: t }, this.#x(), this.#e?.setItems(this.#y());
   }
-  #b() {
-    const t = Date.now();
-    t - this.#p < kt || (this.#p = t, this.#c({ type: "activity" }));
+  #x() {
+    this.#t.menu.dropped > 0 && this.#s.warn(`${this.#t.menu.dropped} project menu item(s) were left out: over the limit of the menu.max_items setting.`);
   }
+  /** Only the id of the item leaves the mascot; what to do about it is the project's script. */
   #q(t) {
-    this.#g = { x: t.clientX, y: t.clientY }, !(this.#i !== 0 || this.#e.modifiers.reduced) && (this.#i = requestAnimationFrame(() => {
+    window.dispatchEvent(new CustomEvent(j, { detail: { id: t } }));
+  }
+  #T(t) {
+    const e = { ...this.#a };
+    t === "pause" && (e.paused = !e.paused), t === "quiet" && (e.quiet = !e.quiet), t === "hide" && (e.hidden = !0), t === "show" && (e.hidden = !1), this.#a = e, xt(e), this.#e?.setPrefs(e), this.#d({ type: "quiet", on: this.#t.quiet || e.quiet }), this.#A();
+  }
+  #A() {
+    this.#d({ type: "modifier", name: "paused", on: this.#a.paused || document.hidden });
+  }
+  #v() {
+    const t = Date.now();
+    t - this.#f < qt || (this.#f = t, this.#d({ type: "activity" }));
+  }
+  #O(t) {
+    this.#p = { x: t.clientX, y: t.clientY }, !(this.#i !== 0 || this.#n.modifiers.reduced) && (this.#i = requestAnimationFrame(() => {
       this.#i = 0;
-      const e = this.#g, n = this.#t?.center() ?? null;
-      if (e === null || n === null) return;
-      const s = e.x - n.x, i = e.y - n.y, o = Math.hypot(s, i);
-      if (o < 1) return this.#t?.look(0, 0);
+      const e = this.#p, a = this.#e?.center() ?? null;
+      if (e === null || a === null) return;
+      const s = e.x - a.x, i = e.y - a.y, o = Math.hypot(s, i);
+      if (o < 1) return this.#e?.look(0, 0);
       const r = Math.min(1, o / 160);
-      this.#t?.look(s / o * r, i / o * r);
+      this.#e?.look(s / o * r, i / o * r);
     }));
   }
 }
-function qt(a, t) {
-  return Object.keys(a.modifiers).every((n) => a.modifiers[n] === t.modifiers[n]);
+function _t(n, t) {
+  return Object.keys(n.modifiers).every((a) => n.modifiers[a] === t.modifiers[a]);
 }
-const St = {
+const It = {
   name: "mascot",
-  api: R,
-  install(a) {
-    return new Mt(a, F(a.config)).start();
+  api: G,
+  install(n) {
+    return new zt(n, _(n.config)).start();
   }
 };
-(window.__ADMIN_PLUGINS__ ??= []).push(St);
+(window.__ADMIN_PLUGINS__ ??= []).push(It);

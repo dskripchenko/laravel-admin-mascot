@@ -56,6 +56,10 @@ assets with a nonce.
 The settings and the help check the permissions on the server. Personal settings belong to their owner. Requests to the
 help are rate limited.
 
+## Project menu items
+
+The items your project adds to the menu travel in the source of the page, so they hold a label, an address and an id, nothing secret. Nobody who is not signed in receives them. When a person chooses an item that is an event, the mascot sends the id of the item to the page and nothing else. See [Project items in the menu](project-menu.md).
+
 ## Help and language models
 
 Both arrive in later versions.

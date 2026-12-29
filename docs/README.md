@@ -33,7 +33,7 @@ This table is the honest state, not a plan:
 
 | Section | en | ru | de | zh |
 | :--- | :-: | :-: | :-: | :-: |
-| getting-started, concepts, configuration, packs, privacy, roadmap, glossary | ✅ draft | ✅ draft | planned | planned |
+| getting-started, concepts, configuration, project-menu, packs, privacy, roadmap, glossary | ✅ draft | ✅ draft | planned | planned |
 
 German and Chinese pages will follow together with the interface languages of the mascot. The panel itself is
 documented in four languages, the mascot starts with two.

@@ -19,7 +19,7 @@ Settings live on three levels, from the widest to the narrowest:
 
 An administrator can forbid the personal level with `lock_user_prefs`. Then pause and hide stay, because a repeating
 animation must be stoppable (WCAG 2.2.2), and they are kept in the browser only. Everything else, including "do not
-disturb", is unavailable.
+disturb", is unavailable. The items your project added to the menu stay.
 
 ## config/admin-mascot.php
 
@@ -34,6 +34,7 @@ disturb", is unavailable.
 | `reactions` | A switch for each reaction |
 | `thresholds` | The wait thresholds and the cooldowns |
 | `lock_user_prefs` | Forbid personal settings |
+| `menu.max_items` | How many project items the menu shows: 6 by default, from 0 (none) to 12. The items are added in code, see [Project items in the menu](project-menu.md) |
 | `help.*` | Hints, documentation search, support and the language model (since 0.3) |
 
 Environment variables are read only inside the config file.

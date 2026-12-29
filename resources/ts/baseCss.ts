@@ -97,8 +97,14 @@ export const baseCss = `
 
 .menu {
   min-width: 200px;
+  max-width: min(320px, calc(100vw - 32px));
   padding: 4px;
   pointer-events: auto;
+}
+.separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--uid-color-border, #e4e4e7);
 }
 .item {
   all: unset;

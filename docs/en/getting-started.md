@@ -39,7 +39,7 @@ roles that may change the global settings. See [Configuration](configuration.md#
 ## What you see
 
 - A small character in a corner of the window, inside the panel and, when `show_on_login` is on, on the login page.
-- A click opens a small menu: pause, quiet mode, hide, settings.
+- A click opens a small menu: pause, quiet mode, hide, settings. Your project can add its own items above them ([Project items in the menu](project-menu.md)).
 - A greeting once per session, and a one-time tip about the ⌘K search.
 - Reactions to the events listed in [Concepts](concepts.md#what-it-reacts-to). Nothing else.
 
@@ -53,5 +53,6 @@ roles that may change the global settings. See [Configuration](configuration.md#
 
 - [Concepts](concepts.md): what it reacts to and what it never does
 - [Configuration](configuration.md): the three levels of settings, defaults, permissions
+- [Project items in the menu](project-menu.md): add your own links and actions to the menu of the mascot
 - [Your own character](packs.md): a pack of SVG and CSS files
 - [Privacy and security](privacy.md): what the mascot can and cannot see

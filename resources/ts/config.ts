@@ -1,5 +1,6 @@
 import type { DirectorConfig } from './Director'
 import { DEFAULT_CONFIG } from './Director'
+import { parseMenu, type ParsedMenu } from './menuItems'
 import type { PhraseBook } from './phrases'
 
 export type Corner = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'
@@ -12,6 +13,8 @@ export interface MascotConfig {
   /** Whether phrases are off for everyone from the start. */
   quiet: boolean
   phrases: Record<string, PhraseBook>
+  /** The project's own items for the menu, already checked. */
+  menu: ParsedMenu
   director: DirectorConfig
 }
 
@@ -27,7 +30,7 @@ function positive(value: unknown, fallback: number): number {
 }
 
 /** Reads what the PHP side sent as `bootstrap.extensions.mascot`, with a default for everything. */
-export function parseConfig(raw: unknown): MascotConfig {
+export function parseConfig(raw: unknown, base: string = location.href): MascotConfig {
   const source = record(raw)
   const thresholds = record(source['thresholds'])
 
@@ -46,6 +49,7 @@ export function parseConfig(raw: unknown): MascotConfig {
     showOnLogin: source['show_on_login'] === true,
     quiet: source['quiet'] === true,
     phrases,
+    menu: parseMenu(source['menu'], base),
     director: {
       ...DEFAULT_CONFIG,
       thinkingMs: positive(thresholds['thinking_ms'], DEFAULT_CONFIG.thinkingMs),

@@ -5,7 +5,8 @@ import { DEFAULT_CONFIG } from './Director'
 describe('parseConfig', () => {
   it('falls back to defaults for anything that is not an object', () => {
     for (const raw of [undefined, null, 'x', 42, [], true]) {
-      const config = parseConfig(raw)
+      const config = parseConfig(raw, 'https://panel.test/admin/')
+      expect(config.menu).toEqual({ items: [], dropped: 0 })
       expect(config.corner).toBe('bottom-right')
       expect(config.size).toBe('m')
       expect(config.showOnLogin).toBe(false)
@@ -44,6 +45,23 @@ describe('parseConfig', () => {
     expect(config.director.thinkingMs).toBe(DEFAULT_CONFIG.thinkingMs)
     expect(config.director.longWaitMs).toBe(DEFAULT_CONFIG.longWaitMs)
     expect(config.director.sleepMs).toBe(DEFAULT_CONFIG.sleepMs)
+  })
+
+  it('reads the project items of the menu, checked', () => {
+    const config = parseConfig(
+      {
+        menu: {
+          items: [
+            { id: 'docs', label: { en: 'Docs' }, kind: 'link', url: '/docs' },
+            { id: 'bad', label: { en: 'Bad' }, kind: 'link', url: 'javascript:alert(1)' },
+          ],
+          dropped: 1,
+        },
+      },
+      'https://panel.test/admin/',
+    )
+    expect(config.menu.items.map((item) => item.id)).toEqual(['docs'])
+    expect(config.menu.dropped).toBe(1)
   })
 
   it('keeps only string phrases', () => {

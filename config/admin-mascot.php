@@ -44,6 +44,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | The project's items in the mascot's menu
+    |--------------------------------------------------------------------------
+    | The items themselves are added in code, with Mascot::menu()->add(...).
+    | max_items: how many of them a person sees, from 0 (none) to 12. The rest
+    | are dropped and the browser's console says how many.
+    */
+    'menu' => [
+        'max_items' => 6,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Languages of the phrases sent to the browser
     |--------------------------------------------------------------------------
     | The browser picks by the panel's current language and falls back to en.

@@ -58,6 +58,7 @@ php artisan admin:publish
 - [Быстрый старт](getting-started.md)
 - [Концепции](concepts.md)
 - [Настройка](configuration.md)
+- [Пункты проекта в меню](project-menu.md)
 - [Свой персонаж](packs.md)
 - [Приватность и безопасность](privacy.md)
 - [Дорожная карта](roadmap.md)

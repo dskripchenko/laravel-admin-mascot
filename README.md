@@ -57,6 +57,7 @@ extension API ([details, in Russian](docs/internal/core-extension.md)).
 - [Getting started](docs/en/getting-started.md)
 - [Concepts](docs/en/concepts.md)
 - [Configuration](docs/en/configuration.md)
+- [Project items in the menu](docs/en/project-menu.md)
 - [Your own character](docs/en/packs.md)
 - [Privacy and security](docs/en/privacy.md)
 - [Roadmap](docs/en/roadmap.md)

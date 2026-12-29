@@ -7,6 +7,7 @@ namespace Dskripchenko\LaravelAdminMascot;
 use Dskripchenko\LaravelAdmin\Admin;
 use Dskripchenko\LaravelAdmin\Plugin\AdminPlugin;
 use Dskripchenko\LaravelAdmin\Plugin\ProvidesFrontend;
+use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 
@@ -67,12 +68,37 @@ final class MascotPlugin implements AdminPlugin, ProvidesFrontend
             'quiet' => (bool) config('admin-mascot.quiet', false),
             'thresholds' => (array) config('admin-mascot.thresholds', []),
             'phrases' => $this->phrases(),
+            'menu' => $this->menu($request),
         ];
     }
 
     private function enabled(): bool
     {
         return (bool) config('admin-mascot.enabled', true);
+    }
+
+    /**
+     * The project's items for the person behind the request. The ceiling of 12
+     * keeps the menu small whatever the config says; 0 switches them off.
+     *
+     * @return array{items: list<array<string, mixed>>, dropped: int}
+     */
+    private function menu(?Request $request): array
+    {
+        $max = max(0, min(12, (int) config('admin-mascot.menu.max_items', 6)));
+
+        return app(MascotMenu::class)->resolve($request, $this->locales(), $max);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function locales(): array
+    {
+        return array_values(array_filter(
+            (array) config('admin-mascot.locales', ['en']),
+            static fn (mixed $locale): bool => is_string($locale) && $locale !== '',
+        ));
     }
 
     /**
@@ -85,10 +111,7 @@ final class MascotPlugin implements AdminPlugin, ProvidesFrontend
     {
         $out = [];
 
-        foreach ((array) config('admin-mascot.locales', ['en']) as $locale) {
-            if (! is_string($locale) || $locale === '') {
-                continue;
-            }
+        foreach ($this->locales() as $locale) {
             $group = trans('admin-mascot::mascot', [], $locale);
             if (! is_array($group)) {
                 continue;
