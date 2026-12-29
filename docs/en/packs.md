@@ -16,15 +16,15 @@ files of the project.
 ## What a pack is
 
 ```text
-cube/
+ball/
   mascot.json     the manifest, required
-  cube.svg        the drawing, required
-  cube.css        animations and styling, required
+  ball.svg        the drawing, required
+  ball.css        animations and styling, required
   README.md       description, authorship, licence (recommended)
 ```
 
 Put the folder under a path listed in `config('admin-mascot.packs')`. Packs that come in Composer packages are found by
-a marker in `composer.json` (planned for 0.2, the key is not decided yet). The built-in pack `cube` is built the same
+a marker in `composer.json` (planned for 0.2, the key is not decided yet). The built-in pack `ball` is built the same
 way.
 
 ## The manifest
@@ -32,13 +32,13 @@ way.
 ```json
 {
   "schema": 1,
-  "id": "cube",
-  "name": { "en": "Cube", "ru": "Кубик" },
+  "id": "ball",
+  "name": { "en": "Ball", "ru": "Шарик" },
   "version": "1.0.0",
   "author": "Denis Skripchenko",
   "license": "MIT",
   "renderer": "svg",
-  "files": { "image": "cube.svg", "styles": "cube.css" },
+  "files": { "image": "ball.svg", "styles": "ball.css" },
   "size": { "width": 96, "height": 96 },
   "look": { "group": "eyes", "radius": 3 },
   "states": {
@@ -195,7 +195,7 @@ Filters are out because of the cost of drawing them and because of the attack su
 ## Check your pack
 
 ```bash
-php artisan mascot:validate path/to/cube
+php artisan mascot:validate path/to/ball
 ```
 
 The command runs every check, prints the errors line by line and exits with a non-zero code on any error. The server

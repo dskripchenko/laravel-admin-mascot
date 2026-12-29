@@ -28,7 +28,7 @@ browser only.
 | `enabled` | The global switch |
 | `panels` | The panels where the mascot is on |
 | `show_on_login` | Show it on the login and password-reset pages |
-| `default_pack` | The id of the default pack, `cube` |
+| `default_pack` | The id of the default pack, `ball` |
 | `packs` | Paths to the folders with your packs |
 | `corner`, `size` | The default corner and size (S, M or L) |
 | `reactions` | A switch for each reaction |

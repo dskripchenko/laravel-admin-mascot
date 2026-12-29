@@ -36,7 +36,7 @@
 
 **Стенд.** Демо `laravel-admin` с фикстурами из раздела 1, синтетические пользователи, без реальных данных (`E2E-02`). Каталог, раннер и папка сценариев в репозитории демо определяются на фазе P3 (см. [AGENTS.md](../../AGENTS.md)). Здесь сценарии записаны на языке `data-testid`, а не кода.
 
-**Состав встроенного пака.** Пак `cube` реализует `idle`, `thinking`, `long-wait`, `success`, `error`, `danger`, `privacy`, `search`, `welcome`, `sleep` (`PCK-01`). Остальные состояния рисуются по цепочкам замен ([mascot-pack.md](mascot-pack.md), раздел 3): `shrug` как `search`, `blocked` и `offline` как `error`, `lost` как `shrug`, затем `search`.
+**Состав встроенного пака.** Пак `ball` реализует `idle`, `thinking`, `long-wait`, `success`, `error`, `danger`, `privacy`, `search`, `welcome`, `sleep` (`PCK-01`). Прототип рисует сам и остальные четыре (`shrug`, `blocked`, `offline`, `lost`), поэтому проверки цепочек замен идут на тестовом паке, где этих состояний нет. Для пака без них состояния рисуются по цепочкам замен ([mascot-pack.md](mascot-pack.md), раздел 3): `shrug` как `search`, `blocked` и `offline` как `error`, `lost` как `shrug`, затем `search`.
 
 ## 1. Фикстуры демо
 
@@ -572,6 +572,7 @@
 | `mascot-menu-dnd-day` | Меню | «Не беспокоить до конца дня» |
 | `mascot-menu-dnd-off` | Меню | Отмена «не беспокоить» |
 | `mascot-menu-hide` | Меню | Пункт «Скрыть» |
+| `mascot-restore` | Оверлей | Малая кнопка «Показать маскота», пока он скрыт |
 | `mascot-menu-settings` | Меню | Пункт «Настройки» |
 | `mascot-bubble` | Оверлей | Пузырь с репликой |
 | `mascot-prefs` | Личные настройки | Раздел личных настроек |

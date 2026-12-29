@@ -9,15 +9,16 @@ your own.
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Status](https://img.shields.io/badge/status-design%20phase-orange)](docs/en/roadmap.md)
 
-> **Status: design phase.** There is no code and no release yet. This repository holds the requirements, the
-> architecture and the decisions the package will be built from. Nothing here is installable. The sections below
-> describe what version 0.1 is planned to do.
+> **Status: design phase, with a prototype.** There is no release. This repository holds the requirements, the
+> architecture and the decisions the package is built from, and a prototype of version 0.1 that runs only against
+> an unreleased `laravel-admin` 1.83. Nothing here is installable from Packagist. The sections below describe what
+> version 0.1 is planned to do.
 
 ```php
 // config/admin-mascot.php (planned, a sketch)
 return [
     'enabled'      => true,
-    'default_pack' => 'cube',
+    'default_pack' => 'ball',
     'packs'        => [resource_path('mascots')],
     'size'         => 'm',
 ];

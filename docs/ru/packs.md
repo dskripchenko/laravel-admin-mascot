@@ -17,28 +17,28 @@ translated_at: 2026-12-29
 ## Что такое пак
 
 ```text
-cube/
+ball/
   mascot.json     манифест, обязателен
-  cube.svg        рисунок, обязателен
-  cube.css        анимации и оформление, обязателен
+  ball.svg        рисунок, обязателен
+  ball.css        анимации и оформление, обязателен
   README.md       описание, авторство, лицензия (рекомендуется)
 ```
 
 Положите папку по пути, указанному в `config('admin-mascot.packs')`. Паки из пакетов Composer находятся по метке в
-`composer.json` (план на 0.2, ключ ещё не выбран). Встроенный пак `cube` устроен так же.
+`composer.json` (план на 0.2, ключ ещё не выбран). Встроенный пак `ball` устроен так же.
 
 ## Манифест
 
 ```json
 {
   "schema": 1,
-  "id": "cube",
-  "name": { "en": "Cube", "ru": "Кубик" },
+  "id": "ball",
+  "name": { "en": "Ball", "ru": "Шарик" },
   "version": "1.0.0",
   "author": "Denis Skripchenko",
   "license": "MIT",
   "renderer": "svg",
-  "files": { "image": "cube.svg", "styles": "cube.css" },
+  "files": { "image": "ball.svg", "styles": "ball.css" },
   "size": { "width": 96, "height": 96 },
   "look": { "group": "eyes", "radius": 3 },
   "states": {
@@ -195,7 +195,7 @@ svg[data-state="privacy"] .lids { opacity: 1; }
 ## Проверьте пак
 
 ```bash
-php artisan mascot:validate path/to/cube
+php artisan mascot:validate path/to/ball
 ```
 
 Команда выполняет все проверки, печатает ошибки по строкам и возвращает ненулевой код при любой ошибке. Сервер выполняет

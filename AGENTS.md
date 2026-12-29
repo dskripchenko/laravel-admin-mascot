@@ -9,7 +9,7 @@ the import line from `templates/claude-import.md`.
 | Fact | Value |
 | --- | --- |
 | Standards | `dskripchenko/laravel-standards` @ 1.0.0 |
-| AI agents | Not recorded yet. Record the compatibility table from `agent-compatibility.md` before the first code change |
+| AI agents | Droid (Factory), recorded in [docs/internal/agent-compatibility.md](docs/internal/agent-compatibility.md). Confirmation by the owner is pending |
 | Shape | None of the four application shapes. A published package: `PKG-01`, `docs/packages.md` |
 | PHP / Laravel | PHP ^8.2 (CI 8.2 to 8.5), Laravel 11, 12, 13, `dskripchenko/laravel-admin` ^1.83 (planned release with the frontend extension API) |
 | Database | PostgreSQL 18 in tests and CI, no SQLite (`STACK-03`, `DB-01`) |
@@ -23,11 +23,16 @@ the import line from `templates/claude-import.md`.
 | Docs language | Public README and `docs/en` in English, the Russian translation in `docs/ru` and `docs/ru/README.md` (`LANG-01`). Internal notes in `docs/internal`, requirements and ADR in Russian |
 | ADR folder | `docs/adr` |
 | Check commands | Now (docs only): relative links, the page headers and the en/ru parity are checked by hand. From P1: `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`, `vendor/bin/pest`, `vue-tsc --noEmit`, `eslint`, `vitest run`, `composer audit`, `npm audit` |
+| Prototype checks | `npx tsc --noEmit`, `npx vitest run`, `npm run build`, `npm audit`, and Pint through the demo (`../demo-mascot/vendor/bin/pint --test --config pint.json src config resources/lang`), because the package has no PHP dev dependencies yet. `phpstan` and `pest` are not set up |
 
 ## Project notes
 
-- **Status: design phase.** Do not add code, workflows or dependencies until
-  the owner approves `docs/internal/requirements.md` (its status line).
+- **Status: design phase, with one exception.** The requirements are still a draft. On the owner's direct
+  instruction of 2026-12-29 a local P1 prototype is written on `feature/p1-prototype`. Add no further code,
+  workflows or dependencies beyond that prototype until the owner approves `docs/internal/requirements.md` (its
+  status line). Nothing from that branch is published.
+- **Prototype.** `docs/internal/prototype-p1.md` says what runs, how to start the local stand, what was checked
+  and what is not done.
 - **Where things are.** `docs/internal/README.md` is the index. Decisions are
   in `docs/adr`. Open questions are in section 14 of the requirements. The
   interactive scenarios of 0.1 and the `data-testid` catalogue are in

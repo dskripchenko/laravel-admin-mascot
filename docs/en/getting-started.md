@@ -7,7 +7,7 @@ locale: en
 
 # Getting started
 
-> **Draft.** The package is in the design phase: there is no code and no release. This page describes what version
+> **Draft.** The package is in the design phase: there is only a local prototype and no release. This page describes what version
 > 0.1 is planned to do. It can change until the [requirements](../internal/requirements.md) are approved.
 
 `laravel-admin-mascot` puts a small animated character in a corner of your panel. It notices what happens in the
