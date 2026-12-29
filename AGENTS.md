@@ -23,7 +23,7 @@ the import line from `templates/claude-import.md`.
 | Docs language | Public README and `docs/en` in English, the Russian translation in `docs/ru` and `docs/ru/README.md` (`LANG-01`). Internal notes in `docs/internal`, requirements and ADR in Russian |
 | ADR folder | `docs/adr` |
 | Check commands | Now (docs only): relative links, the page headers and the en/ru parity are checked by hand. From P1: `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`, `vendor/bin/pest`, `vue-tsc --noEmit`, `eslint`, `vitest run`, `composer audit`, `npm audit` |
-| Prototype checks | `npx tsc --noEmit`, `npx vitest run`, `npm run build`, `npm audit`, and Pint through the demo (`../demo-mascot/vendor/bin/pint --test --config pint.json src config resources/lang`), because the package has no PHP dev dependencies yet. `phpstan` and `pest` are not set up |
+| Prototype checks | `npx tsc --noEmit`, `npx eslint resources/ts`, `npx vitest run` (DOM tests run in happy-dom), `npm run build`, `npm audit`, and Pint through the demo (`../demo-mascot/vendor/bin/pint --test --config pint.json src config resources/lang`), because the package has no PHP dev dependencies yet. `phpstan` and `pest` are not set up |
 
 ## Project notes
 

@@ -7,12 +7,15 @@
   "scripts": {
     "build": "vite build",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint resources/ts",
     "test": "vitest run"
   },
   "devDependencies": {
-    "@types/node": "^22",
-    "jsdom": "^29.1.1",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.2.1",
+    "happy-dom": "^21.0.4",
     "typescript": "^5.5",
+    "typescript-eslint": "^8.59.1",
     "vite": "^7.3.2",
     "vitest": "^5.1.2"
   },

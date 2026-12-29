@@ -19,7 +19,7 @@ export default defineConfig({
     minify: 'esbuild',
   },
   test: {
-    environment: 'jsdom',
+    environment: 'happy-dom',
     include: ['resources/ts/**/*.test.ts'],
     globals: false,
   },
