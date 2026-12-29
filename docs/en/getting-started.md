@@ -18,7 +18,7 @@ own.
 
 - PHP 8.2 to 8.5
 - Laravel 11, 12 or 13
-- `dskripchenko/laravel-admin` ^1.83, the release planned to add the frontend extension API the package needs (see
+- `dskripchenko/laravel-admin` ^1.83, the release that added the frontend extension API the package needs (see
   [Roadmap](roadmap.md))
 
 ## Install

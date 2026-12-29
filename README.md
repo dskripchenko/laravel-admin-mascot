@@ -11,7 +11,7 @@ your own.
 
 > **Status: design phase, with a prototype.** There is no release. This repository holds the requirements, the
 > architecture and the decisions the package is built from, and a prototype of version 0.1 that runs only against
-> an unreleased `laravel-admin` 1.83. Nothing here is installable from Packagist. The sections below describe what
+> `laravel-admin` 1.83 or newer. Nothing here is installable from Packagist. The sections below describe what
 > version 0.1 is planned to do.
 
 ```php
@@ -49,8 +49,8 @@ php artisan migrate
 php artisan admin:publish
 ```
 
-This does not work yet. The package needs `dskripchenko/laravel-admin` ^1.83, the release planned to add the frontend
-extension API ([details, in Russian](docs/internal/core-extension.md)).
+This does not work yet, because the package is not released. It needs `dskripchenko/laravel-admin` ^1.83, the release
+that added the frontend extension API ([details, in Russian](docs/internal/core-extension.md)).
 
 ## Documentation
 
