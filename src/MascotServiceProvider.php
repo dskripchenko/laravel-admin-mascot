@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dskripchenko\LaravelAdminMascot;
 
 use Dskripchenko\LaravelAdmin\Plugin\Concerns\RegistersAdminPlugin;
+use Dskripchenko\LaravelAdmin\Plugin\ProvidesFrontend;
 use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
 use Illuminate\Support\ServiceProvider;
 
@@ -15,7 +16,8 @@ use Illuminate\Support\ServiceProvider;
  * - binds the registry of the project's menu items (the Mascot facade)
  * - loads the phrases under the `admin-mascot` namespace
  * - registers MascotPlugin in config('admin.plugins')
- * - publishes the prebuilt script to public/vendor/admin-mascot
+ * - publishes the prebuilt script to public/vendor/admin-mascot, which `admin:publish`
+ *   does together with the panel's own files (the core's plugin assets tag)
  */
 final class MascotServiceProvider extends ServiceProvider
 {
@@ -35,7 +37,7 @@ final class MascotServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->publishes(
                 [__DIR__.'/../public' => public_path('vendor/admin-mascot')],
-                ['admin-mascot-assets', 'laravel-assets'],
+                ['admin-mascot-assets', 'laravel-assets', ProvidesFrontend::PUBLISH_TAG],
             );
             $this->publishes(
                 [__DIR__.'/../config/admin-mascot.php' => config_path('admin-mascot.php')],
