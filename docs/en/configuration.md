@@ -17,9 +17,9 @@ Settings live on three levels, from the widest to the narrowest:
 3. **The personal settings**, set by each person and stored on the server, so they follow the person from one device
    to another.
 
-An administrator can forbid the personal level with `lock_user_prefs`. What stays available then is not decided yet.
-The plan: pause and hide stay, because a repeating animation must be stoppable (WCAG 2.2.2), and they are kept in the
-browser only.
+An administrator can forbid the personal level with `lock_user_prefs`. Then pause and hide stay, because a repeating
+animation must be stoppable (WCAG 2.2.2), and they are kept in the browser only. Everything else, including "do not
+disturb", is unavailable.
 
 ## config/admin-mascot.php
 
@@ -74,16 +74,16 @@ A person sets, for themselves:
 - on or off;
 - pause of the animation;
 - quiet mode (no phrases);
-- "do not disturb" for an hour or until the end of the day: the animation pauses and quiet mode switches on for that
-  time, and the character stays in view (not decided yet);
+- "do not disturb" for an hour or until the end of the day: the mascot is hidden for that time and comes back by
+  itself;
 - the corner and the size. In 0.2 the mascot can also be dragged and snaps to the corners;
 - the reactions to switch off.
 
 The Reset button brings back the values of the administrator.
 
-Where the personal section sits is not decided yet. It must open without the mascot, because a hidden mascot can only
-be brought back from there. So the fallback is a separate screen that the user menu links to, not an item in the mascot
-menu.
+The personal settings live on a separate "Mascot" screen of the plugin, reached from an item in the side navigation.
+The screen opens without the mascot, because a hidden mascot can only be brought back from there. The user profile of
+the core is built from the tabs of the host, and the plugin adds nothing to it.
 
 When the panel rejects the write because it is in the read-only demo mode, the settings are kept in the storage of the
 browser and the person sees no error.

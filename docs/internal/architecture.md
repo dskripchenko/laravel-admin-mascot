@@ -145,7 +145,7 @@ export interface MascotRenderer {
 | `enabled` | boolean, null | Включён ли маскот у человека, null значит наследовать |
 | `quiet` | boolean, null | Тихий режим |
 | `paused` | boolean, null | Пауза анимации |
-| `dnd_until` | timestamptz, null | До какого момента не беспокоить |
+| `dnd_until` | timestamptz, null | До какого момента маскот скрыт режимом «не беспокоить» |
 | `corner` | string, null | Угол: `bottom-right`, `bottom-left`, `top-right`, `top-left` |
 | `size` | string, null | `s`, `m`, `l` |
 | `disabled_reactions` | jsonb, null | Список отключённых реакций |
@@ -239,7 +239,6 @@ sequenceDiagram
 
 Что проверено чтением кода ядра, перечислено в [core-extension.md](core-extension.md), раздел 1. Не проверено:
 
-- как добавить раздел в профиль человека (O-10);
 - есть ли у плагинов публичный способ писать в аудит (O-11);
 - структура `admin_navigation_states` (для ключа владельца);
 - как устроены скачивание и экспорт на стороне браузера (`EXT-10`);
