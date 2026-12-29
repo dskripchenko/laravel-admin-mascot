@@ -40,6 +40,13 @@
             "Dskripchenko\\LaravelAdminMascot\\Tests\\": "tests/"
         }
     },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Dskripchenko\\LaravelAdminMascot\\MascotServiceProvider"
+            ]
+        }
+    },
     "config": {
         "sort-packages": true
     },

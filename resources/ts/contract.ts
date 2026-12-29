@@ -1,0 +1,80 @@
+/**
+ * What the mascot knows about the panel: the frontend API of laravel-admin,
+ * version 1. It mirrors the core's `AdminEventMap` and plugin types for the
+ * part the mascot uses, so the runtime does not bundle or import the panel.
+ * When the core adds an event the mascot ignores it; when the core changes the
+ * meaning of one, the API major changes and the panel refuses to install us.
+ */
+export type PageKind =
+  | 'resource'
+  | 'screen'
+  | 'dashboard'
+  | 'settings'
+  | 'profile'
+  | 'login'
+  | 'forbidden'
+  | 'notFound'
+  | 'other'
+
+export type RequestErrorKind = 'network' | 'unauthenticated' | 'forbidden' | 'notFound' | 'validation' | 'server'
+
+type Empty = Record<string, never>
+
+export interface BusEvents {
+  'page:enter': { kind: PageKind }
+  'request:start': { id: number; background: boolean }
+  'request:end': { id: number; ms: number; ok: boolean; error?: RequestErrorKind }
+  toast: { level: 'success' | 'error' | 'warning' | 'info' }
+  'confirm:open': { destructive: boolean; origin: 'dialog' | 'action' }
+  'confirm:close': { accepted: boolean }
+  'reveal:open': Empty
+  'reveal:close': Empty
+  'search:open': Empty
+  'search:close': Empty
+  'search:results': { count: number; empty: boolean }
+  'field:focus': { sensitive: boolean; kind: 'text' | 'password' | 'other' }
+  'field:blur': Empty
+  'auth:change': { authenticated: boolean; impersonating: boolean; rolePreview: boolean }
+  'theme:change': { theme: 'light' | 'dark' }
+  'locale:change': { locale: string }
+}
+
+export type BusEventName = keyof BusEvents
+
+export interface PluginEvents {
+  on<K extends BusEventName>(name: K, handler: (payload: BusEvents[K]) => void): () => void
+  onAny(handler: (name: BusEventName, payload: unknown) => void): () => void
+}
+
+export interface PluginContext {
+  readonly api: number
+  readonly config: unknown
+  readonly events: PluginEvents
+  readonly user: Readonly<{ name: string; locale: string | null }> | null
+  readonly session: Readonly<{ authenticated: boolean; impersonating: boolean; rolePreview: boolean }>
+  readonly theme: 'light' | 'dark'
+  readonly locale: string
+  readonly page: PageKind | null
+  readonly base: string
+  readonly panel: string | null
+  t(key: string, fallback?: string): string
+  warn(message: string): void
+}
+
+export interface FrontendPlugin {
+  name: string
+  api: number
+  install(ctx: PluginContext): void | (() => void)
+}
+
+export const FRONTEND_API = 1
+
+interface PluginQueue {
+  push(...plugins: FrontendPlugin[]): number
+}
+
+declare global {
+  interface Window {
+    __ADMIN_PLUGINS__?: FrontendPlugin[] | PluginQueue
+  }
+}

@@ -1,0 +1,153 @@
+/**
+ * The runtime's own styles for the overlay: where the character sits, the
+ * bubble, the menu. The pack's CSS only dresses the picture. Colours, radii,
+ * shadows and the font come from the panel's tokens, which inherit into the
+ * shadow root, so the overlay follows the panel's theme.
+ *
+ * The reduced-motion and paused rules live here and not in the pack on
+ * purpose: they must hold for every pack.
+ */
+export const baseCss = `
+:host {
+  --mascot-gap: 16px;
+  --mascot-size: 72px;
+  position: fixed;
+  z-index: var(--uid-z-fixed, 150);
+  display: block;
+  pointer-events: none;
+  color: var(--uid-color-text-primary, #18181b);
+  font-family: var(--uid-font-family-sans, system-ui, -apple-system, 'Segoe UI', sans-serif);
+  font-size: var(--uid-font-size-sm, 13px);
+  line-height: 1.4;
+}
+:host([hidden]) { display: none; }
+:host([data-size="s"]) { --mascot-size: 56px; }
+:host([data-size="m"]) { --mascot-size: 72px; }
+:host([data-size="l"]) { --mascot-size: 96px; }
+:host([data-corner="bottom-right"]) { right: var(--mascot-gap); bottom: calc(var(--mascot-gap) + var(--mascot-lift, 0px)); }
+:host([data-corner="bottom-left"]) { left: var(--mascot-gap); bottom: calc(var(--mascot-gap) + var(--mascot-lift, 0px)); }
+:host([data-corner^="bottom"]) { transition: bottom 0.2s ease-out; }
+:host([data-modifiers~="reduced"]) { transition: none; }
+:host([data-corner="top-right"]) { right: var(--mascot-gap); top: var(--mascot-gap); }
+:host([data-corner="top-left"]) { left: var(--mascot-gap); top: var(--mascot-gap); }
+
+@media print { :host { display: none; } }
+
+/* Rules below set display on the same elements, which would beat the hidden attribute. */
+[hidden] { display: none !important; }
+
+.root {
+  position: relative;
+  width: var(--mascot-size);
+  height: var(--mascot-size);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+.root[data-ready] { opacity: 1; }
+
+.trigger {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.trigger:focus-visible,
+.item:focus-visible,
+.restore:focus-visible {
+  outline: 2px solid var(--uid-color-focus-ring, var(--uid-color-primary, #0d9488));
+  outline-offset: 2px;
+}
+/* The artwork is a square box around a round body: only the round trigger takes clicks. */
+.character { width: 100%; height: 100%; pointer-events: none; }
+.character svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.bubble,
+.menu {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--uid-color-surface-raised, #fff);
+  color: var(--uid-color-text-primary, #18181b);
+  border: 1px solid var(--uid-color-border, #e4e4e7);
+  border-radius: var(--uid-radius-lg, 10px);
+  box-shadow: var(--uid-shadow-md, 0 4px 12px rgb(0 0 0 / 0.08));
+}
+:host([data-corner^="bottom"]) .bubble,
+:host([data-corner^="bottom"]) .menu { bottom: calc(100% + 8px); }
+:host([data-corner^="top"]) .bubble,
+:host([data-corner^="top"]) .menu { top: calc(100% + 8px); }
+:host([data-corner$="right"]) .bubble,
+:host([data-corner$="right"]) .menu { right: 0; }
+:host([data-corner$="left"]) .bubble,
+:host([data-corner$="left"]) .menu { left: 0; }
+
+.bubble {
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 12px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+}
+.bubble[data-visible] { opacity: 1; transform: none; }
+
+.menu {
+  min-width: 200px;
+  padding: 4px;
+  pointer-events: auto;
+}
+.item {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--uid-radius-md, 6px);
+  cursor: pointer;
+}
+.item:hover,
+.item:focus-visible { background: var(--uid-color-surface-hover, rgb(0 0 0 / 0.05)); }
+.item[aria-checked="true"]::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--uid-color-primary, #0d9488);
+}
+
+.restore {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0 0 0 auto;
+  border-radius: 50%;
+  border: 2px solid var(--uid-color-primary, #0d9488);
+  background: var(--uid-color-surface-raised, #fff);
+  opacity: 0.7;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.restore:hover { opacity: 1; }
+:host([data-hidden]) .root { width: 20px; height: 20px; }
+
+svg[data-modifiers~="reduced"],
+svg[data-modifiers~="reduced"] * {
+  animation: none !important;
+  transition: none !important;
+}
+svg[data-modifiers~="paused"],
+svg[data-modifiers~="paused"] * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .root, .bubble { transition: none; }
+}
+`

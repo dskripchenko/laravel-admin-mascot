@@ -1,0 +1,22 @@
+{
+  "name": "laravel-admin-mascot-runtime",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The browser runtime of dskripchenko/laravel-admin-mascot. Built into public/mascot.js and shipped with the Composer package.",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "jsdom": "^29.1.1",
+    "typescript": "^5.5",
+    "vite": "^7.3.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  }
+}

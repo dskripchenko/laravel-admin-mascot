@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest'
+import { parseConfig } from './config'
+import { DEFAULT_CONFIG } from './Director'
+
+describe('parseConfig', () => {
+  it('falls back to defaults for anything that is not an object', () => {
+    for (const raw of [undefined, null, 'x', 42, [], true]) {
+      const config = parseConfig(raw)
+      expect(config.corner).toBe('bottom-right')
+      expect(config.size).toBe('m')
+      expect(config.showOnLogin).toBe(false)
+      expect(config.quiet).toBe(false)
+      expect(config.phrases).toEqual({})
+      expect(config.director).toEqual(DEFAULT_CONFIG)
+    }
+  })
+
+  it('reads what the server sends', () => {
+    const config = parseConfig({
+      corner: 'top-left',
+      size: 'l',
+      show_on_login: true,
+      quiet: true,
+      thresholds: { thinking_ms: 500, long_wait_ms: 3000, sleep_ms: 60000 },
+    })
+    expect(config).toMatchObject({ corner: 'top-left', size: 'l', showOnLogin: true, quiet: true })
+    expect(config.director).toMatchObject({ thinkingMs: 500, longWaitMs: 3000, sleepMs: 60000 })
+  })
+
+  it('ignores a corner or size it does not know', () => {
+    const config = parseConfig({ corner: 'middle', size: 'xl' })
+    expect(config.corner).toBe('bottom-right')
+    expect(config.size).toBe('m')
+  })
+
+  it('takes show_on_login and quiet only as real booleans', () => {
+    const config = parseConfig({ show_on_login: 'true', quiet: 1 })
+    expect(config.showOnLogin).toBe(false)
+    expect(config.quiet).toBe(false)
+  })
+
+  it('rejects thresholds that are not positive numbers', () => {
+    const config = parseConfig({ thresholds: { thinking_ms: 0, long_wait_ms: -5, sleep_ms: '300' } })
+    expect(config.director.thinkingMs).toBe(DEFAULT_CONFIG.thinkingMs)
+    expect(config.director.longWaitMs).toBe(DEFAULT_CONFIG.longWaitMs)
+    expect(config.director.sleepMs).toBe(DEFAULT_CONFIG.sleepMs)
+  })
+
+  it('keeps only string phrases', () => {
+    const config = parseConfig({ phrases: { en: { welcome: 'Hi', error: 7, danger: null }, ru: 'bad' } })
+    expect(config.phrases['en']).toEqual({ welcome: 'Hi' })
+    expect(config.phrases['ru']).toEqual({})
+  })
+})
