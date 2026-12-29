@@ -1,0 +1,48 @@
+{
+    "name": "dskripchenko/laravel-admin-mascot",
+    "description": "An animated, replaceable mascot for dskripchenko/laravel-admin: reacts to what people do in the panel, helps with documentation and stays out of the way.",
+    "type": "library",
+    "keywords": [
+        "laravel",
+        "admin",
+        "mascot",
+        "assistant",
+        "animation",
+        "svg",
+        "dskripchenko"
+    ],
+    "homepage": "https://github.com/dskripchenko/laravel-admin-mascot",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Denis Skripchenko",
+            "email": "denskrp90@gmail.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/dskripchenko/laravel-admin-mascot/issues",
+        "source": "https://github.com/dskripchenko/laravel-admin-mascot"
+    },
+    "require": {
+        "php": "^8.2",
+        "dskripchenko/laravel-admin": "^1.83",
+        "illuminate/contracts": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/database": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Dskripchenko\\LaravelAdminMascot\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Dskripchenko\\LaravelAdminMascot\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

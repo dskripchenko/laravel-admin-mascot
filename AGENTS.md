@@ -1,0 +1,44 @@
+Before any work, read `../laravel-standards/AGENTS.md` (in the forge workspace
+the standards sit next to this repository) and follow it together with the
+passport and the notes below. When this package depends on
+`dskripchenko/laravel-standards` through Composer, replace this paragraph with
+the import line from `templates/claude-import.md`.
+
+## Passport
+
+| Fact | Value |
+| --- | --- |
+| Standards | `dskripchenko/laravel-standards` @ 1.0.0 |
+| AI agents | Not recorded yet. Record the compatibility table from `agent-compatibility.md` before the first code change |
+| Shape | None of the four application shapes. A published package: `PKG-01`, `docs/packages.md` |
+| PHP / Laravel | PHP ^8.2 (CI 8.2 to 8.5), Laravel 11, 12, 13, `dskripchenko/laravel-admin` ^1.83 (planned release with the frontend extension API) |
+| Database | PostgreSQL 18 in tests and CI, no SQLite (`STACK-03`, `DB-01`) |
+| Formatter | `pint`, preset `laravel` with `declare_strict_types` (`pint.json`) |
+| Line length in old files | 120 |
+| Tests | `pest` for PHP, `vitest` for the frontend runtime |
+| Coverage | `TEST-01`: 80% of PHP, 70% of frontend logic |
+| End-to-end | Python (`E2E-01`). The package has no site, so the scenarios live in the demo repository; the folder is decided at roadmap phase P3 |
+| Tracker key | none |
+| Branches | `feature/<slug>`, `design/<slug>` for design changes (`GIT-02`) |
+| Docs language | Public README and `docs/en`, `docs/ru` in English with translations. Internal notes, requirements and ADR in Russian (`LANG-01`) |
+| ADR folder | `docs/adr` |
+| Check commands | Now (docs only): relative links between the documents are checked by hand. From P1: `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`, `vendor/bin/pest`, `vue-tsc --noEmit`, `eslint`, `vitest run`, `composer audit`, `npm audit` |
+
+## Project notes
+
+- **Status: design phase.** Do not add code, workflows or dependencies until
+  the owner approves `docs/internal/requirements.md` (its status line).
+- **Where things are.** `docs/internal/README.md` is the index. Decisions are
+  in `docs/adr`. Open questions are in section 14 of the requirements.
+- **Requirement ids** (`PRS-01`, `BHV-03`, `EXT-02`) belong to this project.
+  They are not rule codes of the standards (`CORE-01`, `PKG-01`). Cite both
+  kinds by their full code.
+- **Facts and assumptions.** In the design documents a statement about
+  `laravel-admin` is marked as checked in its code (with the path) or as an
+  assumption. Keep that distinction when you edit.
+- **Artwork.** Do not take character artwork from marketplaces or other
+  projects. The built-in character is original work, and the license of every
+  pack is recorded in its manifest.
+- **The mascot never sees values.** It receives event types only (`ADR-004`).
+  Do not add an event that carries typed text, a query, a record or a toast
+  message.
