@@ -34,7 +34,7 @@ return [
 - **Your own character** - one mascot ships in the package. A project plugs in its own as a pack of SVG and CSS files
   with a `mascot.json`, checked by `php artisan mascot:validate`.
 - **Private by design** - it receives event types only, never typed text, queries, records or messages. No telemetry,
-  no third-party requests.
+  no third-party requests. The closed eyes at a password field are a decoration, not a protection.
 - **Accessible** - follows `prefers-reduced-motion`, a pause for any repeating animation, decorative for screen readers.
 - **Light** - loads nothing while switched off. CSS and Web Animations, no WASM, works under a strict CSP.
 - **Per panel and per person** - settings for each panel, personal settings stored on the server.

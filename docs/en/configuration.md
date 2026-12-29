@@ -17,7 +17,9 @@ Settings live on three levels, from the widest to the narrowest:
 3. **The personal settings**, set by each person and stored on the server, so they follow the person from one device
    to another.
 
-An administrator can forbid the personal level with `lock_user_prefs`.
+An administrator can forbid the personal level with `lock_user_prefs`. What stays available then is not decided yet.
+The plan: pause and hide stay, because a repeating animation must be stoppable (WCAG 2.2.2), and they are kept in the
+browser only.
 
 ## config/admin-mascot.php
 
@@ -72,14 +74,16 @@ A person sets, for themselves:
 - on or off;
 - pause of the animation;
 - quiet mode (no phrases);
-- "do not disturb" for an hour or until the end of the day;
+- "do not disturb" for an hour or until the end of the day: the animation pauses and quiet mode switches on for that
+  time, and the character stays in view (not decided yet);
 - the corner and the size. In 0.2 the mascot can also be dragged and snaps to the corners;
 - the reactions to switch off.
 
 The Reset button brings back the values of the administrator.
 
-Where the personal section sits is not decided yet. The fallback is an item in the mascot menu that opens a separate
-screen.
+Where the personal section sits is not decided yet. It must open without the mascot, because a hidden mascot can only
+be brought back from there. So the fallback is a separate screen that the user menu links to, not an item in the mascot
+menu.
 
 When the panel rejects the write because it is in the read-only demo mode, the settings are kept in the storage of the
 browser and the person sees no error.

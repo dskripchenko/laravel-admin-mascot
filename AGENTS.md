@@ -29,7 +29,9 @@ the import line from `templates/claude-import.md`.
 - **Status: design phase.** Do not add code, workflows or dependencies until
   the owner approves `docs/internal/requirements.md` (its status line).
 - **Where things are.** `docs/internal/README.md` is the index. Decisions are
-  in `docs/adr`. Open questions are in section 14 of the requirements.
+  in `docs/adr`. Open questions are in section 14 of the requirements. The
+  interactive scenarios of 0.1 and the `data-testid` catalogue are in
+  `docs/internal/scenarios.md`; change a requirement and its scenarios together.
 - **Docs layout.** It follows `laravel-admin` (`../core/docs/README.md`): English pages in `docs/en`, the same
   paths in `docs/ru` with `translated_from` and `translated_at` in the header, working notes in `docs/internal`.
   A user page is `status: draft` while no code stands behind it. Change an English page and its Russian copy in

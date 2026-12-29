@@ -32,10 +32,11 @@ the files of the pack. There is no telemetry, no request to a third party and no
 ## What is stored
 
 - **Personal settings** in the table `admin_mascot_preferences`, for each person and panel: on or off, quiet mode,
-  pause, the time of "do not disturb", the corner, the size and the reactions that are switched off. Nothing about what
-  the person did.
+  pause, the time of "do not disturb", the corner, the size, the reactions that are switched off and the one-time hints
+  that were already shown. Nothing about what the person did.
 - **Global settings** in `admin_settings`, under the keys `mascot.*`.
-- **The storage of the browser**, only as a fallback in the read-only demo mode.
+- **The storage of the browser**: the time of the last greeting, so that the mascot does not greet again within eight
+  hours, and a fallback copy of the settings for the read-only demo mode. Nothing about what the person did.
 
 ## A pack cannot run code
 

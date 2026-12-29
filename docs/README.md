@@ -10,7 +10,7 @@ English is the default. Every user-facing document lives under a language direct
 | Path | What lives there |
 | --- | --- |
 | `en/` `ru/` | User-facing documentation, one directory per language |
-| `internal/` | Working documents: the vision, the requirements, the reaction catalogue, the architecture, what the panel core has to change, the pack format, the research, the roadmap and the plan. Written in Russian and not translated: they are for whoever builds the package, and they change too often to keep two copies honest. |
+| `internal/` | Working documents: the vision, the requirements, the reaction catalogue, the interactive scenarios of version 0.1, the architecture, what the panel core has to change, the pack format, the research, the roadmap and the plan. Written in Russian and not translated: they are for whoever builds the package, and they change too often to keep two copies honest. |
 | `adr/` | Architecture decision records, in Russian. One decision per file. |
 
 ## Page header
