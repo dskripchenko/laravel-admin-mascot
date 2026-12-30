@@ -1,7 +1,7 @@
 ---
 title: Glossary
 audience: developer
-status: draft
+status: stable
 locale: en
 ---
 
@@ -16,7 +16,8 @@ The character as a whole: the pack, the states, the reactions, the menu and the 
 
 ## Pack
 
-The set of files of a character: `mascot.json`, an SVG drawing and a CSS file. See [Your own character](packs.md).
+The set of files of a character: `mascot.json`, an SVG drawing and a CSS file. The built-in pack `ball` is part of the
+bundle in 1.0, and packs of your own are planned for 1.1. See [Your own character](packs.md).
 
 ## State
 
@@ -60,7 +61,7 @@ the event and the time.
 
 ## Renderer
 
-The part of the runtime that shows a state. In 0.x there is one, `svg`.
+The part of the runtime that shows a state. There is one, `svg`.
 
 ## Event bus
 
@@ -69,7 +70,7 @@ never the values.
 
 ## Schema
 
-The version of the format of `mascot.json`. Today `1`.
+The version of the format of `mascot.json`. Today `1`, and the format is published in 1.1.
 
 ## See also
 

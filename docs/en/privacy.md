@@ -1,14 +1,11 @@
 ---
 title: Privacy and security
 audience: developer
-status: draft
+status: stable
 locale: en
 ---
 
 # Privacy and security
-
-> **Draft.** Describes the guarantees the package is designed to give. They become promises when the code exists and
-> the tests that check them pass.
 
 The mascot watches events, not data.
 
@@ -16,8 +13,8 @@ The mascot watches events, not data.
 
 Only the type of an event and a few attributes that are not secret: "a request started", "a confirmation of a
 destructive action opened", "a secret field got focus". It never receives the text typed into a field, a search query,
-the content of a record or the text of a toast. A test in the panel checks that the types of the events carry no such
-fields.
+the content of a record or the text of a toast. The events are typed in the frontend extension API of `laravel-admin`,
+and none of them has such a field. The package tests feed the mascot only these events.
 
 ## Closed eyes are a decoration
 
@@ -26,53 +23,57 @@ looks at the screen or from software that records it. Treat the screen with the 
 
 ## What leaves the browser
 
-Nothing except the requests to the own API of the package (the settings, the pack and, in later versions, the help) and
-the files of the pack. There is no telemetry, no request to a third party and no analysis of what people do.
+Nothing except the requests to the own API of the package (`mascot/me/prefs`, the personal settings). There is no
+telemetry, no request to a third party and no analysis of what people do.
 
 ## What is stored
 
 - **Personal settings** in the table `admin_mascot_preferences`, for each person and panel: on or off, quiet mode,
   pause, the time of "do not disturb", the corner, the size, the reactions that are switched off and the one-time hints
   that were already shown. Nothing about what the person did.
-- **Global settings** in `admin_settings`, under the keys `mascot.*`.
-- **The storage of the browser**: the time of the last greeting, so that the mascot does not greet again within eight
-  hours, and a fallback copy of the settings for the read-only demo mode. Nothing about what the person did.
+- **Global settings** in `admin_settings`, in the group `mascot`.
+- **The storage of the browser** (two keys, see [Configuration](configuration.md#what-the-browser-stores)): the time of
+  the last greeting, so that the mascot does not greet again within eight hours, and the choices the server could not
+  keep. Nothing about what the person did.
 
-## A pack cannot run code
-
-- The manifest has no field for code.
-- The server checks the manifest and the limits, removes everything that is not on the list of allowed SVG tags and
-  attributes, and checks the CSS.
-- The styles of a pack act only inside a shadow root: they cannot change the panel.
-- Phrases are shown as text and never as HTML.
+After a sign-out the script drops the settings and the menu items of the person who left, so they do not reach the
+next one.
 
 ## Strict content security policy
 
-The mascot needs no `unsafe-eval`, no `wasm-unsafe-eval` and no inline scripts. The shell of the panel includes its
-assets with a nonce.
+The mascot needs no `unsafe-eval`, no `wasm-unsafe-eval` and no inline scripts. The loader is the only script the shell
+prints, and it fetches the runtime from the same origin with a dynamic `import()`, which `script-src 'self'` allows.
+See [Configuration](configuration.md#content-security-policy).
 
 ## Authorisation on the server
 
-The settings and the help check the permissions on the server. Personal settings belong to their owner. Requests to the
-help are rate limited.
+The settings page and the personal API check the permissions on the server. Personal settings belong to their owner.
+The requests to the API are rate limited with the key `throttle`.
 
 ## Project menu items
 
-The items your project adds to the menu travel in the source of the page, so they hold a label, an address and an id, nothing secret. Nobody who is not signed in receives them. When a person chooses an item that is an event, the mascot sends the id of the item to the page and nothing else. See [Project items in the menu](project-menu.md).
-
-## Help and language models
-
-Both arrive in later versions.
-
-- **Support** (0.3): a link, an e-mail address or a webhook that you set. The context (the route, the version of the
-  panel, the language) is attached only with the consent of the person and is shown before it is sent.
-- **Language model** (0.4): answers through `laravel-llm`, only on an explicit question and based on the
-  documentation. Records the person may not see do not get into the request. A cloud provider is not used until an
-  administrator allows it.
+The items your project adds to the menu travel in the source of the page, so they hold a label, an address and an id,
+nothing secret. Nobody who is not signed in receives them. When a person chooses an item that is an event, the mascot
+sends the id of the item to the page and nothing else. See [Project items in the menu](project-menu.md).
 
 ## Audit
 
-A change of the global settings is written to the audit log of the panel.
+A change of the settings of the panel is written to the audit log of the panel, with who made it and the values before
+and after (the event `mascot.settings.updated`).
+
+## Packs, help and language models (later versions)
+
+These arrive in later releases. The rules below are the design they are built to.
+
+- **A pack cannot run code** (1.1). The manifest has no field for code. The server checks the manifest and the limits,
+  removes everything that is not on the list of allowed SVG tags and attributes, and checks the CSS. The styles of a
+  pack act only inside a shadow root, and phrases are shown as text, never as HTML. In 1.0 the only character is the
+  built-in one.
+- **Support** (1.2): a link, an e-mail address or a webhook that you set. The context (the route, the version of the
+  panel, the language) is attached only with the consent of the person and is shown before it is sent.
+- **Language model** (1.3): answers through `laravel-llm`, only on an explicit question and based on the
+  documentation. Records the person may not see do not get into the request. A cloud provider is not used until an
+  administrator allows it.
 
 ## Report a vulnerability
 

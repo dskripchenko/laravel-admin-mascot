@@ -1,20 +1,18 @@
 ---
 title: Concepts
 audience: developer
-status: draft
+status: stable
 locale: en
 ---
 
 # Concepts
 
-> **Draft.** Describes planned behaviour. The thresholds below are starting values that a prototype confirms; an
-> administrator can change them.
-
 ## The mascot, the pack, the state
 
 - **Mascot:** the character as a whole, with its pack, states, reactions, menu and phrases.
 - **Pack:** the files that describe one character: `mascot.json`, an SVG drawing and a CSS file. The built-in pack is
-  called `ball`. See [Your own character](packs.md).
+  called `ball` and is part of the bundle in 1.0. Packs of your own are planned for 1.1, see
+  [Your own character](packs.md).
 - **State:** a named pose or animation such as `idle`, `thinking` or `privacy`. A pack draws the states it can. The
   missing ones are replaced by a fallback chain.
 - **Reaction:** a rule "an event in the panel leads to a state and, maybe, a phrase".
@@ -24,7 +22,8 @@ A pack describes the character, not the behaviour. The mascot decides what to sh
 
 ## What it reacts to
 
-Planned for version 0.1:
+The thresholds in the table are the defaults, and an administrator can change them
+([Configuration](configuration.md)).
 
 | Reaction | When | State |
 | --- | --- | --- |
@@ -43,7 +42,7 @@ Planned for version 0.1:
 | Gaze | The cursor moves, if the pack supports it | `idle` that follows the cursor |
 | Sleep | No input for 5 minutes | `sleep` |
 
-Later versions add a celebration after a big import or download (0.2) and pointing at elements of the interface (0.3).
+Later versions add a celebration after a big import or download (1.1) and pointing at elements of the interface (1.2).
 
 When several reactions apply at once, the one with the higher priority wins: `privacy`, `danger`, `offline`, `error`,
 `long-wait`, `thinking`, `search`, then short moments such as `success`. `privacy` is above `danger` on purpose: a
@@ -63,7 +62,8 @@ Background polling, such as the counters of the menu and the notifications, does
 
 - One bubble at a time. At most one phrase per 20 s and `success` at most once per 30 s. The same phrase never repeats
   in a row.
-- It never takes focus, makes no sound and does not intercept clicks around it.
+- It never takes focus, makes no sound and does not intercept clicks around it. It stands above the toasts of the
+  panel and above the bar of unsaved changes at the bottom of a form, so it never covers "Save".
 - By default phrases appear only for rare events: the greeting, a long wait, errors, a dangerous action and the
   one-time ⌘K tip.
 - No jokes after a loss. After `error`, `offline` and `blocked` the phrase is to the point, or there is none.
@@ -78,7 +78,8 @@ Background polling, such as the counters of the menu and the notifications, does
   focus ring. A phrase with useful information is announced, a decorative one is not.
 - The mascot does not take focus and does not change the tab order. Its menu button comes last.
 - Nothing flashes more than three times per second.
-- On screens narrower than 768 px and when printing the mascot is hidden, and its files are not loaded.
+- On screens narrower than 768 px and when printing the mascot is hidden. Below 768 px only the small loader is
+  fetched, not the runtime.
 
 ## See also
 

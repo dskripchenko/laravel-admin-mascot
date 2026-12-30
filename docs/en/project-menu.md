@@ -1,13 +1,11 @@
 ---
 title: Project items in the menu
 audience: developer
-status: draft
+status: stable
 locale: en
 ---
 
 # Project items in the menu
-
-> **Draft.** The API below runs in the local prototype. Nothing is released yet, and the names may still change.
 
 A click on the mascot opens a small menu. Your project can add its own items to it: a link to the help desk, a
 shortcut to a report, a button that opens a dialog of your application. You register the items in PHP, the way you
@@ -83,8 +81,8 @@ The menu hides only the entry. The page behind a link has to check the permissio
 
 - `->order(10)`: lower numbers come first. The default is `0`, and items with the same number keep the order of
   registration.
-- Your items come first, then a divider, then the built-in ones: Pause, Quiet mode, Hide. Without your items there is
-  no divider.
+- Your items come first, then a divider, then the built-in ones: Pause, Quiet mode, Do not disturb (an hour, until the
+  end of the day), Settings, Hide. Without your items there is no divider.
 - A person sees at most `menu.max_items` of your items (6 by default, up to 12, and `0` switches them off). The rest are
   dropped, and the console of the browser says how many. See [Configuration](configuration.md).
 - When the administrator forbids personal settings (`lock_user_prefs`), your items stay.
@@ -100,7 +98,7 @@ The menu hides only the entry. The page behind a link has to check the permissio
 A wrong item throws an `InvalidArgumentException` when you register it. The browser checks again and drops what is
 still wrong.
 
-There are no icons, no submenus and no confirmation dialogs in 0.1. A confirmation belongs to your handler of the
+There are no icons, no submenus and no confirmation dialogs in 1.0. A confirmation belongs to your handler of the
 event.
 
 ## After a sign-in
@@ -115,6 +113,10 @@ next person does not see the items of the previous one.
 | --- | --- |
 | `mascot-menu-item-<id>` | An item of your project: a link or a button |
 | `mascot-menu-separator` | The divider below your items |
+
+The built-in items have the ids `mascot-menu-pause`, `mascot-menu-quiet`, `mascot-menu-dnd-hour`,
+`mascot-menu-dnd-day`, `mascot-menu-settings` and `mascot-menu-hide`. The button that brings a hidden mascot back is
+`mascot-restore`.
 
 ## See also
 

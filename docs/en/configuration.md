@@ -1,43 +1,54 @@
 ---
 title: Configuration
 audience: developer
-status: draft
+status: stable
 locale: en
 ---
 
 # Configuration
 
-> **Draft.** The keys below are a sketch. The numbers are starting values that a prototype confirms.
+The mascot is set on three levels. Each next one overrides the previous:
 
-Settings live on three levels, from the widest to the narrowest:
+1. **The config file** `config/admin-mascot.php`, set by developers, and `panels.<id>` in it for one panel.
+2. **The settings page of the panel**, set by administrators. The values are stored in `admin_settings`, in the group
+   `mascot` (a panel besides the first one has a group of its own).
+3. **The personal settings**, set by each person on the "Mascot" screen or in the menu of the mascot. They are stored
+   on the server, so they follow the person from one device to another.
 
-1. **The config file** `config/admin-mascot.php`, set by developers.
-2. **The global settings of the panel**, set by administrators in the settings of the panel. They are stored in
-   `admin_settings` under the keys `mascot.*`.
-3. **The personal settings**, set by each person and stored on the server, so they follow the person from one device
-   to another.
+`enabled` is the exception. A `false` in the config file, at the top or under `panels.<id>`, is a switch that the
+settings page cannot turn back on. A person's own settings count only while the administrator has not locked them.
 
 An administrator can forbid the personal level with `lock_user_prefs`. Then pause and hide stay, because a repeating
-animation must be stoppable (WCAG 2.2.2), and they are kept in the browser only. Everything else, including "do not
-disturb", is unavailable. The items your project added to the menu stay.
+animation must be stoppable (WCAG 2.2.2), and they are kept in the browser only. Everything else is unavailable:
+quiet mode, "do not disturb", the settings and everything that needs the server. The items your project added to the
+menu stay.
 
 ## config/admin-mascot.php
 
-| Key | Meaning |
-| --- | --- |
-| `enabled` | The global switch |
-| `panels` | The panels where the mascot is on |
-| `show_on_login` | Show it on the login and password-reset pages |
-| `default_pack` | The id of the default pack, `ball` |
-| `packs` | Paths to the folders with your packs |
-| `corner`, `size` | The default corner and size (S, M or L) |
-| `reactions` | A switch for each reaction |
-| `thresholds` | The wait thresholds and the cooldowns |
-| `lock_user_prefs` | Forbid personal settings |
-| `menu.max_items` | How many project items the menu shows: 6 by default, from 0 (none) to 12. The items are added in code, see [Project items in the menu](project-menu.md) |
-| `help.*` | Hints, documentation search, support and the language model (since 0.3) |
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `enabled` | `true` (`ADMIN_MASCOT_ENABLED`) | The global switch. Off, the plugin ships nothing to the browser |
+| `corner` | `bottom-right` | `bottom-right`, `bottom-left`, `top-right` or `top-left` |
+| `size` | `m` | `s` (56 px), `m` (72 px) or `l` (96 px) |
+| `show_on_login` | `false` | Show the mascot on the login page, before anybody has signed in |
+| `quiet` | `false` | No bubbles with phrases for anyone. The character still reacts, and a person cannot turn the phrases on |
+| `thresholds.thinking_ms` | `1200` | A request runs this long before the mascot starts to think (100 to 60000) |
+| `thresholds.long_wait_ms` | `8000` | A request runs this long before the long wait (1000 to 600000) |
+| `thresholds.sleep_ms` | `300000` | No input for this long, and the mascot sleeps (10000 to 86400000) |
+| `lock_user_prefs` | `false` | Forbid the personal settings |
+| `disabled_reactions` | `[]` | Reactions switched off for everyone (see below) |
+| `throttle` | `'60,1'` | The request limit of the mascot's own API, `attempts,minutes`, counted apart from the panel's limit |
+| `panels` | `[]` | The keys above for one panel, by its id: `'panels' => ['client' => ['enabled' => false]]` |
+| `menu.max_items` | `6` | How many project items the menu shows, from 0 (none) to 12. The items are added in code, see [Project items in the menu](project-menu.md) |
+| `locales` | `['en', 'ru']` | The languages of the phrases sent to the browser |
 
-Environment variables are read only inside the config file.
+Environment variables are read only inside the config file. A value out of its range is brought back into it.
+
+## Reactions that can be switched off
+
+`blocked`, `danger`, `error`, `long-wait`, `lost`, `offline`, `privacy`, `search`, `shrug`, `success`, `thinking` and
+`welcome`. The list is the constant `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. A switched-off reaction does not
+change the character and says nothing. An administrator switches them off for everyone, and a person for themselves.
 
 ## Defaults
 
@@ -49,63 +60,130 @@ Environment variables are read only inside the config file.
 | Phrase cooldown | 20 s |
 | `success` cooldown | 30 s |
 | `error` cooldown | 10 s |
-| Greeting | Once per session, and not more than once per 8 hours |
-| Size M | About 96 px |
+| Greeting | On the first page after sign-in, and not more than once per 8 hours |
+| The tip about the search | 6 s after the first page, once for a person |
 
-A new person gets this profile: the mascot is on, the quiet mode is off, but phrases appear only for rare events. All
-numbers are assumptions until the prototype confirms them.
+The three thresholds are the ones you can change. The cooldowns are fixed: they keep the mascot quiet.
 
-## Administrator settings
+## The settings page of the panel
 
+It is the page "Mascot" among the settings of the panel, at `/settings/mascot`. It is opened with
+`admin.mascot.settings.view` and saved with `admin.mascot.settings.update`; with the first permission alone the form
+is read-only. The page needs `dskripchenko/laravel-admin` 1.84 or newer: in 1.83 the page of a settings group was a
+stub. The sidebar has no entry for it, so add a link if administrators should find it there:
+`MenuNode::make('mascot-settings', 'Mascot settings')->url('/settings/mascot')->permissions('admin.mascot.settings.view')`.
 An administrator sets:
 
-- the mascot on or off for everyone and, separately, for each panel;
-- who sees it, with the permission `admin.mascot.view`;
-- the default pack;
-- the thresholds and cooldowns;
-- the reactions that are switched off;
-- whether people may change their personal settings.
+- "Show the mascot" on or off for the panel, and "Show on the sign-in page";
+- the corner and the size;
+- "Quiet mode for everyone";
+- "Forbid personal settings";
+- the three thresholds;
+- the reactions that are switched off.
 
-A change of the global settings is written to the audit log of the panel.
+Every change is written to the audit log of the panel, as the event `mascot.settings.updated` with the panel, the
+values before and after, and who changed them.
 
 ## Personal settings
 
-A person sets, for themselves:
+A person sets, for themselves, on the screen "Mascot" (`/screens/mascot` of the panel):
 
 - on or off;
-- pause of the animation;
+- the corner and the size;
 - quiet mode (no phrases);
-- "do not disturb" for an hour or until the end of the day: the mascot is hidden for that time and comes back by
-  itself;
-- the corner and the size. In 0.2 the mascot can also be dragged and snaps to the corners;
+- pause of the animation;
+- "do not disturb": the mascot is hidden for an hour or until the end of the day and comes back by itself. The small "Show the mascot" button, or this screen, ends it earlier. If the page is reloaded in that time, nothing is loaded until it is over, and only the screen can end it;
 - the reactions to switch off.
 
-The Reset button brings back the values of the administrator.
+The button "Reset to the administrator's values" removes the person's own choices. The screen opens even when the
+mascot is hidden, because a hidden mascot can be brought back from there. The menu of the mascot holds the quick
+versions of pause, quiet mode, "do not disturb" and hide, and a link to the screen. When the screen is saved, the
+mascot on the page takes the new values at once, with no reload.
 
-The personal settings live on a separate "Mascot" screen of the plugin, reached from an item in the side navigation.
-The screen opens without the mascot, because a hidden mascot can only be brought back from there. The user profile of
-the core is built from the tabs of the host, and the plugin adds nothing to it.
+The user profile of the core is built from the tabs of the host, and the plugin adds nothing to it.
 
-When the panel rejects the write because it is in the read-only demo mode, the settings are kept in the storage of the
-browser and the person sees no error.
+When the panel rejects a write of the menu (pause, quiet mode, "do not disturb", hide), for example in the read-only
+demo mode, the choice is kept in the storage of the browser, and the person sees no error. The screen itself writes
+nothing in that mode and answers with the demo's message.
+
+### The API behind it
+
+The script reads and writes the personal settings through the panel's own session:
+
+```text
+GET    /{api path}/mascot/me/prefs
+PUT    /{api path}/mascot/me/prefs
+DELETE /{api path}/mascot/me/prefs
+```
+
+The answer is `{"success": true, "payload": {"prefs": {...}}}`. `PUT` takes `enabled`, `quiet`, `paused`, `corner`,
+`size`, `dnd_until` (epoch milliseconds, at most 48 hours ahead), `disabled_reactions` and `seen`. `DELETE` resets. The
+routes need `admin.mascot.view` and the limit `throttle`. When the settings are locked, `PUT` and `DELETE` refuse and
+the script does not call them.
 
 ## Permissions
 
 | Key | Allows |
 | --- | --- |
-| `admin.mascot.view` | Sees the mascot |
-| `admin.mascot.configure` | Changes the global settings |
+| `admin.mascot.view` | Sees the mascot and keeps personal settings |
+| `admin.mascot.settings.view` | Opens the settings page of the panel |
+| `admin.mascot.settings.update` | Changes the settings of the panel |
 
-The server checks both. Personal settings are available only to their owner.
+The server checks all of them. Personal settings are available only to their owner.
+
+## What the browser stores
+
+Two keys of `localStorage`, with no data about what the person did:
+
+| Key | Holds |
+| --- | --- |
+| `admin-mascot:welcome-at:v1` | The time of the last greeting |
+| `admin-mascot:prefs:v1` | The choices the server could not keep: those of a guest, of a locked panel, and a write the server refused. Pause, quiet mode, hide and the hints already shown |
 
 ## Panels
 
-In an application with several panels the mascot is switched on and configured for each panel on its own.
+One plugin serves one panel. In an application with several panels, the first panel works with no extra code. For
+each next panel, register a subclass that gives it its own name, settings page and screen, so that the stored values
+stay apart:
+
+```php
+use Dskripchenko\LaravelAdminMascot\MascotPlugin;
+
+final class ClientMascotPlugin extends MascotPlugin
+{
+    public function name(): string
+    {
+        return 'mascot-client';          // letters, digits, dash and underscore, starts with "mascot"
+    }
+
+    protected function settingsClass(): string
+    {
+        return ClientMascotSettings::class;   // extends MascotSettings, its own slug()
+    }
+
+    protected function screenClass(): string
+    {
+        return ClientMascotScreen::class;     // extends MascotScreen, its own slug()
+    }
+}
+```
+
+Register the subclass for that panel as you register any plugin of the panel. The script then installs itself under
+the name `mascot-client`: the URL of its asset carries `?plugin=mascot-client`, which the plugin adds on its own.
+The `panels.<id>` key of the config sets the defaults of that panel.
 
 ## The login page
 
-Nobody is signed in there, so personal settings do not apply: the global settings and the settings kept in the browser
-are used. The `privacy` reaction works on the password field of the login page.
+Nobody is signed in there, so the personal settings do not apply: the global settings and the choices kept in the
+browser are used. The login page gets the mascot only when `show_on_login` is on. The mascot has no menu items of your
+project, no link to the settings and no "do not disturb" there. The `privacy` reaction works on the password field.
+
+## Content Security Policy
+
+The mascot needs no `unsafe-eval`, no `wasm-unsafe-eval` and no inline scripts. The small loader (`mascot.js`) is the
+only script the shell prints. It fetches `mascot-runtime.js` from the same folder with a dynamic `import()`, so the
+policy has to allow scripts from the origin of the panel (`script-src 'self'`, or a nonce with `'strict-dynamic'`).
+The styles of the character live inside its shadow root and need no `style-src` exception.
 
 ## See also
 

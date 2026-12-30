@@ -11,31 +11,34 @@ the import line from `templates/claude-import.md`.
 | Standards | `dskripchenko/laravel-standards` @ 1.0.0 |
 | AI agents | Droid (Factory), recorded in [docs/internal/agent-compatibility.md](docs/internal/agent-compatibility.md). Confirmation by the owner is pending |
 | Shape | None of the four application shapes. A published package: `PKG-01`, `docs/packages.md` |
-| PHP / Laravel | PHP ^8.2 (CI 8.2 to 8.5), Laravel 11, 12, 13, `dskripchenko/laravel-admin` ^1.83 (planned release with the frontend extension API) |
+| PHP / Laravel | PHP ^8.2 (CI 8.2 to 8.5), Laravel 11, 12, 13, `dskripchenko/laravel-admin` ^1.84 (the release with the frontend extension API and the working settings page) |
 | Database | PostgreSQL 18 in tests and CI, no SQLite (`STACK-03`, `DB-01`) |
 | Formatter | `pint`, preset `laravel` with `declare_strict_types` (`pint.json`) |
 | Line length in old files | 120 |
-| Tests | `pest` for PHP, `vitest` for the frontend runtime |
+| Tests | `pest` for PHP (PostgreSQL), `vitest` for the frontend runtime (DOM tests run in happy-dom) |
 | Coverage | `TEST-01`: 80% of PHP, 70% of frontend logic |
-| End-to-end | Python (`E2E-01`). The package has no site, so the scenarios live in the demo repository; the folder is decided at roadmap phase P3 |
+| End-to-end | Python (`E2E-01`). The package has no site, so the scenarios live in the demo repository; the folder is decided when the scenarios move out of the manual stand |
 | Tracker key | none |
 | Branches | `feature/<slug>`, `design/<slug>` for design changes (`GIT-02`) |
 | Docs language | Public README and `docs/en` in English, the Russian translation in `docs/ru` and `docs/ru/README.md` (`LANG-01`). Internal notes in `docs/internal`, requirements and ADR in Russian |
 | ADR folder | `docs/adr` |
-| Check commands | Now (docs only): relative links, the page headers and the en/ru parity are checked by hand. From P1: `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`, `vendor/bin/pest`, `vue-tsc --noEmit`, `eslint`, `vitest run`, `composer audit`, `npm audit` |
-| Prototype checks | `npx tsc --noEmit`, `npx eslint resources/ts`, `npx vitest run` (DOM tests run in happy-dom), `npm run build`, `npm audit`, and Pint through the demo (`../demo-mascot/vendor/bin/pint --test --config pint.json src config resources/lang`), because the package has no PHP dev dependencies yet. `phpstan` and `pest` are not set up |
+| Check commands | PHP: `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --memory-limit=1G` (level max), `vendor/bin/pest` (needs PostgreSQL 18, see `phpunit.xml.dist`), `composer audit`. Frontend: `npx tsc --noEmit`, `npx eslint resources/ts`, `npm run coverage` (threshold 70%), `npm run build` and `npm run check:size`, `npm audit`. The CI runs all of them (`.github/workflows/ci.yml`) and fails when `public/` is not rebuilt |
 
 ## Project notes
 
-- **Status: design phase, with one exception.** The requirements are still a draft. On the owner's direct
-  instruction of 2026-12-29 a local P1 prototype is written on `feature/p1-prototype`. Add no further code,
-  workflows or dependencies beyond that prototype until the owner approves `docs/internal/requirements.md` (its
-  status line). Nothing from that branch is published.
-- **Prototype.** `docs/internal/prototype-p1.md` says what runs, how to start the local stand, what was checked
-  and what is not done.
+- **Status.** Release `1.0.0` is prepared on `feature/p1-prototype`: the requirements are approved
+  (`docs/internal/requirements.md`, 2026-12-30). Publishing (push, pull request, tag, Packagist) needs the owner's
+  go-ahead each time.
+- **Built files are committed.** `public/mascot.js` and `public/mascot-runtime.js` come from `npm run build`. Change
+  `resources/ts`, rebuild, commit both. The package is installed without a frontend build.
+- **Two files, one loader.** The panel's shell prints only the loader (`mascot.js`, imports types only, budget 2 KB
+  gzip). The runtime loads on demand. Do not add a value import to the loader.
+- **Dependencies.** The runtime has none. A new dependency, PHP or npm, needs the owner's decision (`CORE-08`).
+- **Prototype.** `docs/internal/prototype-p1.md` keeps the history of the prototype and how to start the local stand
+  in the demo.
 - **Where things are.** `docs/internal/README.md` is the index. Decisions are
   in `docs/adr`. Open questions are in section 14 of the requirements. The
-  interactive scenarios of 0.1 and the `data-testid` catalogue are in
+  interactive scenarios of 1.0 and the `data-testid` catalogue are in
   `docs/internal/scenarios.md`; change a requirement and its scenarios together.
 - **Docs layout.** It follows `laravel-admin` (`../core/docs/README.md`): English pages in `docs/en`, the same
   paths in `docs/ru` with `translated_from` and `translated_at` in the header, working notes in `docs/internal`.

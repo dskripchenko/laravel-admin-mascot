@@ -7,10 +7,12 @@ locale: en
 
 # Your own character
 
-> **Draft.** Schema 1 can still change before version 0.2, when the format ships.
+> **Planned for 1.1.** In 1.0 the only character is the built-in "Ball", part of the bundle: the package reads no
+> packs from your folders yet, and `php artisan mascot:validate` does not exist. This page describes the format as it
+> is planned. Schema 1 can still change before it ships.
 
 A project plugs in its own mascot as a pack of files, with no PHP and no JavaScript. The mascot decides what to show,
-and your CSS decides how it looks. Uploading a pack through the panel is not planned for 0.x: a pack is a part of the
+and your CSS decides how it looks. Uploading a pack through the panel is not planned: a pack is a part of the
 files of the project.
 
 ## What a pack is
@@ -24,7 +26,7 @@ ball/
 ```
 
 Put the folder under a path listed in `config('admin-mascot.packs')`. Packs that come in Composer packages are found by
-a marker in `composer.json` (planned for 0.2, the key is not decided yet). The built-in pack `ball` is built the same
+a marker in `composer.json` (planned for 1.1, the key is not decided yet). The built-in pack `ball` is built the same
 way.
 
 ## The manifest
@@ -98,7 +100,7 @@ The states of vocabulary v1:
 | `blocked` | moment | No access, the 403 page |
 | `lost` | moment | The 404 page |
 | `offline` | lasts | No connection to the server |
-| `point-at` | moment | Points at an element (since 0.3) |
+| `point-at` | moment | Points at an element (since 1.2) |
 
 The default chains:
 

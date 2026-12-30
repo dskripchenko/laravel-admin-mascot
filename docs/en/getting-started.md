@@ -1,25 +1,22 @@
 ---
 title: Getting started
 audience: developer
-status: draft
+status: stable
 locale: en
 ---
 
 # Getting started
 
-> **Draft.** The package is in the design phase: there is only a local prototype and no release. This page describes what version
-> 0.1 is planned to do. It can change until the [requirements](../internal/requirements.md) are approved.
-
 `laravel-admin-mascot` puts a small animated character in a corner of your panel. It notices what happens in the
-panel and reacts, and it can point people to help. One character ships in the package, and a project can plug in its
-own.
+panel and reacts, and it stays out of the way. One character ships in the package.
 
 ## Requirements
 
 - PHP 8.2 to 8.5
 - Laravel 11, 12 or 13
-- `dskripchenko/laravel-admin` ^1.83, the release that added the frontend extension API the package needs (see
-  [Roadmap](roadmap.md))
+- `dskripchenko/laravel-admin` ^1.84, the release with the frontend extension API the package needs and the working
+  page of a settings group, where the panel settings of the mascot are edited (see [Roadmap](roadmap.md))
+- PostgreSQL for the table of personal settings, as the panel itself uses
 
 ## Install
 
@@ -30,29 +27,47 @@ php artisan admin:publish
 ```
 
 The service provider registers itself and adds the plugin to the panel. `migrate` creates the table of personal
-settings. `admin:publish` copies the assets of the plugin next to the panel bundle. You do not need your own frontend
-build: the mascot works with the prebuilt bundle of the panel, and with a custom build too.
+settings (`admin_mascot_preferences`). `admin:publish` copies two files, `mascot.js` and `mascot-runtime.js`, to
+`public/vendor/admin-mascot`, next to the bundle of the panel. You do not need your own frontend build: the mascot
+works with the prebuilt bundle of the panel and with a custom build too.
 
-Give the permission `admin.mascot.view` to the roles that should see the mascot, and `admin.mascot.configure` to the
-roles that may change the global settings. See [Configuration](configuration.md#permissions).
+Run `php artisan admin:publish` again after every update of the package, so that both files are replaced together.
+
+To change the defaults, publish the config:
+
+```bash
+php artisan vendor:publish --tag=admin-mascot-config
+```
+
+## Permissions
+
+Give the permission `admin.mascot.view` to the roles that should see the mascot, and
+`admin.mascot.settings.view` and `admin.mascot.settings.update` to the roles that may open and change the settings
+of the panel. They are in the group "Mascot" of the roles screen. See [Configuration](configuration.md#permissions).
+
+A person without `admin.mascot.view` gets no mascot, no menu entry and no script.
 
 ## What you see
 
 - A small character in a corner of the window, inside the panel and, when `show_on_login` is on, on the login page.
-- A click opens a small menu: pause, quiet mode, hide, settings. Your project can add its own items above them ([Project items in the menu](project-menu.md)).
-- A greeting once per session, and a one-time tip about the ⌘K search.
+  On screens narrower than 768 px, and when printing, it is hidden.
+- A click opens a small menu: pause, quiet mode, "do not disturb" for an hour or until the end of the day, the
+  settings, hide. Your project can add its own items above them ([Project items in the menu](project-menu.md)).
+- A greeting on the first page after sign-in, and a one-time tip about the ⌘K search (Ctrl+K elsewhere).
 - Reactions to the events listed in [Concepts](concepts.md#what-it-reacts-to). Nothing else.
+- A "Mascot" item in the side navigation: the personal settings ([Configuration](configuration.md#personal-settings)).
 
 ## Turn it off
 
-- **A person:** the menu, then Hide, or the personal settings. A switched-off mascot loads nothing.
-- **An administrator:** `'enabled' => false` in `config/admin-mascot.php` for everyone, or the settings of the panel
-  for a single panel.
+- **A person:** the menu, then Hide. A small button stays in the corner to bring the mascot back. After a reload, a person who hid it on the server brings it back on the "Mascot" screen. A hidden mascot loads nothing but the small loader.
+- **An administrator:** `'enabled' => false` in `config/admin-mascot.php` for everyone, the setting "Show the mascot"
+  on the settings page of the panel, or `panels.<id>.enabled` for a single panel. A `false` in the config file
+  cannot be turned back on from the settings page.
 
 ## Next
 
 - [Concepts](concepts.md): what it reacts to and what it never does
-- [Configuration](configuration.md): the three levels of settings, defaults, permissions
+- [Configuration](configuration.md): the levels of settings, the keys, the permissions, several panels
 - [Project items in the menu](project-menu.md): add your own links and actions to the menu of the mascot
-- [Your own character](packs.md): a pack of SVG and CSS files
 - [Privacy and security](privacy.md): what the mascot can and cannot see
+- [Your own character](packs.md): planned for 1.1

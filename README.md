@@ -3,45 +3,14 @@
 > 🌐 **English** · [Русский](docs/ru/README.md)
 
 An animated mascot for [`dskripchenko/laravel-admin`](https://github.com/dskripchenko/laravel-admin) panels: a small
-character that reacts to what people do in the panel, points them to help and documentation, and can be replaced with
-your own.
+character that reacts to what people do in the panel, stays out of the way, and can be tuned by the administrator and
+by each person.
 
+[![CI](https://github.com/dskripchenko/laravel-admin-mascot/actions/workflows/ci.yml/badge.svg)](https://github.com/dskripchenko/laravel-admin-mascot/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/dskripchenko/laravel-admin-mascot)](https://packagist.org/packages/dskripchenko/laravel-admin-mascot)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Status](https://img.shields.io/badge/status-design%20phase-orange)](docs/en/roadmap.md)
 
-> **Status: design phase, with a prototype.** There is no release. This repository holds the requirements, the
-> architecture and the decisions the package is built from, and a prototype of version 0.1 that runs only against
-> `laravel-admin` 1.83 or newer. Nothing here is installable from Packagist. The sections below describe what
-> version 0.1 is planned to do.
-
-```php
-// config/admin-mascot.php (planned, a sketch)
-return [
-    'enabled'      => true,
-    'default_pack' => 'ball',
-    'packs'        => [resource_path('mascots')],
-    'size'         => 'm',
-];
-```
-
-## What's inside (planned)
-
-- **Reactions** - thinks during long requests and exports, looks at the search palette, turns serious before a
-  destructive action, closes its eyes while a secret is typed, reacts to success and to errors.
-- **Quiet by default** - no sound, never takes focus, speaks rarely and never twice in a row. Pause, quiet mode and
-  "do not disturb" for every person, a policy for administrators.
-- **Help** - hints for the current screen, search in the documentation, a way to your support and, optionally, a
-  language model through `laravel-llm`, on an explicit question only (0.3 and 0.4).
-- **Your own character** - one mascot ships in the package. A project plugs in its own as a pack of SVG and CSS files
-  with a `mascot.json`, checked by `php artisan mascot:validate`.
-- **Private by design** - it receives event types only, never typed text, queries, records or messages. No telemetry,
-  no third-party requests. The closed eyes at a password field are a decoration, not a protection.
-- **Accessible** - follows `prefers-reduced-motion`, a pause for any repeating animation, decorative for screen readers.
-- **Light** - loads nothing while switched off. CSS and Web Animations, no WASM, works under a strict CSP.
-- **Per panel and per person** - settings for each panel, personal settings stored on the server.
-- **Localised** - English and Russian first.
-
-## Install (planned)
+## Install
 
 ```bash
 composer require dskripchenko/laravel-admin-mascot
@@ -49,8 +18,38 @@ php artisan migrate
 php artisan admin:publish
 ```
 
-This does not work yet, because the package is not released. It needs `dskripchenko/laravel-admin` ^1.83, the release
-that added the frontend extension API ([details, in Russian](docs/internal/core-extension.md)).
+Then give the permission `admin.mascot.view` to the roles that should see the mascot. The package needs
+`dskripchenko/laravel-admin` ^1.84, the release with the frontend extension API and a working page for settings
+groups. Details:
+[Getting started](docs/en/getting-started.md).
+
+## What it does
+
+- **Reactions** - thinks during long requests, looks at the search palette, turns serious before a destructive action,
+  closes its eyes while a secret is typed, reacts to success and to errors, falls asleep when nobody is there.
+- **Quiet by default** - no sound, never takes focus, speaks rarely and never twice in a row. Pause, quiet mode and
+  "do not disturb" for every person, and a policy for administrators.
+- **Your items in its menu** - a project adds links and actions to the menu of the mascot in PHP, with permissions
+  ([Project items in the menu](docs/en/project-menu.md)).
+- **Settings on three levels** - the config file, the settings page of the panel for administrators, and a "Mascot"
+  screen for each person. The personal settings are stored on the server and follow the person to another browser.
+- **Private by design** - it receives event types only, never typed text, queries, records or messages. No telemetry,
+  no request to a third party. The closed eyes at a password field are a decoration, not a protection.
+- **Accessible** - follows `prefers-reduced-motion`, can be paused, decorative for screen readers, hidden on narrow
+  screens and in print.
+- **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 15 KB runtime is fetched only for a
+  person who is to see the mascot. CSS and Web Animations, no WASM, no inline scripts.
+- **Per panel** - a panel of its own gets its own settings ([Configuration](docs/en/configuration.md#panels)).
+- **Localised** - English and Russian.
+
+## Planned
+
+- **1.1** - your own character as a pack of SVG and CSS files, `php artisan mascot:validate`, dragging the mascot.
+- **1.2** - hints for screens, search in the documentation, a link to your support.
+- **1.3** - answers of a language model through `laravel-llm`, on an explicit question only.
+- **1.4** - adapters for Rive and Lottie, seasonal looks.
+
+The built-in character, "Ball", is part of the bundle in 1.0. See the [roadmap](docs/en/roadmap.md).
 
 ## Documentation
 
@@ -58,13 +57,12 @@ that added the frontend extension API ([details, in Russian](docs/internal/core-
 - [Concepts](docs/en/concepts.md)
 - [Configuration](docs/en/configuration.md)
 - [Project items in the menu](docs/en/project-menu.md)
-- [Your own character](docs/en/packs.md)
+- [Your own character](docs/en/packs.md) (planned for 1.1)
 - [Privacy and security](docs/en/privacy.md)
 - [Roadmap](docs/en/roadmap.md)
 - [Glossary](docs/en/glossary.md)
 
-The user pages are drafts until the first release. The working documents are internal notes and are written in
-Russian:
+The working documents are internal notes and are written in Russian:
 
 - [Index of the design documents](docs/internal/README.md)
 - [Requirements](docs/internal/requirements.md)
@@ -73,9 +71,22 @@ Russian:
 
 How the documentation is organised: [docs/README.md](docs/README.md).
 
+## Development
+
+```bash
+composer install
+vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G && vendor/bin/pest   # PostgreSQL 18, see phpunit.xml.dist
+npm ci
+npm run typecheck && npm run lint && npm run coverage
+npm run build && npm run check:size                                       # rebuilds public/, which is committed
+```
+
+The built files in `public/` are committed, because the package is installed without a frontend build. The CI fails
+when they are out of date.
+
 ## Requirements
 
-PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.83.
+PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.84.
 
 ## Security
 
