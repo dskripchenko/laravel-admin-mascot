@@ -113,6 +113,8 @@ class Mascot {
   #stopped = false
   #crashed = false
   readonly #random: () => number
+  /** Whether a change of the quiet mode that arrives now is one the person has just made on this page. */
+  #announceQuiet = true
 
   constructor(ctx: PluginContext, config: MascotConfig, host: RuntimeHost, random: () => number = Math.random) {
     this.#ctx = ctx
@@ -214,7 +216,14 @@ class Mascot {
     this.#config = next
     this.#phrases.setBooks(next.phrases)
     this.#warnDropped()
-    this.#prefs.reload({ api: apiOf(next, this.#ctx), server: serverOf(next), quietForced: next.quietForced, locked: next.locked })
+    // Only a config the person has just saved on the screen can earn the last remark about quiet mode: one read again
+    // for another reason (a sign-in, a newer config) brings the choice the person made earlier.
+    this.#announceQuiet = fresh
+    try {
+      this.#prefs.reload({ api: apiOf(next, this.#ctx), server: serverOf(next), quietForced: next.quietForced, locked: next.locked })
+    } finally {
+      this.#announceQuiet = true
+    }
 
     const element = this.#element
     if (element !== null) {
@@ -529,7 +538,7 @@ class Mascot {
     this.#element?.setPrefs(this.#elementPrefs(view))
     this.#element?.setCapabilities(this.#capabilities())
     // A change the person made on this page earns a last remark; the administrator's silence and a locked panel do not.
-    this.#feed({ type: 'quiet', on: view.quiet, announce: this.#prefs.canQuiet })
+    this.#feed({ type: 'quiet', on: view.quiet, announce: this.#announceQuiet && this.#prefs.canQuiet })
     this.#syncPaused()
   }
 

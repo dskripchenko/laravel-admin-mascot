@@ -239,6 +239,21 @@ describe('the lively profile', () => {
     expect(move()).toBe('nod')
   })
 
+  it('has the last word when the screen has just saved the quiet mode on this page', () => {
+    const raw = config()
+    const h = run(stand(raw, true), raw)
+    h.apply(config({ quiet: true }), true)
+    expect(chatter()).toBe('Quiet mode. Not a word.')
+  })
+
+  it('says nothing about a quiet mode that a config read again brings, as after a sign-in', () => {
+    const raw = config()
+    const h = run(stand(raw, true), raw)
+    h.apply(config({ quiet: true }))
+    expect(chatter()).toBe('')
+    expect(move()).toBeNull()
+  })
+
   it('keeps that last word to itself when the administrator has silenced the mascot', () => {
     const raw = config({ quiet: true, quiet_forced: true })
     run(stand(raw, true), raw)
