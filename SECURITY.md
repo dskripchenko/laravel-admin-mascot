@@ -20,8 +20,9 @@ See [requirements](docs/internal/requirements.md), group `SAF`, and
 - **Nothing of one person reaches another.** After a sign-out the script drops
   the settings and the menu items of the last person.
 - **Packs are data.** The character pack is SVG and CSS described by a manifest,
-  never JavaScript. Packs of your own arrive in 1.2; until then the built-in
-  character is the only one.
+  never JavaScript. Packs of your own (since 1.2) are checked on the server and in the
+  browser against lists of allowed SVG tags and CSS properties, and a pack that
+  holds anything else is not loaded.
 
 Closed eyes on a password field are a decorative reaction. They are not a
 privacy measure, and the documentation says so.

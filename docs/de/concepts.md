@@ -47,7 +47,7 @@ Die Schwellenwerte in der Tabelle sind die Standardwerte, ein Administrator kann
 | Blick | Der Cursor bewegt sich, wenn das Pack es unterstützt | `idle`, der dem Cursor folgt |
 | Schlaf | Keine Eingabe seit 5 Minuten | `sleep` |
 
-Spätere Versionen ergänzen das Zeigen auf Elemente der Oberfläche (1.3) und eine Feier nach einem großen
+Spätere Versionen ergänzen das Zeigen auf Elemente der Oberfläche (1.4) und eine Feier nach einem großen
 Import oder Download.
 
 Wenn mehrere Reaktionen gleichzeitig zutreffen, gewinnt die mit der höheren Priorität: `privacy`, `danger`, `offline`,

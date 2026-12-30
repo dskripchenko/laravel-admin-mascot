@@ -98,9 +98,9 @@ Ein Pack ist eine Zeichnung und ein Stylesheet, und es kann keinen Code ausführ
 
 Diese kommen in späteren Releases. Die folgenden Regeln sind der Entwurf, nach dem sie gebaut werden.
 
-- **Support** (1.3): ein Link, eine E-Mail-Adresse oder ein Webhook, die Sie festlegen. Der Kontext (die Route, die
+- **Support** (1.4): ein Link, eine E-Mail-Adresse oder ein Webhook, die Sie festlegen. Der Kontext (die Route, die
   Version des Panels, die Sprache) wird nur mit Zustimmung der Person angehängt und vor dem Senden angezeigt.
-- **Sprachmodell** (1.4): Antworten über `laravel-llm`, nur auf eine ausdrückliche Frage und auf Grundlage der
+- **Sprachmodell** (1.5): Antworten über `laravel-llm`, nur auf eine ausdrückliche Frage und auf Grundlage der
   Dokumentation. Datensätze, die die Person nicht sehen darf, gelangen nicht in die Anfrage. Ein Cloud-Anbieter wird
   erst verwendet, wenn ein Administrator es erlaubt.
 

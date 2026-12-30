@@ -141,7 +141,7 @@ Die Zustände des Vokabulars v1:
 | `blocked` | Moment | Kein Zugriff, die 403-Seite |
 | `lost` | Moment | Die 404-Seite |
 | `offline` | dauert an | Keine Verbindung zum Server |
-| `point-at` | Moment | Zeigt auf ein Element (seit 1.3) |
+| `point-at` | Moment | Zeigt auf ein Element (seit 1.4) |
 
 Die Standardketten:
 

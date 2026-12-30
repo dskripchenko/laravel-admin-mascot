@@ -44,7 +44,7 @@ The thresholds in the table are the defaults, and an administrator can change th
 | Gaze | The cursor moves, if the pack supports it | `idle` that follows the cursor |
 | Sleep | No input for 5 minutes | `sleep` |
 
-Later versions add pointing at elements of the interface (1.3) and a celebration after a big import or download.
+Later versions add pointing at elements of the interface (1.4) and a celebration after a big import or download.
 
 When several reactions apply at once, the one with the higher priority wins: `privacy`, `danger`, `offline`, `error`,
 `long-wait`, `thinking`, `search`, then short moments such as `success`. `privacy` is above `danger` on purpose: a

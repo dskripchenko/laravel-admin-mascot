@@ -37,5 +37,5 @@ This table is the honest state, not a plan:
 | packs | ✅ stable | ✅ stable | ✅ stable | ✅ stable |
 
 All four languages cover the same pages, file for file, as the panel itself does. The documentation is in four languages,
-but the interface of the mascot speaks English and Russian. German and Chinese phrases arrive in 1.3, see the
+but the interface of the mascot speaks English and Russian. German and Chinese phrases arrive in 1.4, see the
 [roadmap](en/roadmap.md).

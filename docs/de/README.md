@@ -26,7 +26,8 @@ Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
 
 - **Reaktionen.** Es denkt bei langen Anfragen nach, schaut auf die Suchpalette, wird ernst vor einer destruktiven
   Aktion, schließt die Augen, solange ein Geheimnis getippt wird, reagiert auf Erfolg und auf Fehler und schläft ein,
-  wenn niemand da ist.
+  wenn niemand da ist. Außerdem
+  reagiert es auf eine neue Benachrichtigung und trägt ein kleines Abzeichen, solange ein Statusindikator der oberen Leiste eine Warnung oder einen Fehler zeigt.
 - **Charakter.** Kleine Bewegungen im Ruhezustand (ein Blick, ein Wiegen, ein Strecken) und kurzes Brummen in ruhigen
   Momenten: beim Warten, beim Aufwachen, bei Klicks. Drei Profile, `plain`, `calm` und `lively`, mit einer Obergrenze
   des Administrators. Standard ist `lively`, und `plain` gibt die Ruhe von 1.0 zurück.
@@ -53,13 +54,10 @@ Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
 
 ## Geplant
 
-- **1.3.** Hinweise für Screens, Suche in der Dokumentation, ein Link zu Ihrem Support.
-- **1.4.** Antworten eines Sprachmodells über `laravel-llm`, nur auf eine ausdrückliche Frage.
-- **1.5.** Adapter für Rive und Lottie, saisonale Looks.
-- **Später.** Reaktionen auf Benachrichtigungen und die Stimmung des Systems, Einträge der Begleitpakete im Menü, eine
-  Vorschau eines Packs auf der Einstellungsseite. Das Kern-Release 1.85 bringt die nötigen Ereignisse und
-  Erweiterungspunkte mit. Die Reaktionen auf Benachrichtigungen und die Stimmung des Systems sowie die Anleitung für die Autoren von
-  Begleitpaketen sind geschrieben und warten auf eine Release-Nummer. Die Vorschau braucht ein Feld im Kern, das eine Zeichnung zeigt.
+- **1.4.** Hinweise für Screens, Suche in der Dokumentation, ein Link zu Ihrem Support.
+- **1.5.** Antworten eines Sprachmodells über `laravel-llm`, nur auf eine ausdrückliche Frage.
+- **1.6.** Adapter für Rive und Lottie, saisonale Looks.
+- **Später.** Eine Vorschau eines Packs auf der Einstellungsseite. Sie braucht ein Feld im Kern, das eine Zeichnung zeigt.
 
 Die eingebaute Figur „Ball“ (`ball`) ist in 1.0 Teil des Bundles. Siehe die [Roadmap](roadmap.md).
 
