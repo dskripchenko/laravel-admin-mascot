@@ -13,10 +13,11 @@ holds the exit criteria and the risks. The package starts at 1.0, and the later 
 | Version | What it brings | Status |
 | --- | --- | --- |
 | 1.0 | The package, the global and the personal settings, the built-in pack `ball`, the required reactions, the menu with your items, the bubble, English and Russian, the documentation | released |
-| 1.1 | The pack format v1, the cleaning of SVG and CSS, `php artisan mascot:validate`, packs from Composer packages, the guide for authors, dragging and snapping to the corners | planned |
-| 1.2 | Help: hints for screens, search in the documentation, a link to your support, pointing at elements. German and Chinese interface | planned |
-| 1.3 | Answers of a language model through `laravel-llm`, on an explicit question | planned |
-| 1.4 | Optional adapters for Rive and Lottie, seasonal looks | planned |
+| 1.1 | A livelier character: small movements at rest, grumbling phrases in safe moments (while you wait, after a long sleep, when you poke the mascot), and a choice of personality (`plain`, `calm`, `lively`) with a ceiling set by the administrator. The default is `lively`. English and Russian phrases | planned |
+| 1.2 | The pack format v1, the cleaning of SVG and CSS, `php artisan mascot:validate`, packs from Composer packages, the guide for authors, dragging and snapping to the corners | planned |
+| 1.3 | Help: hints for screens, search in the documentation, a link to your support, pointing at elements. German and Chinese interface | planned |
+| 1.4 | Answers of a language model through `laravel-llm`, on an explicit question | planned |
+| 1.5 | Optional adapters for Rive and Lottie, seasonal looks | planned |
 
 The panel core got the frontend extension API in the release `1.83.0` (2026-12-29) and the working page of a settings
 group in `1.84.0`. The mascot needs both, so it needs `dskripchenko/laravel-admin` ^1.84.

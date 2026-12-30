@@ -46,10 +46,11 @@ Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
 
 ## Geplant
 
-- **1.1.** Eine eigene Figur als Pack aus SVG- und CSS-Dateien, `php artisan mascot:validate`, Ziehen des Maskottchens.
-- **1.2.** Hinweise für Screens, Suche in der Dokumentation, ein Link zu Ihrem Support.
-- **1.3.** Antworten eines Sprachmodells über `laravel-llm`, nur auf eine ausdrückliche Frage.
-- **1.4.** Adapter für Rive und Lottie, saisonale Looks.
+- **1.1.** Mehr Charakter: kleine Bewegungen im Ruhezustand, Brummen in sicheren Momenten, wählbarer Charakter (`plain`, `calm`, `lively`) mit einer Obergrenze des Administrators.
+- **1.2.** Eine eigene Figur als Pack aus SVG- und CSS-Dateien, `php artisan mascot:validate`, Ziehen des Maskottchens.
+- **1.3.** Hinweise für Screens, Suche in der Dokumentation, ein Link zu Ihrem Support.
+- **1.4.** Antworten eines Sprachmodells über `laravel-llm`, nur auf eine ausdrückliche Frage.
+- **1.5.** Adapter für Rive und Lottie, saisonale Looks.
 
 Die eingebaute Figur „Ball“ (`ball`) ist in 1.0 Teil des Bundles. Siehe die [Roadmap](roadmap.md).
 
@@ -59,7 +60,7 @@ Die eingebaute Figur „Ball“ (`ball`) ist in 1.0 Teil des Bundles. Siehe die 
 - [Konzepte](concepts.md)
 - [Konfiguration](configuration.md)
 - [Projekteinträge im Menü](project-menu.md)
-- [Eine eigene Figur](packs.md) (geplant für 1.1)
+- [Eine eigene Figur](packs.md) (geplant für 1.2)
 - [Datenschutz und Sicherheit](privacy.md)
 - [Roadmap](roadmap.md)
 - [Glossar](glossary.md)

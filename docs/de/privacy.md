@@ -70,13 +70,13 @@ vorgenommen hat, und den Werten davor und danach (das Ereignis `mascot.settings.
 
 Diese kommen in späteren Releases. Die folgenden Regeln sind der Entwurf, nach dem sie gebaut werden.
 
-- **Ein Pack kann keinen Code ausführen** (1.1). Das Manifest hat kein Feld für Code. Der Server prüft das Manifest und
+- **Ein Pack kann keinen Code ausführen** (1.2). Das Manifest hat kein Feld für Code. Der Server prüft das Manifest und
   die Limits, entfernt alles, was nicht auf der Liste erlaubter SVG-Tags und -Attribute steht, und prüft das CSS. Die
   Stile eines Packs wirken nur innerhalb eines Shadow Root, und Phrasen werden als Text angezeigt, nie als HTML. In 1.0
   ist die einzige Figur die eingebaute.
-- **Support** (1.2): ein Link, eine E-Mail-Adresse oder ein Webhook, die Sie festlegen. Der Kontext (die Route, die
+- **Support** (1.3): ein Link, eine E-Mail-Adresse oder ein Webhook, die Sie festlegen. Der Kontext (die Route, die
   Version des Panels, die Sprache) wird nur mit Zustimmung der Person angehängt und vor dem Senden angezeigt.
-- **Sprachmodell** (1.3): Antworten über `laravel-llm`, nur auf eine ausdrückliche Frage und auf Grundlage der
+- **Sprachmodell** (1.4): Antworten über `laravel-llm`, nur auf eine ausdrückliche Frage und auf Grundlage der
   Dokumentation. Datensätze, die die Person nicht sehen darf, gelangen nicht in die Anfrage. Ein Cloud-Anbieter wird
   erst verwendet, wenn ein Administrator es erlaubt.
 

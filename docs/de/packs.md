@@ -9,7 +9,7 @@ translated_at: 2026-12-30
 
 # Eine eigene Figur
 
-> **Geplant für 1.1.** In 1.0 ist die einzige Figur das eingebaute „Ball“, Teil des Bundles: Das Paket liest noch keine
+> **Geplant für 1.2.** In 1.0 ist die einzige Figur das eingebaute „Ball“, Teil des Bundles: Das Paket liest noch keine
 > Packs aus Ihren Ordnern, und `php artisan mascot:validate` gibt es nicht. Diese Seite beschreibt das Format, wie es
 > geplant ist. Schema 1 kann sich vor der Veröffentlichung noch ändern.
 
@@ -28,7 +28,7 @@ ball/
 ```
 
 Legen Sie den Ordner unter einen Pfad, der in `config('admin-mascot.packs')` steht. Packs, die in Composer-Paketen
-kommen, werden an einer Markierung in `composer.json` gefunden (geplant für 1.1, der Schlüssel steht noch nicht fest).
+kommen, werden an einer Markierung in `composer.json` gefunden (geplant für 1.2, der Schlüssel steht noch nicht fest).
 Das eingebaute Pack `ball` ist genauso aufgebaut.
 
 ## Das Manifest
@@ -102,7 +102,7 @@ Die Zustände des Vokabulars v1:
 | `blocked` | Moment | Kein Zugriff, die Seite 403 |
 | `lost` | Moment | Die Seite 404 |
 | `offline` | dauert an | Keine Verbindung zum Server |
-| `point-at` | Moment | Zeigt auf ein Element (seit 1.2) |
+| `point-at` | Moment | Zeigt auf ein Element (seit 1.3) |
 
 Die Standardketten:
 

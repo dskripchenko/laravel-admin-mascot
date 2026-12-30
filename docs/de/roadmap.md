@@ -16,10 +16,11 @@ Minor-Releases.
 | Version | Was sie bringt | Status |
 | --- | --- | --- |
 | 1.0 | Das Paket, die globalen und die persönlichen Einstellungen, das eingebaute Pack `ball`, die verpflichtenden Reaktionen, das Menü mit Ihren Einträgen, die Sprechblase, Englisch und Russisch, die Dokumentation | veröffentlicht |
-| 1.1 | Das Pack-Format v1, die Bereinigung von SVG und CSS, `php artisan mascot:validate`, Packs aus Composer-Paketen, die Anleitung für Autoren, Ziehen und Einrasten an den Ecken | geplant |
-| 1.2 | Hilfe: Hinweise für Screens, Suche in der Dokumentation, ein Link zu Ihrem Support, Zeigen auf Elemente. Deutsche und chinesische Oberfläche | geplant |
-| 1.3 | Antworten eines Sprachmodells über `laravel-llm`, auf eine ausdrückliche Frage | geplant |
-| 1.4 | Optionale Adapter für Rive und Lottie, saisonale Looks | geplant |
+| 1.1 | Mehr Charakter: kleine Bewegungen im Ruhezustand, Brummen in sicheren Momenten (beim Warten, nach langem Schlaf, bei Klicks auf das Maskottchen) und eine Wahl des Charakters (`plain`, `calm`, `lively`) mit einer Obergrenze, die der Administrator festlegt. Standard ist `lively`. Phrasen auf Englisch und Russisch | geplant |
+| 1.2 | Das Pack-Format v1, die Bereinigung von SVG und CSS, `php artisan mascot:validate`, Packs aus Composer-Paketen, die Anleitung für Autoren, Ziehen und Einrasten an den Ecken | geplant |
+| 1.3 | Hilfe: Hinweise für Screens, Suche in der Dokumentation, ein Link zu Ihrem Support, Zeigen auf Elemente. Deutsche und chinesische Oberfläche | geplant |
+| 1.4 | Antworten eines Sprachmodells über `laravel-llm`, auf eine ausdrückliche Frage | geplant |
+| 1.5 | Optionale Adapter für Rive und Lottie, saisonale Looks | geplant |
 
 Der Panel-Kern erhielt die Frontend-Erweiterungs-API im Release `1.83.0` (2026-12-29) und die funktionierende Seite
 einer Einstellungsgruppe in `1.84.0`. Das Maskottchen braucht beides, deshalb braucht es
