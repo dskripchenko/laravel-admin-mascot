@@ -1,6 +1,6 @@
 # dskripchenko/laravel-admin-mascot
 
-> 🌐 [English](../../README.md) · **Русский**
+> 🌐 [English](../../README.md) · **Русский** · [Deutsch](../de/README.md) · [中文](../zh/README.md)
 
 Анимированный маскот для панелей на [`dskripchenko/laravel-admin`](https://github.com/dskripchenko/laravel-admin):
 небольшой персонаж, который реагирует на действия людей в панели, не мешает работать, и которого настраивают

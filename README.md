@@ -1,6 +1,6 @@
 # dskripchenko/laravel-admin-mascot
 
-> 🌐 **English** · [Русский](docs/ru/README.md)
+> 🌐 **English** · [Русский](docs/ru/README.md) · [Deutsch](docs/de/README.md) · [中文](docs/zh/README.md)
 
 An animated mascot for [`dskripchenko/laravel-admin`](https://github.com/dskripchenko/laravel-admin) panels: a small
 character that reacts to what people do in the panel, stays out of the way, and can be tuned by the administrator and

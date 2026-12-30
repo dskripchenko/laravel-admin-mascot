@@ -20,7 +20,7 @@ the import line from `templates/claude-import.md`.
 | End-to-end | Python (`E2E-01`). The package has no site, so the scenarios live in the demo repository; the folder is decided when the scenarios move out of the manual stand |
 | Tracker key | none |
 | Branches | `feature/<slug>`, `design/<slug>` for design changes (`GIT-02`) |
-| Docs language | Public README and `docs/en` in English, the Russian translation in `docs/ru` and `docs/ru/README.md` (`LANG-01`). Internal notes in `docs/internal`, requirements and ADR in Russian |
+| Docs language | Public README and `docs/en` in English, translations in `docs/ru`, `docs/de` and `docs/zh`, each with its own `README.md` (`LANG-01`). Internal notes in `docs/internal`, requirements and ADR in Russian |
 | ADR folder | `docs/adr` |
 | Check commands | PHP: `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --memory-limit=1G` (level max), `vendor/bin/pest` (needs PostgreSQL 18, see `phpunit.xml.dist`), `composer audit`. Frontend: `npx tsc --noEmit`, `npx eslint resources/ts`, `npm run coverage` (threshold 70%), `npm run build` and `npm run check:size`, `npm audit`. The CI runs all of them (`.github/workflows/ci.yml`) and fails when `public/` is not rebuilt |
 
@@ -41,9 +41,9 @@ the import line from `templates/claude-import.md`.
   interactive scenarios of 1.0 and the `data-testid` catalogue are in
   `docs/internal/scenarios.md`; change a requirement and its scenarios together.
 - **Docs layout.** It follows `laravel-admin` (`../core/docs/README.md`): English pages in `docs/en`, the same
-  paths in `docs/ru` with `translated_from` and `translated_at` in the header, working notes in `docs/internal`.
-  A user page is `status: draft` while no code stands behind it. Change an English page and its Russian copy in
-  the same change (`DOC-01`).
+  paths in `docs/ru`, `docs/de` and `docs/zh` with `translated_from` and `translated_at` in the header, working notes
+  in `docs/internal`. A user page is `status: draft` while no code stands behind it. Change an English page and its
+  copies in Russian, German and Chinese in the same change (`DOC-01`).
 - **Requirement ids** (`PRS-01`, `BHV-03`, `EXT-02`) belong to this project.
   They are not rule codes of the standards (`CORE-01`, `PKG-01`). Cite both
   kinds by their full code.
