@@ -11,7 +11,7 @@ locale: en
 
 - **Mascot:** the character as a whole, with its pack, states, reactions, menu and phrases.
 - **Pack:** the files that describe one character: `mascot.json`, an SVG drawing and a CSS file. The built-in pack is
-  called `ball` and is part of the bundle in 1.0. Packs of your own are planned for 1.1, see
+  called `ball` and is part of the bundle in 1.0. Packs of your own are planned for 1.2, see
   [Your own character](packs.md).
 - **State:** a named pose or animation such as `idle`, `thinking` or `privacy`. A pack draws the states it can. The
   missing ones are replaced by a fallback chain.
@@ -42,7 +42,7 @@ The thresholds in the table are the defaults, and an administrator can change th
 | Gaze | The cursor moves, if the pack supports it | `idle` that follows the cursor |
 | Sleep | No input for 5 minutes | `sleep` |
 
-Later versions add a celebration after a big import or download (1.1) and pointing at elements of the interface (1.2).
+Later versions add a celebration after a big import or download (1.2) and pointing at elements of the interface (1.3).
 
 When several reactions apply at once, the one with the higher priority wins: `privacy`, `danger`, `offline`, `error`,
 `long-wait`, `thinking`, `search`, then short moments such as `success`. `privacy` is above `danger` on purpose: a

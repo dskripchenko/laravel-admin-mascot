@@ -11,8 +11,8 @@ adheres to [Semantic Versioning](https://semver.org/).
   in `docs/de` and `docs/zh`. The interface of the mascot still speaks English and Russian.
 
 ### Changed
-- The description and the keywords in `composer.json` no longer promise help with documentation, which arrives in 1.2,
-  and no longer call the character replaceable, which arrives in 1.1.
+- The description and the keywords in `composer.json` no longer promise help with documentation, which arrives in 1.3,
+  and no longer call the character replaceable, which arrives in 1.2.
 
 ## [1.0.0] - 2026-12-30
 

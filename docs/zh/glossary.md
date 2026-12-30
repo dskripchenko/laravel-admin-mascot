@@ -17,7 +17,7 @@ translated_at: 2026-12-30
 
 ## Pack（角色包）
 
-一个角色的文件集合：`mascot.json`、一个 SVG 图形和一个 CSS 文件。内置角色包 `ball` 在 1.0 中属于 bundle 的一部分，自定义角色包计划在 1.1 中提供。参见[自定义角色](packs.md)。
+一个角色的文件集合：`mascot.json`、一个 SVG 图形和一个 CSS 文件。内置角色包 `ball` 在 1.0 中属于 bundle 的一部分，自定义角色包计划在 1.2 中提供。参见[自定义角色](packs.md)。
 
 ## State（状态）
 
@@ -65,7 +65,7 @@ translated_at: 2026-12-30
 
 ## Schema
 
-`mascot.json` 格式的版本。目前是 `1`，该格式将在 1.1 中公开。
+`mascot.json` 格式的版本。目前是 `1`，该格式将在 1.2 中公开。
 
 ## 另请参阅
 

@@ -17,7 +17,7 @@ The character as a whole: the pack, the states, the reactions, the menu and the 
 ## Pack
 
 The set of files of a character: `mascot.json`, an SVG drawing and a CSS file. The built-in pack `ball` is part of the
-bundle in 1.0, and packs of your own are planned for 1.1. See [Your own character](packs.md).
+bundle in 1.0, and packs of your own are planned for 1.2. See [Your own character](packs.md).
 
 ## State
 
@@ -70,7 +70,7 @@ never the values.
 
 ## Schema
 
-The version of the format of `mascot.json`. Today `1`, and the format is published in 1.1.
+The version of the format of `mascot.json`. Today `1`, and the format is published in 1.2.
 
 ## See also
 

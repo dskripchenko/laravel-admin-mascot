@@ -81,4 +81,4 @@ Wer `admin.mascot.view` nicht hat, bekommt kein Maskottchen, keinen Menüeintrag
 - [Konfiguration](configuration.md): die Ebenen der Einstellungen, die Schlüssel, die Berechtigungen, mehrere Panels
 - [Projekteinträge im Menü](project-menu.md): eigene Links und Aktionen im Menü des Maskottchens
 - [Datenschutz und Sicherheit](privacy.md): was das Maskottchen sehen kann und was nicht
-- [Eine eigene Figur](packs.md): geplant für 1.1
+- [Eine eigene Figur](packs.md): geplant für 1.2

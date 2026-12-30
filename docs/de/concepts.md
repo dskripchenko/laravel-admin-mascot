@@ -13,7 +13,7 @@ translated_at: 2026-12-30
 
 - **Maskottchen:** die Figur als Ganzes, mit ihrem Pack, den Zuständen, Reaktionen, dem Menü und den Phrasen.
 - **Pack:** die Dateien, die eine Figur beschreiben: `mascot.json`, eine SVG-Zeichnung und eine CSS-Datei. Das
-  eingebaute Pack heißt `ball` und ist in 1.0 Teil des Bundles. Eigene Packs sind für 1.1 geplant, siehe
+  eingebaute Pack heißt `ball` und ist in 1.0 Teil des Bundles. Eigene Packs sind für 1.2 geplant, siehe
   [Eine eigene Figur](packs.md).
 - **Zustand:** eine benannte Pose oder Animation wie `idle`, `thinking` oder `privacy`. Ein Pack zeichnet die Zustände,
   die es kann. Die fehlenden ersetzt eine Rückfallkette.
@@ -45,8 +45,8 @@ Die Schwellenwerte in der Tabelle sind die Standardwerte, ein Administrator kann
 | Blick | Der Cursor bewegt sich, wenn das Pack es unterstützt | `idle`, der dem Cursor folgt |
 | Schlaf | Keine Eingabe seit 5 Minuten | `sleep` |
 
-Spätere Versionen ergänzen eine Feier nach einem großen Import oder Download (1.1) und das Zeigen auf Elemente der
-Oberfläche (1.2).
+Spätere Versionen ergänzen eine Feier nach einem großen Import oder Download (1.2) und das Zeigen auf Elemente der
+Oberfläche (1.3).
 
 Wenn mehrere Reaktionen gleichzeitig zutreffen, gewinnt die mit der höheren Priorität: `privacy`, `danger`, `offline`,
 `error`, `long-wait`, `thinking`, `search`, danach kurze Momente wie `success`. `privacy` steht absichtlich über

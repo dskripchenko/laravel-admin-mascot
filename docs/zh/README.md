@@ -32,10 +32,11 @@ php artisan admin:publish
 
 ## 计划中
 
-- **1.1。** 自己的角色：由 SVG 和 CSS 文件组成的角色包、`php artisan mascot:validate`、拖动吉祥物。
-- **1.2。** 屏幕提示、文档搜索、指向您的支持的链接。
-- **1.3。** 通过 `laravel-llm` 提供语言模型的回答，只针对明确的提问。
-- **1.4。** Rive 和 Lottie 的适配器、季节性外观。
+- **1.1。** 更有性格：静止时的小动作、在安全时刻的嘟囔、可选的性格（`plain`、`calm`、`lively`），上限由管理员设定。
+- **1.2。** 自己的角色：由 SVG 和 CSS 文件组成的角色包、`php artisan mascot:validate`、拖动吉祥物。
+- **1.3。** 屏幕提示、文档搜索、指向您的支持的链接。
+- **1.4。** 通过 `laravel-llm` 提供语言模型的回答，只针对明确的提问。
+- **1.5。** Rive 和 Lottie 的适配器、季节性外观。
 
 内置角色“Ball”（球，`ball`）在 1.0 中属于 bundle 的一部分。参见[路线图](roadmap.md)。
 
@@ -45,7 +46,7 @@ php artisan admin:publish
 - [概念](concepts.md)
 - [配置](configuration.md)
 - [项目菜单项](project-menu.md)
-- [自定义角色](packs.md)（计划在 1.1 中提供）
+- [自定义角色](packs.md)（计划在 1.2 中提供）
 - [隐私与安全](privacy.md)
 - [路线图](roadmap.md)
 - [术语表](glossary.md)

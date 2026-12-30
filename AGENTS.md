@@ -42,7 +42,9 @@ the import line from `templates/claude-import.md`.
   interactive scenarios of 1.0 and the `data-testid` catalogue are in
   `docs/internal/scenarios.md`; change a requirement and its scenarios together. The plan for working with the
   companion packages (`health`, `pulse`, `jobs`, `wiki` and the others) and what the stand check found are in
-  `docs/internal/companions.md`.
+  `docs/internal/companions.md`. The plan for the character (idle life, grumbling, the profiles `plain`, `calm` and
+  `lively`, default `lively`) is in `docs/internal/personality.md` and `docs/adr/ADR-005-personality.md`, accepted by
+  the owner on 2026-12-30.
 - **Docs layout.** It follows `laravel-admin` (`../core/docs/README.md`): English pages in `docs/en`, the same
   paths in `docs/ru`, `docs/de` and `docs/zh` with `translated_from` and `translated_at` in the header, working notes
   in `docs/internal`. A user page is `status: draft` while no code stands behind it. Change an English page and its

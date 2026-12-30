@@ -65,13 +65,13 @@ and after (the event `mascot.settings.updated`).
 
 These arrive in later releases. The rules below are the design they are built to.
 
-- **A pack cannot run code** (1.1). The manifest has no field for code. The server checks the manifest and the limits,
+- **A pack cannot run code** (1.2). The manifest has no field for code. The server checks the manifest and the limits,
   removes everything that is not on the list of allowed SVG tags and attributes, and checks the CSS. The styles of a
   pack act only inside a shadow root, and phrases are shown as text, never as HTML. In 1.0 the only character is the
   built-in one.
-- **Support** (1.2): a link, an e-mail address or a webhook that you set. The context (the route, the version of the
+- **Support** (1.3): a link, an e-mail address or a webhook that you set. The context (the route, the version of the
   panel, the language) is attached only with the consent of the person and is shown before it is sent.
-- **Language model** (1.3): answers through `laravel-llm`, only on an explicit question and based on the
+- **Language model** (1.4): answers through `laravel-llm`, only on an explicit question and based on the
   documentation. Records the person may not see do not get into the request. A cloud provider is not used until an
   administrator allows it.
 
