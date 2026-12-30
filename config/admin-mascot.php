@@ -44,6 +44,33 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Personal settings
+    |--------------------------------------------------------------------------
+    | lock_user_prefs: people cannot change the mascot for themselves. Pause and
+    | Hide still work, in their own browser only.
+    | disabled_reactions: reactions switched off for everyone (see
+    | Dskripchenko\LaravelAdminMascot\Reactions::ALL).
+    | throttle: the request limit of a person's calls to the mascot's API, as
+    | "attempts,minutes". It is counted apart from the panel's own limit.
+    */
+    'lock_user_prefs' => false,
+    'disabled_reactions' => [],
+    'throttle' => '60,1',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Per-panel overrides
+    |--------------------------------------------------------------------------
+    | The keys above, set for one panel by its id. The administrator's settings
+    | page and a person's own settings come on top of them. "enabled" => false
+    | here switches the mascot off for that panel for good.
+    |
+    |   'panels' => ['client' => ['enabled' => false, 'corner' => 'top-left']],
+    */
+    'panels' => [],
+
+    /*
+    |--------------------------------------------------------------------------
     | The project's items in the mascot's menu
     |--------------------------------------------------------------------------
     | The items themselves are added in code, with Mascot::menu()->add(...).

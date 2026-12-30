@@ -28,8 +28,12 @@ final class MascotItem
     /** The id reaches the browser as event detail and inside a test id, so it stays plain. */
     public const ID_PATTERN = '/^[a-z0-9][a-z0-9_.-]{0,47}$/';
 
-    /** An absolute path or an http(s) address: never a script, data or protocol-relative URL. */
-    private const URL_PATTERN = '~^(?:https?://\S+|/(?!/)\S*)$~i';
+    /**
+     * An absolute path or an http(s) address: never a script, data or protocol-relative URL.
+     * A backslash is out everywhere, since a browser reads "/\host" as "//host", and the
+     * end is \z, because "$" would let a trailing line break through.
+     */
+    private const URL_PATTERN = '~^(?:https?://[^\x00-\x20\x7F\\\\]+|/(?![/\\\\])[^\x00-\x20\x7F\\\\]*)\z~i';
 
     private ?string $url = null;
 
