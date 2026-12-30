@@ -6,13 +6,58 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
+The character release. It needs the same `dskripchenko/laravel-admin` ^1.84, PHP 8.2 to 8.5 and Laravel 11, 12 or 13,
+and it changes nothing in the core.
+
 ### Added
-- Documentation in German and Chinese: the same eight pages as in English and Russian, and a `README.md` of each language
-  in `docs/de` and `docs/zh`. The interface of the mascot still speaks English and Russian.
+- A character with three profiles. `plain` behaves as 1.0 did, `calm` adds idle life and a few variants of the greeting
+  and the long wait phrases, `lively` adds short remarks in calm moments. An administrator sets the default
+  (`personality`) and the ceiling (`personality_max`) in the config file and on the settings page, and a person picks
+  theirs on the "Mascot" screen, up to the ceiling. The default is `lively`. A choice stored above a lowered ceiling
+  is not erased and works again when the ceiling goes back up. A write of a profile above the ceiling is refused with
+  the status 422.
+- Idle life: at rest the ball glances aside, sways, stretches and shakes itself, and yawns 1.5 s before it falls
+  asleep. Four slow CSS moves of the pack with periods of 29 to 97 s, no timer on the page. It runs only in `idle` and
+  stops during a pause, with `prefers-reduced-motion` and on a hidden tab.
+- Poses: short moves the mascot starts on an event (`yawn`, `stretch`, `squint`, `huff`, `nod`). A pack names the
+  poses it can do in the new optional `moves` field of the manifest, each with a `duration` of at most 2000 ms. A pose
+  the pack does not declare is skipped, and the remark stays.
+- Remarks in four calm situations: while the same request runs 30 s and then 60 s (and one line of relief when it ends
+  without an error), on waking from a sleep of at least 10 minutes, on three clicks on the character within 1.5 s, and
+  one last line when a person switches quiet mode on. The remarks aim at the situation, never at the person or their
+  work. Cooldowns and a ceiling of 8 remarks per page load keep them rare. They do not start or go on in `privacy`,
+  `danger`, `offline`, `error`, `blocked` and `lost`, nor for 10 s after them. Screen readers do not announce them:
+  they are decorative.
+- The reactions `life`, `grumble` and `poke`, which an administrator switches off for everyone and a person for
+  themselves.
+- The column `personality` in `admin_mascot_preferences` (migration included).
+- Documentation in German and Chinese: the same eight pages as in English and Russian, and a `README.md` of each
+  language in `docs/de` and `docs/zh`. The interface of the mascot still speaks English and Russian.
 
 ### Changed
+- The bubble holds two parts: a phrase with useful information is announced (`role="status"`), a remark of the
+  character is not.
+- The greeting and the long wait have a few variants each from `calm` up; the same variant never repeats in a row.
+- A remark is shown only in a language that has its own translation in the package (English and Russian in 1.1). In
+  another language `lively` behaves as `calm`. The variants for German and Chinese arrive with the interface of 1.3.
 - The description and the keywords in `composer.json` no longer promise help with documentation, which arrives in 1.3,
   and no longer call the character replaceable, which arrives in 1.2.
+
+### Upgrade note
+
+An update from 1.0.0 switches the character on: the default profile is `lively`, so the mascot moves at rest and, now
+and then, grumbles. Nothing migrates the personal settings. To keep the quiet of 1.0 for everyone, set
+`'personality' => 'plain'` in `config/admin-mascot.php` or lower the character on the settings page of the panel. Each
+person can also pick a calmer profile on the "Mascot" screen.
+
+### Known issues
+
+The idle CPU use measured on the stand is about 7% of one core with the mascot and about 1.5% without it, above the
+design budget of 1%. The measurement shows the cost comes from the continuous breathing animation, which was already
+in 1.0; the character of 1.1 adds about 0.05 points. A cheaper breathing is being considered, see
+[docs/internal/prototype-p1.md](docs/internal/prototype-p1.md).
 
 ## [1.0.0] - 2026-12-30
 
@@ -43,5 +88,6 @@ settings group), PHP 8.2 to 8.5 and Laravel 11, 12 or 13.
 - A CI workflow: Pint, PHPStan at level max, Pest on PostgreSQL 18 for PHP 8.2 to 8.5 and Laravel 11 to 13, the
   frontend checks with a coverage threshold and a size budget.
 
-[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/dskripchenko/laravel-admin-mascot/releases/tag/v1.0.0

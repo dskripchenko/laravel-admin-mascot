@@ -16,6 +16,13 @@ destructive action opened", "a secret field got focus". It never receives the te
 the content of a record or the text of a toast. The events are typed in the frontend extension API of `laravel-admin`,
 and none of them has such a field. The package tests feed the mascot only these events.
 
+## The remarks read no data
+
+The grumbling of the character (1.1) uses only three things, all of them inside the page: how long a request has been
+running, how long the person has been away, and how often they click on the mascot. It reads no value, sends nothing
+and stores nothing. The lines are fixed phrases of the package, so no text of the person is in them. See
+[Concepts](concepts.md#character).
+
 ## Closed eyes are a decoration
 
 The mascot closes its eyes at a password field as a decoration, not as a protection. It hides nothing from a person who
@@ -29,8 +36,8 @@ telemetry, no request to a third party and no analysis of what people do.
 ## What is stored
 
 - **Personal settings** in the table `admin_mascot_preferences`, for each person and panel: on or off, quiet mode,
-  pause, the time of "do not disturb", the corner, the size, the reactions that are switched off and the one-time hints
-  that were already shown. Nothing about what the person did.
+  pause, the time of "do not disturb", the corner, the size, the character profile (the column `personality`), the
+  reactions that are switched off and the one-time hints that were already shown. Nothing about what the person did.
 - **Global settings** in `admin_settings`, in the group `mascot`.
 - **The storage of the browser** (two keys, see [Configuration](configuration.md#what-the-browser-stores)): the time of
   the last greeting, so that the mascot does not greet again within eight hours, and the choices the server could not
@@ -67,7 +74,7 @@ These arrive in later releases. The rules below are the design they are built to
 
 - **A pack cannot run code** (1.2). The manifest has no field for code. The server checks the manifest and the limits,
   removes everything that is not on the list of allowed SVG tags and attributes, and checks the CSS. The styles of a
-  pack act only inside a shadow root, and phrases are shown as text, never as HTML. In 1.0 the only character is the
+  pack act only inside a shadow root, and phrases are shown as text, never as HTML. Until then the only character is the
   built-in one.
 - **Support** (1.3): a link, an e-mail address or a webhook that you set. The context (the route, the version of the
   panel, the language) is attached only with the consent of the person and is shown before it is sent.

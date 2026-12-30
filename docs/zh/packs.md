@@ -66,6 +66,7 @@ ball/
 | `anchor` | object | 否 | `x` 和 `y`，范围 0 到 1：气泡和指针所附着的点 |
 | `look` | object | 否 | `group`（瞳孔所在分组的 id）和 `radius`（px）：开启跟随光标的注视 |
 | `states` | object | 是 | 角色包实现的状态 |
+| `moves` | object | 否 | 角色包能做的姿态（自 1.1 起）：`yawn`、`stretch`、`squint`、`huff`、`nod`。每个姿态有 `duration`，单位毫秒，不超过 2000 |
 | `variables` | object | 否 | 用于 `light` 和 `dark` 的样式变量 |
 | `phrases` | object | 否 | 替换内置台词的台词，按语言给出 |
 
@@ -109,7 +110,7 @@ ball/
 
 验证器会拒绝循环和未知状态。如果回退链中没有任何状态被实现，吉祥物会停留在当前状态。
 
-修饰符可以与任何状态组合：`disguise`、`paused`、`reduced`（减少动效）和 `dark`。
+修饰符可以与任何状态组合：`disguise`、`paused`、`reduced`（减少动效）、`dark`，以及自 1.1 起的 `life`。
 
 ## 绘制
 
@@ -117,6 +118,8 @@ ball/
 
 - `data-state`，当前状态（`idle`、`thinking`、`privacy` 等）；
 - `data-modifiers`，用空格分隔的修饰符；
+- `data-move`，正在播放的姿态（自 1.1 起），仅在播放期间存在；
+- `--life-a` 和 `--life-b`，两个以秒为单位的随机延迟（0 到 60），用于待机小动作（自 1.1 起）；
 - `--look-x` 和 `--look-y`，范围 -1 到 1，表示注视的方向，在清单设置了 `look` 时提供；
 - 样式变量。
 
@@ -153,6 +156,45 @@ svg[data-state="privacy"] .lids { opacity: 1; }
 3. **每秒闪烁不要超过三次。**
 4. **循环播放的动画要能暂停。** 有 `data-modifiers~="paused"` 时，吉祥物会设置 `animation-play-state: paused`。不要依赖 JavaScript。
 5. **颜色取自变量。** 写死的颜色会破坏深色主题。
+
+## 待机小动作与姿态
+
+自 1.1 起，角色可以自己“活动”。角色包有两种参与方式，两种都是可选的：两者都不实现的角色包会像以前一样工作。
+
+**待机小动作**是空闲时的缓慢动作。当性格配置档为 `calm` 或 `lively`，并且 `life` 反应开启时，吉祥物会设置修饰符 `life`。它还会在启动时设置一次 `--life-a` 和 `--life-b`，让每个人在自己的时间点看到动作。动作由您的 CSS 绘制。给每个动作一个独立的分组，避免它们争抢同一个 `transform`，并设置很长的周期，让动作只占周期的百分之几：
+
+```css
+svg[data-state="idle"][data-modifiers~="life"]:not([data-modifiers~="paused"]):not([data-modifiers~="reduced"]):not([data-move]) .eyes {
+  animation: glance 29s ease-in-out calc(var(--life-a, 0) * 1s) infinite;
+}
+
+@keyframes glance {
+  0%, 95%, 100% { transform: translateX(0); }
+  96.5% { transform: translateX(-3.5px); }
+  98.5% { transform: translateX(3.5px); }
+}
+```
+
+**姿态**是吉祥物在事件触发时播放的短动作：入睡前打哈欠（`yawn`）、唤醒时伸懒腰（`stretch`）、嘀咕时眯眼（`squint`）和呼气（`huff`）、打开安静模式时点头（`nod`）。角色包在 `moves` 中声明它能做的姿态，每个姿态带一个以毫秒为单位的 `duration`（不超过 2000）：
+
+```json
+"moves": { "yawn": { "duration": 1500 }, "huff": { "duration": 900 } }
+```
+
+吉祥物在根元素 `<svg>` 上设置 `data-move="huff"`，并在 `animationend` 时移除；如果没有动画结束，则在 `duration` 之后移除。您的 CSS 播放一次姿态：
+
+```css
+svg[data-move="huff"] .squash { animation: huff 0.9s ease-out 1; }
+```
+
+不在 `moves` 中的姿态会被跳过，但与之配套的嘀咕仍会显示。姿态没有回退。
+
+给作者的规则：
+
+1. **待机小动作只有在全部条件满足时才运行：** 状态是 `idle`，修饰符 `life` 已设置，且 `paused` 和 `reduced` 都未设置。上面的示例已经写明，吉祥物不会替您处理。
+2. **姿态播放期间不运行其他动作，** 这由 `:not([data-move])` 保证。
+3. **动作要缓慢而轻微。** 超过 5 秒的循环动画必须可以停止，吉祥物的暂停通过 `animation-play-state` 做到这一点。
+4. **不要依赖 JavaScript 定时器。** 角色包里没有。CSS 的长周期就是完整的日程表。
 
 ## 主题
 

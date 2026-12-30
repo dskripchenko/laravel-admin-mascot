@@ -37,12 +37,28 @@ Ein Zustand, der gilt, solange eine Bedingung wahr ist, etwa `privacy` oder `dan
 
 ## Modifikator
 
-Ein Merkmal, das sich mit jedem Zustand kombinieren lässt: `disguise`, `paused`, `reduced`, `dark`.
+Ein Merkmal, das sich mit jedem Zustand kombinieren lässt: `disguise`, `paused`, `reduced`, `dark` und seit 1.1 `life`.
 
 ## Rückfallkette
 
 Die Liste der Zustände, die einen Zustand ersetzen, den das Pack nicht zeichnet. Zum Beispiel fällt `long-wait` auf
 `thinking` zurück, dann auf `idle`.
+
+## Profil
+
+Der Charakter des Maskottchens: `plain`, `calm` oder `lively`. Ein Administrator legt den Standard und die Obergrenze fest, und eine Person wählt ihr Profil bis zur Obergrenze. Siehe [Konzepte](concepts.md#charakter).
+
+## Leben im Ruhezustand
+
+Langsame Bewegungen in Ruhe (ein Blick, ein Wiegen, ein Strecken, ein Schütteln), die das Pack mit langen CSS-Animationen zeichnet. Es braucht das Profil `calm` oder `lively`.
+
+## Pose
+
+Eine kurze Bewegung, die das Maskottchen bei einem Ereignis startet: `yawn`, `stretch`, `squint`, `huff` oder `nod`. Das Pack nennt die Posen, die es kann, in `moves`. Siehe [Eine eigene Figur](packs.md#leben-im-ruhezustand-und-posen).
+
+## Bemerkung
+
+Eine kurze Zeile mit einer Pose, die das Profil `lively` in einer ruhigen Situation sagt: beim Warten, beim Aufwachen, bei Klicks und wenn der Ruhemodus eingeschaltet wird. Die Entwurfsdokumente nennen sie „Brummen“.
 
 ## Reaktion
 

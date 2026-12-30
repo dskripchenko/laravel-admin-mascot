@@ -35,12 +35,28 @@ A state that holds while a condition is true, such as `privacy` or `danger`. The
 
 ## Modifier
 
-A flag that combines with any state: `disguise`, `paused`, `reduced`, `dark`.
+A flag that combines with any state: `disguise`, `paused`, `reduced`, `dark` and, since 1.1, `life`.
 
 ## Fallback chain
 
 The list of states that replace a state the pack does not draw. For example `long-wait` falls back to `thinking`, then
 to `idle`.
+
+## Profile
+
+The character of the mascot: `plain`, `calm` or `lively`. An administrator sets the default and the ceiling, and a person picks theirs up to the ceiling. See [Concepts](concepts.md#character).
+
+## Idle life
+
+Slow moves at rest (a glance, a sway, a stretch, a shake) that the pack draws with long CSS animations. It needs the profile `calm` or `lively`.
+
+## Pose
+
+A short move that the mascot starts on an event: `yawn`, `stretch`, `squint`, `huff` or `nod`. The pack names the poses it can do in `moves`. See [Your own character](packs.md#idle-life-and-poses).
+
+## Remark
+
+A short line with a pose that the profile `lively` says in a calm situation: while you wait, on waking, on clicks and when quiet mode is switched on. The documentation of the design calls it "grumbling".
 
 ## Reaction
 

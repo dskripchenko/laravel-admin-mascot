@@ -36,6 +36,8 @@ braucht. Die Einträge, die Ihr Projekt dem Menü hinzugefügt hat, bleiben.
 | `size` | `m` | `s` (56 px), `m` (72 px) oder `l` (96 px) |
 | `show_on_login` | `false` | Das Maskottchen auf der Anmeldeseite zeigen, bevor sich jemand angemeldet hat |
 | `quiet` | `false` | Keine Sprechblasen mit Phrasen für niemanden. Die Figur reagiert weiter, und eine Person kann die Phrasen nicht einschalten |
+| `personality` | `lively` | Der Charakter, den die Leute bekommen, solange sie keinen eigenen wählen: `plain`, `calm` oder `lively`, siehe [Charakter](#charakter) |
+| `personality_max` | `lively` | Der lebendigste Charakter, den jemand wählen darf. Ein höheres `personality` oder eine höhere persönliche Wahl wird auf ihn gesenkt |
 | `thresholds.thinking_ms` | `1200` | So lange läuft eine Anfrage, bevor das Maskottchen nachdenkt (100 bis 60000) |
 | `thresholds.long_wait_ms` | `8000` | So lange läuft eine Anfrage, bevor die lange Wartezeit beginnt (1000 bis 600000) |
 | `thresholds.sleep_ms` | `300000` | So lange keine Eingabe, dann schläft das Maskottchen (10000 bis 86400000) |
@@ -51,9 +53,37 @@ Bereich zurückgeholt.
 
 ## Abschaltbare Reaktionen
 
-`blocked`, `danger`, `error`, `long-wait`, `lost`, `offline`, `privacy`, `search`, `shrug`, `success`, `thinking` und
-`welcome`. Die Liste ist die Konstante `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. Eine abgeschaltete Reaktion
-verändert die Figur nicht und sagt nichts. Ein Administrator schaltet sie für alle ab, eine Person für sich selbst.
+`blocked`, `danger`, `error`, `grumble`, `life`, `long-wait`, `lost`, `offline`, `poke`, `privacy`, `search`, `shrug`,
+`success`, `thinking` und `welcome`. Die Liste ist die Konstante `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. Eine
+abgeschaltete Reaktion verändert die Figur nicht und sagt nichts. Ein Administrator schaltet sie für alle ab, eine
+Person für sich selbst. Drei davon gehören zum Charakter:
+
+| Reaktion | Was sie abschaltet |
+| --- | --- |
+| `life` | Das Leben im Ruhezustand (Umsehen, Wiegen, Strecken, Schütteln) sowie das Gähnen und das Strecken der Posen |
+| `grumble` | Die Bemerkungen beim Warten, beim Aufwachen und beim Einschalten des Ruhemodus |
+| `poke` | Die Antworten auf Klicks auf die Figur |
+
+## Charakter
+
+Das Profil legt fest, wie sehr das Maskottchen von selbst lebt. Die drei Profile und was jedes tut, stehen in
+[Konzepte](concepts.md#charakter).
+
+- **`personality`** ist das Profil, das die Leute bekommen, solange sie kein eigenes wählen. Der Standard ist `lively`.
+- **`personality_max`** ist die Obergrenze, das lebendigste Profil, das jemand haben darf. Die Reihenfolge ist `plain`,
+  `calm`, `lively`. Ein Standard über der Obergrenze wird auf sie gesenkt, eine persönliche Wahl ebenso. Der Standard
+  der Obergrenze ist `lively`.
+- Beide Schlüssel stehen in `config/admin-mascot.php`, in `panels.<id>` und auf der Einstellungsseite des Panels.
+- Eine Person wählt ihr Profil auf dem Screen „Mascot“ aus den Profilen bis zur Obergrenze. Die Wahl liegt auf dem
+  Server, in der Spalte `personality` von `admin_mascot_preferences`. Senkt der Administrator die Obergrenze später,
+  gilt das niedrigere Profil, und die gespeicherte Wahl wird nicht gelöscht: Sie wirkt wieder, wenn die Obergrenze steigt.
+- Mit `lock_user_prefs` gilt für alle das Profil des Administrators.
+- Der Server lehnt das Schreiben eines Profils über der Obergrenze mit dem Status 422 ab. Ein Lesezugriff liefert
+  immer das geltende Profil, schon durch die Obergrenze begrenzt.
+- Der Standard `lively` ist lebendiger als die Ruhe von 1.0. Damit für alle das Verhalten von 1.0 bleibt, setzen Sie
+  `'personality' => 'plain'` oder senken Sie den Charakter auf der Einstellungsseite. Die Änderung gilt für die Leute,
+  die kein eigenes Profil gewählt haben.
+- Die Phrasen von `lively` gibt es auf Englisch und Russisch. In einer anderen Sprache arbeitet `lively` wie `calm`.
 
 ## Standardwerte
 
@@ -82,6 +112,7 @@ Ein Administrator legt fest:
 
 - „Maskottchen anzeigen“ an oder aus für das Panel und „Auf der Anmeldeseite anzeigen“;
 - die Ecke und die Größe;
+- den Charakter und die Obergrenze für die persönliche Wahl;
 - „Ruhemodus für alle“;
 - „Persönliche Einstellungen verbieten“;
 - die drei Schwellenwerte;
@@ -96,6 +127,7 @@ Eine Person legt für sich selbst auf dem Screen „Mascot“ fest (`/screens/ma
 
 - an oder aus;
 - die Ecke und die Größe;
+- den Charakter, aus den Profilen bis zur Obergrenze des Administrators;
 - Ruhemodus (keine Phrasen);
 - Pause der Animation;
 - „Nicht stören“: Das Maskottchen ist eine Stunde lang oder bis zum Ende des Tages ausgeblendet und kommt von selbst
@@ -126,9 +158,11 @@ DELETE /{api path}/mascot/me/prefs
 ```
 
 Die Antwort ist `{"success": true, "payload": {"prefs": {...}}}`. `PUT` nimmt `enabled`, `quiet`, `paused`, `corner`,
-`size`, `dnd_until` (Epoch-Millisekunden, höchstens 48 Stunden im Voraus), `disabled_reactions` und `seen`. `DELETE`
-setzt zurück. Die Routen brauchen `admin.mascot.view` und das Limit `throttle`. Sind die Einstellungen gesperrt, lehnen
-`PUT` und `DELETE` ab, und das Skript ruft sie nicht auf.
+`size`, `personality`, `dnd_until` (Epoch-Millisekunden, höchstens 48 Stunden im Voraus), `disabled_reactions` und
+`seen`. Ein `null` in `enabled`, `quiet`, `paused`, `corner`, `size` oder `personality` entfernt diese persönliche
+Wahl. Ein `personality` über der Obergrenze bekommt den Status 422. `DELETE` setzt zurück. Die Routen brauchen
+`admin.mascot.view` und das Limit `throttle`. Sind die Einstellungen gesperrt, lehnen `PUT` und `DELETE` ab, und das
+Skript ruft sie nicht auf.
 
 ## Berechtigungen
 

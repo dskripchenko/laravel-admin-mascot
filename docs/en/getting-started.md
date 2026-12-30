@@ -54,7 +54,9 @@ A person without `admin.mascot.view` gets no mascot, no menu entry and no script
 - A click opens a small menu: pause, quiet mode, "do not disturb" for an hour or until the end of the day, the
   settings, hide. Your project can add its own items above them ([Project items in the menu](project-menu.md)).
 - A greeting on the first page after sign-in, and a one-time tip about the ⌘K search (Ctrl+K elsewhere).
-- Reactions to the events listed in [Concepts](concepts.md#what-it-reacts-to). Nothing else.
+- Reactions to the events listed in [Concepts](concepts.md#what-it-reacts-to).
+- Small movements at rest and, now and then, a short remark in a calm moment (while you wait, on waking, on clicks).
+  That is the default profile `lively`, see [Concepts](concepts.md#character). Nothing else.
 - A "Mascot" item in the side navigation: the personal settings ([Configuration](configuration.md#personal-settings)).
 
 ## Turn it off
@@ -63,6 +65,8 @@ A person without `admin.mascot.view` gets no mascot, no menu entry and no script
 - **An administrator:** `'enabled' => false` in `config/admin-mascot.php` for everyone, the setting "Show the mascot"
   on the settings page of the panel, or `panels.<id>.enabled` for a single panel. A `false` in the config file
   cannot be turned back on from the settings page.
+- **Only the remarks and the movements:** the profile. `'personality' => 'plain'` in `config/admin-mascot.php` gives the
+  quiet of 1.0, `calm` keeps the movements and drops the remarks. See [Configuration](configuration.md#character).
 
 ## Next
 
