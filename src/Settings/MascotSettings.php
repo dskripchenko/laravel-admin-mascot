@@ -14,6 +14,7 @@ use Dskripchenko\LaravelAdmin\Panel\Panels;
 use Dskripchenko\LaravelAdmin\Settings\SettingsResource;
 use Dskripchenko\LaravelAdmin\Settings\Storage\SettingsStorage;
 use Dskripchenko\LaravelAdminMascot\Permissions;
+use Dskripchenko\LaravelAdminMascot\Personality;
 use Dskripchenko\LaravelAdminMascot\Reactions;
 use Dskripchenko\LaravelAdminMascot\Support\MascotConfig;
 use Illuminate\Support\Facades\Auth;
@@ -80,6 +81,18 @@ class MascotSettings extends SettingsResource
                 ->options(['s' => 'Small', 'm' => 'Medium', 'l' => 'Large'])
                 ->default($d['size'])
                 ->rules(['required', 'in:'.implode(',', MascotConfig::SIZES)]),
+            Select::make('personality')
+                ->title('Character')
+                ->help('What people get unless they choose their own. It cannot be livelier than the ceiling below.')
+                ->options(Personality::options())
+                ->default($d['personality'])
+                ->rules(['required', 'in:'.implode(',', Personality::ALL)]),
+            Select::make('personality_max')
+                ->title('Character ceiling')
+                ->help('The liveliest character anyone may choose. A higher default or choice is lowered to it.')
+                ->options(Personality::options())
+                ->default($d['personality_max'])
+                ->rules(['required', 'in:'.implode(',', Personality::ALL)]),
             Switcher::make('quiet')
                 ->title('Quiet mode for everyone')
                 ->help('No bubbles with phrases. The character still reacts.')

@@ -6,6 +6,10 @@
  * variables of the manifest. The runtime also switches animations off for
  * reduced motion and pauses them, so every state is told apart by properties
  * (opacity, transform, colour) and not by motion alone.
+ *
+ * Since 1.1 the runtime also sets the modifier "life" (the character may live
+ * in its idle time), the delays --life-a and --life-b (seconds) and, for a
+ * short pose, data-move="yawn|stretch|squint|huff|nod" (see mascot.json, "moves").
  */
 
 svg {
@@ -31,6 +35,13 @@ svg[data-state="offline"] { --mascot-signal: var(--mascot-muted); }
   transform-box: view-box;
   transform-origin: 48px 84px;
   transition: transform 0.2s ease-out;
+}
+/* Each move of the idle life and of the poses has a group of its own, so that they do not fight for one transform. */
+.sway,
+.wiggle,
+.stretch {
+  transform-box: view-box;
+  transform-origin: 48px 84px;
 }
 
 /* Eyes */
@@ -59,6 +70,7 @@ svg[data-state="offline"] { --mascot-signal: var(--mascot-muted); }
 
 .arcs path,
 .brows path,
+.grump path,
 .glasses circle,
 .glasses path {
   fill: none;
@@ -71,6 +83,7 @@ svg[data-state="offline"] { --mascot-signal: var(--mascot-muted); }
 .glasses path { stroke-width: 2.4; }
 .arcs,
 .brows,
+.grump,
 .glasses { opacity: 0; transition: opacity 0.15s; }
 
 /* The halo: a ring that carries the state's colour */
@@ -181,6 +194,35 @@ svg[data-state="offline"] .halo { opacity: 0.8; stroke-dasharray: 3 9; }
 /* disguise: glasses, over any state */
 svg[data-modifiers~="disguise"] .glasses { opacity: 1; }
 
+/*
+ * Idle life: four slow moves, each in its own group, each a few percent of a
+ * long period (primes, so that they seldom coincide). It runs only in idle,
+ * while the runtime keeps "life" on, and never during a pose, a pause or
+ * reduced motion.
+ */
+svg[data-state="idle"][data-modifiers~="life"]:not([data-modifiers~="paused"]):not([data-modifiers~="reduced"]):not([data-move]) .glance {
+  animation: ball-glance 29s ease-in-out calc(var(--life-a, 0) * 1s) infinite;
+}
+svg[data-state="idle"][data-modifiers~="life"]:not([data-modifiers~="paused"]):not([data-modifiers~="reduced"]):not([data-move]) .sway {
+  animation: ball-sway 43s ease-in-out calc(var(--life-b, 0) * 1s) infinite;
+}
+svg[data-state="idle"][data-modifiers~="life"]:not([data-modifiers~="paused"]):not([data-modifiers~="reduced"]):not([data-move]) .stretch {
+  animation: ball-stretch-life 67s ease-in-out calc((var(--life-a, 0) + 17) * 1s) infinite;
+}
+svg[data-state="idle"][data-modifiers~="life"]:not([data-modifiers~="paused"]):not([data-modifiers~="reduced"]):not([data-move]) .wiggle {
+  animation: ball-wiggle 97s ease-in-out calc((var(--life-b, 0) + 31) * 1s) infinite;
+}
+
+/* Poses: short, one run, back to the starting place. */
+svg[data-move="yawn"] .eye { animation: ball-yawn-eyes 1.5s ease-in-out 1; }
+svg[data-move="yawn"] .stretch { animation: ball-yawn-body 1.5s ease-in-out 1; }
+svg[data-move="stretch"] .stretch { animation: ball-stretch-pose 1.4s ease-in-out 1; }
+svg[data-move="squint"] .eye { animation: ball-squint-eyes 0.9s ease-in-out 1; }
+svg[data-move="squint"] .grump { animation: ball-grump 0.9s ease-in-out 1; }
+svg[data-move="huff"] .squash { animation: ball-huff 0.9s ease-out 1; }
+svg[data-move="huff"] .grump { animation: ball-grump 0.9s ease-in-out 1; }
+svg[data-move="nod"] .wiggle { animation: ball-nod 0.9s ease-in-out 1; }
+
 @keyframes ball-breathe {
   0%, 100% { transform: scale(1, 1); }
   50% { transform: scale(1.015, 1.03); }
@@ -217,4 +259,54 @@ svg[data-modifiers~="disguise"] .glasses { opacity: 1; }
   0%, 100% { transform: translate(-2.4px, 0); }
   33% { transform: translate(2.4px, -1.6px); }
   66% { transform: translate(0.8px, 2.4px); }
+}
+@keyframes ball-glance {
+  0%, 95%, 100% { transform: translateX(0); }
+  96.5% { transform: translateX(-3.5px); }
+  98.5% { transform: translateX(3.5px); }
+}
+@keyframes ball-sway {
+  0%, 95%, 100% { transform: rotate(0); }
+  96.7% { transform: rotate(-2.2deg); }
+  98.3% { transform: rotate(2.2deg); }
+}
+@keyframes ball-stretch-life {
+  0%, 96%, 100% { transform: scale(1, 1); }
+  98% { transform: scale(0.96, 1.1); }
+}
+@keyframes ball-wiggle {
+  0%, 98%, 100% { transform: rotate(0); }
+  98.4% { transform: rotate(-3deg); }
+  98.8% { transform: rotate(3deg); }
+  99.2% { transform: rotate(-2deg); }
+  99.6% { transform: rotate(1deg); }
+}
+@keyframes ball-yawn-eyes {
+  0%, 100% { transform: scaleY(1); }
+  25%, 75% { transform: scaleY(0.3); }
+}
+@keyframes ball-yawn-body {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(0.97, 1.07); }
+}
+@keyframes ball-stretch-pose {
+  0%, 100% { transform: scale(1, 1); }
+  40%, 60% { transform: scale(0.94, 1.14); }
+}
+@keyframes ball-squint-eyes {
+  0%, 100% { transform: scaleY(1); }
+  25%, 75% { transform: scaleY(0.5); }
+}
+@keyframes ball-grump {
+  0%, 100% { opacity: 0; }
+  25%, 75% { opacity: 1; }
+}
+@keyframes ball-huff {
+  0%, 100% { transform: scale(1, 1); }
+  35% { transform: scale(1.05, 0.93); }
+}
+@keyframes ball-nod {
+  0%, 50%, 100% { transform: translateY(0); }
+  25% { transform: translateY(4px); }
+  75% { transform: translateY(3px); }
 }

@@ -1,12 +1,16 @@
 import { baseCss } from './baseCss'
 import type { Corner, Size } from './config'
-import type { MascotState, Modifiers } from './Director'
+import type { MascotState, Modifiers, MoveId } from './Director'
 import type { MenuItemSpec } from './menuItems'
 import { SvgRenderer } from './SvgRenderer'
 import type { LoadedPack } from './pack'
 import type { PrefsView } from './prefs'
 
 export const MASCOT_TAG = 'admin-mascot'
+
+/** Three clicks within this long are a series (R-26). */
+const POKE_WINDOW_MS = 1500
+const POKE_CLICKS = 3
 
 export type MenuAction = 'pause' | 'quiet' | 'dnd-hour' | 'dnd-day' | 'hide' | 'show'
 
@@ -73,10 +77,18 @@ export class MascotElement extends HTMLElement {
   /** Called when one of the element's own handlers throws; without it the error goes on to the page. */
   onError: ((error: unknown) => void) | null = null
 
+  /** Called once for a series of three clicks on the character; only while the series is counted (setPoke). */
+  onPoke: (() => void) | null = null
+
   readonly #renderer = new SvgRenderer()
   #trigger: HTMLButtonElement | null = null
   #character: HTMLElement | null = null
   #bubble: HTMLElement | null = null
+  /** The two lines of the bubble: one a reader of the screen announces, one it does not (ACC-03). */
+  #notice: HTMLElement | null = null
+  #chatter: HTMLElement | null = null
+  #clicks: number[] = []
+  #counting = false
   #menu: HTMLElement | null = null
   #restore: HTMLButtonElement | null = null
   #pause: HTMLButtonElement | null = null
@@ -108,9 +120,16 @@ export class MascotElement extends HTMLElement {
 
     const bubble = document.createElement('div')
     bubble.className = 'bubble'
-    bubble.setAttribute('role', 'status')
-    bubble.setAttribute('aria-live', 'polite')
     bubble.setAttribute('data-testid', 'mascot-bubble')
+    // Two lines, one live region and one without a role: the remarks of the character are decoration, and a screen reader must not read them.
+    const notice = document.createElement('span')
+    notice.setAttribute('role', 'status')
+    notice.setAttribute('aria-live', 'polite')
+    notice.setAttribute('data-testid', 'mascot-bubble-notice')
+    const chatter = document.createElement('span')
+    chatter.setAttribute('aria-hidden', 'true')
+    chatter.setAttribute('data-testid', 'mascot-bubble-chatter')
+    bubble.append(notice, chatter)
 
     const trigger = document.createElement('button')
     trigger.type = 'button'
@@ -119,7 +138,7 @@ export class MascotElement extends HTMLElement {
     trigger.setAttribute('aria-haspopup', 'menu')
     trigger.setAttribute('aria-expanded', 'false')
     trigger.setAttribute('aria-label', options.labels.open)
-    trigger.addEventListener('click', this.#safe(() => this.#toggleMenu()))
+    trigger.addEventListener('click', this.#safe((event: MouseEvent) => this.#onClick(event)))
 
     const character = document.createElement('div')
     character.className = 'character'
@@ -161,6 +180,8 @@ export class MascotElement extends HTMLElement {
     this.#trigger = trigger
     this.#character = character
     this.#bubble = bubble
+    this.#notice = notice
+    this.#chatter = chatter
     this.#menu = menu
     this.#restore = restore
     this.#pause = pause
@@ -227,6 +248,25 @@ export class MascotElement extends HTMLElement {
     this.#renderer.look(x, y)
   }
 
+  /** A short pose of the character; the pack skips one it does not draw. */
+  move(name: MoveId): void {
+    this.#renderer.move(name)
+  }
+
+  /** Puts this person's idle life out of step with everybody else's. */
+  setLifeOffsets(a: number, b: number): void {
+    this.#renderer.setLifeOffsets(a, b)
+  }
+
+  /**
+   * Whether a series of three clicks is counted and told to `onPoke`. With it
+   * off a click only opens and closes the menu, as in the first release.
+   */
+  setPoke(on: boolean): void {
+    this.#counting = on
+    if (!on) this.#clicks = []
+  }
+
   /** The middle of the character on the screen, for the gaze. */
   center(): { x: number; y: number } | null {
     const rect = this.#character?.getBoundingClientRect()
@@ -261,11 +301,17 @@ export class MascotElement extends HTMLElement {
     }
   }
 
-  /** One bubble at a time; the text is set as text, never as markup. */
-  say(text: string, ttlMs = 4500): void {
-    if (this.#bubble === null || this.hasAttribute('data-hidden')) return
+  /**
+   * One bubble at a time; the text is set as text, never as markup. A
+   * `decorative` line (a remark of the character) is not announced by a screen
+   * reader, a plain one is.
+   */
+  say(text: string, ttlMs = 4500, decorative = false): void {
+    if (this.#bubble === null || this.#notice === null || this.#chatter === null || this.hasAttribute('data-hidden')) return
     if (this.#bubbleTimer !== null) clearTimeout(this.#bubbleTimer)
-    this.#bubble.textContent = text
+    this.#notice.textContent = decorative ? '' : text
+    this.#chatter.textContent = decorative ? text : ''
+    this.#bubble.toggleAttribute('data-decorative', decorative)
     this.#bubble.setAttribute('data-visible', '')
     this.#bubbleTimer = setTimeout(() => this.#clearBubble(), ttlMs)
   }
@@ -347,6 +393,25 @@ export class MascotElement extends HTMLElement {
 
   #items(): HTMLElement[] {
     return Array.from(this.#menu?.querySelectorAll<HTMLElement>('.item') ?? []).filter((item) => !item.hidden)
+  }
+
+  /**
+   * The click on the character opens or closes the menu. The third pointer
+   * click of a series ends with the menu shut and answers the series; the
+   * keyboard's Enter and Space (a click without a pointer) are never counted.
+   */
+  #onClick(event: MouseEvent): void {
+    if (this.#counting && event.detail > 0) {
+      const now = Date.now()
+      this.#clicks = [...this.#clicks.filter((at) => now - at <= POKE_WINDOW_MS), now]
+      if (this.#clicks.length >= POKE_CLICKS) {
+        this.#clicks = []
+        this.closeMenu()
+        this.onPoke?.()
+        return
+      }
+    }
+    this.#toggleMenu()
   }
 
   #toggleMenu(): void {

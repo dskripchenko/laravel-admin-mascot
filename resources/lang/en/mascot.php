@@ -2,13 +2,64 @@
 
 declare(strict_types=1);
 
+// A phrase that is a list has variants: the browser picks one at random and does not repeat the last one.
 return [
-    'welcome' => 'Hello, :name',
-    'long-wait' => 'Still working on it',
+    'welcome' => [
+        'Hello, :name',
+        'Welcome back, :name',
+        'Good to see you, :name',
+    ],
+    'long-wait' => [
+        'Still working on it',
+        'One moment more',
+        'Hang on, it is still running',
+    ],
     'error' => 'Something went wrong',
     'danger' => 'Check once more before you confirm',
     'hint' => [
         'search' => 'Press :key to search. Click me for the menu',
+    ],
+    'grumble' => [
+        'wait' => [
+            'The server is thinking. So am I.',
+            'This one is slow.',
+            'I will wait with you.',
+            'Waiting is not my best skill.',
+        ],
+        'wait-long' => [
+            'This is a long one.',
+            'Still here. Not going anywhere.',
+            'I would make tea, but I am a ball.',
+        ],
+        'relief' => [
+            'There it is.',
+            'Worth the wait. Probably.',
+            'Done. I can breathe again.',
+        ],
+        'wake' => [
+            'Five more minutes...',
+            'I was not asleep. Resting my eyes.',
+            'Oh, you are back.',
+            'Morning. Or whatever time it is.',
+        ],
+        'poke' => [
+            1 => [
+                'Hey, that tickles.',
+                'Yes? I am here.',
+            ],
+            2 => [
+                'Okay, okay, I am awake.',
+                'I felt that.',
+            ],
+            3 => [
+                'There is a menu for that.',
+                'Try the menu. It is nicer.',
+            ],
+        ],
+        'quiet' => [
+            'Quiet mode. Not a word.',
+            'Understood. Silence.',
+        ],
     ],
     'menu' => [
         'open' => 'Mascot menu',

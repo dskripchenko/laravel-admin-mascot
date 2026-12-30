@@ -18,9 +18,9 @@ use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
 use Dskripchenko\LaravelAdminMascot\Screens\MascotScreen;
 use Dskripchenko\LaravelAdminMascot\Settings\MascotSettings;
 use Dskripchenko\LaravelAdminMascot\Support\MascotConfig;
+use Dskripchenko\LaravelAdminMascot\Support\PhraseBook;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -187,10 +187,11 @@ class MascotPlugin implements AdminPlugin, ProvidesFrontend
     }
 
     /**
-     * The phrases of every configured language, flat: `{locale: {key: text}}`.
-     * The browser picks by the panel's language, so a switch needs no reload.
+     * The phrases of every configured language, flat: `{locale: {key: text or
+     * list of variants}}`. The browser picks by the panel's language, so a
+     * switch needs no reload.
      *
-     * @return array<string, array<string, string>>
+     * @return array<string, array<string, string|list<string>>>
      */
     private function phrases(): array
     {
@@ -201,13 +202,16 @@ class MascotPlugin implements AdminPlugin, ProvidesFrontend
             if (! is_array($group)) {
                 continue;
             }
-            $texts = [];
-            foreach (Arr::dot($group) as $key => $text) {
-                if (is_string($text)) {
-                    $texts[(string) $key] = $text;
-                }
+            $book = PhraseBook::flatten($group);
+
+            // Laravel answers for a language that has no file with the English one. The remarks of the character are
+            // only for a language that has them of its own, so that it does not grumble in English in a German
+            // panel (CHR-09): the browser takes a book without them for a language without remarks.
+            if (! app('translator')->hasForLocale('admin-mascot::mascot.grumble.wait', $locale)) {
+                $book = array_filter($book, static fn (string $key): bool => ! str_starts_with($key, 'grumble.'), ARRAY_FILTER_USE_KEY);
             }
-            $out[$locale] = $texts;
+
+            $out[$locale] = $book;
         }
 
         return $out;

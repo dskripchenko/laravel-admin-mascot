@@ -16,6 +16,9 @@ export const REACTIONS = [
   'blocked',
   'lost',
   'offline',
+  'life',
+  'grumble',
+  'poke',
 ] as const
 
 export type ReactionId = (typeof REACTIONS)[number]

@@ -7,6 +7,7 @@ namespace Dskripchenko\LaravelAdminMascot\Support;
 use Dskripchenko\LaravelAdmin\Settings\SettingsRegistry;
 use Dskripchenko\LaravelAdmin\Settings\Storage\SettingsStorage;
 use Dskripchenko\LaravelAdminMascot\Models\MascotPreference;
+use Dskripchenko\LaravelAdminMascot\Personality;
 use Dskripchenko\LaravelAdminMascot\Reactions;
 use Dskripchenko\LaravelAdminMascot\Settings\MascotSettings;
 use Illuminate\Database\Eloquent\Model;
@@ -22,8 +23,8 @@ use Illuminate\Database\Eloquent\Model;
  * the administrator has not locked them.
  *
  * @phpstan-type Thresholds array{thinking_ms: int, long_wait_ms: int, sleep_ms: int}
- * @phpstan-type Administrator array{enabled: bool, show_on_login: bool, quiet: bool, lock_user_prefs: bool, corner: string, size: string, disabled_reactions: list<string>, thresholds: Thresholds}
- * @phpstan-type Effective array{enabled: bool, show_on_login: bool, quiet: bool, quiet_forced: bool, paused: bool, hidden_until: int|null, corner: string, size: string, disabled_reactions: list<string>, seen: list<string>, locked: bool, thresholds: Thresholds}
+ * @phpstan-type Administrator array{enabled: bool, show_on_login: bool, quiet: bool, lock_user_prefs: bool, corner: string, size: string, personality: string, personality_max: string, disabled_reactions: list<string>, thresholds: Thresholds}
+ * @phpstan-type Effective array{enabled: bool, show_on_login: bool, quiet: bool, quiet_forced: bool, paused: bool, hidden_until: int|null, corner: string, size: string, personality: string, disabled_reactions: list<string>, seen: list<string>, locked: bool, thresholds: Thresholds}
  */
 final class MascotConfig
 {
@@ -67,7 +68,7 @@ final class MascotConfig
         $stored = $this->stored($panel);
 
         $raw = $config;
-        foreach (['enabled', 'show_on_login', 'quiet', 'lock_user_prefs', 'corner', 'size', 'disabled_reactions'] as $key) {
+        foreach (['enabled', 'show_on_login', 'quiet', 'lock_user_prefs', 'corner', 'size', 'personality', 'personality_max', 'disabled_reactions'] as $key) {
             if (array_key_exists($key, $stored)) {
                 $raw[$key] = $stored[$key];
             }
@@ -100,6 +101,12 @@ final class MascotConfig
 
         $corner = $row?->corner;
         $size = $row?->size;
+        // The ceiling wins over everything: the person's choice, the administrator's own default.
+        $own = $row?->personality;
+        $personality = Personality::cap(
+            is_string($own) && in_array($own, Personality::ALL, true) ? $own : $admin['personality'],
+            $admin['personality_max'],
+        );
 
         return [
             'enabled' => $admin['enabled'] && ($row->enabled ?? true),
@@ -110,6 +117,7 @@ final class MascotConfig
             'hidden_until' => $hiddenUntil,
             'corner' => in_array($corner, self::CORNERS, true) ? $corner : $admin['corner'],
             'size' => in_array($size, self::SIZES, true) ? $size : $admin['size'],
+            'personality' => $personality,
             'disabled_reactions' => Reactions::only(
                 [...$admin['disabled_reactions'], ...($row->disabled_reactions ?? [])],
                 Reactions::ALL,
@@ -171,6 +179,8 @@ final class MascotConfig
             'lock_user_prefs' => (bool) ($raw['lock_user_prefs'] ?? false),
             'corner' => in_array($corner, self::CORNERS, true) ? $corner : 'bottom-right',
             'size' => in_array($size, self::SIZES, true) ? $size : 'm',
+            'personality' => Personality::normalize($raw['personality'] ?? null),
+            'personality_max' => Personality::normalize($raw['personality_max'] ?? null),
             'disabled_reactions' => Reactions::only($raw['disabled_reactions'] ?? [], Reactions::ALL),
             'thresholds' => [
                 'thinking_ms' => $number('thinking_ms'),

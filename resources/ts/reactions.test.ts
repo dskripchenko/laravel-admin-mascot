@@ -12,7 +12,10 @@ describe('onlyKnown', () => {
 
   it('has the ids the Director knows', () => {
     expect([...REACTIONS].sort()).toEqual(
-      ['blocked', 'danger', 'error', 'long-wait', 'lost', 'offline', 'privacy', 'search', 'shrug', 'success', 'thinking', 'welcome'],
+      [
+        'blocked', 'danger', 'error', 'grumble', 'life', 'long-wait', 'lost', 'offline', 'poke', 'privacy', 'search', 'shrug',
+        'success', 'thinking', 'welcome',
+      ],
     )
     expect(HINTS).toEqual(['search'])
   })
