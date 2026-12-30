@@ -217,6 +217,11 @@ Regeln für die Autorin oder den Autor:
 4. **Wiederholte Animationen pausieren.** Mit `data-modifiers~="paused"` setzt das Maskottchen
    `animation-play-state: paused`. Verlassen Sie sich nicht auf JavaScript.
 5. **Nehmen Sie Farben aus Variablen.** Fest eingetragene Farben zerstören das dunkle Theme.
+6. **Beachten Sie die Kosten dauernder Bewegung.** Eine Bewegung, die nie aufhört, zwingt den Browser, jedes Bild neu zu
+   zeichnen. In einer Messung in der Demo-Anwendung brauchte die Seite mit dem eingebauten Ball in Ruhe etwa 7 % eines
+   Kerns, solange der Ball endlos atmete, etwa 3 %, nachdem das Atmen auf drei Atemzüge begrenzt wurde, und etwa 1,5 %
+   ohne Maskottchen. Geben Sie einer ständigen Bewegung eine endliche Zahl von Wiederholungen. Eine Bewegung, die nur
+   einige Prozent einer langen Periode dauert, wie die Bewegungen im Ruhezustand, kostet fast nichts.
 
 ## Leben im Ruhezustand und Posen
 

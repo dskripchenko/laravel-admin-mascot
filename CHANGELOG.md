@@ -29,6 +29,11 @@ adheres to [Semantic Versioning](https://semver.org/).
   English, Russian, German and Chinese. A test keeps the example valid.
 
 ### Changed
+- The built-in ball takes three breaths when it settles into rest and then keeps still, instead of breathing without
+  end. In sleep it still breathes on. On the stand the idle CPU use fell from about 7% to about 3% of one core; the page
+  without the mascot takes about 1.5%. The requirement `PRF-05` is now stated against the page without the mascot, see
+  [docs/internal/prototype-p1.md](docs/internal/prototype-p1.md). The pack guide has a rule for authors about motion that
+  never stops.
 - When a pack other than `ball` is chosen, the mascot starts when the pack has arrived, so that the greeting does not
   go to a character that is replaced a moment later. The built-in pack starts at once, as before.
 - The page "Your own character" is `status: stable` and no longer says "planned for 1.2".
@@ -36,6 +41,7 @@ adheres to [Semantic Versioning](https://semver.org/).
 ### Not in this change
 - The preview of a pack on the settings page: the core has no field that shows a drawing.
 - Dragging the mascot, and the signals of the companion packages. They stay in the plan for 1.2.
+
 ## [1.1.0] - 2026-12-30
 
 The character release. It needs the same `dskripchenko/laravel-admin` ^1.84, PHP 8.2 to 8.5 and Laravel 11, 12 or 13,

@@ -207,6 +207,11 @@ Rules for the author:
 4. **Repeating animations pause.** With `data-modifiers~="paused"` the mascot sets `animation-play-state: paused`. Do
    not rely on JavaScript.
 5. **Take colours from variables.** Hard-coded colours break the dark theme.
+6. **Count the cost of motion that never stops.** A movement that goes on all the time makes the browser draw every
+   frame. In a measurement in the demo application, the page with the built-in ball at rest took about 7% of one core
+   while the ball breathed without end, about 3% once the breathing was limited to three breaths, and about 1.5% without
+   the mascot. Give a constant movement a finite number of repeats. A move that takes a few percent of a long period, as
+   the idle moves do, costs almost nothing.
 
 ## Idle life and poses
 

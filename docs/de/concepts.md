@@ -88,8 +88,9 @@ das die Leute bekommen, und das lebendigste, das jemand wählen darf ([Konfigura
 
 ### Leben im Ruhezustand
 
-In Ruhe tut der Ball etwas mehr, als zu atmen und zu blinzeln. Hin und wieder blickt er zur Seite, wiegt sich, streckt
-sich oder schüttelt sich, und 1,5 s bevor er einschläft, gähnt er. Die vier langsamen Bewegungen sind CSS-Animationen
+Wenn der Ball zur Ruhe kommt, atmet er dreimal und hält dann still. Ein Atmen ohne Ende würde den Browser zwingen, jedes
+Bild neu zu zeichnen. Der Ball blinzelt, blickt hin und wieder zur Seite, wiegt sich, streckt sich oder schüttelt sich,
+und 1,5 s bevor er einschläft, gähnt er. Im Schlaf atmet er langsam weiter. Die vier langsamen Bewegungen sind CSS-Animationen
 des Packs mit Perioden von 29, 43, 67 und 97 s. Jede Bewegung dauert nur einige Prozent ihrer Periode, in der übrigen
 Zeit ändert sich nichts. Die Seite startet dafür keinen Timer. Der Beginn jeder Bewegung wird einmal zufällig gewählt,
 daher sehen zwei Personen ein unterschiedliches Muster.
