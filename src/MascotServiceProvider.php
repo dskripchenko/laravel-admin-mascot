@@ -6,8 +6,15 @@ namespace Dskripchenko\LaravelAdminMascot;
 
 use Dskripchenko\LaravelAdmin\Plugin\Concerns\RegistersAdminPlugin;
 use Dskripchenko\LaravelAdmin\Plugin\ProvidesFrontend;
+use Dskripchenko\LaravelAdminMascot\Console\ValidatePackCommand;
 use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
+use Dskripchenko\LaravelAdminMascot\Pack\CssValidator;
+use Dskripchenko\LaravelAdminMascot\Pack\ManifestValidator;
+use Dskripchenko\LaravelAdminMascot\Pack\PackRepository;
+use Dskripchenko\LaravelAdminMascot\Pack\PackValidator;
+use Dskripchenko\LaravelAdminMascot\Pack\SvgSanitizer;
 use Dskripchenko\LaravelAdminMascot\Support\MascotConfig;
+use Dskripchenko\LaravelAdminMascot\Support\PhraseBook;
 use Dskripchenko\LaravelAdminMascot\Support\Preferences;
 use Illuminate\Support\ServiceProvider;
 
@@ -16,7 +23,9 @@ use Illuminate\Support\ServiceProvider;
  *
  * - merges config/admin-mascot.php
  * - binds the registry of the project's menu items (the Mascot facade), the
- *   settings of a panel and the writer of personal settings
+ *   settings of a panel, the writer of personal settings and the finder and
+ *   checker of packs
+ * - adds the command `mascot:validate`
  * - loads the phrases under the `admin-mascot` namespace and the JSON
  *   translations of the panel's own labels
  * - loads the migration of the personal settings
@@ -34,6 +43,12 @@ final class MascotServiceProvider extends ServiceProvider
         $this->app->singleton(MascotMenu::class);
         $this->app->singleton(MascotConfig::class);
         $this->app->singleton(Preferences::class);
+        $this->app->singleton(PackValidator::class, static fn (): PackValidator => new PackValidator(
+            new ManifestValidator(PhraseBook::characterIds()),
+            new SvgSanitizer,
+            new CssValidator,
+        ));
+        $this->app->singleton(PackRepository::class);
 
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'admin-mascot');
         // Here rather than in boot(): the translator caches a locale's JSON lines on first use.
@@ -47,6 +62,7 @@ final class MascotServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         if ($this->app->runningInConsole()) {
+            $this->commands([ValidatePackCommand::class]);
             $this->publishes(
                 [__DIR__.'/../public' => public_path('vendor/admin-mascot')],
                 ['admin-mascot-assets', 'laravel-assets', ProvidesFrontend::PUBLISH_TAG],

@@ -35,6 +35,24 @@ final class PhraseBook
     }
 
     /**
+     * The phrases a pack may replace: the voice of the character. The labels of the menu stay the panel's own.
+     *
+     * @return list<string>
+     */
+    public static function characterIds(): array
+    {
+        $group = trans('admin-mascot::mascot', [], 'en');
+        if (! is_array($group)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            array_keys(self::flatten($group)),
+            static fn (string $id): bool => ! str_starts_with($id, 'menu.'),
+        ));
+    }
+
+    /**
      * @param  array<array-key, mixed>  $value
      *
      * @phpstan-assert-if-true list<string> $value
