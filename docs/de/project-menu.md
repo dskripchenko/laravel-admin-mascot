@@ -105,6 +105,63 @@ verwirft, was dann noch falsch ist.
 In 1.0 gibt es keine Icons, keine Untermenüs und keine Bestätigungsdialoge. Eine Bestätigung gehört in Ihren Handler des
 Ereignisses.
 
+## Einträge aus einem anderen Paket
+
+Ein eigenes Paket, das neben dem Panel arbeitet, etwa eine Zustandsprüfung oder ein Monitor für Warteschlangen, kann
+eine Verknüpfung in das Menü des Maskottchens legen. Das Paket darf das Maskottchen nicht voraussetzen: Nicht jeder,
+der Ihr Paket installiert, hat es. Registrieren Sie den Eintrag nur, wenn das Maskottchen da ist:
+
+```php
+use Dskripchenko\LaravelAdminMascot\Facades\Mascot;
+use Dskripchenko\LaravelAdminMascot\Menu\MascotItem;
+use Illuminate\Support\ServiceProvider;
+
+class HealthServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        if (! class_exists(Mascot::class)) {
+            return;
+        }
+
+        Mascot::menu()->add(
+            MascotItem::make('health.status', 'health::mascot.status')
+                ->url('/admin/r/system-health-results')
+                ->permission('admin.health.view')
+                ->order(30),
+        );
+    }
+}
+```
+
+In der `composer.json` des Pakets steht das Maskottchen als Vorschlag, nicht als Anforderung:
+
+```json
+{
+    "suggest": {
+        "dskripchenko/laravel-admin-mascot": "Adds a shortcut to the system status in the menu of the mascot"
+    }
+}
+```
+
+Die Regeln:
+
+- Fragen Sie `class_exists(Mascot::class)` ab. Die `use`-Zeilen sind ohne Maskottchen harmlos, denn PHP lädt eine
+  Klasse erst, wenn der Code sie berührt. Greifen Sie auf die Klassen des Maskottchens nur hinter dieser Prüfung zu,
+  und tragen Sie es nicht in `require` ein.
+- Registrieren Sie in `boot()`, nicht in `register()`. Dann sind alle Provider schon registriert, und das Menü des
+  Maskottchens existiert bei jeder Reihenfolge der Provider.
+- Beginnen Sie die ID mit dem Namen Ihres Pakets (`health.status`). Eine ID ist im ganzen Projekt eindeutig, andere
+  Pakete eingeschlossen, und ein zweiter Eintrag mit derselben ID wirft bei der Registrierung eine Ausnahme.
+- Liefern Sie die Beschriftung mit dem Paket aus: ein Übersetzungsschlüssel aus dem eigenen Namensraum
+  (`health::mascot.status`, die Übersetzungen lädt `loadTranslationsFrom`) oder eine Sprachkarte. Ein Schlüssel, den
+  der Server nicht findet, wird unverändert angezeigt.
+- Verwenden Sie das Recht des Pakets selbst (`->permission('admin.health.view')`), damit nur Personen den Eintrag
+  sehen, die die Seite dahinter öffnen dürfen.
+- Fügen Sie einen Eintrag hinzu, nicht mehrere. Eine Person sieht höchstens `menu.max_items` Einträge (standardmäßig
+  6), und Ihr Eintrag teilt sich den Platz mit den Einträgen des Projekts und anderer Pakete.
+- Ohne Maskottchen arbeitet das Paket wie vorher: kein Eintrag, kein Fehler. Prüfen Sie beide Fälle, mit und ohne
+  Maskottchen.
 ## Nach einer Anmeldung
 
 Eine Seite, die auf dem Anmeldeformular geöffnet wurde, enthält die Einstellungen eines Gastes. Nach einer Anmeldung

@@ -58,8 +58,8 @@ Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
 - **1.5.** Adapter für Rive und Lottie, saisonale Looks.
 - **Später.** Reaktionen auf Benachrichtigungen und die Stimmung des Systems, Einträge der Begleitpakete im Menü, eine
   Vorschau eines Packs auf der Einstellungsseite. Das Kern-Release 1.85 bringt die nötigen Ereignisse und
-  Erweiterungspunkte mit. Die Reaktionen auf Benachrichtigungen und die Stimmung des Systems sind geschrieben und warten
-  auf eine Release-Nummer. Die Vorschau braucht ein Feld im Kern, das eine Zeichnung zeigt.
+  Erweiterungspunkte mit. Die Reaktionen auf Benachrichtigungen und die Stimmung des Systems sowie die Anleitung für die Autoren von
+  Begleitpaketen sind geschrieben und warten auf eine Release-Nummer. Die Vorschau braucht ein Feld im Kern, das eine Zeichnung zeigt.
 
 Die eingebaute Figur „Ball“ (`ball`) ist in 1.0 Teil des Bundles. Siehe die [Roadmap](roadmap.md).
 

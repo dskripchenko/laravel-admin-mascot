@@ -22,6 +22,11 @@ It needs `dskripchenko/laravel-admin` ^1.85 (it was ^1.84).
   `warning` notification and "There is a warning in the top bar" when an indicator turns to `error`, at most once in
   30 minutes. English and Russian phrases. The phrases are off by default because the reactions are quiet.
 - The two reactions in the list of the settings pages: "A new notification" and "A warning in the top bar".
+- A guide for the authors of companion packages (`PRS-12`): how a package adds an item to the menu of the mascot
+  without requiring it (`suggest` in its `composer.json`, the `class_exists(Mascot::class)` guard in `boot()`, an id that
+  starts with the name of the package), with a sample provider on the page "Project items in the menu" in English,
+  Russian, German and Chinese. A test runs a provider written as the guide shows. The mascot itself needed no change:
+  the menu already took items from any provider.
 ### Changed
 - The personal settings are the controller `mascot_prefs` of the panel's API (`ProvidesApi` of the core 1.85):
   `show` (GET), `update` (PUT) and `reset` (DELETE) under `/{api path}/mascot_prefs/`. They are listed in the OpenAPI
