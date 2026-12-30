@@ -30,6 +30,10 @@ groups. Details:
 - **Character** - small movements at rest (a glance, a sway, a stretch) and short remarks in calm moments: while you
   wait, on waking, on clicks. Three profiles, `plain`, `calm` and `lively`, with a ceiling set by the administrator.
   `lively` is the default, and `plain` keeps the quiet of 1.0.
+- **Your own character** - a pack of one SVG and one CSS file, checked on the server and in the browser, with
+  `php artisan mascot:validate` ([Your own character](docs/en/packs.md)).
+- **Where you want it** - drag the mascot to any of the four corners. The choice is yours alone and follows you to
+  another browser.
 - **Quiet by default** - no sound, never takes focus, speaks rarely and never twice in a row. Pause, quiet mode and
   "do not disturb" for every person, and a policy for administrators.
 - **Your items in its menu** - a project adds links and actions to the menu of the mascot in PHP, with permissions
@@ -47,10 +51,12 @@ groups. Details:
 
 ## Planned
 
-- **1.2** - your own character as a pack of SVG and CSS files with `php artisan mascot:validate`, and dragging the mascot to another corner (both built, awaiting release).
 - **1.3** - hints for screens, search in the documentation, a link to your support.
 - **1.4** - answers of a language model through `laravel-llm`, on an explicit question only.
 - **1.5** - adapters for Rive and Lottie, seasonal looks.
+- **Later** - reactions to notifications and to the mood of the system, items of the companion packages in the menu, a
+  preview of a pack on the settings page. They wait for the core: new events and extension points planned for its
+  release 1.85, and a field that shows a drawing.
 
 The built-in character, "Ball", is part of the bundle in 1.0. See the [roadmap](docs/en/roadmap.md).
 

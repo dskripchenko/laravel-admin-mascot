@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-30
+
+Your own character, and a mascot that goes where you drag it. It needs the same `dskripchenko/laravel-admin` ^1.84,
+PHP 8.2 to 8.5 and Laravel 11, 12 or 13. It changes nothing in the core and adds no migration. The new config keys
+`pack` and `packs` have defaults, so an existing `config/admin-mascot.php` keeps working.
+
 ### Added
 - Your own character as a pack, format v1: a folder with `mascot.json`, one SVG and one CSS file. The server checks the
   manifest and the limits, the SVG against a list of allowed tags and attributes and the CSS against a list of allowed
@@ -46,10 +52,10 @@ adheres to [Semantic Versioning](https://semver.org/).
   go to a character that is replaced a moment later. The built-in pack starts at once, as before.
 - The page "Your own character" is `status: stable` and no longer says "planned for 1.2".
 
-### Not in this change
+### Not in this release
 - The preview of a pack on the settings page: the core has no field that shows a drawing.
 - The signals of the companion packages and the personal settings on `laravel-api`. They wait for the release `1.85` of
-  the core and stay in the plan for 1.2.
+  the core and move to a later release.
 
 ## [1.1.0] - 2026-12-30
 
@@ -133,6 +139,7 @@ settings group), PHP 8.2 to 8.5 and Laravel 11, 12 or 13.
 - A CI workflow: Pint, PHPStan at level max, Pest on PostgreSQL 18 for PHP 8.2 to 8.5 and Laravel 11 to 13, the
   frontend checks with a coverage threshold and a size budget.
 
-[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/dskripchenko/laravel-admin-mascot/releases/tag/v1.0.0
