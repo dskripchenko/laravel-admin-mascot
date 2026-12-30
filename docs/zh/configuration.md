@@ -1,0 +1,163 @@
+---
+title: 配置
+audience: developer
+status: stable
+locale: zh
+translated_from: en/configuration.md
+translated_at: 2026-12-30
+---
+
+# 配置
+
+吉祥物有三个层级的设置，后一层会覆盖前一层：
+
+1. **配置文件** `config/admin-mascot.php`，由开发者设置；其中的 `panels.<id>` 用于单个面板。
+2. **面板的设置页面**，由管理员设置。这些值存放在 `admin_settings` 中，分组为 `mascot`（第一个面板之外的面板有各自的分组）。
+3. **个人设置**，由每个人在“Mascot”Screen 或吉祥物的菜单中设置。它们存放在服务器上，因此会跟着这个人从一台设备到另一台设备。
+
+`enabled` 是个例外。配置文件中的 `false`，无论写在顶层还是 `panels.<id>` 之下，都是一个设置页面无法重新打开的开关。只有当管理员没有锁定时，个人自己的设置才会生效。
+
+管理员可以用 `lock_user_prefs` 禁止个人层级。此时只保留暂停和隐藏，因为循环播放的动画必须可以停止（WCAG 2.2.2），而且它们只保存在浏览器中。其余功能都不可用：安静模式、“勿扰”、设置，以及一切需要服务器的功能。您的项目添加到菜单中的项目会保留。
+
+## config/admin-mascot.php
+
+| 键 | 默认值 | 含义 |
+| --- | --- | --- |
+| `enabled` | `true`（`ADMIN_MASCOT_ENABLED`） | 全局开关。关闭后，插件不会向浏览器发送任何内容 |
+| `corner` | `bottom-right` | `bottom-right`、`bottom-left`、`top-right` 或 `top-left` |
+| `size` | `m` | `s`（56 px）、`m`（72 px）或 `l`（96 px） |
+| `show_on_login` | `false` | 在登录页上显示吉祥物，此时还没有人登录 |
+| `quiet` | `false` | 对所有人都不显示带台词的气泡。角色仍然会做出反应，个人无法重新打开台词 |
+| `thresholds.thinking_ms` | `1200` | 请求持续这么久之后，吉祥物开始思考（100 至 60000） |
+| `thresholds.long_wait_ms` | `8000` | 请求持续这么久之后，进入长时间等待（1000 至 600000） |
+| `thresholds.sleep_ms` | `300000` | 没有输入这么久之后，吉祥物进入睡眠（10000 至 86400000） |
+| `lock_user_prefs` | `false` | 禁止个人设置 |
+| `disabled_reactions` | `[]` | 对所有人关闭的反应（见下文） |
+| `throttle` | `'60,1'` | 吉祥物自身 API 的请求限制，格式为 `次数,分钟`，与面板的限制分开计算 |
+| `panels` | `[]` | 针对单个面板的上述键，以面板的 id 为索引：`'panels' => ['client' => ['enabled' => false]]` |
+| `menu.max_items` | `6` | 菜单最多显示多少个项目菜单项，从 0（不显示）到 12。这些项目在代码中添加，参见[项目菜单项](project-menu.md) |
+| `locales` | `['en', 'ru']` | 发送到浏览器的台词所使用的语言 |
+
+环境变量只在配置文件内部读取。超出范围的值会被调整回范围之内。
+
+## 可以关闭的反应
+
+`blocked`、`danger`、`error`、`long-wait`、`lost`、`offline`、`privacy`、`search`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。
+
+## 默认值
+
+| 参数 | 值 |
+| --- | --- |
+| `thinking` 阈值 | 1.2 秒 |
+| `long-wait` 阈值 | 8 秒 |
+| 睡眠 | 5 分钟没有输入 |
+| 台词冷却时间 | 20 秒 |
+| `success` 冷却时间 | 30 秒 |
+| `error` 冷却时间 | 10 秒 |
+| 问候 | 登录后的第一个页面，8 小时内最多一次 |
+| 搜索提示 | 第一个页面之后 6 秒，每人一次 |
+
+三个阈值是可以修改的。冷却时间是固定的：它们让吉祥物保持安静。
+
+## 面板的设置页面
+
+它是面板设置中的“Mascot”页面，地址为 `/settings/mascot`。打开它需要 `admin.mascot.settings.view`，保存需要 `admin.mascot.settings.update`；只有第一个权限时，表单是只读的。该页面需要 `dskripchenko/laravel-admin` 1.84 或更新版本：在 1.83 中，设置组的页面只是一个占位。侧边栏中没有它的入口，所以如果希望管理员能在那里找到它，请自行添加一个链接：`MenuNode::make('mascot-settings', 'Mascot 设置')->url('/settings/mascot')->permissions('admin.mascot.settings.view')`。管理员可以设置：
+
+- 为面板开启或关闭“显示吉祥物”，以及“在登录页显示”；
+- 角落和大小；
+- “对所有人启用安静模式”；
+- “禁止个人设置”；
+- 三个阈值；
+- 被关闭的反应。
+
+每次更改都会写入面板的审计日志，记为事件 `mascot.settings.updated`，包含面板、更改前后的值以及更改人。
+
+## 个人设置
+
+每个人可以在“Mascot”Screen 上（面板的 `/screens/mascot`）为自己设置：
+
+- 开启或关闭；
+- 角落和大小；
+- 安静模式（不显示台词）；
+- 暂停动画；
+- “勿扰”：吉祥物会隐藏一小时或到当天结束，然后自动回来。点击小按钮“显示吉祥物”或在这个 Screen 上可以提前结束。如果在此期间刷新页面，在结束之前不会加载任何内容，并且只有这个 Screen 可以结束它；
+- 要关闭的反应。
+
+“重置为管理员的值”按钮会删除这个人自己的选择。即使吉祥物被隐藏，这个 Screen 也能打开，因为可以从这里把被隐藏的吉祥物找回来。吉祥物的菜单提供暂停、安静模式、“勿扰”和隐藏的快捷版本，以及指向这个 Screen 的链接。保存这个 Screen 后，页面上的吉祥物会立即采用新的值，无需刷新。
+
+核心的用户资料页由宿主的标签页构成，插件不会向其中添加任何内容。
+
+当面板拒绝菜单的写入时（暂停、安静模式、“勿扰”、隐藏），例如在只读的演示模式下，这个选择会保存在浏览器的存储中，用户看不到任何错误。在该模式下，Screen 本身不会写入任何内容，并以演示模式的提示信息作答。
+
+### 背后的 API
+
+脚本通过面板自己的会话读取和写入个人设置：
+
+```text
+GET    /{api path}/mascot/me/prefs
+PUT    /{api path}/mascot/me/prefs
+DELETE /{api path}/mascot/me/prefs
+```
+
+响应是 `{"success": true, "payload": {"prefs": {...}}}`。`PUT` 接受 `enabled`、`quiet`、`paused`、`corner`、`size`、`dnd_until`（纪元毫秒，最多提前 48 小时）、`disabled_reactions` 和 `seen`。`DELETE` 用于重置。这些路由需要 `admin.mascot.view` 和限制 `throttle`。当设置被锁定时，`PUT` 和 `DELETE` 会拒绝，脚本也不会调用它们。
+
+## 权限
+
+| 键 | 允许 |
+| --- | --- |
+| `admin.mascot.view` | 看到吉祥物并保存个人设置 |
+| `admin.mascot.settings.view` | 打开面板的设置页面 |
+| `admin.mascot.settings.update` | 修改面板的设置 |
+
+服务器会检查所有这些权限。个人设置只对其所有者可用。
+
+## 浏览器存储的内容
+
+`localStorage` 中的两个键，不包含这个人做过什么的数据：
+
+| 键 | 内容 |
+| --- | --- |
+| `admin-mascot:welcome-at:v1` | 上一次问候的时间 |
+| `admin-mascot:prefs:v1` | 服务器无法保存的选择：访客的选择、被锁定面板的选择，以及服务器拒绝的写入。还有暂停、安静模式、隐藏，以及已经显示过的提示 |
+
+## 面板
+
+一个插件服务一个面板。在有多个面板的应用中，第一个面板无需额外代码即可工作。对于之后的每个面板，请注册一个子类，给它自己的名称、设置页面和 Screen，这样已保存的值就不会混在一起：
+
+```php
+use Dskripchenko\LaravelAdminMascot\MascotPlugin;
+
+final class ClientMascotPlugin extends MascotPlugin
+{
+    public function name(): string
+    {
+        return 'mascot-client';          // 字母、数字、连字符和下划线，以 "mascot" 开头
+    }
+
+    protected function settingsClass(): string
+    {
+        return ClientMascotSettings::class;   // 继承 MascotSettings，有自己的 slug()
+    }
+
+    protected function screenClass(): string
+    {
+        return ClientMascotScreen::class;     // 继承 MascotScreen，有自己的 slug()
+    }
+}
+```
+
+按照注册面板其他插件的方式，为该面板注册这个子类。随后脚本会以名称 `mascot-client` 安装自己：它的资源 URL 带有 `?plugin=mascot-client`，这是插件自己添加的。配置中的 `panels.<id>` 键用来设置该面板的默认值。
+
+## 登录页
+
+那里没有人登录，所以个人设置不适用：使用的是全局设置和保存在浏览器中的选择。只有当 `show_on_login` 开启时，登录页才会显示吉祥物。在那里，吉祥物没有您项目的菜单项，没有指向设置的链接，也没有“勿扰”。`privacy` 反应在密码字段上仍然有效。
+
+## 内容安全策略
+
+吉祥物不需要 `unsafe-eval`、`wasm-unsafe-eval` 或内联脚本。小加载器（`mascot.js`）是外壳页面输出的唯一脚本。它通过动态 `import()` 从同一个文件夹获取 `mascot-runtime.js`，因此策略必须允许来自面板来源的脚本（`script-src 'self'`，或者带有 `'strict-dynamic'` 的 nonce）。角色的样式位于它自己的 Shadow Root 内，不需要 `style-src` 例外。
+
+## 另请参阅
+
+- [快速开始](getting-started.md)
+- [概念](concepts.md)
+- [隐私与安全](privacy.md)

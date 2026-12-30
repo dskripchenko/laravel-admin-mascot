@@ -1,0 +1,40 @@
+---
+title: Roadmap
+audience: developer
+status: stable
+locale: de
+translated_from: en/roadmap.md
+translated_at: 2026-12-30
+---
+
+# Roadmap
+
+Diese Seite folgt der Arbeits-Roadmap auf Russisch, [docs/internal/roadmap.md](../internal/roadmap.md), die auch die
+Abschlusskriterien und die Risiken enthält. Das Paket beginnt bei 1.0, und die späteren Funktionen kommen in
+Minor-Releases.
+
+| Version | Was sie bringt | Status |
+| --- | --- | --- |
+| 1.0 | Das Paket, die globalen und die persönlichen Einstellungen, das eingebaute Pack `ball`, die verpflichtenden Reaktionen, das Menü mit Ihren Einträgen, die Sprechblase, Englisch und Russisch, die Dokumentation | veröffentlicht |
+| 1.1 | Das Pack-Format v1, die Bereinigung von SVG und CSS, `php artisan mascot:validate`, Packs aus Composer-Paketen, die Anleitung für Autoren, Ziehen und Einrasten an den Ecken | geplant |
+| 1.2 | Hilfe: Hinweise für Screens, Suche in der Dokumentation, ein Link zu Ihrem Support, Zeigen auf Elemente. Deutsche und chinesische Oberfläche | geplant |
+| 1.3 | Antworten eines Sprachmodells über `laravel-llm`, auf eine ausdrückliche Frage | geplant |
+| 1.4 | Optionale Adapter für Rive und Lottie, saisonale Looks | geplant |
+
+Der Panel-Kern erhielt die Frontend-Erweiterungs-API im Release `1.83.0` (2026-12-29) und die funktionierende Seite
+einer Einstellungsgruppe in `1.84.0`. Das Maskottchen braucht beides, deshalb braucht es
+`dskripchenko/laravel-admin` ^1.84.
+
+## Nicht geplant
+
+- Ein Pack über das Panel hochladen.
+- Ton und Stimme.
+- Erfolge und Punkte.
+- Analyse dessen, was Personen tun.
+- 3D und schwere Animations-Runtimes im Paket.
+- Hosts ohne `laravel-admin`.
+
+## Siehe auch
+
+- [Erste Schritte](getting-started.md)
+- [Anforderungen, auf Russisch](../internal/requirements.md)

@@ -1,0 +1,202 @@
+---
+title: Konfiguration
+audience: developer
+status: stable
+locale: de
+translated_from: en/configuration.md
+translated_at: 2026-12-30
+---
+
+# Konfiguration
+
+Das Maskottchen wird auf drei Ebenen eingestellt. Jede folgende überschreibt die vorherige:
+
+1. **Die Konfigurationsdatei** `config/admin-mascot.php`, gesetzt von Entwicklern, und darin `panels.<id>` für ein
+   einzelnes Panel.
+2. **Die Einstellungsseite des Panels**, gesetzt von Administratoren. Die Werte liegen in `admin_settings`, in der
+   Gruppe `mascot` (ein Panel außer dem ersten hat eine eigene Gruppe).
+3. **Die persönlichen Einstellungen**, gesetzt von jeder Person auf dem Screen „Mascot“ oder im Menü des Maskottchens.
+   Sie liegen auf dem Server und folgen der Person deshalb von einem Gerät zum anderen.
+
+`enabled` ist die Ausnahme. Ein `false` in der Konfigurationsdatei, oben oder unter `panels.<id>`, ist ein Schalter, den
+die Einstellungsseite nicht wieder einschalten kann. Die eigenen Einstellungen einer Person zählen nur, solange der
+Administrator sie nicht gesperrt hat.
+
+Ein Administrator kann die persönliche Ebene mit `lock_user_prefs` verbieten. Dann bleiben Pause und Ausblenden
+erhalten, weil sich eine wiederholte Animation anhalten lassen muss (WCAG 2.2.2), und sie werden nur im Browser
+gespeichert. Alles andere ist nicht verfügbar: Ruhemodus, „Nicht stören“, die Einstellungen und alles, was den Server
+braucht. Die Einträge, die Ihr Projekt dem Menü hinzugefügt hat, bleiben.
+
+## config/admin-mascot.php
+
+| Schlüssel | Standard | Bedeutung |
+| --- | --- | --- |
+| `enabled` | `true` (`ADMIN_MASCOT_ENABLED`) | Der globale Schalter. Ist er aus, liefert das Plugin nichts an den Browser |
+| `corner` | `bottom-right` | `bottom-right`, `bottom-left`, `top-right` oder `top-left` |
+| `size` | `m` | `s` (56 px), `m` (72 px) oder `l` (96 px) |
+| `show_on_login` | `false` | Das Maskottchen auf der Anmeldeseite zeigen, bevor sich jemand angemeldet hat |
+| `quiet` | `false` | Keine Sprechblasen mit Phrasen für niemanden. Die Figur reagiert weiter, und eine Person kann die Phrasen nicht einschalten |
+| `thresholds.thinking_ms` | `1200` | So lange läuft eine Anfrage, bevor das Maskottchen nachdenkt (100 bis 60000) |
+| `thresholds.long_wait_ms` | `8000` | So lange läuft eine Anfrage, bevor die lange Wartezeit beginnt (1000 bis 600000) |
+| `thresholds.sleep_ms` | `300000` | So lange keine Eingabe, dann schläft das Maskottchen (10000 bis 86400000) |
+| `lock_user_prefs` | `false` | Die persönlichen Einstellungen verbieten |
+| `disabled_reactions` | `[]` | Für alle abgeschaltete Reaktionen (siehe unten) |
+| `throttle` | `'60,1'` | Das Anfragelimit der eigenen API des Maskottchens, `Versuche,Minuten`, getrennt vom Limit des Panels gezählt |
+| `panels` | `[]` | Die obigen Schlüssel für ein Panel, nach seiner ID: `'panels' => ['client' => ['enabled' => false]]` |
+| `menu.max_items` | `6` | Wie viele Projekteinträge das Menü zeigt, von 0 (keine) bis 12. Die Einträge werden im Code hinzugefügt, siehe [Projekteinträge im Menü](project-menu.md) |
+| `locales` | `['en', 'ru']` | Die Sprachen der Phrasen, die an den Browser gesendet werden |
+
+Umgebungsvariablen werden nur innerhalb der Konfigurationsdatei gelesen. Ein Wert außerhalb seines Bereichs wird in den
+Bereich zurückgeholt.
+
+## Abschaltbare Reaktionen
+
+`blocked`, `danger`, `error`, `long-wait`, `lost`, `offline`, `privacy`, `search`, `shrug`, `success`, `thinking` und
+`welcome`. Die Liste ist die Konstante `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. Eine abgeschaltete Reaktion
+verändert die Figur nicht und sagt nichts. Ein Administrator schaltet sie für alle ab, eine Person für sich selbst.
+
+## Standardwerte
+
+| Parameter | Wert |
+| --- | --- |
+| Schwellenwert `thinking` | 1,2 s |
+| Schwellenwert `long-wait` | 8 s |
+| Schlaf | 5 Min ohne Eingabe |
+| Cooldown einer Phrase | 20 s |
+| Cooldown von `success` | 30 s |
+| Cooldown von `error` | 10 s |
+| Begrüßung | Auf der ersten Seite nach der Anmeldung und höchstens einmal in 8 Stunden |
+| Der Hinweis auf die Suche | 6 s nach der ersten Seite, einmal pro Person |
+
+Die drei Schwellenwerte können Sie ändern. Die Cooldowns sind fest: Sie halten das Maskottchen leise.
+
+## Die Einstellungsseite des Panels
+
+Es ist die Seite „Mascot“ unter den Einstellungen des Panels, unter `/settings/mascot`. Sie wird mit
+`admin.mascot.settings.view` geöffnet und mit `admin.mascot.settings.update` gespeichert. Mit der ersten Berechtigung
+allein ist das Formular schreibgeschützt. Die Seite braucht `dskripchenko/laravel-admin` 1.84 oder neuer: In 1.83 war
+die Seite einer Einstellungsgruppe ein Platzhalter. Die Seitenleiste hat keinen Eintrag dafür, fügen Sie also einen Link
+hinzu, wenn Administratoren sie dort finden sollen:
+`MenuNode::make('mascot-settings', 'Mascot-Einstellungen')->url('/settings/mascot')->permissions('admin.mascot.settings.view')`.
+Ein Administrator legt fest:
+
+- „Maskottchen anzeigen“ an oder aus für das Panel und „Auf der Anmeldeseite anzeigen“;
+- die Ecke und die Größe;
+- „Ruhemodus für alle“;
+- „Persönliche Einstellungen verbieten“;
+- die drei Schwellenwerte;
+- die abgeschalteten Reaktionen.
+
+Jede Änderung wird in das Audit-Log des Panels geschrieben, als Ereignis `mascot.settings.updated` mit dem Panel, den
+Werten davor und danach und der Angabe, wer sie geändert hat.
+
+## Persönliche Einstellungen
+
+Eine Person legt für sich selbst auf dem Screen „Mascot“ fest (`/screens/mascot` des Panels):
+
+- an oder aus;
+- die Ecke und die Größe;
+- Ruhemodus (keine Phrasen);
+- Pause der Animation;
+- „Nicht stören“: Das Maskottchen ist eine Stunde lang oder bis zum Ende des Tages ausgeblendet und kommt von selbst
+  zurück. Der kleine Button „Maskottchen anzeigen“ oder dieser Screen beendet es früher. Wird die Seite in dieser Zeit
+  neu geladen, wird bis zum Ende nichts geladen, und nur der Screen kann es beenden;
+- die abzuschaltenden Reaktionen.
+
+Der Button „Auf die Werte des Administrators zurücksetzen“ entfernt die eigenen Entscheidungen der Person. Der Screen
+öffnet sich auch dann, wenn das Maskottchen ausgeblendet ist, denn von dort lässt sich ein ausgeblendetes Maskottchen
+zurückholen. Das Menü des Maskottchens enthält die Schnellversionen von Pause, Ruhemodus, „Nicht stören“ und
+Ausblenden sowie einen Link zum Screen. Wird der Screen gespeichert, übernimmt das Maskottchen auf der Seite die neuen
+Werte sofort, ohne Neuladen.
+
+Das Benutzerprofil des Kerns wird aus den Tabs des Hosts gebaut, und das Plugin fügt ihm nichts hinzu.
+
+Lehnt das Panel einen Schreibzugriff des Menüs ab (Pause, Ruhemodus, „Nicht stören“, Ausblenden), zum Beispiel im
+schreibgeschützten Demo-Modus, wird die Entscheidung im Speicher des Browsers abgelegt, und die Person sieht keinen
+Fehler. Der Screen selbst schreibt in diesem Modus nichts und antwortet mit der Meldung der Demo.
+
+### Die API dahinter
+
+Das Skript liest und schreibt die persönlichen Einstellungen über die eigene Sitzung des Panels:
+
+```text
+GET    /{api path}/mascot/me/prefs
+PUT    /{api path}/mascot/me/prefs
+DELETE /{api path}/mascot/me/prefs
+```
+
+Die Antwort ist `{"success": true, "payload": {"prefs": {...}}}`. `PUT` nimmt `enabled`, `quiet`, `paused`, `corner`,
+`size`, `dnd_until` (Epoch-Millisekunden, höchstens 48 Stunden im Voraus), `disabled_reactions` und `seen`. `DELETE`
+setzt zurück. Die Routen brauchen `admin.mascot.view` und das Limit `throttle`. Sind die Einstellungen gesperrt, lehnen
+`PUT` und `DELETE` ab, und das Skript ruft sie nicht auf.
+
+## Berechtigungen
+
+| Schlüssel | Erlaubt |
+| --- | --- |
+| `admin.mascot.view` | Sieht das Maskottchen und speichert persönliche Einstellungen |
+| `admin.mascot.settings.view` | Öffnet die Einstellungsseite des Panels |
+| `admin.mascot.settings.update` | Ändert die Einstellungen des Panels |
+
+Der Server prüft alle. Persönliche Einstellungen sind nur für ihre Besitzerin oder ihren Besitzer verfügbar.
+
+## Was der Browser speichert
+
+Zwei Schlüssel von `localStorage`, ohne Daten darüber, was die Person getan hat:
+
+| Schlüssel | Enthält |
+| --- | --- |
+| `admin-mascot:welcome-at:v1` | Die Zeit der letzten Begrüßung |
+| `admin-mascot:prefs:v1` | Die Entscheidungen, die der Server nicht speichern konnte: die eines Gastes, eines gesperrten Panels und einen Schreibzugriff, den der Server abgelehnt hat. Pause, Ruhemodus, Ausblenden und die bereits gezeigten Hinweise |
+
+## Panels
+
+Ein Plugin bedient ein Panel. In einer Anwendung mit mehreren Panels funktioniert das erste Panel ohne zusätzlichen Code.
+Registrieren Sie für jedes weitere Panel eine Unterklasse, die ihm einen eigenen Namen, eine eigene Einstellungsseite und
+einen eigenen Screen gibt, damit die gespeicherten Werte getrennt bleiben:
+
+```php
+use Dskripchenko\LaravelAdminMascot\MascotPlugin;
+
+final class ClientMascotPlugin extends MascotPlugin
+{
+    public function name(): string
+    {
+        return 'mascot-client';          // Buchstaben, Ziffern, Bindestrich und Unterstrich, beginnt mit "mascot"
+    }
+
+    protected function settingsClass(): string
+    {
+        return ClientMascotSettings::class;   // erweitert MascotSettings, eigener slug()
+    }
+
+    protected function screenClass(): string
+    {
+        return ClientMascotScreen::class;     // erweitert MascotScreen, eigener slug()
+    }
+}
+```
+
+Registrieren Sie die Unterklasse für dieses Panel so, wie Sie jedes Plugin des Panels registrieren. Das Skript
+installiert sich dann unter dem Namen `mascot-client`: Die URL seines Assets trägt `?plugin=mascot-client`, was das
+Plugin selbst hinzufügt. Der Schlüssel `panels.<id>` der Konfiguration legt die Standardwerte dieses Panels fest.
+
+## Die Anmeldeseite
+
+Dort ist niemand angemeldet, die persönlichen Einstellungen gelten also nicht: Es werden die globalen Einstellungen und
+die im Browser gespeicherten Entscheidungen verwendet. Die Anmeldeseite bekommt das Maskottchen nur, wenn
+`show_on_login` aktiv ist. Das Maskottchen hat dort keine Menüeinträge Ihres Projekts, keinen Link zu den Einstellungen
+und kein „Nicht stören“. Die Reaktion `privacy` funktioniert am Passwortfeld.
+
+## Content Security Policy
+
+Das Maskottchen braucht kein `unsafe-eval`, kein `wasm-unsafe-eval` und keine Inline-Skripte. Der kleine Loader
+(`mascot.js`) ist das einzige Skript, das die Shell ausgibt. Er lädt `mascot-runtime.js` aus demselben Ordner mit einem
+dynamischen `import()`, die Richtlinie muss also Skripte vom Origin des Panels erlauben (`script-src 'self'` oder eine
+Nonce mit `'strict-dynamic'`). Die Stile der Figur liegen in ihrem Shadow Root und brauchen keine `style-src`-Ausnahme.
+
+## Siehe auch
+
+- [Erste Schritte](getting-started.md)
+- [Konzepte](concepts.md)
+- [Datenschutz und Sicherheit](privacy.md)
