@@ -33,7 +33,7 @@ php artisan admin:publish
 
 ## 计划中
 
-- **1.2。** 自己的角色：由 SVG 和 CSS 文件组成的角色包和 `php artisan mascot:validate`（已完成，等待发布），拖动吉祥物（尚未开始）。
+- **1.2。** 自己的角色：由 SVG 和 CSS 文件组成的角色包和 `php artisan mascot:validate`，以及把吉祥物拖到另一个角落（均已完成，等待发布）。
 - **1.3。** 屏幕提示、文档搜索、指向您的支持的链接。
 - **1.4。** 通过 `laravel-llm` 提供语言模型的回答，只针对明确的提问。
 - **1.5。** Rive 和 Lottie 的适配器、季节性外观。

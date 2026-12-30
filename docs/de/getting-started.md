@@ -60,6 +60,8 @@ Wer `admin.mascot.view` nicht hat, bekommt kein Maskottchen, keinen Menüeintrag
 - Ein Klick öffnet ein kleines Menü: Pause, Ruhemodus, „Nicht stören“ für eine Stunde oder bis zum Ende des Tages, die
   Einstellungen, Ausblenden. Ihr Projekt kann darüber eigene Einträge hinzufügen
   ([Projekteinträge im Menü](project-menu.md)).
+- Man kann es in eine andere Ecke ziehen. Es setzt sich in die nächste, und die Wahl gilt nur für Sie
+  ([Das Maskottchen ziehen](configuration.md#das-maskottchen-ziehen)).
 - Eine Begrüßung auf der ersten Seite nach der Anmeldung und ein einmaliger Hinweis auf die Suche mit ⌘K (anderswo
   Strg+K).
 - Reaktionen auf die Ereignisse aus [Konzepte](concepts.md#worauf-es-reagiert).

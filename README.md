@@ -47,7 +47,7 @@ groups. Details:
 
 ## Planned
 
-- **1.2** - your own character as a pack of SVG and CSS files with `php artisan mascot:validate` (built, awaiting release), and dragging the mascot (to come).
+- **1.2** - your own character as a pack of SVG and CSS files with `php artisan mascot:validate`, and dragging the mascot to another corner (both built, awaiting release).
 - **1.3** - hints for screens, search in the documentation, a link to your support.
 - **1.4** - answers of a language model through `laravel-llm`, on an explicit question only.
 - **1.5** - adapters for Rive and Lottie, seasonal looks.

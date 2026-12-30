@@ -148,6 +148,9 @@ Die Phrasen von `error`, `danger` und der ⌘K-Hinweis bleiben in einer Variante
   Bemerkung des Charakters ist dekorativ.
 - Das Maskottchen nimmt nicht den Fokus und ändert nicht die Tab-Reihenfolge. Sein Menü-Button kommt zuletzt.
 - Nichts blinkt öfter als dreimal pro Sekunde.
+- Das Ziehen des Maskottchens ist optional. Die Ecke wird auch auf dem Screen „Mascot“ festgelegt, ebenso mit der
+  Tastatur, sodass nichts vom Ziehen abhängt (WCAG 2.5.7). Mit `prefers-reduced-motion: reduce` springt die Figur ohne
+  Gleiten in die Ecke.
 - Auf Bildschirmen, die schmaler als 768 px sind, und beim Drucken ist das Maskottchen ausgeblendet. Unter 768 px wird
   nur der kleine Loader geladen, nicht die Runtime.
 

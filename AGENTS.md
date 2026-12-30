@@ -27,7 +27,7 @@ the import line from `templates/claude-import.md`.
 ## Project notes
 
 - **Status.** Release `1.0.0` was published on 2026-12-30 (tag `v1.0.0`, GitHub Release, Packagist). The requirements
-  are approved (`docs/internal/requirements.md`, 2026-12-30). Release `1.1` (the character) is built and waits for the owner's review and release. The first piece of `1.2` (the pack format v1, `mascot:validate`, choosing a pack) is merged into `main` (PR #9) and waits for the release; dragging and the companion signals are still to come. Open: the manual check in Firefox, Safari and Edge
+  are approved (`docs/internal/requirements.md`, 2026-12-30). Release `1.1.0` (the character) was published on 2026-12-30 (tag `v1.1.0`, GitHub Release, Packagist), and the core patch `1.84.1` (`EXT-14`) is out. The first piece of `1.2` (the pack format v1, `mascot:validate`, choosing a pack) is merged into `main` (PR #9). The second piece (dragging, `PRS-07`) is built on the branch `feature/drag-to-corner`. `1.2` is not released. The companion signals and `EXT-12` wait for the core `1.85`. Open: the manual check in Firefox, Safari and Edge
   (`CMP-04`). `ADR-004` was accepted by the owner on 2026-12-30. Publishing (push, pull request, tag, Packagist) needs the owner's
   go-ahead each time.
 - **Built files are committed.** `public/mascot.js` and `public/mascot-runtime.js` come from `npm run build`. Change

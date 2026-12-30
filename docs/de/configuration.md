@@ -24,8 +24,8 @@ Administrator sie nicht gesperrt hat.
 
 Ein Administrator kann die persönliche Ebene mit `lock_user_prefs` verbieten. Dann bleiben Pause und Ausblenden
 erhalten, weil sich eine wiederholte Animation anhalten lassen muss (WCAG 2.2.2), und sie werden nur im Browser
-gespeichert. Alles andere ist nicht verfügbar: Ruhemodus, „Nicht stören“, die Einstellungen und alles, was den Server
-braucht. Die Einträge, die Ihr Projekt dem Menü hinzugefügt hat, bleiben.
+gespeichert. Alles andere ist nicht verfügbar: Ruhemodus, „Nicht stören“, das Ziehen des Maskottchens, die Einstellungen und
+alles, was den Server braucht. Die Einträge, die Ihr Projekt dem Menü hinzugefügt hat, bleiben.
 
 ## config/admin-mascot.php
 
@@ -129,7 +129,7 @@ Werten davor und danach und der Angabe, wer sie geändert hat.
 Eine Person legt für sich selbst auf dem Screen „Mascot“ fest (`/screens/mascot` des Panels):
 
 - an oder aus;
-- die Ecke und die Größe;
+- die Ecke und die Größe. Die Ecke lässt sich auch durch [Ziehen des Maskottchens](#das-maskottchen-ziehen) festlegen;
 - den Charakter, aus den Profilen bis zur Obergrenze des Administrators;
 - Ruhemodus (keine Phrasen);
 - Pause der Animation;
@@ -149,6 +149,22 @@ Das Benutzerprofil des Kerns wird aus den Tabs des Hosts gebaut, und das Plugin 
 Lehnt das Panel einen Schreibzugriff des Menüs ab (Pause, Ruhemodus, „Nicht stören“, Ausblenden), zum Beispiel im
 schreibgeschützten Demo-Modus, wird die Entscheidung im Speicher des Browsers abgelegt, und die Person sieht keinen
 Fehler. Der Screen selbst schreibt in diesem Modus nichts und antwortet mit der Meldung der Demo.
+
+### Das Maskottchen ziehen
+
+Eine Person kann das Maskottchen in eine andere Ecke ziehen. Man drückt auf die Figur und bewegt sie: Sie folgt dem
+Zeiger, und beim Loslassen setzt sie sich in die nächste Ecke, also in das Viertel des Fensters, in dem ihre Mitte
+liegt. Maus, Finger und Stift funktionieren gleich. Eine Bewegung unter 6 px bleibt ein Klick und öffnet das Menü. Das
+Ziehen schließt ein offenes Menü und eine Sprechblase, und der Klick, der es beendet, öffnet nichts.
+
+Die neue Ecke ist dieselbe persönliche Entscheidung wie das Feld „Corner“ auf dem Screen „Mascot“. Sie wird auf dem
+Server gespeichert und folgt der Person in einen anderen Browser. Lehnt das Panel das Schreiben ab, zum Beispiel im
+schreibgeschützten Demo-Modus, wird die Ecke im Speicher des Browsers abgelegt, und eine Ecke, die später auf dem Screen „Mascot“ gespeichert wird,
+ersetzt sie. „Auf die Werte des Administrators zurücksetzen“ gibt die Ecke des Administrators zurück.
+
+Mit `lock_user_prefs` lässt sich das Maskottchen nicht ziehen, es steht immer in der Ecke des Administrators. Mit
+`prefers-reduced-motion: reduce` springt es ohne Gleiten in die Ecke. Das Ziehen ist nie der einzige Weg: Die Ecke
+wird auch auf dem Screen „Mascot“ festgelegt, ebenso mit der Tastatur.
 
 ### Die API dahinter
 

@@ -20,8 +20,8 @@ settings page cannot turn back on. A person's own settings count only while the 
 
 An administrator can forbid the personal level with `lock_user_prefs`. Then pause and hide stay, because a repeating
 animation must be stoppable (WCAG 2.2.2), and they are kept in the browser only. Everything else is unavailable:
-quiet mode, "do not disturb", the settings and everything that needs the server. The items your project added to the
-menu stay.
+quiet mode, "do not disturb", dragging the mascot, the settings and everything that needs the server. The items your
+project added to the menu stay.
 
 ## config/admin-mascot.php
 
@@ -122,7 +122,7 @@ values before and after, and who changed them.
 A person sets, for themselves, on the screen "Mascot" (`/screens/mascot` of the panel):
 
 - on or off;
-- the corner and the size;
+- the corner and the size. The corner can also be set by [dragging the mascot](#dragging-the-mascot);
 - the character, from the profiles up to the ceiling of the administrator;
 - quiet mode (no phrases);
 - pause of the animation;
@@ -139,6 +139,22 @@ The user profile of the core is built from the tabs of the host, and the plugin 
 When the panel rejects a write of the menu (pause, quiet mode, "do not disturb", hide), for example in the read-only
 demo mode, the choice is kept in the storage of the browser, and the person sees no error. The screen itself writes
 nothing in that mode and answers with the demo's message.
+
+### Dragging the mascot
+
+A person can drag the mascot to another corner. Press the character and move it: it follows the pointer, and on release
+it settles into the nearest corner, that is the quarter of the window that holds its centre. A mouse, a finger and a pen
+work alike. A move shorter than 6 px stays a click and opens the menu. A drag closes an open menu and a bubble, and the
+click that ends it opens nothing.
+
+The new corner is the same personal choice as the field "Corner" on the "Mascot" screen. It is written to the server and
+follows the person to another browser. When the panel refuses the write, for example in the read-only demo mode, the
+corner is kept in the storage of the browser, and a corner saved later on the "Mascot" screen replaces it. "Reset to
+the administrator's values" gives back the corner of the administrator.
+
+With `lock_user_prefs` the mascot cannot be dragged and always stands in the corner of the administrator. With
+`prefers-reduced-motion: reduce` it jumps into the corner without gliding. A drag is never the only way: the corner is
+also set on the "Mascot" screen, with the keyboard as well.
 
 ### The API behind it
 

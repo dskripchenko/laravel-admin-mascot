@@ -49,7 +49,7 @@ Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
 
 ## Geplant
 
-- **1.2.** Eine eigene Figur als Pack aus SVG- und CSS-Dateien mit `php artisan mascot:validate` (fertig, wartet auf die Veröffentlichung), Ziehen des Maskottchens (noch offen).
+- **1.2.** Eine eigene Figur als Pack aus SVG- und CSS-Dateien mit `php artisan mascot:validate` und das Ziehen des Maskottchens in eine andere Ecke (fertig, wartet auf die Veröffentlichung).
 - **1.3.** Hinweise für Screens, Suche in der Dokumentation, ein Link zu Ihrem Support.
 - **1.4.** Antworten eines Sprachmodells über `laravel-llm`, nur auf eine ausdrückliche Frage.
 - **1.5.** Adapter für Rive und Lottie, saisonale Looks.

@@ -141,6 +141,9 @@ The phrases of `error`, `danger` and the ⌘K tip stay in one variant and to the
   character is decorative.
 - The mascot does not take focus and does not change the tab order. Its menu button comes last.
 - Nothing flashes more than three times per second.
+- Dragging the mascot is optional. The corner is also set on the "Mascot" screen, with the keyboard as well, so
+  nothing depends on a drag (WCAG 2.5.7). With `prefers-reduced-motion: reduce` the character jumps into the corner
+  without gliding.
 - On screens narrower than 768 px and when printing the mascot is hidden. Below 768 px only the small loader is
   fetched, not the runtime.
 

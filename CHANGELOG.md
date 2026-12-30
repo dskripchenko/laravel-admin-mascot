@@ -25,6 +25,14 @@ adheres to [Semantic Versioning](https://semver.org/).
   cookie, because the mascot can stand on the sign-in page. The address holds a hash of the files, so the answer is
   cached for a year, and a changed pack gets a new address. If the pack does not arrive within 5 seconds or fails the
   check in the browser, "Ball" is shown and one warning goes to the console.
+- Dragging the mascot (`PRS-07`). A person presses the character and moves it, and on release it settles into the nearest
+  corner, the quarter of the window that holds its centre. A mouse, a finger and a pen work alike. A move shorter
+  than 6 px stays a click, and a drag closes an open menu and a bubble. The corner is the person's own choice, the same
+  as the field "Corner" on the "Mascot" screen: it goes to the server and follows the person to another browser. When
+  the panel refuses the write, for example in the read-only demo mode, the browser keeps it, and a corner saved later on
+  the screen replaces it. With `lock_user_prefs` the mascot cannot be dragged and stands in the corner of the
+  administrator. With `prefers-reduced-motion` it jumps into the corner without gliding. The screen stays the way to set
+  the corner without a drag. Nothing changes on the server or in the database: `corner` was a personal setting already.
 - A second example pack, "Pebble", in `docs/examples/pebble`, and the guide for pack authors, "Your own character", in
   English, Russian, German and Chinese. A test keeps the example valid.
 
@@ -40,7 +48,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Not in this change
 - The preview of a pack on the settings page: the core has no field that shows a drawing.
-- Dragging the mascot, and the signals of the companion packages. They stay in the plan for 1.2.
+- The signals of the companion packages and the personal settings on `laravel-api`. They wait for the release `1.85` of
+  the core and stay in the plan for 1.2.
 
 ## [1.1.0] - 2026-12-30
 
