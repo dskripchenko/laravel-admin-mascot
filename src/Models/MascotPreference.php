@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $dnd_until
  * @property string|null $corner
  * @property string|null $size
+ * @property string|null $personality
  * @property list<string>|null $disabled_reactions
  * @property list<string>|null $seen
  */
@@ -38,6 +39,7 @@ final class MascotPreference extends Model
         'dnd_until',
         'corner',
         'size',
+        'personality',
         'disabled_reactions',
         'seen',
     ];

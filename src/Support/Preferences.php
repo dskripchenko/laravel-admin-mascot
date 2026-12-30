@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dskripchenko\LaravelAdminMascot\Support;
 
 use Dskripchenko\LaravelAdminMascot\Models\MascotPreference;
+use Dskripchenko\LaravelAdminMascot\Personality;
 use Dskripchenko\LaravelAdminMascot\Reactions;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -23,11 +24,12 @@ final class Preferences
 
     /**
      * The rules for the API: every key is optional, null clears a personal
-     * choice and hands the decision back to the administrator.
+     * choice and hands the decision back to the administrator. A character
+     * livelier than the administrator's ceiling is refused.
      *
      * @return array<string, list<mixed>>
      */
-    public static function rules(): array
+    public static function rules(string $ceiling = Personality::DEFAULT): array
     {
         return [
             'enabled' => ['sometimes', 'nullable', 'boolean'],
@@ -35,6 +37,7 @@ final class Preferences
             'paused' => ['sometimes', 'nullable', 'boolean'],
             'corner' => ['sometimes', 'nullable', Rule::in(MascotConfig::CORNERS)],
             'size' => ['sometimes', 'nullable', Rule::in(MascotConfig::SIZES)],
+            'personality' => ['sometimes', 'nullable', Rule::in(Personality::upTo($ceiling))],
             // Epoch milliseconds; the server clamps it to the allowed range.
             'dnd_until' => ['sometimes', 'nullable', 'integer'],
             'disabled_reactions' => ['sometimes', 'nullable', 'array', 'max:'.count(Reactions::ALL)],
@@ -63,6 +66,10 @@ final class Preferences
         if (array_key_exists('size', $changes)) {
             $size = $changes['size'];
             $row->size = is_string($size) && in_array($size, MascotConfig::SIZES, true) ? $size : null;
+        }
+        if (array_key_exists('personality', $changes)) {
+            $personality = $changes['personality'];
+            $row->personality = is_string($personality) && in_array($personality, Personality::ALL, true) ? $personality : null;
         }
         if (array_key_exists('dnd_until', $changes)) {
             $row->dnd_until = self::dnd($changes['dnd_until']);
@@ -93,6 +100,8 @@ final class Preferences
     public function applyForm(Model $user, string $panel, array $form): MascotPreference
     {
         $admin = $this->config->administrator($panel);
+        // What the administrator's profile comes to under the ceiling: a person who picks it has made no choice of their own.
+        $own = Personality::cap($admin['personality'], $admin['personality_max']);
 
         $changes = [
             'enabled' => ($form['enabled'] ?? true) ? null : false,
@@ -105,6 +114,11 @@ final class Preferences
                 $admin['disabled_reactions'],
             )),
         ];
+
+        // A form from a browser that predates the character has no such field: keep what is stored.
+        if (array_key_exists('personality', $form)) {
+            $changes['personality'] = $form['personality'] === $own ? null : $form['personality'];
+        }
 
         $dnd = $form['dnd'] ?? 'keep';
         if ($dnd === 'off') {
@@ -136,6 +150,7 @@ final class Preferences
             'dnd_until' => null,
             'corner' => null,
             'size' => null,
+            'personality' => null,
             'disabled_reactions' => null,
         ])->save();
     }

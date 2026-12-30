@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseConfig } from './config'
-import { DEFAULT_CONFIG } from './Director'
+import { DEFAULT_CONFIG, PROFILES } from './Director'
 
 describe('parseConfig', () => {
   it('falls back to defaults for anything that is not an object', () => {
@@ -125,5 +125,32 @@ describe('parseConfig, the personal part', () => {
 
   it('reads nothing as on: a config without the key is not enabled', () => {
     expect(parseConfig({}).enabled).toBe(false)
+  })
+})
+
+describe('parseConfig, the character', () => {
+  it('reads the profile of the person, and feeds it to the Director', () => {
+    for (const profile of PROFILES) {
+      const config = parseConfig({ personality: profile })
+      expect(config.personality).toBe(profile)
+      expect(config.director.profile).toBe(profile)
+    }
+  })
+
+  it('takes the plain profile for anything it does not know or does not get', () => {
+    for (const raw of [{}, { personality: 'grumpy' }, { personality: 3 }, { personality: null }, { personality: ['lively'] }]) {
+      expect(parseConfig(raw).personality).toBe('plain')
+      expect(parseConfig(raw).director.profile).toBe('plain')
+    }
+  })
+
+  it('keeps a list of variants, and only the texts in it', () => {
+    const config = parseConfig({ phrases: { en: { welcome: ['One', '', 7, 'Two', null], error: 'Oops' } } })
+    expect(config.phrases['en']).toEqual({ welcome: ['One', 'Two'], error: 'Oops' })
+  })
+
+  it('drops a phrase that has no text left', () => {
+    const config = parseConfig({ phrases: { en: { welcome: [], 'long-wait': ['', 3], error: '', danger: {} } } })
+    expect(config.phrases['en']).toEqual({})
   })
 })

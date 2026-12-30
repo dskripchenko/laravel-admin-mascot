@@ -1,7 +1,7 @@
-import type { DirectorConfig } from './Director'
-import { DEFAULT_CONFIG } from './Director'
+import type { DirectorConfig, Profile } from './Director'
+import { DEFAULT_CONFIG, PROFILES } from './Director'
 import { parseMenu, sitePath, type ParsedMenu } from './menuItems'
-import type { PhraseBook } from './phrases'
+import type { PhraseBook, PhraseText } from './phrases'
 import { HINTS, onlyKnown, REACTIONS, type HintId } from './reactions'
 
 export type Corner = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'
@@ -17,6 +17,8 @@ export interface MascotConfig {
   quiet: boolean
   /** Whether the administrator has switched phrases off for everyone, so the person cannot switch them on. */
   quietForced: boolean
+  /** The character the person gets, already lowered by the administrator's ceiling. The language may lower it more. */
+  personality: Profile
   paused: boolean
   /** Whether the administrator has locked the personal settings. */
   locked: boolean
@@ -50,12 +52,18 @@ export function parseConfig(raw: unknown, base: string = location.href): MascotC
 
   const phrases: Record<string, PhraseBook> = {}
   for (const [locale, book] of Object.entries(record(source['phrases']))) {
-    const entries = Object.entries(record(book)).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+    const entries = Object.entries(record(book)).flatMap(([id, text]): Array<[string, PhraseText]> => {
+      if (typeof text === 'string') return text === '' ? [] : [[id, text]]
+      if (!Array.isArray(text)) return []
+      const texts = text.filter((variant): variant is string => typeof variant === 'string' && variant !== '')
+      return texts.length === 0 ? [] : [[id, texts]]
+    })
     phrases[locale] = Object.fromEntries(entries) as PhraseBook
   }
 
   const corner = CORNERS.find((c) => c === source['corner']) ?? 'bottom-right'
   const size = SIZES.find((s) => s === source['size']) ?? 'm'
+  const personality = PROFILES.find((profile) => profile === source['personality']) ?? 'plain'
   const screen = typeof source['screen'] === 'string' && SLUG.test(source['screen']) ? source['screen'] : null
 
   return {
@@ -65,6 +73,7 @@ export function parseConfig(raw: unknown, base: string = location.href): MascotC
     enabled: source['enabled'] === true,
     quiet: source['quiet'] === true,
     quietForced: source['quiet_forced'] === true,
+    personality,
     paused: source['paused'] === true,
     locked: source['locked'] === true,
     api: source['locked'] === true ? null : sitePath(source['api'], base),
@@ -78,6 +87,7 @@ export function parseConfig(raw: unknown, base: string = location.href): MascotC
       longWaitMs: positive(thresholds['long_wait_ms'], DEFAULT_CONFIG.longWaitMs),
       sleepMs: positive(thresholds['sleep_ms'], DEFAULT_CONFIG.sleepMs),
       disabled: onlyKnown(REACTIONS, source['disabled_reactions']),
+      profile: personality,
     },
   }
 }

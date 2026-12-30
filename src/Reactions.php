@@ -25,6 +25,9 @@ final class Reactions
         'blocked',
         'lost',
         'offline',
+        'life',
+        'grumble',
+        'poke',
     ];
 
     /** @var list<string> */
@@ -51,6 +54,9 @@ final class Reactions
             'blocked' => 'No access',
             'lost' => 'Page not found',
             'offline' => 'No connection',
+            'life' => 'Idle life: looks around, stretches',
+            'grumble' => 'Remarks while waiting, on waking and in quiet mode',
+            'poke' => 'Replies to clicks on the character',
         ];
     }
 

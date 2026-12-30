@@ -33,11 +33,27 @@ translated_at: 2026-12-30
 
 ## Modifier（修饰符）
 
-可以与任何状态组合的标记：`disguise`、`paused`、`reduced`、`dark`。
+可以与任何状态组合的标记：`disguise`、`paused`、`reduced`、`dark`，以及自 1.1 起的 `life`。
 
 ## Fallback chain（回退链）
 
 当角色包没有绘制某个状态时，用来代替它的状态列表。例如 `long-wait` 回退到 `thinking`，再回退到 `idle`。
+
+## Profile（配置档）
+
+吉祥物的性格：`plain`、`calm` 或 `lively`。管理员设置默认值和上限，个人在不超过上限的范围内选择自己的配置档。参见[概念](concepts.md#性格)。
+
+## 待机小动作
+
+空闲时的缓慢动作（看一眼、摇晃、伸懒腰、抖动），由角色包用长周期 CSS 动画绘制。需要 `calm` 或 `lively` 配置档。
+
+## Pose（姿态）
+
+吉祥物在事件触发时播放的短动作：`yawn`、`stretch`、`squint`、`huff` 或 `nod`。角色包在 `moves` 中声明它能做的姿态。参见[自定义角色](packs.md#待机小动作与姿态)。
+
+## 嘀咕
+
+`lively` 配置档在平静情境中说出的一句简短台词，配一个姿态：等待时、唤醒时、点击时，以及打开安静模式时。设计文档称之为“grumbling”。
 
 ## Reaction（反应）
 

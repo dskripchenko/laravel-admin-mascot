@@ -15,6 +15,7 @@ use Dskripchenko\LaravelAdmin\Resource\ActionFailedException;
 use Dskripchenko\LaravelAdmin\Screen\Screen;
 use Dskripchenko\LaravelAdminMascot\Models\MascotPreference;
 use Dskripchenko\LaravelAdminMascot\Permissions;
+use Dskripchenko\LaravelAdminMascot\Personality;
 use Dskripchenko\LaravelAdminMascot\Reactions;
 use Dskripchenko\LaravelAdminMascot\Support\MascotConfig;
 use Dskripchenko\LaravelAdminMascot\Support\Preferences;
@@ -84,6 +85,7 @@ class MascotScreen extends Screen
             'paused' => $effective['paused'],
             'corner' => $effective['corner'],
             'size' => $effective['size'],
+            'personality' => $effective['personality'],
             'disabled_reactions' => $effective['disabled_reactions'],
             'dnd' => $effective['hidden_until'] === null ? 'off' : 'keep',
             'locked' => $effective['locked'],
@@ -124,8 +126,16 @@ class MascotScreen extends Screen
             ]),
         ]);
 
+        $options = Personality::options();
+        $allowed = array_intersect_key($options, array_flip(Personality::upTo($this->ceiling())));
+
         $layouts[] = Layout::block('Behaviour', [
             Layout::rows([
+                Select::make('personality')
+                    ->title('Character')
+                    ->help('How much the mascot lives on its own. The administrator sets the most it may do.')
+                    ->options($allowed)
+                    ->disabled($locked),
                 Switcher::make('quiet')->title('Quiet mode')->help('No bubbles with phrases. The character still reacts.')->disabled($locked),
                 Switcher::make('paused')->title('Pause the animation')->disabled($locked),
                 Select::make('dnd')
@@ -159,6 +169,7 @@ class MascotScreen extends Screen
             'paused' => ['boolean'],
             'corner' => ['required', Rule::in(MascotConfig::CORNERS)],
             'size' => ['required', Rule::in(MascotConfig::SIZES)],
+            'personality' => ['sometimes', Rule::in(Personality::upTo($this->ceiling()))],
             'dnd' => ['in:keep,off,hour,day'],
             'disabled_reactions' => ['nullable', 'array'],
             'disabled_reactions.*' => ['string', Rule::in(Reactions::ALL)],
@@ -183,6 +194,11 @@ class MascotScreen extends Screen
     private function locked(): bool
     {
         return app(MascotConfig::class)->administrator(Panels::current()->id)['lock_user_prefs'];
+    }
+
+    private function ceiling(): string
+    {
+        return app(MascotConfig::class)->administrator(Panels::current()->id)['personality_max'];
     }
 
     private function dndActive(): bool

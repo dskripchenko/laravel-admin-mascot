@@ -62,7 +62,9 @@ Wer `admin.mascot.view` nicht hat, bekommt kein Maskottchen, keinen Menüeintrag
   ([Projekteinträge im Menü](project-menu.md)).
 - Eine Begrüßung auf der ersten Seite nach der Anmeldung und ein einmaliger Hinweis auf die Suche mit ⌘K (anderswo
   Strg+K).
-- Reaktionen auf die Ereignisse aus [Konzepte](concepts.md#worauf-es-reagiert). Auf nichts anderes.
+- Reaktionen auf die Ereignisse aus [Konzepte](concepts.md#worauf-es-reagiert).
+- Kleine Bewegungen im Ruhezustand und hin und wieder eine kurze Bemerkung in einem ruhigen Moment (beim Warten, beim
+  Aufwachen, bei Klicks). Das ist das Standardprofil `lively`, siehe [Konzepte](concepts.md#charakter). Sonst nichts.
 - Ein Eintrag „Mascot“ in der Seitennavigation: die persönlichen Einstellungen
   ([Konfiguration](configuration.md#persönliche-einstellungen)).
 
@@ -74,6 +76,9 @@ Wer `admin.mascot.view` nicht hat, bekommt kein Maskottchen, keinen Menüeintrag
 - **Ein Administrator:** `'enabled' => false` in `config/admin-mascot.php` für alle, die Einstellung „Maskottchen
   anzeigen“ auf der Einstellungsseite des Panels oder `panels.<id>.enabled` für ein einzelnes Panel. Ein `false` in
   der Konfigurationsdatei lässt sich auf der Einstellungsseite nicht wieder einschalten.
+- **Nur die Bemerkungen und die Bewegungen:** das Profil. `'personality' => 'plain'` in `config/admin-mascot.php` gibt die
+  Ruhe von 1.0 zurück, `calm` behält die Bewegungen und lässt die Bemerkungen weg. Siehe
+  [Konfiguration](configuration.md#charakter).
 
 ## Weiter
 

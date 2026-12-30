@@ -48,7 +48,9 @@ final class MascotController
         }
 
         /** @var array<string, mixed> $values */
-        $values = $request->validate(Preferences::rules());
+        $values = $request->validate(Preferences::rules(
+            $this->config->administrator(Panels::current()->id)['personality_max'],
+        ));
         $this->preferences->apply($user, Panels::current()->id, $values);
 
         return $this->ok($user);

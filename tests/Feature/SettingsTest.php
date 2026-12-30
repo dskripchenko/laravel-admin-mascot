@@ -14,6 +14,8 @@ function settingsValues(array $over = []): array
         'show_on_login' => false,
         'corner' => 'bottom-right',
         'size' => 'm',
+        'personality' => 'lively',
+        'personality_max' => 'lively',
         'quiet' => false,
         'lock_user_prefs' => false,
         'thinking_ms' => 1200,
@@ -29,7 +31,7 @@ it('describes the page by its fields', function (): void {
     $response = $this->getJson('/api/admin/settings_mascot/meta')->assertOk();
 
     expect(collect($response->json('payload.fields'))->pluck('name')->all())->toBe([
-        'enabled', 'show_on_login', 'corner', 'size', 'quiet', 'lock_user_prefs',
+        'enabled', 'show_on_login', 'corner', 'size', 'personality', 'personality_max', 'quiet', 'lock_user_prefs',
         'thinking_ms', 'long_wait_ms', 'sleep_ms', 'disabled_reactions',
     ])->and($response->json('payload.permissions'))->toBe([
         'view' => Permissions::SETTINGS_VIEW,

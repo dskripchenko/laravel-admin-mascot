@@ -27,6 +27,9 @@ Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
 - **Reaktionen.** Es denkt bei langen Anfragen nach, schaut auf die Suchpalette, wird ernst vor einer destruktiven
   Aktion, schließt die Augen, solange ein Geheimnis getippt wird, reagiert auf Erfolg und auf Fehler und schläft ein,
   wenn niemand da ist.
+- **Charakter.** Kleine Bewegungen im Ruhezustand (ein Blick, ein Wiegen, ein Strecken) und kurzes Brummen in ruhigen
+  Momenten: beim Warten, beim Aufwachen, bei Klicks. Drei Profile, `plain`, `calm` und `lively`, mit einer Obergrenze
+  des Administrators. Standard ist `lively`, und `plain` gibt die Ruhe von 1.0 zurück.
 - **Standardmäßig leise.** Kein Ton, nimmt nie den Fokus, spricht selten und nie zweimal hintereinander. Jede Person hat
   Pause, Ruhemodus und „Nicht stören“, Administratoren haben eine Richtlinie.
 - **Ihre Einträge in seinem Menü.** Ein Projekt fügt dem Menü des Maskottchens in PHP Links und Aktionen hinzu, mit
@@ -39,14 +42,13 @@ Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
   Schutz.
 - **Barrierefrei.** Beachtet `prefers-reduced-motion`, lässt sich anhalten, ist für Screenreader dekorativ und auf
   schmalen Bildschirmen und beim Drucken ausgeblendet.
-- **Leicht.** Ein Loader von 1,5 KB (gzip) entscheidet, ob der Rest gebraucht wird. Die Runtime von 15 KB wird nur für
+- **Leicht.** Ein Loader von 1,5 KB (gzip) entscheidet, ob der Rest gebraucht wird. Die Runtime von 20 KB wird nur für
   eine Person geladen, die das Maskottchen sehen soll. CSS und Web Animations, kein WASM, keine Inline-Skripte.
 - **Pro Panel.** Ein eigenes Panel bekommt eigene Einstellungen ([Konfiguration](configuration.md#panels)).
 - **Lokalisiert.** Englisch und Russisch.
 
 ## Geplant
 
-- **1.1.** Mehr Charakter: kleine Bewegungen im Ruhezustand, Brummen in sicheren Momenten, wählbarer Charakter (`plain`, `calm`, `lively`) mit einer Obergrenze des Administrators.
 - **1.2.** Eine eigene Figur als Pack aus SVG- und CSS-Dateien, `php artisan mascot:validate`, Ziehen des Maskottchens.
 - **1.3.** Hinweise für Screens, Suche in der Dokumentation, ein Link zu Ihrem Support.
 - **1.4.** Antworten eines Sprachmodells über `laravel-llm`, nur auf eine ausdrückliche Frage.

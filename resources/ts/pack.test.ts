@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { MascotState } from './Director'
 import { ballPack, resolveState, variablesFor, type PackManifest } from './pack'
@@ -67,8 +68,50 @@ describe('resolveState', () => {
 
 describe('variablesFor', () => {
   it('chooses by the dark modifier', () => {
-    const base = { dark: false, disguise: false, reduced: false, paused: false }
+    const base = { dark: false, disguise: false, reduced: false, paused: false, life: false }
     expect(variablesFor(ballPack.manifest, base)).toEqual(ballPack.manifest.variables?.light)
     expect(variablesFor(ballPack.manifest, { ...base, dark: true })).toEqual(ballPack.manifest.variables?.dark)
+  })
+})
+
+describe('the poses and the life of the ball', () => {
+  // Vitest hands a stylesheet imported by the pack over as an empty text, so the check reads the file (the tests run from the package root).
+  const css = readFileSync('resources/packs/ball/ball.css', 'utf8')
+  const moves = ['yawn', 'stretch', 'squint', 'huff', 'nod'] as const
+
+  it('declares the five poses, none longer than two seconds', () => {
+    expect(Object.keys(ballPack.manifest.moves ?? {}).sort()).toEqual([...moves].sort())
+    for (const move of moves) {
+      const duration = ballPack.manifest.moves?.[move]?.duration ?? 0
+      expect(duration, move).toBeGreaterThan(0)
+      expect(duration, move).toBeLessThanOrEqual(2000)
+    }
+  })
+
+  it('draws every pose it declares', () => {
+    for (const move of moves) expect(css, move).toContain(`svg[data-move="${move}"]`)
+  })
+
+  it('keeps the moves in groups of their own, so that they do not fight for one transform', () => {
+    const doc = new DOMParser().parseFromString(ballPack.svg, 'image/svg+xml')
+    expect(doc.querySelector('.mover > .sway > .wiggle > .stretch > .squash')).not.toBeNull()
+    expect(doc.querySelector('.squash > .glance > .eyes')).not.toBeNull()
+    expect(doc.querySelector('.squash > .grump')).not.toBeNull()
+  })
+
+  it('lets the life run only in idle, with the life on, and never while paused, reduced or in a pose', () => {
+    const rules = css.split('\n').filter((line) => line.includes('[data-modifiers~="life"]'))
+    expect(rules).toHaveLength(4)
+    for (const rule of rules) {
+      expect(rule).toContain('svg[data-state="idle"]')
+      expect(rule).toContain(':not([data-modifiers~="paused"])')
+      expect(rule).toContain(':not([data-modifiers~="reduced"])')
+      expect(rule).toContain(':not([data-move])')
+    }
+  })
+
+  it('takes the idle moves out of step by the delays the runtime sets', () => {
+    expect(css).toContain('var(--life-a, 0)')
+    expect(css).toContain('var(--life-b, 0)')
   })
 })

@@ -28,14 +28,43 @@ export type MascotState =
 /** A state that lasts a set time and then goes away by itself. */
 export type Moment = 'success' | 'error' | 'welcome' | 'shrug' | 'blocked' | 'lost'
 
-export type PhraseKey = 'welcome' | 'long-wait' | 'error' | 'danger' | 'hint.search'
+/** From the quietest to the liveliest (src/Personality.php keeps the same list). */
+export const PROFILES = ['plain', 'calm', 'lively'] as const
+
+export type Profile = (typeof PROFILES)[number]
+
+/** A short pose the runtime asks the pack for; the pack says which ones it can draw. */
+export type MoveId = 'yawn' | 'stretch' | 'squint' | 'huff' | 'nod'
+
+export type PhraseKey =
+  | 'welcome'
+  | 'long-wait'
+  | 'error'
+  | 'danger'
+  | 'hint.search'
+  | 'grumble.wait'
+  | 'grumble.wait-long'
+  | 'grumble.relief'
+  | 'grumble.wake'
+  | 'grumble.poke.1'
+  | 'grumble.poke.2'
+  | 'grumble.poke.3'
+  | 'grumble.quiet'
 
 export interface Modifiers {
   disguise: boolean
   dark: boolean
   reduced: boolean
   paused: boolean
+  /** The pack may let the character live in its idle time: set by the Director while the profile and the moment allow it. */
+  life: boolean
 }
+
+/** The modifiers an input can switch; `life` is the Director's own decision. */
+type InputModifier = 'disguise' | 'dark' | 'reduced' | 'paused'
+
+/** The states in which the character is not in the mood for moves and remarks (docs/internal/personality.md, section 5). */
+const UNSAFE: ReadonlySet<MascotState> = new Set<MascotState>(['privacy', 'danger', 'offline', 'error', 'blocked', 'lost'])
 
 /** The lower the number, the higher the priority (docs/internal/behaviors.md, section 2). */
 export const PRIORITY: Record<MascotState, number> = {
@@ -55,7 +84,34 @@ export const PRIORITY: Record<MascotState, number> = {
   sleep: 9,
 }
 
+/** The limits of the character; the numbers are the assumptions of docs/internal/behaviors.md, section 4. */
+export interface CharacterConfig {
+  /** How long before the sleep the yawn starts. */
+  yawnLeadMs: number
+  /** How long after an unsafe state the character still keeps still and quiet. */
+  silenceAfterMs: number
+  /** How long a request has run when the mascot grumbles, the first time and the second. */
+  waitStepsMs: readonly [number, number]
+  /** After a wait that had remarks, how long until the next wait may have some. */
+  waitCooldownMs: number
+  /** A sleep this long earns a remark on waking. */
+  wakeAfterMs: number
+  /** The least time between two remarks on waking. */
+  wakeEveryMs: number
+  /** How long after a series of clicks the next one counts as the next step. */
+  pokeStepMs: number
+  /** The silence after the third series of clicks. */
+  pokeQuietMs: number
+  /** The least time between two remarks about the quiet mode. */
+  quietEveryMs: number
+  /** The most remarks in one page load. */
+  maxLines: number
+}
+
 export interface DirectorConfig {
+  /** The profile in force: the one the person gets, already lowered by the ceiling and by the language. */
+  profile: Profile
+  character: CharacterConfig
   thinkingMs: number
   longWaitMs: number
   sleepMs: number
@@ -68,7 +124,22 @@ export interface DirectorConfig {
   disabled: readonly ReactionId[]
 }
 
+export const DEFAULT_CHARACTER: CharacterConfig = {
+  yawnLeadMs: 1500,
+  silenceAfterMs: 10_000,
+  waitStepsMs: [30_000, 60_000],
+  waitCooldownMs: 3 * 60_000,
+  wakeAfterMs: 10 * 60_000,
+  wakeEveryMs: 30 * 60_000,
+  pokeStepMs: 20_000,
+  pokeQuietMs: 5 * 60_000,
+  quietEveryMs: 60_000,
+  maxLines: 8,
+}
+
 export const DEFAULT_CONFIG: DirectorConfig = {
+  profile: 'plain',
+  character: DEFAULT_CHARACTER,
   thinkingMs: 1200,
   longWaitMs: 8000,
   sleepMs: 5 * 60 * 1000,
@@ -106,6 +177,24 @@ export interface DirectorState {
   hintPlanned: boolean
   moment: { kind: Moment; until: number } | null
   cooldownUntil: { success: number; error: number; speak: number }
+  /** The tab is not on screen: nothing is said or moved for nobody. */
+  hidden: boolean
+  /** Whether the yawn before this sleep was already made. */
+  yawned: boolean
+  /** Until when the character keeps still and quiet after an unsafe state. */
+  silentUntil: number
+  /** The grumbles of the current wait: the steps tried (0 to 2), the lines spoken, and when the next wait may grumble. */
+  waitStep: number
+  waitLines: number
+  waitCooldownUntil: number
+  wakeNextAt: number
+  /** The series of clicks: the step reached (0 to 2), when the last one came, and the silence after the third. */
+  pokeStep: number
+  pokeAt: number
+  pokeQuietUntil: number
+  quietLineNextAt: number
+  /** The remarks said in this page load. */
+  lines: number
 }
 
 export type DirectorInput =
@@ -114,14 +203,21 @@ export type DirectorInput =
   /** Any sign of a person at the keyboard or the mouse; the content of the event is never read. */
   | { type: 'activity' }
   | { type: 'online'; online: boolean }
-  | { type: 'modifier'; name: keyof Modifiers; on: boolean }
-  | { type: 'quiet'; on: boolean }
+  | { type: 'modifier'; name: InputModifier; on: boolean }
+  /** `announce`: the person has just chosen it on this page, which earns one last remark. */
+  | { type: 'quiet'; on: boolean; announce?: boolean }
+  /** The tab went out of sight or came back. */
+  | { type: 'hidden'; on: boolean }
+  /** A series of clicks on the character (the element counts them: three within a moment). */
+  | { type: 'poke' }
 
 export type DirectorEffect =
   | { type: 'speak'; phrase: PhraseKey }
   | { type: 'persist'; lastWelcomeAt: number }
   /** A hint was spoken: the runtime keeps that, so it is not repeated. */
   | { type: 'seen'; hint: HintId }
+  /** A short pose; it goes with a remark or comes by itself, and the pack skips the ones it cannot draw. */
+  | { type: 'move'; move: MoveId }
 
 export interface DirectorResult {
   state: DirectorState
@@ -138,12 +234,13 @@ export interface DirectorInit {
   quiet?: boolean
   browserOffline?: boolean
   hintSeen?: boolean
+  hidden?: boolean
 }
 
 export function createDirector(init: DirectorInit): DirectorState {
   return {
     state: 'idle',
-    modifiers: { disguise: false, dark: false, reduced: false, paused: false, ...init.modifiers },
+    modifiers: { disguise: false, dark: false, reduced: false, paused: false, life: false, ...init.modifiers },
     quiet: init.quiet ?? false,
     authenticated: init.authenticated,
     greeted: false,
@@ -162,6 +259,18 @@ export function createDirector(init: DirectorInit): DirectorState {
     hintPlanned: false,
     moment: null,
     cooldownUntil: { success: 0, error: 0, speak: 0 },
+    hidden: init.hidden ?? false,
+    yawned: false,
+    silentUntil: 0,
+    waitStep: 0,
+    waitLines: 0,
+    waitCooldownUntil: 0,
+    wakeNextAt: 0,
+    pokeStep: 0,
+    pokeAt: 0,
+    pokeQuietUntil: 0,
+    quietLineNextAt: 0,
+    lines: 0,
   }
 }
 
@@ -183,6 +292,12 @@ export function reduce(
   }
   const effects: DirectorEffect[] = []
 
+  // What the input asks of the character; it is decided below, once the state of the moment is known.
+  let wokeAfter: number | null = null
+  let poked = false
+  let announceQuiet = false
+  let relief = false
+
   if (s.moment !== null && now >= s.moment.until) s.moment = null
 
   const off = (id: ReactionId): boolean => cfg.disabled.includes(id)
@@ -201,8 +316,18 @@ export function reduce(
   }
 
   switch (input.type) {
-    case 'activity':
+    case 'activity': {
+      const slept = now - s.lastActivityAt - cfg.sleepMs
+      if (slept >= 0) wokeAfter = slept
       s.lastActivityAt = now
+      s.yawned = false
+      break
+    }
+    case 'hidden':
+      s.hidden = input.on
+      break
+    case 'poke':
+      poked = true
       break
     case 'online':
       s.browserOffline = !input.online
@@ -212,6 +337,7 @@ export function reduce(
       s.modifiers[input.name] = input.on
       break
     case 'quiet':
+      announceQuiet = input.on && !s.quiet && input.announce === true
       s.quiet = input.on
       break
     case 'tick':
@@ -246,6 +372,7 @@ export function reduce(
         if (Object.keys(s.requests).length === 0) s.longWaitSpoken = false
         if (end.ok) {
           s.networkDown = false
+          relief = started?.background !== true
         } else if (end.error === 'network') {
           s.networkDown = true
         } else if (end.error === 'server' && started?.background !== true) {
@@ -324,6 +451,8 @@ export function reduce(
     if (!off('long-wait')) speak('long-wait')
   }
 
+  character()
+
   if (s.hintAt !== null && now >= s.hintAt) {
     s.hintAt = null
     // A hint is a favour, not news: when it is not the right moment it is dropped for this page load and not counted as seen.
@@ -335,6 +464,95 @@ export function reduce(
   }
 
   return { state: s, effects, wakeAt: nextWake(s, now, cfg, oldest) }
+
+  /**
+   * The life and the remarks of the character (CHR-01 to CHR-07). Every one of
+   * them waits for a moment that is safe: no secret, danger, offline, error,
+   * blocked or lost state now or in the last seconds, and a tab someone sees.
+   */
+  function character(): void {
+    const c = cfg.character
+    const silent = UNSAFE.has(best)
+    // The silence runs from the moment the state is left, so the step out of it counts as well.
+    if (silent || UNSAFE.has(prev.state)) s.silentUntil = now + c.silenceAfterMs
+    const steady = !silent && now >= s.silentUntil && !s.hidden
+    const moving = cfg.profile !== 'plain' && steady && !s.modifiers.paused && !s.modifiers.reduced
+    const talking = cfg.profile === 'lively' && steady
+    s.modifiers.life = moving && !off('life')
+
+    const pose = (move: MoveId): void => {
+      if (moving) effects.push({ type: 'move', move })
+    }
+    /** A remark of the character. `general`: it takes the common cooldown of the phrases; the quiet mode holds it back unless it is the last word. */
+    const line = (phrase: PhraseKey, general: boolean, lastWord = false): boolean => {
+      if (s.lines >= c.maxLines || (s.quiet && !lastWord)) return false
+      if (general) {
+        if (now < s.cooldownUntil.speak) return false
+        s.cooldownUntil.speak = now + cfg.cooldownMs.speak
+      }
+      s.lines += 1
+      effects.push({ type: 'speak', phrase })
+      return true
+    }
+
+    // The yawn, a moment before the sleep.
+    if (moving && !off('life') && !s.yawned && best === 'idle') {
+      const sleepAt = s.lastActivityAt + cfg.sleepMs
+      if (now >= sleepAt - c.yawnLeadMs && now < sleepAt) {
+        s.yawned = true
+        pose('yawn')
+      }
+    }
+
+    // R-25: input after a sleep.
+    if (wokeAfter !== null) {
+      if (moving && !off('life')) pose('stretch')
+      const worthIt = wokeAfter >= c.wakeAfterMs && now >= s.wakeNextAt
+      if (talking && !off('grumble') && worthIt && line('grumble.wake', true)) s.wakeNextAt = now + c.wakeEveryMs
+    }
+
+    // R-24: a long wait, then the relief.
+    if (oldest === null) {
+      if (relief && s.waitLines > 0 && talking && !off('grumble')) line('grumble.relief', true)
+      if (s.waitLines > 0) s.waitCooldownUntil = now + c.waitCooldownMs
+      s.waitStep = 0
+      s.waitLines = 0
+    } else if (talking && !off('grumble')) {
+      const grumble = (phrase: PhraseKey, move: MoveId): void => {
+        if (now >= s.waitCooldownUntil && line(phrase, true)) {
+          s.waitLines += 1
+          pose(move)
+        }
+      }
+      if (s.waitStep < 2 && waited >= c.waitStepsMs[1]) {
+        s.waitStep = 2
+        grumble('grumble.wait-long', 'huff')
+      } else if (s.waitStep < 1 && waited >= c.waitStepsMs[0]) {
+        s.waitStep = 1
+        grumble('grumble.wait', 'squint')
+      }
+    }
+
+    // R-26: a series of clicks on the character. The person started it, so the common cooldown does not hold it back.
+    if (poked && talking && !off('poke') && now >= s.pokeQuietUntil) {
+      const step = s.pokeStep > 0 && now - s.pokeAt <= c.pokeStepMs ? Math.min(3, s.pokeStep + 1) : 1
+      if (line(`grumble.poke.${step}` as PhraseKey, false)) {
+        s.pokeAt = now
+        s.pokeStep = step
+        if (step === 3) {
+          s.pokeStep = 0
+          s.pokeQuietUntil = now + c.pokeQuietMs
+        }
+        pose('huff')
+      }
+    }
+
+    // R-27: the person has just switched the quiet mode on.
+    if (announceQuiet && talking && !off('grumble') && now >= s.quietLineNextAt && line('grumble.quiet', false, true)) {
+      s.quietLineNextAt = now + c.quietEveryMs
+      pose('nod')
+    }
+  }
 }
 
 function oldestForeground(s: DirectorState): number | null {
@@ -354,6 +572,12 @@ function nextWake(s: DirectorState, now: number, cfg: DirectorConfig, oldest: nu
   }
   times.push(s.lastActivityAt + cfg.sleepMs)
   if (s.hintAt !== null) times.push(s.hintAt)
+  if (cfg.profile !== 'plain') {
+    if (!s.yawned) times.push(s.lastActivityAt + cfg.sleepMs - cfg.character.yawnLeadMs)
+    // The character comes back to life when the silence after an unsafe state is over.
+    times.push(s.silentUntil)
+  }
+  if (cfg.profile === 'lively' && oldest !== null) times.push(oldest + cfg.character.waitStepsMs[0], oldest + cfg.character.waitStepsMs[1])
   const future = times.filter((t) => t > now)
   return future.length === 0 ? null : Math.min(...future)
 }
