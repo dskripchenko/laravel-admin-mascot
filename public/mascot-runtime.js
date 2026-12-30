@@ -560,10 +560,15 @@ svg[data-state="offline"] { --mascot-signal: var(--mascot-muted); }
 .sheen { fill: #fff; opacity: 0.08; }
 .shine { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0.3; }
 
+/*
+ * Three breaths when the ball settles, then it keeps still. A movement that never
+ * stops makes the browser draw every frame: the endless breathing took about 4
+ * points of one core at rest (7% against 3%).
+ */
 .squash {
   transform-box: view-box;
   transform-origin: 48px 84px;
-  animation: ball-breathe 4.4s ease-in-out infinite;
+  animation: ball-breathe 4.4s ease-in-out 3;
 }
 .mover {
   transform-box: view-box;
@@ -646,7 +651,7 @@ svg[data-state="offline"] { --mascot-signal: var(--mascot-muted); }
 .mark-check { stroke: var(--mascot-accent); stroke-width: 4.5; }
 
 /* sleep */
-svg[data-state="sleep"] .squash { animation-duration: 7s; }
+svg[data-state="sleep"] .squash { animation-duration: 7s; animation-iteration-count: infinite; }
 svg[data-state="sleep"] .eye { opacity: 0; }
 svg[data-state="sleep"] .closed { opacity: 1; }
 svg[data-state="sleep"] .mark-z { opacity: 1; animation: ball-float 3.6s ease-in-out infinite; }

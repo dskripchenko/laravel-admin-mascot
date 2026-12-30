@@ -132,6 +132,11 @@ describe('the poses and the life of the ball', () => {
     }
   })
 
+  it('breathes three times when it settles and keeps still, and breathes on only in sleep', () => {
+    expect(css).toMatch(/\.squash \{[^}]*animation: ball-breathe 4\.4s ease-in-out 3;/)
+    expect(css).toMatch(/svg\[data-state="sleep"\] \.squash \{[^}]*animation-iteration-count: infinite;/)
+  })
+
   it('takes the idle moves out of step by the delays the runtime sets', () => {
     expect(css).toContain('var(--life-a, 0)')
     expect(css).toContain('var(--life-b, 0)')

@@ -83,8 +83,9 @@ the liveliest one anyone may choose ([Configuration](configuration.md#character)
 
 ### Idle life
 
-At rest the ball does a little more than breathe and blink. Now and then it glances aside, sways, stretches or shakes
-itself, and 1.5 s before it falls asleep it yawns. The four slow moves are CSS animations of the pack with periods of
+When the ball settles into rest it takes three breaths and keeps still. A breathing that never stopped would make the
+browser draw every frame. The ball blinks, and now and then it glances aside, sways, stretches or shakes itself, and
+1.5 s before it falls asleep it yawns. In sleep it breathes on, slowly. The four slow moves are CSS animations of the pack with periods of
 29, 43, 67 and 97 s. Each move takes a few percent of its period, and the rest of the time nothing changes. The page
 runs no timer for them. The start of each move is picked once at random, so two people see different patterns.
 
