@@ -7,6 +7,8 @@ namespace Dskripchenko\LaravelAdminMascot\Support;
 use Dskripchenko\LaravelAdmin\Settings\SettingsRegistry;
 use Dskripchenko\LaravelAdmin\Settings\Storage\SettingsStorage;
 use Dskripchenko\LaravelAdminMascot\Models\MascotPreference;
+use Dskripchenko\LaravelAdminMascot\Pack\ManifestValidator;
+use Dskripchenko\LaravelAdminMascot\Pack\PackRepository;
 use Dskripchenko\LaravelAdminMascot\Personality;
 use Dskripchenko\LaravelAdminMascot\Reactions;
 use Dskripchenko\LaravelAdminMascot\Settings\MascotSettings;
@@ -23,7 +25,7 @@ use Illuminate\Database\Eloquent\Model;
  * the administrator has not locked them.
  *
  * @phpstan-type Thresholds array{thinking_ms: int, long_wait_ms: int, sleep_ms: int}
- * @phpstan-type Administrator array{enabled: bool, show_on_login: bool, quiet: bool, lock_user_prefs: bool, corner: string, size: string, personality: string, personality_max: string, disabled_reactions: list<string>, thresholds: Thresholds}
+ * @phpstan-type Administrator array{enabled: bool, show_on_login: bool, quiet: bool, lock_user_prefs: bool, corner: string, size: string, personality: string, personality_max: string, pack: string, disabled_reactions: list<string>, thresholds: Thresholds}
  * @phpstan-type Effective array{enabled: bool, show_on_login: bool, quiet: bool, quiet_forced: bool, paused: bool, hidden_until: int|null, corner: string, size: string, personality: string, disabled_reactions: list<string>, seen: list<string>, locked: bool, thresholds: Thresholds}
  */
 final class MascotConfig
@@ -68,7 +70,7 @@ final class MascotConfig
         $stored = $this->stored($panel);
 
         $raw = $config;
-        foreach (['enabled', 'show_on_login', 'quiet', 'lock_user_prefs', 'corner', 'size', 'personality', 'personality_max', 'disabled_reactions'] as $key) {
+        foreach (['enabled', 'show_on_login', 'quiet', 'lock_user_prefs', 'corner', 'size', 'personality', 'personality_max', 'pack', 'disabled_reactions'] as $key) {
             if (array_key_exists($key, $stored)) {
                 $raw[$key] = $stored[$key];
             }
@@ -155,6 +157,12 @@ final class MascotConfig
         }
     }
 
+    /** The id of a pack, or the built-in one when the value is not an id at all. */
+    private function packId(mixed $value): string
+    {
+        return is_string($value) && preg_match(ManifestValidator::ID, $value) === 1 ? $value : PackRepository::BUILT_IN;
+    }
+
     /**
      * @param  array<array-key, mixed>  $raw
      * @return Administrator
@@ -181,6 +189,7 @@ final class MascotConfig
             'size' => in_array($size, self::SIZES, true) ? $size : 'm',
             'personality' => Personality::normalize($raw['personality'] ?? null),
             'personality_max' => Personality::normalize($raw['personality_max'] ?? null),
+            'pack' => $this->packId($raw['pack'] ?? null),
             'disabled_reactions' => Reactions::only($raw['disabled_reactions'] ?? [], Reactions::ALL),
             'thresholds' => [
                 'thinking_ms' => $number('thinking_ms'),

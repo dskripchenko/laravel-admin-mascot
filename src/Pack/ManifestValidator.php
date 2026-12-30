@@ -33,7 +33,8 @@ final class ManifestValidator
         'anchor', 'look', 'moves', 'states', 'fallbacks', 'variables', 'phrases',
     ];
 
-    private const ID = '/^[a-z0-9][a-z0-9-]{1,31}$/';
+    /** The shape of a pack id; the URL of a pack and the settings page use it too. */
+    public const ID = '/^[a-z0-9][a-z0-9-]{1,31}$/';
 
     private const LOCALE = '/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/';
 

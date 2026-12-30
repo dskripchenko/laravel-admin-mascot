@@ -20,7 +20,7 @@ import {
 } from './Director'
 import { defineMascotElement, type Capabilities, type MascotElement, type MenuAction } from './MascotElement'
 import { resolveItems, safeUrl, SELECT_EVENT, type MenuItemSpec } from './menuItems'
-import { ballPack } from './pack'
+import { ballPack, fetchPack, type LoadedPack } from './pack'
 import { Phrases } from './phrases'
 import { PrefsModel, type PrefsView, type ServerState } from './prefs'
 import { PrefsApi } from './prefsApi'
@@ -57,6 +57,12 @@ const LISTENED: ReadonlySet<BusEventName> = new Set<BusEventName>([
   'auth:change',
   'theme:change',
 ])
+
+/** Where the runtime gets a pack from; a test puts its own. */
+export interface RuntimeOptions {
+  random?: () => number
+  loadPack?: (url: string) => Promise<LoadedPack>
+}
 
 export interface RuntimeHost {
   /** The runtime failed and is down for the rest of the session. */
@@ -112,15 +118,26 @@ class Mascot {
   #dndTimer: ReturnType<typeof setTimeout> | null = null
   #stopped = false
   #crashed = false
+  /** The pack in the element, or the one about to be: the built-in one until another has come. */
+  #pack: LoadedPack = ballPack
+  /** Whether the first pack has come and the mascot has started. */
+  #running = false
+  /** The address of the pack asked for; `undefined` before the first look at the config. A failed address is not asked again. */
+  #packUrl: string | null | undefined = undefined
+  /** Counts the choices of a pack, so that an answer that comes late for an earlier choice is dropped. */
+  #packChoice = 0
+  readonly #loadPack: (url: string) => Promise<LoadedPack>
   readonly #random: () => number
   /** Whether a change of the quiet mode that arrives now is one the person has just made on this page. */
   #announceQuiet = true
 
-  constructor(ctx: PluginContext, config: MascotConfig, host: RuntimeHost, random: () => number = Math.random) {
+  constructor(ctx: PluginContext, config: MascotConfig, host: RuntimeHost, options: RuntimeOptions = {}) {
+    const random = options.random ?? Math.random
     this.#ctx = ctx
     this.#host = host
     this.#config = config
     this.#random = random
+    this.#loadPack = options.loadPack ?? ((url) => fetchPack(url))
     this.#phrases = new Phrases(config.phrases, () => ctx.locale, random)
     this.#prefs = new PrefsModel({
       api: apiOf(config, ctx),
@@ -150,6 +167,15 @@ class Mascot {
 
   start(): void {
     this.#warnDropped()
+    this.#choosePack()
+  }
+
+  /**
+   * Everything after the first pack is in hand: the character is drawn, the Director is fed and the listeners are
+   * on. A pack from the server makes this wait for it, so that the greeting does not go to a character that is not
+   * there yet.
+   */
+  #run(): void {
     this.#show()
     // The first look at the state, so that the character's life is on from the start and not from the first event.
     this.#feed({ type: 'tick' })
@@ -215,6 +241,7 @@ class Mascot {
     const next = parseConfig(raw)
     this.#config = next
     this.#phrases.setBooks(next.phrases)
+    this.#choosePack()
     this.#warnDropped()
     // Only a config the person has just saved on the screen can earn the last remark about quiet mode: one read again
     // for another reason (a sign-in, a newer config) brings the choice the person made earlier.
@@ -273,8 +300,50 @@ class Mascot {
     this.#cleanup.push(() => target.removeEventListener(type, guarded, options))
   }
 
+  /**
+   * Puts the pack the config names in place. The built-in character is there at once, as it always was. Any other
+   * comes from the server: until it has, the character is not drawn, and when it cannot be had (the server says
+   * no, the answer is not a pack) the built-in one is drawn instead and the console says why.
+   */
+  #choosePack(): void {
+    const url = this.#config.pack.url
+    if (url === this.#packUrl) return
+    this.#packUrl = url
+    const choice = ++this.#packChoice
+
+    if (url === null) {
+      this.#adopt(ballPack)
+      return
+    }
+    this.#loadPack(url).then(
+      this.#guard((pack: LoadedPack) => {
+        if (choice === this.#packChoice) this.#adopt(pack)
+      }),
+      this.#guard((error: unknown) => {
+        if (choice !== this.#packChoice) return
+        this.#ctx.warn(`The pack ${this.#config.pack.id} was not loaded, the built-in one is shown: ${error instanceof Error ? error.message : String(error)}`)
+        this.#adopt(ballPack)
+      }),
+    )
+  }
+
+  /** The first pack starts the mascot; a later one takes the place of the character that is drawn. */
+  #adopt(pack: LoadedPack): void {
+    if (this.#stopped) return
+    this.#hide()
+    this.#pack = pack
+    this.#phrases.setPack(pack.manifest.phrases ?? {})
+    if (!this.#running) {
+      this.#running = true
+      this.#run()
+      return
+    }
+    this.#show()
+    this.#stepClear()
+  }
+
   #show(): void {
-    if (this.#element !== null) return
+    if (this.#element !== null || this.#stopped) return
     defineMascotElement()
     const element = document.createElement('admin-mascot') as MascotElement
     element.onAction = this.#guard((action: MenuAction) => this.#onAction(action))
@@ -285,7 +354,7 @@ class Mascot {
     element.hidden = !this.#visibleOnThisPage()
     document.body.append(element)
     element.mount({
-      pack: ballPack,
+      pack: this.#pack,
       corner: this.#config.corner,
       size: this.#config.size,
       prefs: this.#elementPrefs(),
@@ -587,8 +656,8 @@ function sameModifiers(a: DirectorState, b: DirectorState): boolean {
   return keys.every((key) => a.modifiers[key] === b.modifiers[key])
 }
 
-export function start(ctx: PluginContext, raw: unknown, host: RuntimeHost): RuntimeHandle {
-  const mascot = new Mascot(ctx, parseConfig(raw), host)
+export function start(ctx: PluginContext, raw: unknown, host: RuntimeHost, options: RuntimeOptions = {}): RuntimeHandle {
+  const mascot = new Mascot(ctx, parseConfig(raw), host, options)
   try {
     mascot.start()
   } catch (error) {

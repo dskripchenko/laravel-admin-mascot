@@ -1,11 +1,19 @@
 import type { DirectorConfig, Profile } from './Director'
 import { DEFAULT_CONFIG, PROFILES } from './Director'
 import { parseMenu, sitePath, type ParsedMenu } from './menuItems'
-import type { PhraseBook, PhraseText } from './phrases'
+import { parseBooks, type PhraseBook } from './phrases'
 import { HINTS, onlyKnown, REACTIONS, type HintId } from './reactions'
 
 export type Corner = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'
 export type Size = 's' | 'm' | 'l'
+
+/** The pack the panel shows: the built-in one (no `url`, the runtime carries it) or one fetched from the server. */
+export interface PackRef {
+  id: string
+  url: string | null
+}
+
+export const BUILT_IN_PACK = 'ball'
 
 export interface MascotConfig {
   corner: Corner
@@ -27,6 +35,7 @@ export interface MascotConfig {
   /** The slug of the person's own "Mascot" screen. */
   screen: string | null
   seen: HintId[]
+  pack: PackRef
   phrases: Record<string, PhraseBook>
   /** The project's own items for the menu, already checked. */
   menu: ParsedMenu
@@ -36,6 +45,7 @@ export interface MascotConfig {
 const CORNERS: readonly Corner[] = ['bottom-right', 'bottom-left', 'top-right', 'top-left']
 const SIZES: readonly Size[] = ['s', 'm', 'l']
 const SLUG = /^[a-z0-9][a-z0-9_-]{0,63}$/
+const PACK_ID = /^[a-z0-9][a-z0-9-]{1,31}$/
 
 function record(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
@@ -50,16 +60,11 @@ export function parseConfig(raw: unknown, base: string = location.href): MascotC
   const source = record(raw)
   const thresholds = record(source['thresholds'])
 
-  const phrases: Record<string, PhraseBook> = {}
-  for (const [locale, book] of Object.entries(record(source['phrases']))) {
-    const entries = Object.entries(record(book)).flatMap(([id, text]): Array<[string, PhraseText]> => {
-      if (typeof text === 'string') return text === '' ? [] : [[id, text]]
-      if (!Array.isArray(text)) return []
-      const texts = text.filter((variant): variant is string => typeof variant === 'string' && variant !== '')
-      return texts.length === 0 ? [] : [[id, texts]]
-    })
-    phrases[locale] = Object.fromEntries(entries) as PhraseBook
-  }
+  const wanted = record(source['pack'])
+  const id = typeof wanted['id'] === 'string' && PACK_ID.test(wanted['id']) ? wanted['id'] : BUILT_IN_PACK
+  const url = id === BUILT_IN_PACK ? null : sitePath(wanted['url'], base)
+  // A pack without a place to fetch it from cannot be shown: the built-in one stands in.
+  const pack: PackRef = url === null ? { id: BUILT_IN_PACK, url: null } : { id, url }
 
   const corner = CORNERS.find((c) => c === source['corner']) ?? 'bottom-right'
   const size = SIZES.find((s) => s === source['size']) ?? 'm'
@@ -79,7 +84,8 @@ export function parseConfig(raw: unknown, base: string = location.href): MascotC
     api: source['locked'] === true ? null : sitePath(source['api'], base),
     screen,
     seen: onlyKnown(HINTS, source['seen']),
-    phrases,
+    pack,
+    phrases: parseBooks(source['phrases']),
     menu: parseMenu(source['menu'], base),
     director: {
       ...DEFAULT_CONFIG,
