@@ -1,0 +1,544 @@
+/**
+ * The mascot's runtime: the part that draws and decides. The loader (loader.ts)
+ * fetches this module only when a person is to see the mascot, and calls
+ * start() with the config it already read.
+ *
+ * The Director is fed with the panel's events and the browser's signals, and
+ * what it decides is drawn. An error anywhere in here takes the mascot down
+ * for the rest of the session and leaves the panel alone (BHV-04).
+ */
+import { parseConfig, type MascotConfig } from './config'
+import type { BusEventName, PluginContext } from './contract'
+import { createDirector, reduce, type DirectorEffect, type DirectorInput, type DirectorState } from './Director'
+import { defineMascotElement, type Capabilities, type MascotElement, type MenuAction } from './MascotElement'
+import { resolveItems, safeUrl, SELECT_EVENT, type MenuItemSpec } from './menuItems'
+import { ballPack } from './pack'
+import { Phrases } from './phrases'
+import { PrefsModel, type PrefsView, type ServerState } from './prefs'
+import { PrefsApi } from './prefsApi'
+import { loadPrefs, loadWelcomeAt, saveWelcomeAt } from './storage'
+import { liftAboveAll, type StackBox } from './toastLift'
+
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
+const ACTIVITY_EVERY_MS = 1000
+const TOAST_STACK = '.uid-toast-list'
+/** The panel's bars of unsaved changes: a screen's and a form's (docs/en/testing.md of laravel-admin, "data-testid"). */
+const SAVE_BARS = '[data-testid="screen-savebar"], [data-testid="form-savebar"]'
+const CLEARANCE_GAP = 8
+/** A burst of changes in the page is looked at once, this long after it ends. */
+const BAR_LOOKUP_MS = 120
+const HOUR_MS = 60 * 60 * 1000
+
+/** The events the Director reads; anything else the panel sends is ignored here. */
+const LISTENED: ReadonlySet<BusEventName> = new Set<BusEventName>([
+  'page:enter',
+  'request:start',
+  'request:end',
+  'toast',
+  'confirm:open',
+  'confirm:close',
+  'reveal:open',
+  'reveal:close',
+  'search:open',
+  'search:close',
+  'search:results',
+  'field:focus',
+  'field:blur',
+  'auth:change',
+  'theme:change',
+])
+
+export interface RuntimeHost {
+  /** The runtime failed and is down for the rest of the session. */
+  crashed(): void
+}
+
+export interface RuntimeHandle {
+  stop(): void
+  /**
+   * Takes a newer config of the same person (the panel read it again, or the screen saved it). `fresh` says the
+   * config was just read from the server, so it is the last word on do-not-disturb.
+   */
+  apply(raw: unknown, fresh?: boolean): void
+}
+
+function serverOf(config: MascotConfig): ServerState {
+  return { enabled: config.enabled, quiet: config.quiet, paused: config.paused, seen: config.seen }
+}
+
+function apiOf(config: MascotConfig, ctx: PluginContext): PrefsApi | null {
+  return config.api === null ? null : new PrefsApi(config.api, () => ctx.locale)
+}
+
+/** The shortcut the panel answers to: Cmd+K on a Mac, Ctrl+K elsewhere. */
+function searchKey(): string {
+  const nav = navigator as Navigator & { userAgentData?: { platform?: string } }
+  const platform = nav.userAgentData?.platform ?? nav.platform ?? ''
+  return /mac|iphone|ipad/i.test(platform) ? '\u2318K' : 'Ctrl+K'
+}
+
+class Mascot {
+  readonly #ctx: PluginContext
+  readonly #host: RuntimeHost
+  #config: MascotConfig
+  #phrases: Phrases
+  readonly #prefs: PrefsModel
+  #director: DirectorState
+  #element: MascotElement | null = null
+  #wake: ReturnType<typeof setTimeout> | null = null
+  #lastActivity = 0
+  #lookFrame = 0
+  #lastLook: { x: number; y: number } | null = null
+  #offBus: (() => void) | null = null
+  #cleanup: Array<() => void> = []
+  #toastList: Element | null = null
+  #toastWatch: ResizeObserver | null = null
+  #bar: Element | null = null
+  #barWatch: ResizeObserver | null = null
+  #barTimer: ReturnType<typeof setTimeout> | null = null
+  #clearFrame = 0
+  /** The do-not-disturb the person started in this page (epoch milliseconds), 0 when none. A reload leaves it to the loader. */
+  #dndUntil = 0
+  #dndTimer: ReturnType<typeof setTimeout> | null = null
+  #stopped = false
+  #crashed = false
+
+  constructor(ctx: PluginContext, config: MascotConfig, host: RuntimeHost) {
+    this.#ctx = ctx
+    this.#host = host
+    this.#config = config
+    this.#phrases = new Phrases(config.phrases, () => ctx.locale)
+    this.#prefs = new PrefsModel({
+      api: apiOf(config, ctx),
+      server: serverOf(config),
+      quietForced: config.quietForced,
+      locked: config.locked,
+      local: loadPrefs(),
+      onChange: (view) => this.#guard(() => this.#onPrefs(view))(),
+    })
+    const view = this.#prefs.view()
+    this.#director = createDirector({
+      now: Date.now(),
+      authenticated: ctx.session.authenticated,
+      lastWelcomeAt: loadWelcomeAt(),
+      quiet: view.quiet,
+      browserOffline: typeof navigator !== 'undefined' && navigator.onLine === false,
+      hintSeen: this.#prefs.isSeen('search'),
+      modifiers: {
+        dark: ctx.theme === 'dark',
+        disguise: ctx.session.impersonating || ctx.session.rolePreview,
+        reduced: window.matchMedia(REDUCED_MOTION).matches,
+        paused: view.paused || document.hidden,
+      },
+    })
+  }
+
+  start(): void {
+    this.#warnDropped()
+    this.#show()
+
+    this.#offBus = this.#ctx.events.onAny(
+      this.#guard((name: BusEventName, payload: unknown) => {
+        if (LISTENED.has(name)) this.#feed({ type: 'event', name, payload })
+      }),
+    )
+
+    // The page the panel already shows when the runtime arrives.
+    if (this.#ctx.page !== null) this.#feed({ type: 'event', name: 'page:enter', payload: { kind: this.#ctx.page } })
+
+    this.#listen(window, 'online', () => this.#feed({ type: 'online', online: true }))
+    this.#listen(window, 'offline', () => this.#feed({ type: 'online', online: false }))
+    this.#listen(document, 'visibilitychange', () => this.#syncPaused())
+
+    const motion = window.matchMedia(REDUCED_MOTION)
+    const onMotion = this.#guard(() => this.#feed({ type: 'modifier', name: 'reduced', on: motion.matches }))
+    motion.addEventListener('change', onMotion)
+    this.#cleanup.push(() => motion.removeEventListener('change', onMotion))
+
+    // A sign of life resets the sleep timer and the gaze follows the pointer.
+    // Only the pointer's position is read, never what is typed or clicked.
+    const passive = { passive: true, capture: true } as const
+    this.#listen(window, 'pointermove', (event) => {
+      this.#activity()
+      this.#followPointer(event as PointerEvent)
+    }, passive)
+    this.#listen(window, 'pointerdown', () => this.#activity(), passive)
+    this.#listen(window, 'keydown', () => this.#activity(), passive)
+
+    this.#watchBars()
+  }
+
+  stop(): void {
+    if (this.#stopped) return
+    this.#stopped = true
+    this.#offBus?.()
+    this.#offBus = null
+    this.#toastWatch?.disconnect()
+    this.#toastWatch = null
+    this.#toastList = null
+    this.#barWatch?.disconnect()
+    this.#barWatch = null
+    this.#bar = null
+    if (this.#barTimer !== null) clearTimeout(this.#barTimer)
+    this.#barTimer = null
+    cancelAnimationFrame(this.#clearFrame)
+    if (this.#dndTimer !== null) clearTimeout(this.#dndTimer)
+    this.#dndTimer = null
+    if (this.#wake !== null) clearTimeout(this.#wake)
+    this.#wake = null
+    cancelAnimationFrame(this.#lookFrame)
+    for (const undo of this.#cleanup.splice(0)) undo()
+    this.#hide()
+  }
+
+  /** What the person gets in the panel's life after the first config: a newer config of the same person. */
+  apply(raw: unknown, fresh = false): void {
+    if (this.#stopped) return
+    if (fresh) this.#dndUntil = 0
+    const next = parseConfig(raw)
+    this.#config = next
+    this.#phrases = new Phrases(next.phrases, () => this.#ctx.locale)
+    this.#warnDropped()
+    this.#prefs.reload({ api: apiOf(next, this.#ctx), server: serverOf(next), quietForced: next.quietForced, locked: next.locked })
+
+    const element = this.#element
+    if (element !== null) {
+      element.setCorner(next.corner)
+      element.setSize(next.size)
+      element.setCapabilities(this.#capabilities())
+      element.setItems(this.#menuItems())
+      element.hidden = !this.#visibleOnThisPage()
+    }
+    // The thresholds and the reactions that are off belong to the new config; the next input uses them.
+    this.#feed({ type: 'tick' })
+  }
+
+  crash(error: unknown): void {
+    if (this.#crashed) return
+    this.#crashed = true
+    try {
+      this.stop()
+    } catch {
+      // The panel matters more than the mascot's cleanup.
+    }
+    const message = error instanceof Error ? error.message : String(error)
+    this.#ctx.warn(`The mascot stopped after an error: ${message}`)
+    this.#host.crashed()
+  }
+
+  /** Every callback the runtime hands out goes through here, so that one failure ends the mascot and not the page. */
+  #guard<A extends unknown[]>(fn: (...args: A) => void): (...args: A) => void {
+    return (...args) => {
+      try {
+        fn(...args)
+      } catch (error) {
+        this.crash(error)
+      }
+    }
+  }
+
+  #listen(
+    target: Window | Document,
+    type: string,
+    handler: (event: Event) => void,
+    options?: AddEventListenerOptions,
+  ): void {
+    const guarded = this.#guard(handler)
+    target.addEventListener(type, guarded, options)
+    this.#cleanup.push(() => target.removeEventListener(type, guarded, options))
+  }
+
+  #show(): void {
+    if (this.#element !== null) return
+    defineMascotElement()
+    const element = document.createElement('admin-mascot') as MascotElement
+    element.onAction = this.#guard((action: MenuAction) => this.#onAction(action))
+    element.onSelect = this.#guard((id: string) => this.#onSelect(id))
+    element.onError = (error) => this.crash(error)
+    // Added hidden when the login page is not to show it, so nothing flashes.
+    element.hidden = !this.#visibleOnThisPage()
+    document.body.append(element)
+    element.mount({
+      pack: ballPack,
+      corner: this.#config.corner,
+      size: this.#config.size,
+      prefs: this.#elementPrefs(),
+      capabilities: this.#capabilities(),
+      items: this.#menuItems(),
+      labels: {
+        open: this.#phrases.get('menu.open'),
+        pause: this.#phrases.get('menu.pause'),
+        quiet: this.#phrases.get('menu.quiet'),
+        dndHour: this.#phrases.get('menu.dnd-hour'),
+        dndDay: this.#phrases.get('menu.dnd-day'),
+        settings: this.#phrases.get('menu.settings'),
+        hide: this.#phrases.get('menu.hide'),
+        show: this.#phrases.get('menu.show'),
+      },
+    })
+    this.#element = element
+    element.render(this.#director.state, this.#director.modifiers)
+  }
+
+  #hide(): void {
+    this.#element?.destroy()
+    this.#element = null
+  }
+
+  #visibleOnThisPage(): boolean {
+    return this.#config.showOnLogin || (this.#ctx.page !== null && this.#ctx.page !== 'login')
+  }
+
+  #feed(input: DirectorInput): void {
+    if (this.#stopped) return
+    const before = this.#director
+    const result = reduce(before, input, Date.now(), this.#config.director)
+    this.#director = result.state
+
+    // What the previous person was given must not outlive the sign-out, nor show to the next one before the new config arrives.
+    if (input.type === 'event' && input.name === 'auth:change' && !result.state.authenticated) {
+      this.#config = { ...this.#config, menu: { items: [], dropped: 0 }, api: null, screen: null }
+    }
+
+    if (this.#element !== null) {
+      if (input.type === 'event' && input.name === 'page:enter') {
+        this.#element.hidden = !this.#visibleOnThisPage()
+      }
+      if (input.type === 'event' && input.name === 'auth:change') {
+        this.#element.setItems(this.#menuItems())
+        this.#element.setCapabilities(this.#capabilities())
+      }
+      if (result.state.state !== before.state || !sameModifiers(result.state, before)) {
+        this.#element.render(result.state.state, result.state.modifiers)
+      }
+    }
+
+    if (input.type === 'event' && input.name === 'toast') this.#watchToasts()
+
+    for (const effect of result.effects) this.#perform(effect)
+
+    if (this.#wake !== null) clearTimeout(this.#wake)
+    this.#wake = null
+    if (result.wakeAt !== null) {
+      this.#wake = setTimeout(
+        this.#guard(() => this.#feed({ type: 'tick' })),
+        Math.max(0, result.wakeAt - Date.now()) + 5,
+      )
+    }
+  }
+
+  /** The stack is the kit's; it is looked up when a toast appears and followed while it grows. */
+  #watchToasts(): void {
+    if (typeof ResizeObserver === 'undefined') return
+    const list = document.querySelector(TOAST_STACK)
+    if (list === null || list === this.#toastList) return
+    this.#toastWatch?.disconnect()
+    this.#toastList = list
+    this.#toastWatch = new ResizeObserver(this.#guard(() => this.#stepClear()))
+    this.#toastWatch.observe(list)
+    this.#stepClear()
+  }
+
+  /**
+   * The bar of unsaved changes comes and goes with the person's edits, which
+   * the bus does not report: the page is looked at again after a burst of
+   * changes, and the bar is followed while it stands (its size, the scroll).
+   */
+  #watchBars(): void {
+    if (typeof MutationObserver === 'undefined') return
+    const lookUp = this.#guard(() => {
+      this.#barTimer = null
+      const bar = document.querySelector(SAVE_BARS)
+      if (bar !== this.#bar) {
+        this.#barWatch?.disconnect()
+        this.#barWatch = null
+        this.#bar = bar
+        if (bar !== null && typeof ResizeObserver !== 'undefined') {
+          this.#barWatch = new ResizeObserver(this.#guard(() => this.#stepClear()))
+          this.#barWatch.observe(bar)
+        }
+      }
+      this.#stepClear()
+    })
+    const schedule = (): void => {
+      if (this.#barTimer === null) this.#barTimer = setTimeout(lookUp, BAR_LOOKUP_MS)
+    }
+    const changes = new MutationObserver(this.#guard(schedule))
+    changes.observe(document.body, { childList: true, subtree: true })
+    this.#cleanup.push(() => changes.disconnect())
+
+    // The bar sticks to the bottom only while the page is longer than the window: scrolling and resizing move it.
+    const follow = (): void => {
+      if (this.#bar === null || this.#clearFrame !== 0) return
+      this.#clearFrame = requestAnimationFrame(this.#guard(() => {
+        this.#clearFrame = 0
+        this.#stepClear()
+      }))
+    }
+    this.#listen(window, 'scroll', follow, { passive: true, capture: true })
+    this.#listen(window, 'resize', follow, { passive: true })
+    schedule()
+  }
+
+  /** Puts the character above whatever stands over its place: the toast stack, the bar of unsaved changes. */
+  #stepClear(): void {
+    const element = this.#element
+    if (element === null) return
+    const box = element.naturalBox()
+    const stacks: StackBox[] = []
+    for (const node of [this.#toastList, this.#bar]) {
+      if (node === null || !node.isConnected) continue
+      const rect = node.getBoundingClientRect()
+      stacks.push({ left: rect.left, right: rect.right, top: rect.top, height: rect.height })
+    }
+    element.setLift(box === null ? 0 : liftAboveAll(stacks, box, CLEARANCE_GAP))
+  }
+
+  #perform(effect: DirectorEffect): void {
+    if (effect.type === 'persist') {
+      saveWelcomeAt(effect.lastWelcomeAt)
+      return
+    }
+    if (effect.type === 'seen') {
+      this.#prefs.markSeen(effect.hint)
+      return
+    }
+    const name = (this.#ctx.user?.name ?? '').trim().split(/\s+/)[0] ?? ''
+    this.#element?.say(this.#phrases.get(effect.phrase, { name, key: searchKey() }))
+  }
+
+  /** The project's items, only for a signed-in person: the server sends none to a guest, and a sign-out takes them away. */
+  #menuItems(): MenuItemSpec[] {
+    return this.#director.authenticated ? resolveItems(this.#config.menu.items, this.#ctx.locale) : []
+  }
+
+  /** The settings and the do-not-disturb items need the server and a person; the quiet item needs the administrator's leave (not silenced, not locked). */
+  #capabilities(): Capabilities {
+    const personal = this.#director.authenticated && this.#prefs.remote
+    const screen = this.#config.screen
+    const href = personal && screen !== null ? safeUrl(`${this.#ctx.base}/screens/${screen}`, location.href) : null
+    return { quiet: this.#prefs.canQuiet, dnd: personal, settingsHref: href }
+  }
+
+  #warnDropped(): void {
+    if (this.#config.menu.dropped > 0) {
+      this.#ctx.warn(`${this.#config.menu.dropped} project menu item(s) were left out: over the limit of the menu.max_items setting.`)
+    }
+  }
+
+  /** Only the id of the item leaves the mascot; what to do about it is the project's script. */
+  #onSelect(id: string): void {
+    window.dispatchEvent(new CustomEvent(SELECT_EVENT, { detail: { id } }))
+  }
+
+  #onAction(action: MenuAction): void {
+    if (action === 'pause') this.#prefs.toggle('paused')
+    else if (action === 'quiet') this.#prefs.toggle('quiet')
+    else if (action === 'hide') this.#prefs.setHidden(true)
+    else if (action === 'show') this.#comeBack()
+    else this.#suspend(action === 'dnd-hour' ? Date.now() + HOUR_MS : endOfToday())
+  }
+
+  /** The way back ends a do-not-disturb and a hide, whichever the person chose. */
+  #comeBack(): void {
+    if (this.#dndUntil > 0) {
+      this.#dndUntil = 0
+      void this.#prefs.suspendUntil(null)
+      this.#watchSuspension()
+    }
+    if (this.#prefs.view().hidden) this.#prefs.setHidden(false)
+  }
+
+  /**
+   * Do not disturb hides the character like "Hide" does, with the way back, until the time is up. Only the server
+   * keeps it: after a reload the loader does not fetch the runtime before then (PRF-01).
+   */
+  #suspend(until: number): void {
+    void this.#prefs.suspendUntil(until)
+    this.#dndUntil = until
+    this.#watchSuspension()
+  }
+
+  #watchSuspension(): void {
+    if (this.#dndTimer !== null) clearTimeout(this.#dndTimer)
+    this.#dndTimer = null
+    const wait = this.#dndUntil - Date.now()
+    if (wait > 0) {
+      this.#dndTimer = setTimeout(
+        this.#guard(() => {
+          this.#dndUntil = 0
+          this.#watchSuspension()
+        }),
+        wait,
+      )
+    } else {
+      this.#dndUntil = 0
+    }
+    this.#element?.setPrefs(this.#elementPrefs())
+  }
+
+  #elementPrefs(view: PrefsView = this.#prefs.view()): PrefsView {
+    return this.#dndUntil > 0 ? { ...view, hidden: true } : view
+  }
+
+  #onPrefs(view: PrefsView): void {
+    if (this.#stopped) return
+    this.#element?.setPrefs(this.#elementPrefs(view))
+    this.#element?.setCapabilities(this.#capabilities())
+    this.#feed({ type: 'quiet', on: view.quiet })
+    this.#syncPaused()
+  }
+
+  #syncPaused(): void {
+    this.#feed({ type: 'modifier', name: 'paused', on: this.#prefs.view().paused || document.hidden })
+  }
+
+  #activity(): void {
+    const now = Date.now()
+    if (now - this.#lastActivity < ACTIVITY_EVERY_MS) return
+    this.#lastActivity = now
+    this.#feed({ type: 'activity' })
+  }
+
+  #followPointer(event: PointerEvent): void {
+    this.#lastLook = { x: event.clientX, y: event.clientY }
+    if (this.#lookFrame !== 0 || this.#director.modifiers.reduced) return
+    this.#lookFrame = requestAnimationFrame(
+      this.#guard(() => {
+        this.#lookFrame = 0
+        const target = this.#lastLook
+        const center = this.#element?.center() ?? null
+        if (target === null || center === null) return
+        const dx = target.x - center.x
+        const dy = target.y - center.y
+        const distance = Math.hypot(dx, dy)
+        if (distance < 1) return this.#element?.look(0, 0)
+        // The farther the pointer, the fuller the glance, up to 160 px.
+        const strength = Math.min(1, distance / 160)
+        this.#element?.look((dx / distance) * strength, (dy / distance) * strength)
+      }),
+    )
+  }
+}
+
+/** The next local midnight. */
+function endOfToday(): number {
+  const end = new Date()
+  end.setHours(24, 0, 0, 0)
+  return end.getTime()
+}
+
+function sameModifiers(a: DirectorState, b: DirectorState): boolean {
+  const keys = Object.keys(a.modifiers) as Array<keyof DirectorState['modifiers']>
+  return keys.every((key) => a.modifiers[key] === b.modifiers[key])
+}
+
+export function start(ctx: PluginContext, raw: unknown, host: RuntimeHost): RuntimeHandle {
+  const mascot = new Mascot(ctx, parseConfig(raw), host)
+  try {
+    mascot.start()
+  } catch (error) {
+    mascot.crash(error)
+  }
+  return { stop: () => mascot.stop(), apply: (next, fresh) => mascot.apply(next, fresh) }
+}

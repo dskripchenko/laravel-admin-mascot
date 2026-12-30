@@ -70,3 +70,60 @@ describe('parseConfig', () => {
     expect(config.phrases['ru']).toEqual({})
   })
 })
+
+describe('parseConfig, the personal part', () => {
+  it('reads the effective values of the person', () => {
+    const config = parseConfig({
+      enabled: true,
+      quiet: true,
+      quiet_forced: true,
+      paused: true,
+      locked: false,
+      api: '/api/admin/mascot/me/prefs',
+      screen: 'mascot',
+      seen: ['search'],
+      disabled_reactions: ['thinking', 'welcome'],
+    })
+    expect(config).toMatchObject({
+      enabled: true,
+      quiet: true,
+      quietForced: true,
+      paused: true,
+      locked: false,
+      api: '/api/admin/mascot/me/prefs',
+      screen: 'mascot',
+      seen: ['search'],
+    })
+    // In the order of the catalogue, once each.
+    expect(config.director.disabled).toEqual(['welcome', 'thinking'])
+  })
+
+  it('holds back what it cannot trust', () => {
+    const config = parseConfig({
+      enabled: 'yes',
+      api: 'https://evil.test/prefs',
+      screen: '../etc',
+      seen: ['search', 'nope', 7],
+      disabled_reactions: ['nope', 3, 'error', 'error'],
+    })
+    expect(config.enabled).toBe(false)
+    expect(config.api).toBeNull()
+    expect(config.screen).toBeNull()
+    expect(config.seen).toEqual(['search'])
+    expect(config.director.disabled).toEqual(['error'])
+  })
+
+  it('takes no api from a locked panel, whatever it says', () => {
+    expect(parseConfig({ locked: true, api: '/api/admin/mascot/me/prefs' }).api).toBeNull()
+  })
+
+  it('refuses an api path that leaves the site', () => {
+    for (const api of ['//evil.test/x', '/\\evil.test', 'prefs', '/a b']) {
+      expect(parseConfig({ api }).api, api).toBeNull()
+    }
+  })
+
+  it('reads nothing as on: a config without the key is not enabled', () => {
+    expect(parseConfig({}).enabled).toBe(false)
+  })
+})

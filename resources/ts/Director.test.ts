@@ -238,7 +238,7 @@ describe('Director: pages', () => {
 
   it('welcomes a signed-in person on the first page, once, and remembers when', () => {
     const page = ev('page:enter', { kind: 'dashboard' })
-    const { last, effects } = play([[0, page], [10, page]])
+    const { last, effects } = play([[0, page], [10, page]], { hintSeen: true })
     expect(effects.filter((e) => e.type === 'persist')).toEqual([{ type: 'persist', lastWelcomeAt: T0 }])
     expect(effects.filter((e) => e.type === 'speak')).toEqual([{ type: 'speak', phrase: 'welcome' }])
     expect(last.state.state).toBe('idle')
@@ -327,5 +327,152 @@ describe('Director: configuration', () => {
     const cfg = { ...DEFAULT_CONFIG, thinkingMs: 100 }
     state = reduce(state, ev('request:start', { id: 1, background: false }), T0, cfg).state
     expect(reduce(state, tick(), T0 + 150, cfg).state.state).toBe('thinking')
+  })
+})
+
+/** Like play(), with the config's own fields changed. */
+function playWith(
+  config: Partial<typeof DEFAULT_CONFIG>,
+  steps: Array<[number, DirectorInput]>,
+  init: Partial<DirectorInit> = {},
+): { last: DirectorResult; effects: DirectorEffect[] } {
+  let state: DirectorState = createDirector({ now: T0, authenticated: true, lastWelcomeAt: null, ...init })
+  let last: DirectorResult = { state, effects: [], wakeAt: null }
+  const effects: DirectorEffect[] = []
+  for (const [seconds, input] of steps) {
+    last = reduce(state, input, T0 + seconds * 1000, { ...DEFAULT_CONFIG, ...config })
+    state = last.state
+    effects.push(...last.effects)
+  }
+  return { last, effects }
+}
+
+describe('Director: reactions that are switched off', () => {
+  const start = ev('request:start', { id: 1, background: false })
+  const failed = ev('request:end', { id: 1, ms: 5, ok: false, error: 'server' })
+
+  it('does not welcome, speak or remember a welcome', () => {
+    const { last, effects } = playWith({ disabled: ['welcome'] }, [[0, ev('page:enter', { kind: 'dashboard' })]])
+    expect(last.state.state).toBe('idle')
+    expect(effects).toEqual([])
+    expect(last.state.lastWelcomeAt).toBeNull()
+  })
+
+  it('still welcomes when only another reaction is off', () => {
+    const { effects } = playWith({ disabled: ['thinking'] }, [[0, ev('page:enter', { kind: 'dashboard' })]])
+    expect(effects.map((e) => e.type)).toEqual(['persist', 'speak'])
+  })
+
+  it('does not think, but still loses patience', () => {
+    const steps = (s: number): Array<[number, DirectorInput]> => [[0, start], [s, tick()]]
+    expect(playWith({ disabled: ['thinking'] }, steps(2)).last.state.state).toBe('idle')
+    expect(playWith({ disabled: ['thinking'] }, steps(9)).last.state.state).toBe('long-wait')
+  })
+
+  it('does not lose patience aloud, and falls back to thinking', () => {
+    const { last, effects } = playWith({ disabled: ['long-wait'] }, [[0, start], [9, tick()]])
+    expect(last.state.state).toBe('thinking')
+    expect(effects).toEqual([])
+  })
+
+  it('does not follow a search, nor shrug at it', () => {
+    const open = ev('search:open')
+    const empty = ev('search:results', { count: 0, empty: true })
+    expect(playWith({ disabled: ['search'] }, [[0, open]]).last.state.state).toBe('idle')
+    expect(playWith({ disabled: ['shrug'] }, [[0, open], [1, empty]]).last.state.state).toBe('search')
+    expect(playWith({ disabled: ['search'] }, [[0, open], [1, empty]]).last.state.state).toBe('shrug')
+  })
+
+  it('does not cheer and keeps the cooldown for later', () => {
+    const toast = ev('toast', { level: 'success' })
+    const { last } = playWith({ disabled: ['success'] }, [[0, toast]])
+    expect(last.state.state).toBe('idle')
+    expect(last.state.cooldownUntil.success).toBe(0)
+  })
+
+  it('does not show or say an error, for a server failure or an error toast', () => {
+    const a = playWith({ disabled: ['error'] }, [[0, start], [1, failed]])
+    expect(a.last.state.state).toBe('idle')
+    expect(a.effects).toEqual([])
+    const b = playWith({ disabled: ['error'] }, [[0, ev('toast', { level: 'error' })]])
+    expect(b.last.state.state).toBe('idle')
+    expect(b.effects).toEqual([])
+  })
+
+  it('stays calm at a destructive confirmation', () => {
+    const { last, effects } = playWith({ disabled: ['danger'] }, [[0, ev('confirm:open', { destructive: true, origin: 'dialog' })]])
+    expect(last.state.state).toBe('idle')
+    expect(effects).toEqual([])
+  })
+
+  it('keeps its eyes open at a password field', () => {
+    const { last } = playWith({ disabled: ['privacy'] }, [[0, ev('field:focus', { sensitive: true, kind: 'password' })]])
+    expect(last.state.state).toBe('idle')
+  })
+
+  it('has no moment for a forbidden or missing page', () => {
+    expect(playWith({ disabled: ['blocked'] }, [[0, ev('page:enter', { kind: 'forbidden' })]]).last.state.state).not.toBe('blocked')
+    expect(playWith({ disabled: ['lost'] }, [[0, ev('page:enter', { kind: 'notFound' })]]).last.state.state).not.toBe('lost')
+  })
+
+  it('does not go offline for the person who switched it off', () => {
+    expect(playWith({ disabled: ['offline'] }, [[0, { type: 'online', online: false }]]).last.state.state).toBe('idle')
+    expect(playWith({}, [[0, { type: 'online', online: false }]]).last.state.state).toBe('offline')
+  })
+})
+
+describe('Director: the search hint', () => {
+  const page = ev('page:enter', { kind: 'dashboard' })
+  const hints = (effects: DirectorEffect[]): DirectorEffect[] =>
+    effects.filter((e) => (e.type === 'speak' && e.phrase === 'hint.search') || e.type === 'seen')
+
+  it('speaks six seconds after the first page and marks itself seen', () => {
+    const { effects } = play([[0, page], [5.9, tick()], [6.1, tick()]])
+    expect(hints(effects)).toEqual([{ type: 'speak', phrase: 'hint.search' }, { type: 'seen', hint: 'search' }])
+  })
+
+  it('says nothing before it is due', () => {
+    expect(hints(play([[0, page], [5.9, tick()]]).effects)).toEqual([])
+  })
+
+  it('asks to be woken when it is due', () => {
+    // A welcome moment would wake it sooner; a person welcomed a minute ago has none.
+    expect(play([[0, page]], { lastWelcomeAt: T0 }).last.wakeAt).toBe(T0 + 6000)
+  })
+
+  it('speaks once per person: not again on later pages or later ticks', () => {
+    const { effects } = play([[0, page], [7, tick()], [10, page], [30, tick()]])
+    expect(hints(effects)).toHaveLength(2)
+  })
+
+  it('does not speak to a person who has already been told', () => {
+    expect(hints(play([[0, page], [7, tick()]], { hintSeen: true }).effects)).toEqual([])
+  })
+
+  it('waits for a signed-in page: the login form plans nothing', () => {
+    const login = ev('page:enter', { kind: 'login' })
+    expect(hints(play([[0, login], [10, tick()]], { authenticated: false }).effects)).toEqual([])
+  })
+
+  it('is dropped in quiet mode, without being marked seen, and not retried on this load', () => {
+    const { effects, last } = play([[0, page], [7, tick()], [20, tick()]], { quiet: true })
+    expect(hints(effects)).toEqual([])
+    expect(last.state.hintSeen).toBe(false)
+  })
+
+  it('is dropped when the search reaction is off', () => {
+    expect(hints(playWith({ disabled: ['search'] }, [[0, page], [7, tick()]]).effects)).toEqual([])
+  })
+
+  it('is dropped when the mascot is busy at that moment', () => {
+    const start = ev('request:start', { id: 1, background: false })
+    const { effects } = play([[0, page], [4, start], [6.1, tick()]])
+    expect(hints(effects)).toEqual([])
+  })
+
+  it('speaks in spite of the cooldown the welcome left, and sets a new one', () => {
+    const { effects, last } = play([[0, page], [6.1, tick()]])
+    expect(effects.filter((e) => e.type === 'speak').map((e) => (e as { phrase: string }).phrase)).toEqual(['welcome', 'hint.search'])
+    expect(last.state.cooldownUntil.speak).toBe(T0 + 6100 + DEFAULT_CONFIG.cooldownMs.speak)
   })
 })

@@ -8,10 +8,13 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint resources/ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "check:size": "node scripts/check-size.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.2.1",
     "happy-dom": "^21.0.4",
     "typescript": "^5.5",

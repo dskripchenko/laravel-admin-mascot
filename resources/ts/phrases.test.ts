@@ -36,3 +36,17 @@ describe('Phrases', () => {
     expect(phrases.get('welcome', { name: '<img src=x onerror=alert(1)>' })).toBe('<img src=x onerror=alert(1)>')
   })
 })
+
+describe('the hint and the new menu items', () => {
+  it('fills the key of the shortcut into the hint', () => {
+    const phrases = new Phrases({}, () => 'en')
+    expect(phrases.get('hint.search', { key: 'Ctrl+K' })).toBe('Press Ctrl+K to search. Click me for the menu')
+  })
+
+  it('has a built-in text for every new menu item', () => {
+    const phrases = new Phrases({}, () => 'en')
+    expect(phrases.get('menu.dnd-hour')).toBe('Do not disturb for an hour')
+    expect(phrases.get('menu.dnd-day')).toBe('Do not disturb until the end of the day')
+    expect(phrases.get('menu.settings')).toBe('Settings')
+  })
+})

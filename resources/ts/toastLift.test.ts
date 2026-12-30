@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { liftAbove } from './toastLift'
+import { liftAbove, liftAboveAll } from './toastLift'
 
-const mascot = { left: 936, right: 1008, bottom: 684 }
+const mascot = { left: 936, right: 1008, top: 612, bottom: 684 }
 
 describe('liftAbove', () => {
   it('does not move for an empty stack', () => {
@@ -23,8 +23,29 @@ describe('liftAbove', () => {
     expect(liftAbove({ left: 16, right: 416, top: 612, height: 64 }, mascot, 8)).toBe(0)
   })
 
+  it('steps above a bar that sticks to the bottom and runs under the mascot', () => {
+    // A 56px bar at the very bottom: its top is at 640, the mascot must end at 632.
+    expect(liftAbove({ left: 200, right: 1000, top: 640, height: 56 }, mascot, 8)).toBe(52)
+  })
+
+  it('does not move for a bar that lies wholly above the mascot', () => {
+    expect(liftAbove({ left: 200, right: 1000, top: 100, height: 56 }, mascot, 8)).toBe(0)
+  })
+
   it('never moves down', () => {
-    expect(liftAbove({ left: 600, right: 1000, top: 100, height: 64 }, mascot, 8)).toBe(592)
     expect(liftAbove({ left: 600, right: 1000, top: 900, height: 20 }, mascot, 8)).toBe(0)
+  })
+})
+
+describe('liftAboveAll', () => {
+  it('is zero with nothing in the way', () => {
+    expect(liftAboveAll([], mascot, 8)).toBe(0)
+  })
+
+  it('clears the highest obstacle', () => {
+    const toasts = { left: 600, right: 1000, top: 560, height: 120 }
+    const bar = { left: 200, right: 1000, top: 640, height: 56 }
+    expect(liftAboveAll([bar], mascot, 8)).toBe(52)
+    expect(liftAboveAll([toasts, bar], mascot, 8)).toBe(liftAbove(toasts, mascot, 8))
   })
 })

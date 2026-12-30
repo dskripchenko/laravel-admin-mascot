@@ -45,19 +45,32 @@ function record(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
 }
 
+/** Whitespace, a backslash and control characters: a browser treats some of them as a slash or drops them. */
+// eslint-disable-next-line no-control-regex -- refusing control characters is the point
+const UNSAFE_CHARACTER = /[\s\\\x00-\x1f\x7f]/
+
 /**
- * The address as written when it is an absolute path or an http(s) address,
- * null otherwise. A script, data or protocol-relative URL never passes.
+ * The address as written when it is a path of this site or an http(s)
+ * address, null otherwise. A script, data or protocol-relative URL never
+ * passes, nor does a path the browser would read as another host
+ * (`/\evil.test`).
  */
 export function safeUrl(raw: string, base: string): string | null {
-  if (raw === '' || /\s/.test(raw) || raw.startsWith('//')) return null
+  if (raw === '' || UNSAFE_CHARACTER.test(raw) || raw.startsWith('//')) return null
   try {
     const url = new URL(raw, base)
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+    if (raw.startsWith('/') && url.origin !== new URL(base).origin) return null
   } catch {
     return null
   }
   return raw.startsWith('/') || /^https?:\/\//i.test(raw) ? raw : null
+}
+
+/** An absolute path of this site, for the mascot's own API call; never a full address. */
+export function sitePath(raw: unknown, base: string = location.href): string | null {
+  if (typeof raw !== 'string' || !raw.startsWith('/')) return null
+  return safeUrl(raw, base)
 }
 
 export function parseMenu(raw: unknown, base: string): ParsedMenu {

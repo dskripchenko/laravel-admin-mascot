@@ -1,7 +1,10 @@
 import { defineConfig } from 'vitest/config'
 
-// One ES module, no chunks, no separate stylesheet: the shell prints a single
-// <script type="module"> and the character's CSS lives inside its shadow root.
+// Two ES modules and nothing else: the loader (mascot.js) is what the shell
+// prints; the runtime (mascot-runtime.js) is fetched by the loader when a
+// person is to see the mascot. No shared chunk, no stylesheet: the character's
+// CSS lives inside its shadow root. The loader imports types only, so each
+// entry stands alone.
 export default defineConfig({
   publicDir: false,
   build: {
@@ -9,11 +12,13 @@ export default defineConfig({
     emptyOutDir: true,
     target: 'es2022',
     lib: {
-      entry: 'resources/ts/index.ts',
+      entry: {
+        mascot: 'resources/ts/loader.ts',
+        'mascot-runtime': 'resources/ts/runtime.ts',
+      },
       formats: ['es'],
-      fileName: () => 'mascot.js',
+      fileName: (_format, name) => `${name}.js`,
     },
-    rollupOptions: { output: { inlineDynamicImports: true } },
     cssCodeSplit: false,
     sourcemap: false,
     minify: 'esbuild',
@@ -22,5 +27,14 @@ export default defineConfig({
     environment: 'happy-dom',
     include: ['resources/ts/**/*.test.ts'],
     globals: false,
+    coverage: {
+      provider: 'v8',
+      include: ['resources/ts/**/*.ts'],
+      // contract.ts is types only; testkit.ts is the tests' own stand-in for the panel.
+      exclude: ['resources/ts/**/*.test.ts', 'resources/ts/testkit.ts', 'resources/ts/contract.ts'],
+      reporter: ['text'],
+      // TEST-01: 70% of the frontend logic.
+      thresholds: { lines: 70 },
+    },
   },
 })

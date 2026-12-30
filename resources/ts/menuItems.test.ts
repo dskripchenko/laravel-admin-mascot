@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseMenu, pickLabel, resolveItems, safeUrl } from './menuItems'
+import { parseMenu, pickLabel, resolveItems, safeUrl, sitePath } from './menuItems'
 
 const BASE = 'https://panel.test/admin/'
 
@@ -126,5 +126,32 @@ describe('resolveItems', () => {
       { id: 'docs', label: 'Документация', kind: 'link', href: '/docs', newTab: true },
       { id: 'report', label: 'Report', kind: 'event', href: null, newTab: false },
     ])
+  })
+})
+
+describe('safeUrl, the cases of a hostile address', () => {
+  it('refuses a backslash, which a browser reads as a slash', () => {
+    for (const bad of ['/\\evil.test', '/\\/evil.test', '\\\\evil.test', '/docs\\page', 'https://example.com\\@evil.test']) {
+      expect(safeUrl(bad, BASE), bad).toBeNull()
+    }
+  })
+
+  it('refuses control characters anywhere', () => {
+    for (const bad of ['/docs\n', '/do\tcs', '/docs\u0000', '/docs\u007f', '\n/docs']) {
+      expect(safeUrl(bad, BASE), JSON.stringify(bad)).toBeNull()
+    }
+  })
+
+  it('keeps a path on the site of the panel', () => {
+    expect(safeUrl('/a/b', 'https://panel.test/admin/')).toBe('/a/b')
+  })
+})
+
+describe('sitePath', () => {
+  it('accepts a path of this site only', () => {
+    expect(sitePath('/api/admin/mascot/me/prefs', BASE)).toBe('/api/admin/mascot/me/prefs')
+    for (const bad of [null, undefined, 3, '', 'https://example.com/x', '//evil.test/x', '/\\evil.test', 'prefs', '/a b']) {
+      expect(sitePath(bad, BASE), String(bad)).toBeNull()
+    }
   })
 })

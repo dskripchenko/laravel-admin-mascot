@@ -3,9 +3,13 @@ export type PhraseId =
   | 'long-wait'
   | 'error'
   | 'danger'
+  | 'hint.search'
   | 'menu.open'
   | 'menu.pause'
   | 'menu.quiet'
+  | 'menu.dnd-hour'
+  | 'menu.dnd-day'
+  | 'menu.settings'
   | 'menu.hide'
   | 'menu.show'
 
@@ -17,9 +21,13 @@ const BUILT_IN: Record<PhraseId, string> = {
   'long-wait': 'Still working on it',
   error: 'Something went wrong',
   danger: 'Check once more before you confirm',
+  'hint.search': 'Press :key to search. Click me for the menu',
   'menu.open': 'Mascot menu',
   'menu.pause': 'Pause animation',
   'menu.quiet': 'Quiet mode',
+  'menu.dnd-hour': 'Do not disturb for an hour',
+  'menu.dnd-day': 'Do not disturb until the end of the day',
+  'menu.settings': 'Settings',
   'menu.hide': 'Hide',
   'menu.show': 'Show the mascot',
 }
