@@ -11,6 +11,36 @@ export const MASCOT_TAG = 'admin-mascot'
 /** Three clicks within this long are a series (R-26). */
 const POKE_WINDOW_MS = 1500
 const POKE_CLICKS = 3
+/** A press that moves farther than this many pixels is a drag, not a click. */
+const DRAG_THRESHOLD_PX = 6
+/** How long the character glides into its corner after a drop; the stylesheet holds the same number. */
+const SETTLE_MS = 200
+
+/** The press on the character that may become a drag. */
+interface Press {
+  pointer: number
+  x: number
+  y: number
+  dragging: boolean
+  /** Where the host stood when the drag began. */
+  box: DOMRect | null
+  /** How far the character has been taken from there, kept inside the window. */
+  dx: number
+  dy: number
+}
+
+function clamp(value: number, low: number, high: number): number {
+  return Math.min(Math.max(value, low), Math.max(low, high))
+}
+
+/** The corner of the window nearest to a point: the window is cut in four. */
+function nearestCorner(x: number, y: number): Corner {
+  const page = document.documentElement
+  const bottom = y >= page.clientHeight / 2
+  const right = x >= page.clientWidth / 2
+  if (bottom) return right ? 'bottom-right' : 'bottom-left'
+  return right ? 'top-right' : 'top-left'
+}
 
 export type MenuAction = 'pause' | 'quiet' | 'dnd-hour' | 'dnd-day' | 'hide' | 'show'
 
@@ -71,6 +101,9 @@ export class MascotElement extends HTMLElement {
   /** Called when the person picks a menu item. */
   onAction: ((action: MenuAction) => void) | null = null
 
+  /** Called with the corner the person dropped the character at, when it is another than the one it stood in. */
+  onMove: ((corner: Corner) => void) | null = null
+
   /** Called with the id of a project item of the "event" kind. */
   onSelect: ((id: string) => void) | null = null
 
@@ -81,7 +114,19 @@ export class MascotElement extends HTMLElement {
   onPoke: (() => void) | null = null
 
   readonly #renderer = new SvgRenderer()
+  #root: HTMLElement | null = null
   #trigger: HTMLButtonElement | null = null
+  #corner: Corner = 'bottom-right'
+  #draggable = false
+  #press: Press | null = null
+  /** The click that ends a drag is not a press of the button, so the menu does not open on it. */
+  #swallowClick = false
+  #settleTimer: ReturnType<typeof setTimeout> | null = null
+  /**
+   * The character often stands over a link or an image of the page, and the browser then starts its own drag of that
+   * link on the first move and cancels the pointer. A press on the character must not hand the pointer over to it.
+   */
+  readonly #refuseNativeDrag = (event: Event): void => event.preventDefault()
   #character: HTMLElement | null = null
   #bubble: HTMLElement | null = null
   /** The two lines of the bubble: one a reader of the screen announces, one it does not (ACC-03). */
@@ -110,7 +155,7 @@ export class MascotElement extends HTMLElement {
     applyStyles(shadow, [baseCss, options.pack.css])
 
     this.setAttribute('data-testid', 'mascot')
-    this.setAttribute('data-corner', options.corner)
+    this.setCorner(options.corner)
     this.setAttribute('data-size', options.size)
     this.setAttribute('data-state', 'idle')
     this.setAttribute('data-modifiers', '')
@@ -139,6 +184,10 @@ export class MascotElement extends HTMLElement {
     trigger.setAttribute('aria-expanded', 'false')
     trigger.setAttribute('aria-label', options.labels.open)
     trigger.addEventListener('click', this.#safe((event: MouseEvent) => this.#onClick(event)))
+    trigger.addEventListener('pointerdown', this.#safe((event: PointerEvent) => this.#onPress(event)))
+    trigger.addEventListener('pointermove', this.#safe((event: PointerEvent) => this.#onDrag(event)))
+    trigger.addEventListener('pointerup', this.#safe((event: PointerEvent) => this.#onRelease(event, true)))
+    trigger.addEventListener('pointercancel', this.#safe((event: PointerEvent) => this.#onRelease(event, false)))
 
     const character = document.createElement('div')
     character.className = 'character'
@@ -177,6 +226,7 @@ export class MascotElement extends HTMLElement {
     root.append(bubble, trigger, menu, restore)
     shadow.append(root)
 
+    this.#root = root
     this.#trigger = trigger
     this.#character = character
     this.#bubble = bubble
@@ -208,11 +258,19 @@ export class MascotElement extends HTMLElement {
   }
 
   setCorner(corner: Corner): void {
+    this.#corner = corner
     this.setAttribute('data-corner', corner)
   }
 
   setSize(size: Size): void {
     this.setAttribute('data-size', size)
+  }
+
+  /** Whether the person may take the character by the pointer and drop it in another corner. */
+  setDraggable(on: boolean): void {
+    this.#draggable = on
+    this.toggleAttribute('data-draggable', on)
+    if (!on) this.#finishDrag(false)
   }
 
   /** Shows the built-in items this person can use and hides the others. */
@@ -325,7 +383,13 @@ export class MascotElement extends HTMLElement {
     if (restoreFocus) this.#trigger?.focus()
   }
 
+  /** Whoever takes the element out of the page, the press and the glide end with it. */
+  disconnectedCallback(): void {
+    this.#abandonPress()
+  }
+
   destroy(): void {
+    this.#abandonPress()
     this.closeMenu()
     this.#clearBubble()
     this.#renderer.destroy()
@@ -401,6 +465,11 @@ export class MascotElement extends HTMLElement {
    * keyboard's Enter and Space (a click without a pointer) are never counted.
    */
   #onClick(event: MouseEvent): void {
+    if (this.#swallowClick) {
+      this.#swallowClick = false
+      event.preventDefault()
+      return
+    }
     if (this.#counting && event.detail > 0) {
       const now = Date.now()
       this.#clicks = [...this.#clicks.filter((at) => now - at <= POKE_WINDOW_MS), now]
@@ -412,6 +481,112 @@ export class MascotElement extends HTMLElement {
       }
     }
     this.#toggleMenu()
+  }
+
+  #onPress(event: PointerEvent): void {
+    if (!this.#draggable || !event.isPrimary || event.button !== 0 || this.#press !== null) return
+    this.#press = { pointer: event.pointerId, x: event.clientX, y: event.clientY, dragging: false, box: null, dx: 0, dy: 0 }
+    document.addEventListener('dragstart', this.#refuseNativeDrag, true)
+    try {
+      // The pointer stays with the character while it is taken out of it, over the page or out of the window.
+      this.#trigger?.setPointerCapture(event.pointerId)
+    } catch {
+      // The pointer is gone already: no drag starts, and a click stays a click.
+    }
+  }
+
+  #onDrag(event: PointerEvent): void {
+    const press = this.#press
+    if (press === null || event.pointerId !== press.pointer) return
+    const moveX = event.clientX - press.x
+    const moveY = event.clientY - press.y
+    if (!press.dragging) {
+      if (Math.hypot(moveX, moveY) < DRAG_THRESHOLD_PX) return
+      this.#beginDrag(press)
+    }
+    const box = press.box
+    const root = this.#root
+    if (box === null || root === null) return
+    // The host stays in its corner and the character moves by a transform, so the place the host takes does not change under the lift logic.
+    const page = document.documentElement
+    press.dx = clamp(moveX, -box.left, page.clientWidth - box.right)
+    press.dy = clamp(moveY, -box.top, page.clientHeight - box.bottom)
+    root.style.transform = `translate(${press.dx}px, ${press.dy}px)`
+  }
+
+  #beginDrag(press: Press): void {
+    press.dragging = true
+    press.box = this.getBoundingClientRect()
+    this.#endSettle()
+    this.closeMenu()
+    this.#clearBubble()
+    this.setAttribute('data-dragging', '')
+  }
+
+  #onRelease(event: PointerEvent, drop: boolean): void {
+    if (this.#press === null || event.pointerId !== this.#press.pointer) return
+    this.#finishDrag(drop)
+  }
+
+  /** Ends a press. A drag that was dropped goes to the nearest corner, one that was cancelled goes back to where it stood. */
+  #finishDrag(drop: boolean): void {
+    const press = this.#press
+    if (press === null) return
+    this.#press = null
+    document.removeEventListener('dragstart', this.#refuseNativeDrag, true)
+    try {
+      this.#trigger?.releasePointerCapture(press.pointer)
+    } catch {
+      // Released already, with the pointer.
+    }
+    const box = press.box
+    if (!press.dragging || box === null) return
+
+    this.removeAttribute('data-dragging')
+    this.#swallowClick = true
+    setTimeout(() => {
+      this.#swallowClick = false
+    }, 0)
+
+    const left = box.left + press.dx
+    const top = box.top + press.dy
+    const corner = drop ? nearestCorner(left + box.width / 2, top + box.height / 2) : this.#corner
+    if (corner !== this.#corner) {
+      this.setCorner(corner)
+      this.onMove?.(corner)
+    }
+    const now = this.getBoundingClientRect()
+    this.#settle(left - now.left, top - now.top)
+  }
+
+  #abandonPress(): void {
+    this.#press = null
+    document.removeEventListener('dragstart', this.#refuseNativeDrag, true)
+    this.#endSettle()
+  }
+
+  /** The character glides from where it was dropped to where its corner is. */
+  #settle(dx: number, dy: number): void {
+    const root = this.#root
+    if (root === null) return
+    this.#endSettle()
+    const reduced = (this.getAttribute('data-modifiers') ?? '').split(' ').includes('reduced')
+    if ((dx === 0 && dy === 0) || reduced) {
+      root.style.transform = ''
+      return
+    }
+    root.style.transform = `translate(${dx}px, ${dy}px)`
+    // The old place has to be drawn once, without the transition, for the glide to start from it.
+    root.getBoundingClientRect()
+    root.setAttribute('data-settling', '')
+    root.style.transform = ''
+    this.#settleTimer = setTimeout(() => this.#endSettle(), SETTLE_MS + 50)
+  }
+
+  #endSettle(): void {
+    if (this.#settleTimer !== null) clearTimeout(this.#settleTimer)
+    this.#settleTimer = null
+    this.#root?.removeAttribute('data-settling')
   }
 
   #toggleMenu(): void {

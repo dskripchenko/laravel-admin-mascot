@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Corner } from './config'
 import { defineMascotElement, type MascotElement, type MountOptions } from './MascotElement'
 import type { MenuItemSpec } from './menuItems'
 import { ballPack } from './pack'
@@ -482,5 +483,251 @@ describe('the bubble: a line for the announcer and a line for decoration (ACC-03
     element.say('<img src=x onerror="window.__pwned=1">', undefined, true)
     expect(lines(element).chatter).toBe('<img src=x onerror="window.__pwned=1">')
     expect(element.shadowRoot?.querySelector('img')).toBeNull()
+  })
+})
+
+describe('dragging the character to a corner', () => {
+  const SIZE = 72
+  const AT: Record<Corner, [number, number]> = {
+    'top-left': [16, 16],
+    'top-right': [912, 16],
+    'bottom-left': [16, 712],
+    'bottom-right': [912, 712],
+  }
+
+  /** A window of 1000 by 800 and a character that stands where its corner puts it. */
+  function stage(element: MascotElement): void {
+    vi.spyOn(element, 'getBoundingClientRect').mockImplementation(() => {
+      const [left, top] = AT[element.getAttribute('data-corner') as Corner]
+      return { left, top, right: left + SIZE, bottom: top + SIZE, width: SIZE, height: SIZE, x: left, y: top, toJSON: () => ({}) }
+    })
+  }
+
+  function draggable(): { element: MascotElement; moved: Corner[]; trigger: HTMLElement; root: HTMLElement } {
+    const element = mounted([])
+    stage(element)
+    element.setDraggable(true)
+    const moved: Corner[] = []
+    element.onMove = (corner) => moved.push(corner)
+    return { element, moved, trigger: byId(element, 'mascot-menu-button'), root: element.shadowRoot?.querySelector('.root') as HTMLElement }
+  }
+
+  function pointer(target: HTMLElement, type: string, x: number, y: number, init: PointerEventInit = {}): void {
+    target.dispatchEvent(
+      new PointerEvent(type, { clientX: x, clientY: y, pointerId: 1, isPrimary: true, button: 0, bubbles: true, cancelable: true, composed: true, ...init }),
+    )
+  }
+
+  /** From the middle of the character in the bottom right corner to a point. */
+  function drag(trigger: HTMLElement, x: number, y: number, finish: 'pointerup' | 'pointercancel' = 'pointerup'): void {
+    pointer(trigger, 'pointerdown', 948, 748)
+    pointer(trigger, 'pointermove', x, y)
+    pointer(trigger, finish, x, y)
+  }
+
+  beforeEach(() => {
+    Object.defineProperty(document.documentElement, 'clientWidth', { value: 1000, configurable: true })
+    Object.defineProperty(document.documentElement, 'clientHeight', { value: 800, configurable: true })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+    Reflect.deleteProperty(document.documentElement, 'clientWidth')
+    Reflect.deleteProperty(document.documentElement, 'clientHeight')
+  })
+
+  it('is off until the runtime allows it: a press that moves is nothing', () => {
+    const element = mounted([])
+    stage(element)
+    const moved: Corner[] = []
+    element.onMove = (corner) => moved.push(corner)
+
+    drag(byId(element, 'mascot-menu-button'), 100, 100)
+
+    expect(element.hasAttribute('data-draggable')).toBe(false)
+    expect(element.hasAttribute('data-dragging')).toBe(false)
+    expect(moved).toEqual([])
+    expect(element.getAttribute('data-corner')).toBe('bottom-right')
+  })
+
+  it('moves with the pointer, closes the menu, and drops into the nearest corner', () => {
+    const { element, moved, trigger, root } = draggable()
+    openMenu(element)
+    expect(menuOf(element).hidden).toBe(false)
+
+    pointer(trigger, 'pointerdown', 948, 748)
+    pointer(trigger, 'pointermove', 500, 400)
+    expect(element.hasAttribute('data-dragging')).toBe(true)
+    expect(menuOf(element).hidden).toBe(true)
+    expect(root.style.transform).toBe('translate(-448px, -348px)')
+
+    pointer(trigger, 'pointermove', 100, 100)
+    pointer(trigger, 'pointerup', 100, 100)
+
+    expect(element.hasAttribute('data-dragging')).toBe(false)
+    expect(element.getAttribute('data-corner')).toBe('top-left')
+    expect(moved).toEqual(['top-left'])
+  })
+
+  it.each<[string, number, number, Corner]>([
+    ['the top right', 900, 100, 'top-right'],
+    ['the bottom left', 100, 700, 'bottom-left'],
+    ['the top left', 100, 100, 'top-left'],
+  ])('picks the corner by where the character was let go: %s', (_name, x, y, corner) => {
+    const { element, moved, trigger } = draggable()
+    drag(trigger, x, y)
+
+    expect(element.getAttribute('data-corner')).toBe(corner)
+    expect(moved).toEqual([corner])
+  })
+
+  it('keeps the character inside the window however far the pointer goes', () => {
+    const { trigger, root } = draggable()
+    pointer(trigger, 'pointerdown', 948, 748)
+    pointer(trigger, 'pointermove', -5000, -5000)
+    expect(root.style.transform).toBe('translate(-912px, -712px)')
+
+    pointer(trigger, 'pointermove', 9000, 9000)
+    expect(root.style.transform).toBe('translate(16px, 16px)')
+  })
+
+  it('goes back into the same corner without a report when it is let go in the same quarter', () => {
+    const { element, moved, trigger } = draggable()
+    drag(trigger, 900, 700)
+
+    expect(element.getAttribute('data-corner')).toBe('bottom-right')
+    expect(moved).toEqual([])
+  })
+
+  it('treats a short move as a click: the menu opens and nothing is dragged', () => {
+    const { element, moved, trigger } = draggable()
+    pointer(trigger, 'pointerdown', 948, 748)
+    pointer(trigger, 'pointermove', 951, 750)
+    expect(element.hasAttribute('data-dragging')).toBe(false)
+    pointer(trigger, 'pointerup', 951, 750)
+    trigger.click()
+
+    expect(moved).toEqual([])
+    expect(menuOf(element).hidden).toBe(false)
+  })
+
+  it('does not open the menu on the click that ends a drag, and only on that one', () => {
+    const { element, trigger } = draggable()
+    drag(trigger, 100, 100)
+
+    trigger.click()
+    expect(menuOf(element).hidden).toBe(true)
+    trigger.click()
+    expect(menuOf(element).hidden).toBe(false)
+  })
+
+  it('forgets the swallowed click when none follows the drop', () => {
+    vi.useFakeTimers()
+    const { element, trigger } = draggable()
+    drag(trigger, 100, 100)
+    vi.advanceTimersByTime(1)
+
+    trigger.click()
+    expect(menuOf(element).hidden).toBe(false)
+  })
+
+  it('gives the way back to where it stood when the pointer is cancelled', () => {
+    const { element, moved, trigger, root } = draggable()
+    drag(trigger, 100, 100, 'pointercancel')
+
+    expect(element.hasAttribute('data-dragging')).toBe(false)
+    expect(element.getAttribute('data-corner')).toBe('bottom-right')
+    expect(moved).toEqual([])
+    expect(root.style.transform).toBe('')
+  })
+
+  it('answers only the pointer that pressed, the main button and the primary pointer', () => {
+    const { element, moved, trigger } = draggable()
+
+    pointer(trigger, 'pointerdown', 948, 748, { button: 2 })
+    pointer(trigger, 'pointermove', 100, 100)
+    expect(element.hasAttribute('data-dragging')).toBe(false)
+
+    pointer(trigger, 'pointerdown', 948, 748, { isPrimary: false, pointerId: 2 })
+    pointer(trigger, 'pointermove', 100, 100, { pointerId: 2, isPrimary: false })
+    expect(element.hasAttribute('data-dragging')).toBe(false)
+
+    pointer(trigger, 'pointerdown', 948, 748)
+    pointer(trigger, 'pointermove', 100, 100, { pointerId: 7 })
+    expect(element.hasAttribute('data-dragging')).toBe(false)
+    pointer(trigger, 'pointerup', 100, 100, { pointerId: 7 })
+    expect(moved).toEqual([])
+  })
+
+  it('stops a drag in progress when the person may no longer move the character', () => {
+    const { element, moved, trigger, root } = draggable()
+    pointer(trigger, 'pointerdown', 948, 748)
+    pointer(trigger, 'pointermove', 100, 100)
+    expect(element.hasAttribute('data-dragging')).toBe(true)
+
+    element.setDraggable(false)
+
+    expect(element.hasAttribute('data-dragging')).toBe(false)
+    expect(element.hasAttribute('data-draggable')).toBe(false)
+    expect(element.getAttribute('data-corner')).toBe('bottom-right')
+    expect(moved).toEqual([])
+    expect(root.style.transform).toBe('')
+  })
+
+  it('glides from where it was let go to its corner, and stops marking the glide when it is over', () => {
+    vi.useFakeTimers()
+    const { element, trigger, root } = draggable()
+    drag(trigger, 100, 100)
+    expect(element.getAttribute('data-corner')).toBe('top-left')
+
+    expect(root.hasAttribute('data-settling')).toBe(true)
+    vi.advanceTimersByTime(300)
+    expect(root.hasAttribute('data-settling')).toBe(false)
+    expect(root.style.transform).toBe('')
+  })
+
+  it('does not glide when the person asks for less motion', () => {
+    const { element, trigger, root } = draggable()
+    element.render('idle', { disguise: false, dark: false, reduced: true, paused: false, life: false })
+    drag(trigger, 100, 100)
+
+    expect(element.getAttribute('data-corner')).toBe('top-left')
+    expect(root.hasAttribute('data-settling')).toBe(false)
+    expect(root.style.transform).toBe('')
+  })
+
+  it('refuses the browser\'s own drag of a link under the character, for as long as the press lasts', () => {
+    const { element, moved, trigger } = draggable()
+    const nativeDrag = (): boolean => !document.dispatchEvent(new Event('dragstart', { bubbles: true, cancelable: true }))
+
+    expect(nativeDrag()).toBe(false)
+    pointer(trigger, 'pointerdown', 948, 748)
+    expect(nativeDrag()).toBe(true)
+    pointer(trigger, 'pointermove', 100, 100)
+    expect(nativeDrag()).toBe(true)
+    pointer(trigger, 'pointerup', 100, 100)
+
+    expect(nativeDrag()).toBe(false)
+    expect(moved).toEqual(['top-left'])
+    expect(element.getAttribute('data-corner')).toBe('top-left')
+  })
+
+  it('lets go of the native drag when the element is taken away in the middle of a press', () => {
+    const { element, trigger } = draggable()
+    pointer(trigger, 'pointerdown', 948, 748)
+    element.destroy()
+
+    expect(!document.dispatchEvent(new Event('dragstart', { bubbles: true, cancelable: true }))).toBe(false)
+  })
+
+  it('does not start a second drag while the first press is still down', () => {
+    const { moved, trigger } = draggable()
+    pointer(trigger, 'pointerdown', 948, 748)
+    pointer(trigger, 'pointerdown', 20, 20, { pointerId: 3 })
+    pointer(trigger, 'pointermove', 100, 100)
+    pointer(trigger, 'pointerup', 100, 100)
+
+    expect(moved).toEqual(['top-left'])
   })
 })

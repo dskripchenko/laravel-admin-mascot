@@ -30,6 +30,10 @@ Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
 - **Charakter.** Kleine Bewegungen im Ruhezustand (ein Blick, ein Wiegen, ein Strecken) und kurzes Brummen in ruhigen
   Momenten: beim Warten, beim Aufwachen, bei Klicks. Drei Profile, `plain`, `calm` und `lively`, mit einer Obergrenze
   des Administrators. Standard ist `lively`, und `plain` gibt die Ruhe von 1.0 zurück.
+- **Eine eigene Figur.** Ein Pack aus einer SVG- und einer CSS-Datei, geprüft auf dem Server und im Browser, mit
+  `php artisan mascot:validate` ([Eine eigene Figur](packs.md)).
+- **Wo Sie es wollen.** Das Maskottchen lässt sich in jede der vier Ecken ziehen. Die Wahl gilt nur für Sie und folgt
+  Ihnen in einen anderen Browser.
 - **Standardmäßig leise.** Kein Ton, nimmt nie den Fokus, spricht selten und nie zweimal hintereinander. Jede Person hat
   Pause, Ruhemodus und „Nicht stören“, Administratoren haben eine Richtlinie.
 - **Ihre Einträge in seinem Menü.** Ein Projekt fügt dem Menü des Maskottchens in PHP Links und Aktionen hinzu, mit
@@ -49,10 +53,12 @@ Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
 
 ## Geplant
 
-- **1.2.** Eine eigene Figur als Pack aus SVG- und CSS-Dateien mit `php artisan mascot:validate` (fertig, wartet auf die Veröffentlichung), Ziehen des Maskottchens (noch offen).
 - **1.3.** Hinweise für Screens, Suche in der Dokumentation, ein Link zu Ihrem Support.
 - **1.4.** Antworten eines Sprachmodells über `laravel-llm`, nur auf eine ausdrückliche Frage.
 - **1.5.** Adapter für Rive und Lottie, saisonale Looks.
+- **Später.** Reaktionen auf Benachrichtigungen und die Stimmung des Systems, Einträge der Begleitpakete im Menü, eine
+  Vorschau eines Packs auf der Einstellungsseite. Sie warten auf den Kern: neue Ereignisse und Erweiterungspunkte,
+  geplant für dessen Release 1.85, und ein Feld, das eine Zeichnung zeigt.
 
 Die eingebaute Figur „Ball“ (`ball`) ist in 1.0 Teil des Bundles. Siehe die [Roadmap](roadmap.md).
 

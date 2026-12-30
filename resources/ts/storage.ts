@@ -1,3 +1,5 @@
+import { cornerOf, type Corner } from './config'
+
 /**
  * What the person has chosen in this browser only (CTL-06, PRS-05). It is the
  * only place for a guest on the sign-in page, for a panel whose administrator
@@ -11,6 +13,8 @@ export interface LocalPrefs {
   quiet: boolean | null
   paused: boolean | null
   hidden: boolean | null
+  /** The corner the person dragged the mascot to, or null while no drag of theirs stands. */
+  corner: Corner | null
   /** Hints shown to this browser, for the cases the server cannot keep them. */
   seen: string[]
 }
@@ -18,7 +22,7 @@ export interface LocalPrefs {
 const PREFS_KEY = 'admin-mascot:prefs:v1'
 const WELCOME_KEY = 'admin-mascot:welcome-at:v1'
 
-export const DEFAULT_PREFS: LocalPrefs = { quiet: null, paused: null, hidden: null, seen: [] }
+export const DEFAULT_PREFS: LocalPrefs = { quiet: null, paused: null, hidden: null, corner: null, seen: [] }
 
 function storage(): Storage | null {
   try {
@@ -41,6 +45,7 @@ export function loadPrefs(): LocalPrefs {
       quiet: choice(source['quiet']),
       paused: choice(source['paused']),
       hidden: choice(source['hidden']),
+      corner: cornerOf(source['corner']),
       seen: Array.isArray(source['seen']) ? source['seen'].filter((id): id is string => typeof id === 'string') : [],
     }
   } catch {

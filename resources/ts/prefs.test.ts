@@ -3,8 +3,8 @@ import { PrefsModel, serverState, type PrefsView, type PrefsWriter, type ServerS
 import type { PrefsPatch, ServerPrefs } from './prefsApi'
 import { loadPrefs, type LocalPrefs } from './storage'
 
-const NONE: LocalPrefs = { quiet: null, paused: null, hidden: null, seen: [] }
-const SERVER: ServerState = { enabled: true, quiet: false, paused: false, seen: [] }
+const NONE: LocalPrefs = { quiet: null, paused: null, hidden: null, corner: null, seen: [] }
+const SERVER: ServerState = { enabled: true, quiet: false, paused: false, corner: 'bottom-right', seen: [] }
 
 interface Rig {
   model: PrefsModel
@@ -15,7 +15,7 @@ interface Rig {
 
 /** A writer that answers as the server does: it applies the patch to what it holds. */
 function rig(options: { api?: PrefsWriter | null; server?: Partial<ServerState>; local?: Partial<LocalPrefs>; quietForced?: boolean; locked?: boolean } = {}): Rig {
-  const held: ServerPrefs = { enabled: true, quiet: false, paused: false, seen: [] }
+  const held: ServerPrefs = { enabled: true, quiet: false, paused: false, corner: 'bottom-right', seen: [] }
   const put = vi.fn(async (patch: PrefsPatch) => {
     Object.assign(held, patch)
     return { ...held }
@@ -264,7 +264,7 @@ describe('do not disturb', () => {
 describe('reload', () => {
   it('takes what the server holds now and tells the listener', () => {
     const { model, views } = rig()
-    model.reload({ api: null, server: { enabled: false, quiet: true, paused: false, seen: [] }, quietForced: true, locked: false })
+    model.reload({ api: null, server: { enabled: false, quiet: true, paused: false, corner: 'bottom-right', seen: [] }, quietForced: true, locked: false })
 
     expect(model.view()).toEqual({ quiet: true, paused: false, hidden: true })
     expect(model.remote).toBe(false)
@@ -277,7 +277,7 @@ describe('reload for a locked panel', () => {
   it('takes the quiet choice away from the person', () => {
     const { model } = rig({ local: { quiet: true } })
     expect(model.view().quiet).toBe(true)
-    model.reload({ api: null, server: { enabled: true, quiet: false, paused: false, seen: [] }, quietForced: false, locked: true })
+    model.reload({ api: null, server: { enabled: true, quiet: false, paused: false, corner: 'bottom-right', seen: [] }, quietForced: false, locked: true })
     expect(model.canQuiet).toBe(false)
     expect(model.view().quiet).toBe(false)
   })
@@ -285,13 +285,120 @@ describe('reload for a locked panel', () => {
 
 describe('serverState', () => {
   it('reads what the server sends, with a default for the rest', () => {
-    expect(serverState({ enabled: false, quiet: true, paused: true, seen: ['search', 3] })).toEqual({
+    expect(serverState({ enabled: false, quiet: true, paused: true, corner: 'top-left', seen: ['search', 3] })).toEqual({
       enabled: false,
       quiet: true,
       paused: true,
+      corner: 'top-left',
       seen: ['search'],
     })
-    expect(serverState({}, true)).toEqual({ enabled: true, quiet: true, paused: false, seen: [] })
+    expect(serverState({}, true)).toEqual({ enabled: true, quiet: true, paused: false, corner: 'bottom-right', seen: [] })
     expect(serverState({ seen: 'x' })).toMatchObject({ seen: [] })
+  })
+
+  it('keeps the corner it had when the server names none or one that does not exist', () => {
+    expect(serverState({}, false, 'top-right').corner).toBe('top-right')
+    expect(serverState({ corner: 'middle' }, false, 'top-right').corner).toBe('top-right')
+    expect(serverState({ corner: null }).corner).toBe('bottom-right')
+  })
+})
+
+describe('the corner', () => {
+  it("is the server's until the person drags the mascot, and then the person's own", () => {
+    expect(rig().model.corner).toBe('bottom-right')
+    expect(rig({ server: { corner: 'top-left' } }).model.corner).toBe('top-left')
+    expect(rig({ server: { corner: 'top-left' }, local: { corner: 'top-right' } }).model.corner).toBe('top-right')
+  })
+
+  it("shows a drop at once and gives the browser's copy up once the server has the same corner", async () => {
+    const { model, views, saved, put } = rig()
+    model.setCorner('top-left')
+
+    expect(model.corner).toBe('top-left')
+    expect(views).toHaveLength(1)
+    await model.settled()
+
+    expect(put).toHaveBeenCalledExactlyOnceWith({ corner: 'top-left' })
+    expect(model.corner).toBe('top-left')
+    expect(saved.at(-1)?.corner).toBeNull()
+  })
+
+  it('keeps the drop in the browser when the server does not take it', async () => {
+    const { model, saved } = rig({ api: { put: async () => null } })
+    model.setCorner('top-right')
+    await model.settled()
+
+    expect(model.corner).toBe('top-right')
+    expect(saved.at(-1)?.corner).toBe('top-right')
+  })
+
+  it('keeps the drop in the browser alone when there is no server to write to', () => {
+    const { model, saved, put } = rig({ api: null })
+    model.setCorner('bottom-left')
+
+    expect(model.corner).toBe('bottom-left')
+    expect(saved.at(-1)?.corner).toBe('bottom-left')
+    expect(put).not.toHaveBeenCalled()
+  })
+
+  it('does nothing for the corner the mascot already stands in', () => {
+    const { model, views, put } = rig()
+    model.setCorner('bottom-right')
+
+    expect(views).toHaveLength(0)
+    expect(put).not.toHaveBeenCalled()
+  })
+
+  it('ends with the last drop when two follow each other', async () => {
+    const { model, saved, put } = rig()
+    model.setCorner('top-left')
+    model.setCorner('top-right')
+    await model.settled()
+
+    expect(put.mock.calls.map(([patch]) => patch)).toEqual([{ corner: 'top-left' }, { corner: 'top-right' }])
+    expect(model.corner).toBe('top-right')
+    expect(saved.at(-1)?.corner).toBeNull()
+  })
+
+  it('belongs to the administrator on a locked panel: no move, and a corner kept earlier does not count', () => {
+    const { model, views, put } = rig({ locked: true, api: null, server: { corner: 'top-left' }, local: { corner: 'top-right' } })
+    expect(model.canMove).toBe(false)
+    expect(model.corner).toBe('top-left')
+
+    model.setCorner('bottom-left')
+    expect(model.corner).toBe('top-left')
+    expect(views).toHaveLength(0)
+    expect(put).not.toHaveBeenCalled()
+  })
+
+  it("gives up a drop the server refused once the person saves another corner on the screen", async () => {
+    const { model, saved } = rig({ api: { put: async () => null } })
+    model.setCorner('top-right')
+    await model.settled()
+    expect(model.corner).toBe('top-right')
+
+    model.reload({ api: null, server: { ...SERVER, corner: 'top-left' }, quietForced: false, locked: false }, true)
+
+    expect(model.corner).toBe('top-left')
+    expect(saved.at(-1)?.corner).toBeNull()
+  })
+
+  it('keeps a drop the server refused when the screen is saved with the corner it showed', async () => {
+    const { model } = rig({ api: { put: async () => null } })
+    model.setCorner('top-right')
+    await model.settled()
+
+    model.reload({ api: null, server: SERVER, quietForced: false, locked: false }, true)
+
+    expect(model.corner).toBe('top-right')
+  })
+
+  it("keeps the browser's copy over a reload for another reason, and a lock taken later hides it", () => {
+    const { model } = rig({ local: { corner: 'top-right' } })
+    model.reload({ api: null, server: { ...SERVER, corner: 'top-left' }, quietForced: false, locked: false })
+    expect(model.corner).toBe('top-right')
+
+    model.reload({ api: null, server: { ...SERVER, corner: 'top-left' }, quietForced: false, locked: true })
+    expect(model.corner).toBe('top-left')
   })
 })
