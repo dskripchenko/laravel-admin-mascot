@@ -19,6 +19,8 @@ return [
     'hint' => [
         'search' => 'Press :key to search. Click me for the menu',
     ],
+    'notification' => 'New notification',
+    'concern' => 'There is a warning in the top bar',
     'grumble' => [
         'wait' => [
             'The server is thinking. So am I.',

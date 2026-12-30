@@ -1,8 +1,8 @@
 import type { Corner } from './config'
 
 /**
- * The person's own settings on the server: GET, PUT and DELETE on the path the
- * config gives (`/mascot/me/prefs` of the panel's API). It is the mascot's
+ * The person's own settings on the server: the actions `show` (GET) and `update` (PUT) under the path the
+ * config gives (the controller `mascot_prefs` of the panel's API). It is the mascot's
  * only call of its own (SAF-02), made with the session's cookie like the
  * panel's own, and the CSRF token the way the panel's client sends it.
  *
@@ -46,21 +46,21 @@ function csrf(): Record<string, string> {
 
 export class PrefsApi {
   constructor(
-    private readonly url: string,
+    private readonly base: string,
     private readonly locale: () => string,
   ) {}
 
   get(): Promise<ServerPrefs | null> {
-    return this.#call('GET')
+    return this.#call('GET', 'show')
   }
 
   put(patch: PrefsPatch): Promise<ServerPrefs | null> {
-    return this.#call('PUT', patch)
+    return this.#call('PUT', 'update', patch)
   }
 
-  async #call(method: 'GET' | 'PUT', body?: PrefsPatch): Promise<ServerPrefs | null> {
+  async #call(method: 'GET' | 'PUT', action: 'show' | 'update', body?: PrefsPatch): Promise<ServerPrefs | null> {
     try {
-      const response = await fetch(this.url, {
+      const response = await fetch(`${this.base}/${action}`, {
         method,
         credentials: 'same-origin',
         headers: {

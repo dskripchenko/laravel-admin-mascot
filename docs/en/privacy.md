@@ -14,7 +14,9 @@ The mascot watches events, not data.
 Only the type of an event and a few attributes that are not secret: "a request started", "a confirmation of a
 destructive action opened", "a secret field got focus". It never receives the text typed into a field, a search query,
 the content of a record or the text of a toast. The events are typed in the frontend extension API of `laravel-admin`,
-and none of them has such a field. The package tests feed the mascot only these events.
+and none of them has such a field. The events of the signals of other packages carry a count and a level (a new
+notification) or a key and a status (an indicator of the top bar), never a title, a text, a label or an address. The
+package tests feed the mascot only these events.
 
 ## The remarks read no data
 
@@ -30,7 +32,7 @@ looks at the screen or from software that records it. Treat the screen with the 
 
 ## What leaves the browser
 
-Nothing except the requests to the own API of the package (`mascot/me/prefs`, the personal settings). There is no
+Nothing except the requests to the own API of the package (`mascot_prefs`, the personal settings). There is no
 telemetry, no request to a third party and no analysis of what people do.
 
 ## What is stored

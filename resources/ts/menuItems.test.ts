@@ -149,7 +149,7 @@ describe('safeUrl, the cases of a hostile address', () => {
 
 describe('sitePath', () => {
   it('accepts a path of this site only', () => {
-    expect(sitePath('/api/admin/mascot/me/prefs', BASE)).toBe('/api/admin/mascot/me/prefs')
+    expect(sitePath('/api/admin/mascot_prefs', BASE)).toBe('/api/admin/mascot_prefs')
     for (const bad of [null, undefined, 3, '', 'https://example.com/x', '//evil.test/x', '/\\evil.test', 'prefs', '/a b']) {
       expect(sitePath(bad, BASE), String(bad)).toBeNull()
     }

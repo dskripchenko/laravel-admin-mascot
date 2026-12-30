@@ -14,8 +14,9 @@ panel and reacts, and it stays out of the way. One character ships in the packag
 
 - PHP 8.2 to 8.5
 - Laravel 11, 12 or 13
-- `dskripchenko/laravel-admin` ^1.84, the release with the frontend extension API the package needs and the working
-  page of a settings group, where the panel settings of the mascot are edited (see [Roadmap](roadmap.md))
+- `dskripchenko/laravel-admin` ^1.85, the release with the frontend extension API the package needs, the working
+  page of a settings group, where the panel settings of the mascot are edited, and the API controllers of plugins, which
+  carry the personal settings (see [Roadmap](roadmap.md))
 - PostgreSQL for the table of personal settings, as the panel itself uses
 
 ## Install

@@ -4,7 +4,7 @@ import { makePlugin, pluginName, runtimeUrl } from './loader'
 import type { RuntimeHandle, RuntimeHost } from './runtime'
 import { stand, type Stand } from './testkit'
 
-const API = '/api/admin/mascot/me/prefs'
+const API = '/api/admin/mascot_prefs'
 const NOW = new Date(2026, 11, 29, 10, 30, 0).getTime()
 
 function config(over: Record<string, unknown> = {}): Record<string, unknown> {
@@ -311,7 +311,7 @@ describe('the personal screen is open', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit & { headers: Record<string, string> }]
-    expect(url).toBe(API)
+    expect(url).toBe(`${API}/show`)
     expect(init.credentials).toBe('same-origin')
     expect(init.headers).toMatchObject({ Accept: 'application/json', 'X-Admin-Locale': 'en' })
     // The settings change what they hold; what only the panel's config carries stays.

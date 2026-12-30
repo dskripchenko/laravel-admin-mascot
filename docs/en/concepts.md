@@ -38,11 +38,13 @@ The thresholds in the table are the defaults, and an administrator can change th
 | Secret | A secret field is focused, or a one-time value is shown | `privacy` |
 | No access, not found | The 403 or the 404 page | `blocked`, `lost` |
 | Offline | The browser is offline, or requests fail on the network | `offline` |
+| New notification | The number of unread notifications grows (core 1.85) | `success` or `error` by its level, see [Signals of other packages](#signals-of-other-packages) |
+| Mood of the system | An indicator of the top bar is in `warning` or `error` (core 1.85) | `concern` (a modifier, a badge on the character) |
 | Disguise | You work under someone else's account or view the panel as a role | `disguise` (a modifier) |
 | Gaze | The cursor moves, if the pack supports it | `idle` that follows the cursor |
 | Sleep | No input for 5 minutes | `sleep` |
 
-Later versions add a celebration after a big import or download (1.2) and pointing at elements of the interface (1.3).
+Later versions add pointing at elements of the interface (1.3) and a celebration after a big import or download.
 
 When several reactions apply at once, the one with the higher priority wins: `privacy`, `danger`, `offline`, `error`,
 `long-wait`, `thinking`, `search`, then short moments such as `success`. `privacy` is above `danger` on purpose: a
@@ -56,6 +58,7 @@ Background polling, such as the counters of the menu and the notifications, does
 - Validation errors of single fields. Only the result of submitting a form counts.
 - Autosave and background polling.
 - Informational toasts and warnings.
+- An `info` notification. A `warning` notification only earns a line, and only when the administrator turned the lines on.
 - What another person does. The mascot reacts only to what happens in this tab.
 
 ## Quiet by default
@@ -68,7 +71,27 @@ Background polling, such as the counters of the menu and the notifications, does
   the one-time ⌘K tip. The remarks of the profile `lively` come on top, in four calm situations (see
   [Character](#character)). An administrator who wants the quiet of 1.0 sets the profile `plain`.
 - No jokes after a loss. After `error`, `offline` and `blocked` the phrase is to the point, or there is none.
+- The lines about notifications and the top bar are off by default (`signal_phrases`, see [Configuration](configuration.md)).
 - An administrator can switch off every reaction for everyone, and each person can do it for themselves.
+
+## Signals of other packages
+
+Since the core 1.85 the panel tells the mascot when the number of unread notifications grows and when an indicator of
+the top bar changes its status. The mascot reads only the level of the new notification and the key and the status of the
+indicator. It never sees the title or the text of a notification, nor the label, the hint or the address of an indicator.
+
+- **A new notification.** A `success` notification gives the `success` moment and an `error` one gives `error`, under
+  the usual pauses (30 s and 10 s). A `warning` one earns the line "New notification", only when `signal_phrases` is
+  on. An `info` one earns nothing. Nothing happens at the first read of the counter, when notifications are read, or
+  on a hidden tab.
+- **The mood of the system.** While at least one indicator is in `warning` or `error`, the character wears a badge (the
+  modifier `concern`), in the colour of the worst status. The badge goes when all the indicators are `ok` again. When an
+  indicator turns to `error`, the mascot may say "There is a warning in the top bar", at most once per 30 minutes and
+  only when `signal_phrases` is on. The badge is for the people who see the indicator in the top bar: there is no
+  separate permission.
+- Both can be switched off as reactions, `notifications` and `concern`.
+
+The package that owns the indicator or the notification decides what is shown. The mascot only follows the top bar.
 
 ## Character
 

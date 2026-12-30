@@ -16,7 +16,7 @@ php artisan migrate
 php artisan admin:publish
 ```
 
-然后把权限 `admin.mascot.view` 授予应当看到吉祥物的角色。软件包需要 `dskripchenko/laravel-admin` ^1.84，这个版本带有前端扩展 API 和可用的设置组页面。详情：[快速开始](getting-started.md)。
+然后把权限 `admin.mascot.view` 授予应当看到吉祥物的角色。软件包需要 `dskripchenko/laravel-admin` ^1.85，这个版本带有前端扩展 API、可用的设置组页面和插件的 API 控制器。详情：[快速开始](getting-started.md)。
 
 ## 它能做什么
 
@@ -38,7 +38,7 @@ php artisan admin:publish
 - **1.3。** 屏幕提示、文档搜索、指向您的支持的链接。
 - **1.4。** 通过 `laravel-llm` 提供语言模型的回答，只针对明确的提问。
 - **1.5。** Rive 和 Lottie 的适配器、季节性外观。
-- **之后。** 对通知和系统状态的反应、配套软件包在菜单中的项目、设置页上的角色包预览。它们在等待核心：计划随其 1.85 版本提供的新事件和扩展点，以及一个能显示图形的字段。
+- **之后。** 对通知和系统状态的反应、配套软件包在菜单中的项目、设置页上的角色包预览。它们需要的事件和扩展点已包含在核心 1.85 版本中。对通知和系统状态的反应以及面向配套软件包作者的指南已经写好，等待版本号。预览则需要核心提供一个能显示图形的字段。
 
 内置角色“Ball”（球，`ball`）在 1.0 中属于 bundle 的一部分。参见[路线图](roadmap.md)。
 
@@ -76,7 +76,7 @@ npm run build && npm run check:size                                       # 重�
 
 ## 要求
 
-PHP 8.2 至 8.5，Laravel 11、12 或 13，以及 `dskripchenko/laravel-admin` ^1.84。
+PHP 8.2 至 8.5，Laravel 11、12 或 13，以及 `dskripchenko/laravel-admin` ^1.85。
 
 ## 安全
 

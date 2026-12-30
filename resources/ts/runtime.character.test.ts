@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { start, type RuntimeHandle } from './runtime'
 import { stand, type Stand } from './testkit'
 
-const API = '/api/admin/mascot/me/prefs'
+const API = '/api/admin/mascot_prefs'
 
 /** The remarks the package ships in a language: one text each, so that a test knows what it reads. */
 const EN = {

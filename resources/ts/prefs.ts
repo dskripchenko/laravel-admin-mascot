@@ -1,7 +1,7 @@
 /**
  * The person's own choices and where they live.
  *
- * Two places hold them. The server keeps them per person (`mascot/me/prefs`),
+ * Two places hold them. The server keeps them per person (the controller `mascot_prefs`),
  * so they follow the person to another browser. The browser's storage keeps
  * the choices the server cannot: a guest's, a locked panel's, and any write
  * the server refused or never answered (CTL-06).

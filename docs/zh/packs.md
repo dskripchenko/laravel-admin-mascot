@@ -144,7 +144,9 @@ pebble/
 
 您自己的回退链会取代该状态的默认回退链，所以如果不想让吉祥物在链中没有任何状态被绘制时保持原样，请以 `idle` 结尾。一条回退链包含 1 到 8 个状态。验证器会拒绝未知的状态、替代自身的状态、重复列出的状态、绕回到自己状态的回退链，以及为角色包已经绘制的状态给出的回退链（它永远用不上）。
 
-修饰符可以与任何状态组合：`disguise`、`paused`、`reduced`（减少动态效果）、`dark`，以及自 1.1 起的 `life`。
+修饰符可以与任何状态组合：`disguise`、`paused`、`reduced`（减少动态效果）、`dark`、`concern`（顶部栏的某个指示器处于 `warning` 或 `error`，需要核心 1.85），以及自 1.1 起的 `life`。
+
+吉祥物会在任何角色包之上为 `concern` 画一个徽标，颜色为警告色或错误色。想要自己的画法的角色包，可以在 `svg[data-modifiers~="concern"]` 上添加，例如一盏灯或一条挑起的眉毛。吉祥物自己的徽标仍会保留。
 
 ## 绘制
 
@@ -290,7 +292,7 @@ pebble.css:116: the rule @import is not allowed, only @keyframes
 
 ## 台词
 
-清单中的 `phrases` 按语言替换内置台词，让角色用自己的声音说话。键是台词的 id：`welcome`（文本可用 `:name`）、`long-wait`、`error`、`danger`、`hint.search`（可用 `:key`）、`grumble.wait`、`grumble.wait-long`、`grumble.relief`、`grumble.wake`、`grumble.poke.1`、`grumble.poke.2`、`grumble.poke.3` 和 `grumble.quiet`。值可以是一段文本，或最多 8 个变体的列表，每个 1 到 160 个字符，吉祥物随机选一个，并且不重复上一个。菜单中的文字不能替换。对于角色包没有提供台词的语言，使用该语言的内置台词。台词按文本显示，绝不当作 HTML。
+清单中的 `phrases` 按语言替换内置台词，让角色用自己的声音说话。键是台词的 id：`welcome`（文本可用 `:name`）、`long-wait`、`error`、`danger`、`hint.search`（可用 `:key`）、`notification`、`concern`（这两条仅在管理员打开 `signal_phrases` 时才会说）、`grumble.wait`、`grumble.wait-long`、`grumble.relief`、`grumble.wake`、`grumble.poke.1`、`grumble.poke.2`、`grumble.poke.3` 和 `grumble.quiet`。值可以是一段文本，或最多 8 个变体的列表，每个 1 到 160 个字符，吉祥物随机选一个，并且不重复上一个。菜单中的文字不能替换。对于角色包没有提供台词的语言，使用该语言的内置台词。台词按文本显示，绝不当作 HTML。
 
 ## 许可证与版本
 

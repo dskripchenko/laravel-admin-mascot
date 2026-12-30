@@ -89,6 +89,55 @@ window.addEventListener('admin-mascot:select', (event) => {
 
 1.0 中没有图标、子菜单和确认对话框。确认应当放在您自己的事件处理程序中。
 
+## 来自其他软件包的菜单项
+
+与面板配合工作的软件包（例如健康检查或队列监控）可以在吉祥物的菜单中放一个快捷入口。软件包不能要求必须安装吉祥物：
+并非每个安装你的软件包的人都有它。只有在吉祥物存在时才注册菜单项：
+
+```php
+use Dskripchenko\LaravelAdminMascot\Facades\Mascot;
+use Dskripchenko\LaravelAdminMascot\Menu\MascotItem;
+use Illuminate\Support\ServiceProvider;
+
+class HealthServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        if (! class_exists(Mascot::class)) {
+            return;
+        }
+
+        Mascot::menu()->add(
+            MascotItem::make('health.status', 'health::mascot.status')
+                ->url('/admin/r/system-health-results')
+                ->permission('admin.health.view')
+                ->order(30),
+        );
+    }
+}
+```
+
+在软件包的 `composer.json` 中，吉祥物是建议安装项，而不是必需项：
+
+```json
+{
+    "suggest": {
+        "dskripchenko/laravel-admin-mascot": "Adds a shortcut to the system status in the menu of the mascot"
+    }
+}
+```
+
+规则：
+
+- 用 `class_exists(Mascot::class)` 判断。没有吉祥物时，上面的 `use` 行是无害的，因为 PHP 只在代码用到某个类时才加载它。
+  不要在这个判断之外使用吉祥物的类，也不要把吉祥物写进 `require`。
+- 在 `boot()` 中注册，不要在 `register()` 中。此时所有服务提供者都已注册，无论提供者的顺序如何，吉祥物的菜单都已存在。
+- id 以软件包名开头（`health.status`）。id 在整个项目中唯一，包括其他软件包，第二个相同 id 的菜单项会在注册时抛出异常。
+- 标签随软件包一起提供：来自自己命名空间的翻译键（`health::mascot.status`，翻译由 `loadTranslationsFrom` 加载），
+  或语言映射。服务器找不到的键会原样显示。
+- 使用软件包自己的权限（`->permission('admin.health.view')`），这样只有能打开其背后页面的人才会看到这个菜单项。
+- 只添加一个菜单项，不要添加多个。每个人最多看到 `menu.max_items` 个菜单项（默认 6 个），你的菜单项与项目和其他软件包的菜单项共用这些位置。
+- 没有吉祥物时，软件包照常工作：没有菜单项，也没有错误。两种情况都要测试：有吉祥物和没有吉祥物。
 ## 登录之后
 
 在登录表单上打开的页面保存的是访客的设置。不刷新页面就登录后，面板会重新读取插件的设置，吉祥物会立即采用您的项目。退出登录后，这些项目会消失，下一个人看不到上一个人的项目。

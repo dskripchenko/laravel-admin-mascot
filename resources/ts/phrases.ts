@@ -4,6 +4,8 @@ export type PhraseId =
   | 'error'
   | 'danger'
   | 'hint.search'
+  | 'notification'
+  | 'concern'
   | 'grumble.wait'
   | 'grumble.wait-long'
   | 'grumble.relief'
@@ -33,6 +35,8 @@ const BUILT_IN: Record<PhraseId, PhraseText> = {
   error: 'Something went wrong',
   danger: 'Check once more before you confirm',
   'hint.search': 'Press :key to search. Click me for the menu',
+  notification: 'New notification',
+  concern: 'There is a warning in the top bar',
   'grumble.wait': ['The server is thinking. So am I.', 'This one is slow.', 'I will wait with you.', 'Waiting is not my best skill.'],
   'grumble.wait-long': ['This is a long one.', 'Still here. Not going anywhere.', 'I would make tea, but I am a ball.'],
   'grumble.relief': ['There it is.', 'Worth the wait. Probably.', 'Done. I can breathe again.'],

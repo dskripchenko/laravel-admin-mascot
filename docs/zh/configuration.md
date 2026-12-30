@@ -30,6 +30,7 @@ translated_at: 2026-12-30
 | `quiet` | `false` | 对所有人都不显示带台词的气泡。角色仍然会做出反应，个人无法重新打开台词 |
 | `personality` | `lively` | 人们在选择自己之前的性格配置档：`plain`、`calm` 或 `lively`，参见[性格](#性格) |
 | `personality_max` | `lively` | 任何人可以选择的最活泼的配置档。更高的 `personality` 或更高的个人选择会被降低到它 |
+| `signal_phrases` | `false` | 关于其他包信号的台词：等级为 `warning` 的通知到来时说 “New notification”，顶部栏的指示器变为 `error` 时说一句台词。默认关闭：画面有反应，吉祥物不说话。安静模式以及 `notifications`、`concern` 这两个反应也会关闭这些台词。只能在配置文件中设置，设置页面上没有 |
 | `pack` | `ball` | 绘制角色的角色包的 id。`ball` 随软件包提供。找不到或未通过检查的角色包会被 `ball` 取代。参见[自定义角色](packs.md) |
 | `packs` | `[]` | 存放您自己的角色包的文件夹：指向一个角色包（含有 `mascot.json` 的文件夹）或一个装有多个角色包的文件夹的路径。相对路径从 `base_path()` 开始。Composer 软件包中的角色包通过 `extra.admin-mascot.packs` 找到。不能按面板单独设置 |
 | `thresholds.thinking_ms` | `1200` | 请求持续这么久之后，吉祥物开始思考（100 至 60000） |
@@ -37,7 +38,7 @@ translated_at: 2026-12-30
 | `thresholds.sleep_ms` | `300000` | 没有输入这么久之后，吉祥物进入睡眠（10000 至 86400000） |
 | `lock_user_prefs` | `false` | 禁止个人设置 |
 | `disabled_reactions` | `[]` | 对所有人关闭的反应（见下文） |
-| `throttle` | `'60,1'` | 吉祥物自身 API 的请求限制，格式为 `次数,分钟`，与面板的限制分开计算 |
+| `throttle` | `'60,1'` | 吉祥物自身 API 的请求限制，格式为 `次数,分钟`，与面板的限制分开计算（面板的总体限制也会计入这些调用） |
 | `panels` | `[]` | 针对单个面板的上述键，以面板的 id 为索引：`'panels' => ['client' => ['enabled' => false]]` |
 | `menu.max_items` | `6` | 菜单最多显示多少个项目菜单项，从 0（不显示）到 12。这些项目在代码中添加，参见[项目菜单项](project-menu.md) |
 | `locales` | `['en', 'ru']` | 发送到浏览器的台词所使用的语言 |
@@ -46,13 +47,20 @@ translated_at: 2026-12-30
 
 ## 可以关闭的反应
 
-`blocked`、`danger`、`error`、`grumble`、`life`、`long-wait`、`lost`、`offline`、`poke`、`privacy`、`search`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。其中三个属于性格：
+`blocked`、`concern`、`danger`、`error`、`grumble`、`life`、`long-wait`、`lost`、`notifications`、`offline`、`poke`、`privacy`、`search`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。其中三个属于性格：
 
 | 反应 | 关闭的是什么 |
 | --- | --- |
 | `life` | 待机小动作（左右看、摇晃、伸懒腰、抖动），以及姿态中的打哈欠和伸懒腰 |
 | `grumble` | 等待时、唤醒时和打开安静模式时的嘀咕 |
 | `poke` | 对点击角色的回应 |
+
+另外两个回应其他包的信号，需要核心 1.85：
+
+| 反应 | 关闭的是什么 |
+| --- | --- |
+| `notifications` | 对新通知的反应：按其等级给出 `success` 或 `error`，以及 `warning` 的台词 |
+| `concern` | 顶部栏的指示器处于 `warning` 或 `error` 时角色身上的徽标，以及相关的台词 |
 
 ## 性格
 
@@ -125,15 +133,19 @@ translated_at: 2026-12-30
 
 ### 背后的 API
 
-脚本通过面板自己的会话读取和写入个人设置：
+脚本通过面板自己的会话读取和写入个人设置。它们是面板 API 中的控制器 `mascot_prefs`，因此其操作会列在面板的 OpenAPI 文档（`/api/doc`）中，并通过 `api:lint`：
 
 ```text
-GET    /{api path}/mascot/me/prefs
-PUT    /{api path}/mascot/me/prefs
-DELETE /{api path}/mascot/me/prefs
+GET    /{api path}/mascot_prefs/show
+PUT    /{api path}/mascot_prefs/update
+DELETE /{api path}/mascot_prefs/reset
 ```
 
-响应是 `{"success": true, "payload": {"prefs": {...}}}`。`PUT` 接受 `enabled`、`quiet`、`paused`、`corner`、`size`、`personality`、`dnd_until`（纪元毫秒，最多提前 48 小时）、`disabled_reactions` 和 `seen`。在 `enabled`、`quiet`、`paused`、`corner`、`size` 或 `personality` 中传 `null` 会删除该项个人选择。高于上限的 `personality` 会得到状态码 422。`DELETE` 用于重置。这些路由需要 `admin.mascot.view` 和限制 `throttle`。当设置被锁定时，`PUT` 和 `DELETE` 会拒绝，脚本也不会调用它们。
+响应是 `{"success": true, "payload": {"prefs": {...}}}`。`update` 接受 `enabled`、`quiet`、`paused`、`corner`、`size`、`personality`、`dnd_until`（纪元毫秒，最多提前 48 小时）、`disabled_reactions` 和 `seen`。在 `enabled`、`quiet`、`paused`、`corner`、`size` 或 `personality` 中传 `null` 会删除该项个人选择。超出允许范围的值，例如高于上限的 `personality`，会得到面板格式的状态码 422（`payload.errorKey` 为 `validation`）。`reset` 会撤销所有个人选择。
+
+这些操作需要 `admin.mascot.view` 和限制 `throttle`。当设置被锁定时，`update` 和 `reset` 会返回 403（`prefs_locked`），脚本也不会调用它们。在只读演示模式下它们同样返回 403（`demo_readonly`）。
+
+前几个版本的地址 `/{api path}/mascot/me/prefs`（同样的三个动词）作为别名保留一个次要版本，并已弃用。它们的响应与以前相同。
 
 ## 权限
 

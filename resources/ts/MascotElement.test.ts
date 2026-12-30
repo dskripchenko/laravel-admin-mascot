@@ -689,7 +689,7 @@ describe('dragging the character to a corner', () => {
 
   it('does not glide when the person asks for less motion', () => {
     const { element, trigger, root } = draggable()
-    element.render('idle', { disguise: false, dark: false, reduced: true, paused: false, life: false })
+    element.render('idle', { disguise: false, dark: false, reduced: true, paused: false, life: false, concern: false })
     drag(trigger, 100, 100)
 
     expect(element.getAttribute('data-corner')).toBe('top-left')

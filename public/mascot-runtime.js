@@ -1,4 +1,4 @@
-const lt = ["plain", "calm", "lively"], $ = /* @__PURE__ */ new Set(["privacy", "danger", "offline", "error", "blocked", "lost"]), L = {
+const pt = ["plain", "calm", "lively"], R = /* @__PURE__ */ new Set(["privacy", "danger", "offline", "error", "blocked", "lost"]), P = {
   privacy: 1,
   danger: 2,
   offline: 3,
@@ -13,7 +13,7 @@ const lt = ["plain", "calm", "lively"], $ = /* @__PURE__ */ new Set(["privacy", 
   welcome: 8,
   idle: 9,
   sleep: 9
-}, ct = {
+}, gt = {
   yawnLeadMs: 1500,
   silenceAfterMs: 1e4,
   waitStepsMs: [3e4, 6e4],
@@ -24,9 +24,9 @@ const lt = ["plain", "calm", "lively"], $ = /* @__PURE__ */ new Set(["privacy", 
   pokeQuietMs: 5 * 6e4,
   quietEveryMs: 6e4,
   maxLines: 8
-}, D = {
+}, I = {
   profile: "plain",
-  character: ct,
+  character: gt,
   thinkingMs: 1200,
   longWaitMs: 8e3,
   sleepMs: 300 * 1e3,
@@ -34,12 +34,14 @@ const lt = ["plain", "calm", "lively"], $ = /* @__PURE__ */ new Set(["privacy", 
   cooldownMs: { success: 3e4, error: 1e4, speak: 2e4 },
   welcomeEveryMs: 480 * 60 * 1e3,
   hintDelayMs: 6e3,
-  disabled: []
+  disabled: [],
+  signalPhrases: !1,
+  concernEveryMs: 30 * 6e4
 };
-function ht(i) {
+function bt(i) {
   return {
     state: "idle",
-    modifiers: { disguise: !1, dark: !1, reduced: !1, paused: !1, life: !1, ...i.modifiers },
+    modifiers: { disguise: !1, dark: !1, reduced: !1, paused: !1, life: !1, concern: !1, ...i.modifiers },
     quiet: i.quiet ?? !1,
     authenticated: i.authenticated,
     greeted: !1,
@@ -69,28 +71,37 @@ function ht(i) {
     pokeAt: 0,
     pokeQuietUntil: 0,
     quietLineNextAt: 0,
-    lines: 0
+    lines: 0,
+    concern: /* @__PURE__ */ new Map(),
+    concernLineNextAt: 0
   };
 }
-function w(i, t) {
+function yt(i) {
+  let t = null;
+  for (const e of i.concern.values()) {
+    if (e === "error") return "error";
+    t = "warning";
+  }
+  return t;
+}
+function x(i, t) {
   return i.name === t ? i.payload : null;
 }
-function ut(i, t, e, n = D) {
+function vt(i, t, e, n = I) {
   const s = {
     ...i,
     modifiers: { ...i.modifiers },
     requests: { ...i.requests },
-    cooldownUntil: { ...i.cooldownUntil }
-  }, a = [];
-  let r = null, o = !1, u = !1, h = !1;
+    cooldownUntil: { ...i.cooldownUntil },
+    concern: new Map(i.concern)
+  }, r = [];
+  let a = null, o = !1, u = !1, h = !1, p = !1, b = !1;
   s.moment !== null && e >= s.moment.until && (s.moment = null);
-  const l = (c) => n.disabled.includes(c), b = (c) => {
-    s.quiet || e < s.cooldownUntil.speak || (s.cooldownUntil.speak = e + n.cooldownMs.speak, a.push({ type: "speak", phrase: c }));
-  }, p = (c) => s.moment !== null && L[s.moment.kind] < L[c] ? !1 : (s.moment = { kind: c, until: e + n.momentMs[c] }, !0);
+  const l = (c) => n.disabled.includes(c), w = (c) => s.quiet || e < s.cooldownUntil.speak ? !1 : (s.cooldownUntil.speak = e + n.cooldownMs.speak, r.push({ type: "speak", phrase: c }), !0), d = (c) => s.moment !== null && P[s.moment.kind] < P[c] ? !1 : (s.moment = { kind: c, until: e + n.momentMs[c] }, !0);
   switch (t.type) {
     case "activity": {
       const c = e - s.lastActivityAt - n.sleepMs;
-      c >= 0 && (r = c), s.lastActivityAt = e, s.yawned = !1;
+      c >= 0 && (a = c), s.lastActivityAt = e, s.yawned = !1;
       break;
     }
     case "hidden":
@@ -111,93 +122,108 @@ function ut(i, t, e, n = D) {
     case "tick":
       break;
     case "event": {
-      const c = w(t, "page:enter");
-      c !== null && (c.kind === "forbidden" && !l("blocked") && p("blocked"), c.kind === "notFound" && !l("lost") && p("lost"), s.authenticated && c.kind !== "login" && !s.hintSeen && !s.hintPlanned && (s.hintPlanned = !0, s.hintAt = e + n.hintDelayMs), s.authenticated && !s.greeted && c.kind !== "login" && (s.greeted = !0, (s.lastWelcomeAt === null || e - s.lastWelcomeAt >= n.welcomeEveryMs) && !l("welcome") && p("welcome") && (s.lastWelcomeAt = e, a.push({ type: "persist", lastWelcomeAt: e }), b("welcome"))));
-      const q = w(t, "request:start");
-      q !== null && (s.requests[q.id] = { at: e, background: q.background });
-      const k = w(t, "request:end");
-      if (k !== null) {
-        const S = s.requests[k.id];
-        delete s.requests[k.id], Object.keys(s.requests).length === 0 && (s.longWaitSpoken = !1), k.ok ? (s.networkDown = !1, h = S?.background !== !0) : k.error === "network" ? s.networkDown = !0 : k.error === "server" && S?.background !== !0 && x();
+      const c = x(t, "page:enter");
+      c !== null && (c.kind === "forbidden" && !l("blocked") && d("blocked"), c.kind === "notFound" && !l("lost") && d("lost"), s.authenticated && c.kind !== "login" && !s.hintSeen && !s.hintPlanned && (s.hintPlanned = !0, s.hintAt = e + n.hintDelayMs), s.authenticated && !s.greeted && c.kind !== "login" && (s.greeted = !0, (s.lastWelcomeAt === null || e - s.lastWelcomeAt >= n.welcomeEveryMs) && !l("welcome") && d("welcome") && (s.lastWelcomeAt = e, r.push({ type: "persist", lastWelcomeAt: e }), w("welcome"))));
+      const O = x(t, "request:start");
+      O !== null && (s.requests[O.id] = { at: e, background: O.background });
+      const E = x(t, "request:end");
+      if (E !== null) {
+        const D = s.requests[E.id];
+        delete s.requests[E.id], Object.keys(s.requests).length === 0 && (s.longWaitSpoken = !1), E.ok ? (s.networkDown = !1, h = D?.background !== !0) : E.error === "network" ? s.networkDown = !0 : E.error === "server" && D?.background !== !0 && k();
       }
-      const M = w(t, "toast");
-      M?.level === "success" && !l("success") && e >= s.cooldownUntil.success && (s.cooldownUntil.success = e + n.cooldownMs.success, p("success")), M?.level === "error" && x(), w(t, "confirm:open")?.destructive === !0 && !s.danger && !l("danger") && (s.danger = !0, b("danger")), t.name === "confirm:close" && (s.danger = !1), t.name === "reveal:open" && (s.reveal = !0), t.name === "reveal:close" && (s.reveal = !1);
-      const A = w(t, "field:focus");
-      A !== null && (s.field = A.sensitive), t.name === "field:blur" && (s.field = !1), t.name === "search:open" && (s.search = !0), t.name === "search:close" && (s.search = !1), w(t, "search:results")?.empty === !0 && s.search && !l("shrug") && p("shrug");
-      const m = w(t, "auth:change");
-      m !== null && (s.authenticated = m.authenticated, m.authenticated || (s.greeted = !1), s.modifiers.disguise = m.impersonating || m.rolePreview);
-      const O = w(t, "theme:change");
-      O !== null && (s.modifiers.dark = O.theme === "dark");
+      const q = x(t, "toast");
+      q?.level === "success" && f(), q?.level === "error" && k();
+      const A = x(t, "notifications:change");
+      A !== null && A.added > 0 && !s.hidden && !l("notifications") && (A.level === "success" && f(), A.level === "error" && k(!1), A.level === "warning" && (p = !0));
+      const y = x(t, "status:change");
+      if (y !== null && typeof y.key == "string") {
+        const D = s.concern.get(y.key);
+        y.status === "warning" || y.status === "error" ? (s.concern.set(y.key, y.status), y.status === "error" && D !== "error" && (b = !0)) : s.concern.delete(y.key);
+      }
+      x(t, "confirm:open")?.destructive === !0 && !s.danger && !l("danger") && (s.danger = !0, w("danger")), t.name === "confirm:close" && (s.danger = !1), t.name === "reveal:open" && (s.reveal = !0), t.name === "reveal:close" && (s.reveal = !1);
+      const m = x(t, "field:focus");
+      m !== null && (s.field = m.sensitive), t.name === "field:blur" && (s.field = !1), t.name === "search:open" && (s.search = !0), t.name === "search:close" && (s.search = !1), x(t, "search:results")?.empty === !0 && s.search && !l("shrug") && d("shrug");
+      const S = x(t, "auth:change");
+      S !== null && (s.authenticated = S.authenticated, S.authenticated || (s.greeted = !1, s.concern.clear()), s.modifiers.disguise = S.impersonating || S.rolePreview);
+      const V = x(t, "theme:change");
+      V !== null && (s.modifiers.dark = V.theme === "dark");
       break;
     }
   }
-  function x() {
-    l("error") || e < s.cooldownUntil.error || (s.cooldownUntil.error = e + n.cooldownMs.error, p("error") && b("error"));
+  function k(c = !0) {
+    l("error") || e < s.cooldownUntil.error || (s.cooldownUntil.error = e + n.cooldownMs.error, d("error") && c && w("error"));
   }
-  const g = e - s.lastActivityAt >= n.sleepMs, v = dt(s), d = v === null ? 0 : e - v;
-  let f = g ? "sleep" : "idle";
-  const E = (c) => {
-    L[c] < L[f] && (f = c);
+  function f() {
+    l("success") || e < s.cooldownUntil.success || (s.cooldownUntil.success = e + n.cooldownMs.success, d("success"));
+  }
+  s.modifiers.concern = s.concern.size > 0 && !l("concern");
+  const T = e - s.lastActivityAt >= n.sleepMs, g = kt(s), _ = g === null ? 0 : e - g;
+  let M = T ? "sleep" : "idle";
+  const C = (c) => {
+    P[c] < P[M] && (M = c);
   };
-  return (s.field || s.reveal) && !l("privacy") && E("privacy"), s.danger && E("danger"), (s.browserOffline || s.networkDown) && !l("offline") && E("offline"), d >= n.longWaitMs && !l("long-wait") ? E("long-wait") : d >= n.thinkingMs && !l("thinking") && E("thinking"), s.search && !l("search") && E("search"), s.moment !== null && L[s.moment.kind] <= L[f] && (f = s.moment.kind), s.state = f, d >= n.longWaitMs && !s.longWaitSpoken && (s.longWaitSpoken = !0, l("long-wait") || b("long-wait")), ot(), s.hintAt !== null && e >= s.hintAt && (s.hintAt = null, !s.quiet && !l("search") && (f === "idle" || f === "sleep") && (s.hintSeen = !0, s.cooldownUntil.speak = e + n.cooldownMs.speak, a.push({ type: "speak", phrase: "hint.search" }, { type: "seen", hint: "search" }))), { state: s, effects: a, wakeAt: ft(s, e, n, v) };
-  function ot() {
-    const c = n.character, q = $.has(f);
-    (q || $.has(i.state)) && (s.silentUntil = e + c.silenceAfterMs);
-    const k = !q && e >= s.silentUntil && !s.hidden, M = n.profile !== "plain" && k && !s.modifiers.paused && !s.modifiers.reduced, T = n.profile === "lively" && k;
-    s.modifiers.life = M && !l("life");
-    const A = (m) => {
-      M && a.push({ type: "move", move: m });
-    }, C = (m, O, S = !1) => {
+  return (s.field || s.reveal) && !l("privacy") && C("privacy"), s.danger && C("danger"), (s.browserOffline || s.networkDown) && !l("offline") && C("offline"), _ >= n.longWaitMs && !l("long-wait") ? C("long-wait") : _ >= n.thinkingMs && !l("thinking") && C("thinking"), s.search && !l("search") && C("search"), s.moment !== null && P[s.moment.kind] <= P[M] && (M = s.moment.kind), s.state = M, _ >= n.longWaitMs && !s.longWaitSpoken && (s.longWaitSpoken = !0, l("long-wait") || w("long-wait")), mt(), ft(), s.hintAt !== null && e >= s.hintAt && (s.hintAt = null, !s.quiet && !l("search") && (M === "idle" || M === "sleep") && (s.hintSeen = !0, s.cooldownUntil.speak = e + n.cooldownMs.speak, r.push({ type: "speak", phrase: "hint.search" }, { type: "seen", hint: "search" }))), { state: s, effects: r, wakeAt: wt(s, e, n, g) };
+  function ft() {
+    !n.signalPhrases || s.hidden || R.has(M) || e < s.silentUntil || (p && w("notification"), b && !l("concern") && e >= s.concernLineNextAt && w("concern") && (s.concernLineNextAt = e + n.concernEveryMs));
+  }
+  function mt() {
+    const c = n.character, O = R.has(M);
+    (O || R.has(i.state)) && (s.silentUntil = e + c.silenceAfterMs);
+    const E = !O && e >= s.silentUntil && !s.hidden, q = n.profile !== "plain" && E && !s.modifiers.paused && !s.modifiers.reduced, A = n.profile === "lively" && E;
+    s.modifiers.life = q && !l("life");
+    const y = (m) => {
+      q && r.push({ type: "move", move: m });
+    }, L = (m, z, S = !1) => {
       if (s.lines >= c.maxLines || s.quiet && !S) return !1;
-      if (O) {
+      if (z) {
         if (e < s.cooldownUntil.speak) return !1;
         s.cooldownUntil.speak = e + n.cooldownMs.speak;
       }
-      return s.lines += 1, a.push({ type: "speak", phrase: m }), !0;
+      return s.lines += 1, r.push({ type: "speak", phrase: m }), !0;
     };
-    if (M && !l("life") && !s.yawned && f === "idle") {
+    if (q && !l("life") && !s.yawned && M === "idle") {
       const m = s.lastActivityAt + n.sleepMs;
-      e >= m - c.yawnLeadMs && e < m && (s.yawned = !0, A("yawn"));
+      e >= m - c.yawnLeadMs && e < m && (s.yawned = !0, y("yawn"));
     }
-    if (r !== null) {
-      M && !l("life") && A("stretch");
-      const m = r >= c.wakeAfterMs && e >= s.wakeNextAt;
-      T && !l("grumble") && m && C("grumble.wake", !0) && (s.wakeNextAt = e + c.wakeEveryMs);
+    if (a !== null) {
+      q && !l("life") && y("stretch");
+      const m = a >= c.wakeAfterMs && e >= s.wakeNextAt;
+      A && !l("grumble") && m && L("grumble.wake", !0) && (s.wakeNextAt = e + c.wakeEveryMs);
     }
-    if (v === null)
-      h && s.waitLines > 0 && T && !l("grumble") && C("grumble.relief", !0), s.waitLines > 0 && (s.waitCooldownUntil = e + c.waitCooldownMs), s.waitStep = 0, s.waitLines = 0;
-    else if (T && !l("grumble")) {
-      const m = (O, S) => {
-        e >= s.waitCooldownUntil && C(O, !0) && (s.waitLines += 1, A(S));
+    if (g === null)
+      h && s.waitLines > 0 && A && !l("grumble") && L("grumble.relief", !0), s.waitLines > 0 && (s.waitCooldownUntil = e + c.waitCooldownMs), s.waitStep = 0, s.waitLines = 0;
+    else if (A && !l("grumble")) {
+      const m = (z, S) => {
+        e >= s.waitCooldownUntil && L(z, !0) && (s.waitLines += 1, y(S));
       };
-      s.waitStep < 2 && d >= c.waitStepsMs[1] ? (s.waitStep = 2, m("grumble.wait-long", "huff")) : s.waitStep < 1 && d >= c.waitStepsMs[0] && (s.waitStep = 1, m("grumble.wait", "squint"));
+      s.waitStep < 2 && _ >= c.waitStepsMs[1] ? (s.waitStep = 2, m("grumble.wait-long", "huff")) : s.waitStep < 1 && _ >= c.waitStepsMs[0] && (s.waitStep = 1, m("grumble.wait", "squint"));
     }
-    if (o && T && !l("poke") && e >= s.pokeQuietUntil) {
+    if (o && A && !l("poke") && e >= s.pokeQuietUntil) {
       const m = s.pokeStep > 0 && e - s.pokeAt <= c.pokeStepMs ? Math.min(3, s.pokeStep + 1) : 1;
-      C(`grumble.poke.${m}`, !1) && (s.pokeAt = e, s.pokeStep = m, m === 3 && (s.pokeStep = 0, s.pokeQuietUntil = e + c.pokeQuietMs), A("huff"));
+      L(`grumble.poke.${m}`, !1) && (s.pokeAt = e, s.pokeStep = m, m === 3 && (s.pokeStep = 0, s.pokeQuietUntil = e + c.pokeQuietMs), y("huff"));
     }
-    u && T && !l("grumble") && e >= s.quietLineNextAt && C("grumble.quiet", !1, !0) && (s.quietLineNextAt = e + c.quietEveryMs, A("nod"));
+    u && A && !l("grumble") && e >= s.quietLineNextAt && L("grumble.quiet", !1, !0) && (s.quietLineNextAt = e + c.quietEveryMs, y("nod"));
   }
 }
-function dt(i) {
+function kt(i) {
   let t = null;
   for (const e of Object.values(i.requests))
     e.background || (t === null || e.at < t) && (t = e.at);
   return t;
 }
-function ft(i, t, e, n) {
+function wt(i, t, e, n) {
   const s = [];
   i.moment !== null && s.push(i.moment.until), n !== null && s.push(n + e.thinkingMs, n + e.longWaitMs), s.push(i.lastActivityAt + e.sleepMs), i.hintAt !== null && s.push(i.hintAt), e.profile !== "plain" && (i.yawned || s.push(i.lastActivityAt + e.sleepMs - e.character.yawnLeadMs), s.push(i.silentUntil)), e.profile === "lively" && n !== null && s.push(n + e.character.waitStepsMs[0], n + e.character.waitStepsMs[1]);
-  const a = s.filter((r) => r > t);
-  return a.length === 0 ? null : Math.min(...a);
+  const r = s.filter((a) => a > t);
+  return r.length === 0 ? null : Math.min(...r);
 }
-const mt = "admin-mascot:select", pt = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
-function I(i) {
+const At = "admin-mascot:select", xt = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
+function j(i) {
   return typeof i == "object" && i !== null && !Array.isArray(i) ? i : {};
 }
-const gt = /[\s\\\x00-\x1f\x7f]/;
-function W(i, t) {
-  if (i === "" || gt.test(i) || i.startsWith("//")) return null;
+const Mt = /[\s\\\x00-\x1f\x7f]/;
+function K(i, t) {
+  if (i === "" || Mt.test(i) || i.startsWith("//")) return null;
   try {
     const e = new URL(i, t);
     if (e.protocol !== "http:" && e.protocol !== "https:" || i.startsWith("/") && e.origin !== new URL(t).origin) return null;
@@ -206,51 +232,53 @@ function W(i, t) {
   }
   return i.startsWith("/") || /^https?:\/\//i.test(i) ? i : null;
 }
-function Y(i, t = location.href) {
-  return typeof i != "string" || !i.startsWith("/") ? null : W(i, t);
+function G(i, t = location.href) {
+  return typeof i != "string" || !i.startsWith("/") ? null : K(i, t);
 }
-function bt(i, t) {
-  const e = I(i), n = Array.isArray(e.items) ? e.items : [], s = [], a = /* @__PURE__ */ new Set();
+function Et(i, t) {
+  const e = j(i), n = Array.isArray(e.items) ? e.items : [], s = [], r = /* @__PURE__ */ new Set();
   for (const o of n) {
-    const u = I(o), h = u.id;
-    if (typeof h != "string" || !pt.test(h) || a.has(h)) continue;
-    const l = {};
-    for (const [b, p] of Object.entries(I(u.label)))
-      typeof p == "string" && p.trim() !== "" && (l[b] = p);
-    if (Object.keys(l).length !== 0) {
+    const u = j(o), h = u.id;
+    if (typeof h != "string" || !xt.test(h) || r.has(h)) continue;
+    const p = {};
+    for (const [b, l] of Object.entries(j(u.label)))
+      typeof l == "string" && l.trim() !== "" && (p[b] = l);
+    if (Object.keys(p).length !== 0) {
       if (u.kind === "link") {
-        const b = typeof u.url == "string" ? W(u.url, t) : null;
+        const b = typeof u.url == "string" ? K(u.url, t) : null;
         if (b === null) continue;
-        s.push({ id: h, labels: l, kind: "link", url: b, newTab: u.new_tab === !0 });
+        s.push({ id: h, labels: p, kind: "link", url: b, newTab: u.new_tab === !0 });
       } else if (u.kind === "event")
-        s.push({ id: h, labels: l, kind: "event", url: null, newTab: !1 });
+        s.push({ id: h, labels: p, kind: "event", url: null, newTab: !1 });
       else
         continue;
-      a.add(h);
+      r.add(h);
     }
   }
-  const r = e.dropped;
-  return { items: s, dropped: typeof r == "number" && Number.isInteger(r) && r > 0 ? r : 0 };
+  const a = e.dropped;
+  return { items: s, dropped: typeof a == "number" && Number.isInteger(a) && a > 0 ? a : 0 };
 }
-function yt(i, t, e) {
+function St(i, t, e) {
   const n = t.split(/[-_]/)[0] ?? t;
   return i[t] ?? i[n] ?? i.en ?? Object.values(i)[0] ?? e;
 }
-function vt(i, t) {
+function qt(i, t) {
   return i.map((e) => ({
     id: e.id,
-    label: yt(e.labels, t, e.id),
+    label: St(e.labels, t, e.id),
     kind: e.kind,
     href: e.url,
     newTab: e.newTab
   }));
 }
-const kt = {
+const Tt = {
   welcome: ["Hello, :name", "Welcome back, :name", "Good to see you, :name"],
   "long-wait": ["Still working on it", "One moment more", "Hang on, it is still running"],
   error: "Something went wrong",
   danger: "Check once more before you confirm",
   "hint.search": "Press :key to search. Click me for the menu",
+  notification: "New notification",
+  concern: "There is a warning in the top bar",
   "grumble.wait": ["The server is thinking. So am I.", "This one is slow.", "I will wait with you.", "Waiting is not my best skill."],
   "grumble.wait-long": ["This is a long one.", "Still here. Not going anywhere.", "I would make tea, but I am a ball."],
   "grumble.relief": ["There it is.", "Worth the wait. Probably.", "Done. I can breathe again."],
@@ -268,24 +296,24 @@ const kt = {
   "menu.hide": "Hide",
   "menu.show": "Show the mascot"
 };
-function nt(i) {
+function ct(i) {
   const t = {};
   if (typeof i != "object" || i === null || Array.isArray(i)) return t;
   for (const [e, n] of Object.entries(i)) {
-    const s = typeof n == "object" && n !== null && !Array.isArray(n) ? n : {}, a = Object.entries(s).flatMap(([r, o]) => {
-      if (typeof o == "string") return o === "" ? [] : [[r, o]];
+    const s = typeof n == "object" && n !== null && !Array.isArray(n) ? n : {}, r = Object.entries(s).flatMap(([a, o]) => {
+      if (typeof o == "string") return o === "" ? [] : [[a, o]];
       if (!Array.isArray(o)) return [];
       const u = o.filter((h) => typeof h == "string" && h !== "");
-      return u.length === 0 ? [] : [[r, u]];
+      return u.length === 0 ? [] : [[a, u]];
     });
-    t[e] = Object.fromEntries(a);
+    t[e] = Object.fromEntries(r);
   }
   return t;
 }
-function wt(i) {
+function Ct(i) {
   return typeof i == "string" ? [i] : i;
 }
-class At {
+class Ot {
   constructor(t, e, n = Math.random) {
     this.books = t, this.locale = e, this.random = n;
   }
@@ -314,21 +342,21 @@ class At {
   }
   /** `vary` false always gives the first variant: the plain profile speaks as the first release did. */
   get(t, e = {}, n = !0) {
-    const s = wt(this.#n(t)), a = n ? this.#a(t, s.length) : 0;
-    return (s[a] ?? s[0] ?? "").replace(/:([a-z]+)/g, (o, u) => e[u] ?? o);
+    const s = Ct(this.#n(t)), r = n ? this.#r(t, s.length) : 0;
+    return (s[r] ?? s[0] ?? "").replace(/:([a-z]+)/g, (o, u) => e[u] ?? o);
   }
   #n(t) {
-    const e = this.locale(), n = e.split(/[-_]/)[0] ?? e, s = (a) => this.#i[a]?.[t] ?? this.books[a]?.[t];
-    return s(e) ?? s(n) ?? s("en") ?? kt[t];
+    const e = this.locale(), n = e.split(/[-_]/)[0] ?? e, s = (r) => this.#i[r]?.[t] ?? this.books[r]?.[t];
+    return s(e) ?? s(n) ?? s("en") ?? Tt[t];
   }
-  #a(t, e) {
+  #r(t, e) {
     if (e <= 1) return 0;
-    const n = this.#e.get(t), s = n !== void 0 && n < e, a = s ? e - 1 : e;
-    let r = Math.min(a - 1, Math.max(0, Math.floor(this.random() * a)));
-    return s && r >= n && (r += 1), this.#e.set(t, r), r;
+    const n = this.#e.get(t), s = n !== void 0 && n < e, r = s ? e - 1 : e;
+    let a = Math.min(r - 1, Math.max(0, Math.floor(this.random() * r)));
+    return s && a >= n && (a += 1), this.#e.set(t, a), a;
   }
 }
-const xt = [
+const Lt = [
   "welcome",
   "thinking",
   "long-wait",
@@ -341,25 +369,27 @@ const xt = [
   "blocked",
   "lost",
   "offline",
+  "notifications",
+  "concern",
   "life",
   "grumble",
   "poke"
-], Mt = ["search"];
-function B(i, t) {
+], Pt = ["search"];
+function J(i, t) {
   return Array.isArray(t) ? i.filter((e) => t.includes(e)) : [];
 }
-const N = "ball", St = ["bottom-right", "bottom-left", "top-right", "top-left"], Et = ["s", "m", "l"], qt = /^[a-z0-9][a-z0-9_-]{0,63}$/, Tt = /^[a-z0-9][a-z0-9-]{1,31}$/;
-function H(i) {
-  return St.find((t) => t === i) ?? null;
+const F = "ball", _t = ["bottom-right", "bottom-left", "top-right", "top-left"], Dt = ["s", "m", "l"], Nt = /^[a-z0-9][a-z0-9_-]{0,63}$/, It = /^[a-z0-9][a-z0-9-]{1,31}$/;
+function Q(i) {
+  return _t.find((t) => t === i) ?? null;
 }
-function z(i) {
+function W(i) {
   return typeof i == "object" && i !== null && !Array.isArray(i) ? i : {};
 }
-function U(i, t) {
+function H(i, t) {
   return typeof i == "number" && Number.isFinite(i) && i > 0 ? i : t;
 }
-function it(i, t = location.href) {
-  const e = z(i), n = z(e.thresholds), s = z(e.pack), a = typeof s.id == "string" && Tt.test(s.id) ? s.id : N, r = a === N ? null : Y(s.url, t), o = r === null ? { id: N, url: null } : { id: a, url: r }, u = H(e.corner) ?? "bottom-right", h = Et.find((p) => p === e.size) ?? "m", l = lt.find((p) => p === e.personality) ?? "plain", b = typeof e.screen == "string" && qt.test(e.screen) ? e.screen : null;
+function ht(i, t = location.href) {
+  const e = W(i), n = W(e.thresholds), s = W(e.pack), r = typeof s.id == "string" && It.test(s.id) ? s.id : F, a = r === F ? null : G(s.url, t), o = a === null ? { id: F, url: null } : { id: r, url: a }, u = Q(e.corner) ?? "bottom-right", h = Dt.find((l) => l === e.size) ?? "m", p = pt.find((l) => l === e.personality) ?? "plain", b = typeof e.screen == "string" && Nt.test(e.screen) ? e.screen : null;
   return {
     corner: u,
     size: h,
@@ -367,26 +397,27 @@ function it(i, t = location.href) {
     enabled: e.enabled === !0,
     quiet: e.quiet === !0,
     quietForced: e.quiet_forced === !0,
-    personality: l,
+    personality: p,
     paused: e.paused === !0,
     locked: e.locked === !0,
-    api: e.locked === !0 ? null : Y(e.api, t),
+    api: e.locked === !0 ? null : G(e.api, t),
     screen: b,
-    seen: B(Mt, e.seen),
+    seen: J(Pt, e.seen),
     pack: o,
-    phrases: nt(e.phrases),
-    menu: bt(e.menu, t),
+    phrases: ct(e.phrases),
+    menu: Et(e.menu, t),
     director: {
-      ...D,
-      thinkingMs: U(n.thinking_ms, D.thinkingMs),
-      longWaitMs: U(n.long_wait_ms, D.longWaitMs),
-      sleepMs: U(n.sleep_ms, D.sleepMs),
-      disabled: B(xt, e.disabled_reactions),
-      profile: l
+      ...I,
+      thinkingMs: H(n.thinking_ms, I.thinkingMs),
+      longWaitMs: H(n.long_wait_ms, I.longWaitMs),
+      sleepMs: H(n.sleep_ms, I.sleepMs),
+      disabled: J(Lt, e.disabled_reactions),
+      signalPhrases: e.signal_phrases === !0,
+      profile: p
     }
   };
 }
-const Ct = `
+const zt = `
 :host {
   --mascot-gap: 16px;
   --mascot-size: 72px;
@@ -512,6 +543,23 @@ const Ct = `
   background: var(--uid-color-primary, #0d9488);
 }
 
+/* R-21: the mood of the system. The colour follows the worst status of the indicators of the top bar. */
+.badge {
+  display: none;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--uid-color-surface-raised, #fff);
+  background: var(--uid-color-warning, #d97706);
+  pointer-events: none;
+}
+:host([data-modifiers~="concern"]) .badge { display: block; }
+:host([data-concern="error"]) .badge { background: var(--uid-color-danger, #dc2626); }
+
 .restore {
   all: unset;
   box-sizing: border-box;
@@ -540,7 +588,7 @@ svg[data-modifiers~="paused"] * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .root, .root[data-settling], .bubble { transition: none; }
 }
-`, Ot = `/*
+`, Ut = `/*
  * Ball: the built-in character of laravel-admin-mascot.
  *
  * The pack only dresses the states. What the runtime sets on the root <svg>:
@@ -857,7 +905,7 @@ svg[data-move="nod"] .wiggle { animation: ball-nod 0.9s ease-in-out 1; }
   25% { transform: translateY(4px); }
   75% { transform: translateY(3px); }
 }
-`, Lt = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+`, Rt = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
   <defs>
     <clipPath id="ball-clip">
       <circle cx="48" cy="50" r="34"/>
@@ -923,29 +971,29 @@ svg[data-move="nod"] .wiggle { animation: ball-nod 0.9s ease-in-out 1; }
   <path class="mark mark-check" d="M68 24l7 7l13-15"/>
   <path class="mark mark-bang" d="M80 12v15M80 35v.1"/>
 </svg>
-`, Pt = 1, Dt = "ball", _t = { en: "Ball", ru: "Шарик" }, It = "0.1.0", Nt = "Denis Skripchenko", zt = "MIT", Ut = "svg", Rt = { image: "ball.svg", styles: "ball.css" }, jt = { width: 96, height: 96 }, Ft = { x: 0.5, y: 0.2 }, Wt = { group: "eyes", radius: 3 }, Ht = { idle: {}, sleep: {}, welcome: { duration: 2500 }, thinking: {}, "long-wait": {}, search: {}, shrug: { duration: 1500 }, success: { duration: 1200 }, error: { duration: 1500 }, danger: {}, privacy: {}, blocked: { duration: 2e3 }, lost: { duration: 2e3 }, offline: {} }, $t = { yawn: { duration: 1500 }, stretch: { duration: 1400 }, squint: { duration: 900 }, huff: { duration: 900 }, nod: { duration: 900 } }, Yt = { light: { "--mascot-body": "#18181b", "--mascot-outline": "#18181b", "--mascot-sclera": "#ffffff", "--mascot-pupil": "#18181b", "--mascot-face": "#fafafa", "--mascot-accent": "#0d9488", "--mascot-danger": "#e11d48", "--mascot-warn": "#d97706", "--mascot-muted": "#a1a1aa", "--mascot-ground": "#18181b" }, dark: { "--mascot-body": "#3f3f46", "--mascot-outline": "#71717a", "--mascot-sclera": "#fafafa", "--mascot-pupil": "#18181b", "--mascot-face": "#fafafa", "--mascot-accent": "#2dd4bf", "--mascot-danger": "#fb7185", "--mascot-warn": "#fbbf24", "--mascot-muted": "#71717a", "--mascot-ground": "#000000" } }, Bt = {
-  schema: Pt,
-  id: Dt,
-  name: _t,
-  version: It,
-  author: Nt,
-  license: zt,
-  renderer: Ut,
-  files: Rt,
-  size: jt,
-  anchor: Ft,
-  look: Wt,
-  states: Ht,
-  moves: $t,
-  variables: Yt
-}, Xt = {
+`, jt = 1, Ft = "ball", Wt = { en: "Ball", ru: "Шарик" }, Ht = "0.1.0", $t = "Denis Skripchenko", Yt = "MIT", Bt = "svg", Xt = { image: "ball.svg", styles: "ball.css" }, Kt = { width: 96, height: 96 }, Qt = { x: 0.5, y: 0.2 }, Vt = { group: "eyes", radius: 3 }, Gt = { idle: {}, sleep: {}, welcome: { duration: 2500 }, thinking: {}, "long-wait": {}, search: {}, shrug: { duration: 1500 }, success: { duration: 1200 }, error: { duration: 1500 }, danger: {}, privacy: {}, blocked: { duration: 2e3 }, lost: { duration: 2e3 }, offline: {} }, Jt = { yawn: { duration: 1500 }, stretch: { duration: 1400 }, squint: { duration: 900 }, huff: { duration: 900 }, nod: { duration: 900 } }, Zt = { light: { "--mascot-body": "#18181b", "--mascot-outline": "#18181b", "--mascot-sclera": "#ffffff", "--mascot-pupil": "#18181b", "--mascot-face": "#fafafa", "--mascot-accent": "#0d9488", "--mascot-danger": "#e11d48", "--mascot-warn": "#d97706", "--mascot-muted": "#a1a1aa", "--mascot-ground": "#18181b" }, dark: { "--mascot-body": "#3f3f46", "--mascot-outline": "#71717a", "--mascot-sclera": "#fafafa", "--mascot-pupil": "#18181b", "--mascot-face": "#fafafa", "--mascot-accent": "#2dd4bf", "--mascot-danger": "#fb7185", "--mascot-warn": "#fbbf24", "--mascot-muted": "#71717a", "--mascot-ground": "#000000" } }, te = {
+  schema: jt,
+  id: Ft,
+  name: Wt,
+  version: Ht,
+  author: $t,
+  license: Yt,
+  renderer: Bt,
+  files: Xt,
+  size: Kt,
+  anchor: Qt,
+  look: Vt,
+  states: Gt,
+  moves: Jt,
+  variables: Zt
+}, ee = {
   "long-wait": ["thinking", "idle"],
   shrug: ["search", "idle"],
   celebrate: ["success", "idle"],
   blocked: ["error", "idle"],
   offline: ["error", "idle"],
   lost: ["shrug", "search", "idle"]
-}, R = [
+}, $ = [
   "idle",
   "sleep",
   "welcome",
@@ -962,42 +1010,42 @@ svg[data-move="nod"] .wiggle { animation: ball-nod 0.9s ease-in-out 1; }
   "lost",
   "offline",
   "point-at"
-], Kt = ["yawn", "stretch", "squint", "huff", "nod"], Qt = /^[a-z0-9][a-z0-9-]{1,31}$/, Vt = /^--mascot-[a-z0-9]+(?:-[a-z0-9]+)*$/, X = 15e4, Gt = 100, Jt = 5e3, j = {
-  manifest: Bt,
-  svg: Lt,
-  css: Ot
+], se = ["yawn", "stretch", "squint", "huff", "nod"], ne = /^[a-z0-9][a-z0-9-]{1,31}$/, ie = /^--mascot-[a-z0-9]+(?:-[a-z0-9]+)*$/, Z = 15e4, re = 100, ae = 5e3, Y = {
+  manifest: te,
+  svg: Rt,
+  css: Ut
 };
-function Zt(i, t) {
+function oe(i, t) {
   const e = (n) => t.states[n] !== void 0;
   if (e(i)) return i;
-  for (const n of t.fallbacks?.[i] ?? Xt[i] ?? ["idle"])
+  for (const n of t.fallbacks?.[i] ?? ee[i] ?? ["idle"])
     if (e(n)) return n;
   return null;
 }
-function y(i) {
+function v(i) {
   return typeof i == "object" && i !== null && !Array.isArray(i) ? i : {};
 }
-function P(i) {
+function N(i) {
   return typeof i == "string" ? i : "";
 }
-function K(i) {
+function tt(i) {
   return typeof i == "number" && Number.isFinite(i) ? i : 0;
 }
-function Q(i) {
-  const t = Object.entries(y(i)).filter(
-    (e) => Vt.test(e[0]) && typeof e[1] == "string" && e[1].length <= Gt && !/url\(/i.test(e[1])
+function et(i) {
+  const t = Object.entries(v(i)).filter(
+    (e) => ie.test(e[0]) && typeof e[1] == "string" && e[1].length <= re && !/url\(/i.test(e[1])
   );
   return t.length === 0 ? void 0 : Object.fromEntries(t);
 }
-function te(i) {
+function le(i) {
   return Object.fromEntries(
-    Object.entries(nt(i)).map(([t, e]) => [
+    Object.entries(ct(i)).map(([t, e]) => [
       t,
       Object.fromEntries(Object.entries(e).filter(([n]) => !n.startsWith("menu.")))
     ])
   );
 }
-function ee(i) {
+function ce(i) {
   const t = new DOMParser().parseFromString(i, "image/svg+xml");
   if (t.documentElement.localName !== "svg" || t.querySelector("parsererror") !== null)
     throw new Error("the drawing is not a readable SVG");
@@ -1006,67 +1054,67 @@ function ee(i) {
     if (Array.from(e.attributes).some((n) => /^on/i.test(n.name))) throw new Error("the drawing holds an event handler");
   }
 }
-function se(i) {
-  const t = y(i), e = y(t.manifest), n = t.svg, s = t.css;
-  if (typeof n != "string" || typeof s != "string" || n === "" || n.length > X || s.length > X)
+function he(i) {
+  const t = v(i), e = v(t.manifest), n = t.svg, s = t.css;
+  if (typeof n != "string" || typeof s != "string" || n === "" || n.length > Z || s.length > Z)
     throw new Error("the drawing or the stylesheet is missing or too big");
   if (e.schema !== 1) throw new Error("the pack is of a schema this version does not read");
-  const a = e.id;
-  if (typeof a != "string" || !Qt.test(a)) throw new Error("the pack has no valid id");
+  const r = e.id;
+  if (typeof r != "string" || !ne.test(r)) throw new Error("the pack has no valid id");
   if (e.renderer !== "svg") throw new Error("the pack needs a renderer this version does not have");
-  const r = {};
-  for (const [g, v] of Object.entries(y(e.states))) {
-    if (!R.includes(g)) continue;
-    const d = y(v).duration;
-    r[g] = typeof d == "number" && d > 0 ? { duration: d } : {};
+  const a = {};
+  for (const [d, k] of Object.entries(v(e.states))) {
+    if (!$.includes(d)) continue;
+    const f = v(k).duration;
+    a[d] = typeof f == "number" && f > 0 ? { duration: f } : {};
   }
-  if (r.idle === void 0) throw new Error("the pack does not draw the idle state");
+  if (a.idle === void 0) throw new Error("the pack does not draw the idle state");
   const o = {};
-  for (const [g, v] of Object.entries(y(e.moves))) {
-    const d = y(v).duration;
-    Kt.includes(g) && typeof d == "number" && d > 0 && (o[g] = { duration: d });
+  for (const [d, k] of Object.entries(v(e.moves))) {
+    const f = v(k).duration;
+    se.includes(d) && typeof f == "number" && f > 0 && (o[d] = { duration: f });
   }
   const u = {};
-  for (const [g, v] of Object.entries(y(e.fallbacks)))
-    !R.includes(g) || !Array.isArray(v) || (u[g] = v.filter((d) => typeof d == "string" && R.includes(d)));
-  const h = y(e.look), l = y(e.files), b = y(e.size), p = y(e.variables), x = Object.entries(y(e.name)).filter((g) => typeof g[1] == "string");
-  return ee(n), {
+  for (const [d, k] of Object.entries(v(e.fallbacks)))
+    !$.includes(d) || !Array.isArray(k) || (u[d] = k.filter((f) => typeof f == "string" && $.includes(f)));
+  const h = v(e.look), p = v(e.files), b = v(e.size), l = v(e.variables), w = Object.entries(v(e.name)).filter((d) => typeof d[1] == "string");
+  return ce(n), {
     manifest: {
       schema: 1,
-      id: a,
-      name: Object.fromEntries(x),
-      version: P(e.version),
-      author: P(e.author),
-      license: P(e.license),
+      id: r,
+      name: Object.fromEntries(w),
+      version: N(e.version),
+      author: N(e.author),
+      license: N(e.license),
       renderer: "svg",
-      files: { image: P(l.image), styles: P(l.styles) },
-      size: { width: K(b.width), height: K(b.height) },
+      files: { image: N(p.image), styles: N(p.styles) },
+      size: { width: tt(b.width), height: tt(b.height) },
       ...typeof h.group == "string" && typeof h.radius == "number" ? { look: { group: h.group, radius: h.radius } } : {},
-      states: r,
+      states: a,
       moves: o,
       fallbacks: u,
-      variables: { light: Q(p.light), dark: Q(p.dark) },
-      phrases: te(e.phrases)
+      variables: { light: et(l.light), dark: et(l.dark) },
+      phrases: le(e.phrases)
     },
     svg: n,
     css: s
   };
 }
-async function ne(i, t = fetch, e = Jt) {
+async function ue(i, t = fetch, e = ae) {
   const n = new AbortController(), s = setTimeout(() => n.abort(), e);
   try {
-    const a = await t(i, { credentials: "omit", headers: { Accept: "application/json" }, signal: n.signal });
-    if (!a.ok) throw new Error(`the server answered ${a.status}`);
-    return se(y(y(await a.json()).payload));
+    const r = await t(i, { credentials: "omit", headers: { Accept: "application/json" }, signal: n.signal });
+    if (!r.ok) throw new Error(`the server answered ${r.status}`);
+    return he(v(v(await r.json()).payload));
   } finally {
     clearTimeout(s);
   }
 }
-function ie(i, t) {
+function de(i, t) {
   return (t.dark ? i.variables?.dark : i.variables?.light) ?? {};
 }
-const ae = 2e3, re = 150;
-class oe {
+const fe = 2e3, me = 150;
+class pe {
   capabilities = { look: !0 };
   svg = null;
   pack = null;
@@ -1076,13 +1124,13 @@ class oe {
     const n = new DOMParser().parseFromString(e.svg, "image/svg+xml"), s = n.documentElement;
     if (s.localName !== "svg" || n.querySelector("parsererror") !== null)
       throw new Error(`The pack "${e.manifest.id}" has no readable SVG`);
-    const a = document.importNode(s, !0);
-    a.setAttribute("aria-hidden", "true"), a.setAttribute("focusable", "false"), t.replaceChildren(a), a.addEventListener("animationend", () => this.endMove()), this.svg = a, this.pack = e, this.current = null;
+    const r = document.importNode(s, !0);
+    r.setAttribute("aria-hidden", "true"), r.setAttribute("focusable", "false"), t.replaceChildren(r), r.addEventListener("animationend", () => this.endMove()), this.svg = r, this.pack = e, this.current = null;
   }
   /** Draws a state; one the pack cannot draw is replaced along its chain. */
   play(t) {
     if (this.svg === null || this.pack === null) return;
-    const e = Zt(t, this.pack.manifest);
+    const e = oe(t, this.pack.manifest);
     e === null || e === this.current || (this.current = e, this.endMove(), this.svg.setAttribute("data-state", e));
   }
   /**
@@ -1091,7 +1139,7 @@ class oe {
    */
   move(t) {
     const e = this.pack?.manifest.moves?.[t]?.duration;
-    this.svg === null || typeof e != "number" || !(e > 0) || (this.endMove(), this.svg.setAttribute("data-move", t), this.moveTimer = setTimeout(() => this.endMove(), Math.min(e, ae) + re));
+    this.svg === null || typeof e != "number" || !(e > 0) || (this.endMove(), this.svg.setAttribute("data-move", t), this.moveTimer = setTimeout(() => this.endMove(), Math.min(e, fe) + me));
   }
   endMove() {
     this.moveTimer !== null && clearTimeout(this.moveTimer), this.moveTimer = null, this.svg?.removeAttribute("data-move");
@@ -1100,7 +1148,7 @@ class oe {
     if (this.svg === null || this.pack === null) return;
     const e = Object.keys(t).filter((n) => t[n]).sort();
     this.svg.setAttribute("data-modifiers", e.join(" ")), (t.paused || t.reduced) && this.endMove();
-    for (const [n, s] of Object.entries(ie(this.pack.manifest, t)))
+    for (const [n, s] of Object.entries(de(this.pack.manifest, t)))
       this.svg.style.setProperty(n, s);
   }
   /** The offsets, in seconds, that put this person's idle life out of step with everybody else's (the pack uses them as animation delays). */
@@ -1115,15 +1163,15 @@ class oe {
     this.endMove(), this.svg?.remove(), this.svg = null, this.pack = null, this.current = null;
   }
 }
-const V = "admin-mascot", le = 1500, ce = 3, he = 6, ue = 200;
-function G(i, t, e) {
+const st = "admin-mascot", ge = 1500, be = 3, ye = 6, ve = 200;
+function nt(i, t, e) {
   return Math.min(Math.max(i, t), Math.max(t, e));
 }
-function de(i, t) {
+function ke(i, t) {
   const e = document.documentElement, n = t >= e.clientHeight / 2, s = i >= e.clientWidth / 2;
   return n ? s ? "bottom-right" : "bottom-left" : s ? "top-right" : "top-left";
 }
-function fe(i, t) {
+function we(i, t) {
   if ("adoptedStyleSheets" in i && typeof CSSStyleSheet < "u" && "replaceSync" in CSSStyleSheet.prototype) {
     i.adoptedStyleSheets = t.map((e) => {
       const n = new CSSStyleSheet();
@@ -1136,7 +1184,7 @@ function fe(i, t) {
     n.textContent = e, i.append(n);
   }
 }
-class me extends HTMLElement {
+class Ae extends HTMLElement {
   /** Called when the person picks a menu item. */
   onAction = null;
   /** Called with the corner the person dropped the character at, when it is another than the one it stood in. */
@@ -1147,12 +1195,12 @@ class me extends HTMLElement {
   onError = null;
   /** Called once for a series of three clicks on the character; only while the series is counted (setPoke). */
   onPoke = null;
-  #e = new oe();
+  #e = new pe();
   #i = null;
   #n = null;
-  #a = "bottom-right";
+  #r = "bottom-right";
   #t = !1;
-  #r = null;
+  #a = null;
   /** The click that ends a drag is not a press of the button, so the menu does not open on it. */
   #s = !1;
   #c = null;
@@ -1167,7 +1215,7 @@ class me extends HTMLElement {
   #T = null;
   #M = null;
   #b = [];
-  #S = !1;
+  #E = !1;
   #h = null;
   #y = null;
   #k = null;
@@ -1176,48 +1224,54 @@ class me extends HTMLElement {
   #p = null;
   #d = null;
   #A = null;
-  #E = null;
+  #S = null;
   constructor() {
     super(), this.attachShadow({ mode: "open" });
   }
   mount(t) {
     const e = this.shadowRoot;
-    e.replaceChildren(), fe(e, [Ct, t.pack.css]), this.setAttribute("data-testid", "mascot"), this.setCorner(t.corner), this.setAttribute("data-size", t.size), this.setAttribute("data-state", "idle"), this.setAttribute("data-modifiers", "");
+    e.replaceChildren(), we(e, [zt, t.pack.css]), this.setAttribute("data-testid", "mascot"), this.setCorner(t.corner), this.setAttribute("data-size", t.size), this.setAttribute("data-state", "idle"), this.setAttribute("data-modifiers", "");
     const n = document.createElement("div");
     n.className = "root";
     const s = document.createElement("div");
     s.className = "bubble", s.setAttribute("data-testid", "mascot-bubble");
-    const a = document.createElement("span");
-    a.setAttribute("role", "status"), a.setAttribute("aria-live", "polite"), a.setAttribute("data-testid", "mascot-bubble-notice");
     const r = document.createElement("span");
-    r.setAttribute("aria-hidden", "true"), r.setAttribute("data-testid", "mascot-bubble-chatter"), s.append(a, r);
+    r.setAttribute("role", "status"), r.setAttribute("aria-live", "polite"), r.setAttribute("data-testid", "mascot-bubble-notice");
+    const a = document.createElement("span");
+    a.setAttribute("aria-hidden", "true"), a.setAttribute("data-testid", "mascot-bubble-chatter"), s.append(r, a);
     const o = document.createElement("button");
-    o.type = "button", o.className = "trigger", o.setAttribute("data-testid", "mascot-menu-button"), o.setAttribute("aria-haspopup", "menu"), o.setAttribute("aria-expanded", "false"), o.setAttribute("aria-label", t.labels.open), o.addEventListener("click", this.#u((f) => this.#_(f))), o.addEventListener("pointerdown", this.#u((f) => this.#I(f))), o.addEventListener("pointermove", this.#u((f) => this.#F(f))), o.addEventListener("pointerup", this.#u((f) => this.#g(f, !0))), o.addEventListener("pointercancel", this.#u((f) => this.#g(f, !1)));
+    o.type = "button", o.className = "trigger", o.setAttribute("data-testid", "mascot-menu-button"), o.setAttribute("aria-haspopup", "menu"), o.setAttribute("aria-expanded", "false"), o.setAttribute("aria-label", t.labels.open), o.addEventListener("click", this.#u((g) => this.#D(g))), o.addEventListener("pointerdown", this.#u((g) => this.#N(g))), o.addEventListener("pointermove", this.#u((g) => this.#F(g))), o.addEventListener("pointerup", this.#u((g) => this.#g(g, !0))), o.addEventListener("pointercancel", this.#u((g) => this.#g(g, !1)));
     const u = document.createElement("div");
     u.className = "character", u.setAttribute("data-testid", "mascot-character"), o.append(u);
     const h = document.createElement("div");
-    h.className = "menu", h.setAttribute("role", "menu"), h.setAttribute("data-testid", "mascot-menu"), h.hidden = !0, h.addEventListener("keydown", this.#u((f) => this.#z(f)));
-    const l = this.#q(t.labels.pause, "mascot-menu-pause", "menuitemcheckbox", "pause"), b = this.#q(t.labels.quiet, "mascot-menu-quiet", "menuitemcheckbox", "quiet"), p = this.#q(t.labels.dndHour, "mascot-menu-dnd-hour", "menuitem", "dnd-hour"), x = this.#q(t.labels.dndDay, "mascot-menu-dnd-day", "menuitem", "dnd-day"), g = document.createElement("a");
-    g.className = "item", g.setAttribute("role", "menuitem"), g.setAttribute("data-testid", "mascot-menu-settings"), g.textContent = t.labels.settings, g.addEventListener("click", this.#u(() => this.closeMenu()));
-    const v = this.#q(t.labels.hide, "mascot-menu-hide", "menuitem", "hide");
-    h.append(l, b, p, x, g, v);
-    const d = document.createElement("button");
-    d.type = "button", d.className = "restore", d.hidden = !0, d.setAttribute("data-testid", "mascot-restore"), d.setAttribute("aria-label", t.labels.show), d.addEventListener("click", this.#u(() => this.onAction?.("show"))), n.append(s, o, h, d), e.append(n), this.#i = n, this.#n = o, this.#f = u, this.#x = s, this.#T = a, this.#M = r, this.#h = h, this.#y = d, this.#k = l, this.#w = b, this.#m = p, this.#p = x, this.#d = g, this.#e.mount(u, t.pack), this.setPrefs(t.prefs), this.setCapabilities(t.capabilities ?? { quiet: !0, dnd: !1, settingsHref: null }), this.setItems(t.items ?? []), requestAnimationFrame(() => n.setAttribute("data-ready", ""));
+    h.className = "menu", h.setAttribute("role", "menu"), h.setAttribute("data-testid", "mascot-menu"), h.hidden = !0, h.addEventListener("keydown", this.#u((g) => this.#z(g)));
+    const p = this.#q(t.labels.pause, "mascot-menu-pause", "menuitemcheckbox", "pause"), b = this.#q(t.labels.quiet, "mascot-menu-quiet", "menuitemcheckbox", "quiet"), l = this.#q(t.labels.dndHour, "mascot-menu-dnd-hour", "menuitem", "dnd-hour"), w = this.#q(t.labels.dndDay, "mascot-menu-dnd-day", "menuitem", "dnd-day"), d = document.createElement("a");
+    d.className = "item", d.setAttribute("role", "menuitem"), d.setAttribute("data-testid", "mascot-menu-settings"), d.textContent = t.labels.settings, d.addEventListener("click", this.#u(() => this.closeMenu()));
+    const k = this.#q(t.labels.hide, "mascot-menu-hide", "menuitem", "hide");
+    h.append(p, b, l, w, d, k);
+    const f = document.createElement("button");
+    f.type = "button", f.className = "restore", f.hidden = !0, f.setAttribute("data-testid", "mascot-restore"), f.setAttribute("aria-label", t.labels.show), f.addEventListener("click", this.#u(() => this.onAction?.("show")));
+    const T = document.createElement("span");
+    T.className = "badge", T.setAttribute("aria-hidden", "true"), T.setAttribute("data-testid", "mascot-concern"), n.append(s, o, T, h, f), e.append(n), this.#i = n, this.#n = o, this.#f = u, this.#x = s, this.#T = r, this.#M = a, this.#h = h, this.#y = f, this.#k = p, this.#w = b, this.#m = l, this.#p = w, this.#d = d, this.#e.mount(u, t.pack), this.setPrefs(t.prefs), this.setCapabilities(t.capabilities ?? { quiet: !0, dnd: !1, settingsHref: null }), this.setItems(t.items ?? []), requestAnimationFrame(() => n.setAttribute("data-ready", ""));
   }
   render(t, e) {
     this.setAttribute("data-state", t);
     const n = Object.keys(e).filter((s) => e[s]).sort();
     this.setAttribute("data-modifiers", n.join(" ")), this.#e.play(t), this.#e.setModifiers(e);
   }
+  /** The worst status behind the `concern` modifier, for the colour of the badge; null takes it away. */
+  setConcern(t) {
+    t === null ? this.removeAttribute("data-concern") : this.setAttribute("data-concern", t);
+  }
   setCorner(t) {
-    this.#a = t, this.setAttribute("data-corner", t);
+    this.#r = t, this.setAttribute("data-corner", t);
   }
   setSize(t) {
     this.setAttribute("data-size", t);
   }
   /** Whether the person may take the character by the pointer and drop it in another corner. */
   setDraggable(t) {
-    this.#t = t, this.toggleAttribute("data-draggable", t), t || this.#N(!1);
+    this.#t = t, this.toggleAttribute("data-draggable", t), t || this.#I(!1);
   }
   /** Shows the built-in items this person can use and hides the others. */
   setCapabilities(t) {
@@ -1254,7 +1308,7 @@ class me extends HTMLElement {
    * off a click only opens and closes the menu, as in the first release.
    */
   setPoke(t) {
-    this.#S = t, t || (this.#b = []);
+    this.#E = t, t || (this.#b = []);
   }
   /** The middle of the character on the screen, for the gaze. */
   center() {
@@ -1282,7 +1336,7 @@ class me extends HTMLElement {
     this.#x === null || this.#T === null || this.#M === null || this.hasAttribute("data-hidden") || (this.#A !== null && clearTimeout(this.#A), this.#T.textContent = n ? "" : t, this.#M.textContent = n ? t : "", this.#x.toggleAttribute("data-decorative", n), this.#x.setAttribute("data-visible", ""), this.#A = setTimeout(() => this.#l(), e));
   }
   closeMenu(t = !1) {
-    this.#h === null || this.#h.hidden || (this.#h.hidden = !0, this.#n?.setAttribute("aria-expanded", "false"), this.#E !== null && document.removeEventListener("pointerdown", this.#E, !0), this.#E = null, t && this.#n?.focus());
+    this.#h === null || this.#h.hidden || (this.#h.hidden = !0, this.#n?.setAttribute("aria-expanded", "false"), this.#S !== null && document.removeEventListener("pointerdown", this.#S, !0), this.#S = null, t && this.#n?.focus());
   }
   /** Whoever takes the element out of the page, the press and the glide end with it. */
   disconnectedCallback() {
@@ -1302,13 +1356,13 @@ class me extends HTMLElement {
     };
   }
   #q(t, e, n, s) {
-    const a = document.createElement("button");
-    return a.type = "button", a.className = "item", a.setAttribute("role", n), a.setAttribute("data-testid", e), a.textContent = t, a.addEventListener(
+    const r = document.createElement("button");
+    return r.type = "button", r.className = "item", r.setAttribute("role", n), r.setAttribute("data-testid", e), r.textContent = t, r.addEventListener(
       "click",
       this.#u(() => {
         this.onAction?.(s), (s === "hide" || s === "dnd-hour" || s === "dnd-day") && this.closeMenu();
       })
-    ), a;
+    ), r;
   }
   /** A link when the item has an address, a button that reports its id otherwise. */
   #P(t) {
@@ -1320,7 +1374,7 @@ class me extends HTMLElement {
       })
     )), e;
   }
-  #D() {
+  #_() {
     return Array.from(this.#h?.querySelectorAll(".item") ?? []).filter((t) => !t.hidden);
   }
   /**
@@ -1328,23 +1382,23 @@ class me extends HTMLElement {
    * click of a series ends with the menu shut and answers the series; the
    * keyboard's Enter and Space (a click without a pointer) are never counted.
    */
-  #_(t) {
+  #D(t) {
     if (this.#s) {
       this.#s = !1, t.preventDefault();
       return;
     }
-    if (this.#S && t.detail > 0) {
+    if (this.#E && t.detail > 0) {
       const e = Date.now();
-      if (this.#b = [...this.#b.filter((n) => e - n <= le), e], this.#b.length >= ce) {
+      if (this.#b = [...this.#b.filter((n) => e - n <= ge), e], this.#b.length >= be) {
         this.#b = [], this.closeMenu(), this.onPoke?.();
         return;
       }
     }
     this.#R();
   }
-  #I(t) {
-    if (!(!this.#t || !t.isPrimary || t.button !== 0 || this.#r !== null)) {
-      this.#r = { pointer: t.pointerId, x: t.clientX, y: t.clientY, dragging: !1, box: null, dx: 0, dy: 0 }, document.addEventListener("dragstart", this.#v, !0);
+  #N(t) {
+    if (!(!this.#t || !t.isPrimary || t.button !== 0 || this.#a !== null)) {
+      this.#a = { pointer: t.pointerId, x: t.clientX, y: t.clientY, dragging: !1, box: null, dx: 0, dy: 0 }, document.addEventListener("dragstart", this.#v, !0);
       try {
         this.#n?.setPointerCapture(t.pointerId);
       } catch {
@@ -1352,29 +1406,29 @@ class me extends HTMLElement {
     }
   }
   #F(t) {
-    const e = this.#r;
+    const e = this.#a;
     if (e === null || t.pointerId !== e.pointer) return;
     const n = t.clientX - e.x, s = t.clientY - e.y;
     if (!e.dragging) {
-      if (Math.hypot(n, s) < he) return;
+      if (Math.hypot(n, s) < ye) return;
       this.#o(e);
     }
-    const a = e.box, r = this.#i;
-    if (a === null || r === null) return;
+    const r = e.box, a = this.#i;
+    if (r === null || a === null) return;
     const o = document.documentElement;
-    e.dx = G(n, -a.left, o.clientWidth - a.right), e.dy = G(s, -a.top, o.clientHeight - a.bottom), r.style.transform = `translate(${e.dx}px, ${e.dy}px)`;
+    e.dx = nt(n, -r.left, o.clientWidth - r.right), e.dy = nt(s, -r.top, o.clientHeight - r.bottom), a.style.transform = `translate(${e.dx}px, ${e.dy}px)`;
   }
   #o(t) {
     t.dragging = !0, t.box = this.getBoundingClientRect(), this.#C(), this.closeMenu(), this.#l(), this.setAttribute("data-dragging", "");
   }
   #g(t, e) {
-    this.#r === null || t.pointerId !== this.#r.pointer || this.#N(e);
+    this.#a === null || t.pointerId !== this.#a.pointer || this.#I(e);
   }
   /** Ends a press. A drag that was dropped goes to the nearest corner, one that was cancelled goes back to where it stood. */
-  #N(t) {
-    const e = this.#r;
+  #I(t) {
+    const e = this.#a;
     if (e === null) return;
-    this.#r = null, document.removeEventListener("dragstart", this.#v, !0);
+    this.#a = null, document.removeEventListener("dragstart", this.#v, !0);
     try {
       this.#n?.releasePointerCapture(e.pointer);
     } catch {
@@ -1384,13 +1438,13 @@ class me extends HTMLElement {
     this.removeAttribute("data-dragging"), this.#s = !0, setTimeout(() => {
       this.#s = !1;
     }, 0);
-    const s = n.left + e.dx, a = n.top + e.dy, r = t ? de(s + n.width / 2, a + n.height / 2) : this.#a;
-    r !== this.#a && (this.setCorner(r), this.onMove?.(r));
+    const s = n.left + e.dx, r = n.top + e.dy, a = t ? ke(s + n.width / 2, r + n.height / 2) : this.#r;
+    a !== this.#r && (this.setCorner(a), this.onMove?.(a));
     const o = this.getBoundingClientRect();
-    this.#U(s - o.left, a - o.top);
+    this.#U(s - o.left, r - o.top);
   }
   #L() {
-    this.#r = null, document.removeEventListener("dragstart", this.#v, !0), this.#C();
+    this.#a = null, document.removeEventListener("dragstart", this.#v, !0), this.#C();
   }
   /** The character glides from where it was dropped to where its corner is. */
   #U(t, e) {
@@ -1402,7 +1456,7 @@ class me extends HTMLElement {
       n.style.transform = "";
       return;
     }
-    n.style.transform = `translate(${t}px, ${e}px)`, n.getBoundingClientRect(), n.setAttribute("data-settling", ""), n.style.transform = "", this.#c = setTimeout(() => this.#C(), ue + 50);
+    n.style.transform = `translate(${t}px, ${e}px)`, n.getBoundingClientRect(), n.setAttribute("data-settling", ""), n.style.transform = "", this.#c = setTimeout(() => this.#C(), ve + 50);
   }
   #C() {
     this.#c !== null && clearTimeout(this.#c), this.#c = null, this.#i?.removeAttribute("data-settling");
@@ -1413,89 +1467,89 @@ class me extends HTMLElement {
         this.closeMenu();
         return;
       }
-      this.#l(), this.#h.hidden = !1, this.#n?.setAttribute("aria-expanded", "true"), this.#D()[0]?.focus(), this.#E = this.#u((t) => {
+      this.#l(), this.#h.hidden = !1, this.#n?.setAttribute("aria-expanded", "true"), this.#_()[0]?.focus(), this.#S = this.#u((t) => {
         t.composedPath().includes(this) || this.closeMenu();
-      }), document.addEventListener("pointerdown", this.#E, !0);
+      }), document.addEventListener("pointerdown", this.#S, !0);
     }
   }
   #z(t) {
-    const e = this.#D(), n = this.shadowRoot?.activeElement, s = e.indexOf(n);
+    const e = this.#_(), n = this.shadowRoot?.activeElement, s = e.indexOf(n);
     t.key === "Escape" ? (t.preventDefault(), this.closeMenu(!0)) : t.key === "ArrowDown" ? (t.preventDefault(), e[(s + 1) % e.length]?.focus()) : t.key === "ArrowUp" ? (t.preventDefault(), e[(s - 1 + e.length) % e.length]?.focus()) : t.key === "Home" ? (t.preventDefault(), e[0]?.focus()) : t.key === "End" ? (t.preventDefault(), e[e.length - 1]?.focus()) : t.key === " " && n instanceof HTMLAnchorElement ? (t.preventDefault(), n.click()) : t.key === "Tab" && this.closeMenu();
   }
   #l() {
     this.#A !== null && clearTimeout(this.#A), this.#A = null, this.#x?.removeAttribute("data-visible");
   }
 }
-function pe() {
-  customElements.get(V) === void 0 && customElements.define(V, me);
+function xe() {
+  customElements.get(st) === void 0 && customElements.define(st, Ae);
 }
-const at = "admin-mascot:prefs:v1", rt = "admin-mascot:welcome-at:v1", J = { quiet: null, paused: null, hidden: null, corner: null, seen: [] };
-function _() {
+const ut = "admin-mascot:prefs:v1", dt = "admin-mascot:welcome-at:v1", it = { quiet: null, paused: null, hidden: null, corner: null, seen: [] };
+function U() {
   try {
     return window.localStorage;
   } catch {
     return null;
   }
 }
-function F(i) {
+function B(i) {
   return typeof i == "boolean" ? i : null;
 }
-function ge() {
+function Me() {
   try {
-    const i = JSON.parse(_()?.getItem(at) ?? "null");
-    if (typeof i != "object" || i === null) return { ...J };
+    const i = JSON.parse(U()?.getItem(ut) ?? "null");
+    if (typeof i != "object" || i === null) return { ...it };
     const t = i;
     return {
-      quiet: F(t.quiet),
-      paused: F(t.paused),
-      hidden: F(t.hidden),
-      corner: H(t.corner),
+      quiet: B(t.quiet),
+      paused: B(t.paused),
+      hidden: B(t.hidden),
+      corner: Q(t.corner),
       seen: Array.isArray(t.seen) ? t.seen.filter((e) => typeof e == "string") : []
     };
   } catch {
-    return { ...J };
+    return { ...it };
   }
 }
-function be(i) {
+function Ee(i) {
   try {
-    _()?.setItem(at, JSON.stringify(i));
+    U()?.setItem(ut, JSON.stringify(i));
   } catch {
   }
 }
-function ye() {
+function Se() {
   try {
-    const i = Number(_()?.getItem(rt));
+    const i = Number(U()?.getItem(dt));
     return Number.isFinite(i) && i > 0 ? i : null;
   } catch {
     return null;
   }
 }
-function ve(i) {
+function qe(i) {
   try {
-    _()?.setItem(rt, String(i));
+    U()?.setItem(dt, String(i));
   } catch {
   }
 }
-function ke(i, t = !1, e = "bottom-right") {
+function Te(i, t = !1, e = "bottom-right") {
   return {
     enabled: i.enabled !== !1,
     quiet: typeof i.quiet == "boolean" ? i.quiet : t,
     paused: i.paused === !0,
-    corner: H(i.corner) ?? e,
+    corner: Q(i.corner) ?? e,
     seen: Array.isArray(i.seen) ? i.seen.filter((n) => typeof n == "string") : []
   };
 }
-class we {
+class Ce {
   #e;
   #i;
   #n;
-  #a;
-  #t;
   #r;
+  #t;
+  #a;
   #s;
   #c = Promise.resolve();
   constructor(t) {
-    this.#e = t.api, this.#i = t.server, this.#n = t.quietForced, this.#a = t.locked, this.#t = { ...t.local, seen: [...t.local.seen] }, this.#r = t.onChange, this.#s = t.save ?? be;
+    this.#e = t.api, this.#i = t.server, this.#n = t.quietForced, this.#r = t.locked, this.#t = { ...t.local, seen: [...t.local.seen] }, this.#a = t.onChange, this.#s = t.save ?? Ee;
   }
   view() {
     return {
@@ -1506,15 +1560,15 @@ class we {
   }
   /** Whether the person may switch phrases off and on: not when the administrator has silenced them or locked the settings. */
   get canQuiet() {
-    return !this.#n && !this.#a;
+    return !this.#n && !this.#r;
   }
   /** The corner in force: the person's own drag while it stands, the server's value otherwise. A locked panel has only the administrator's. */
   get corner() {
-    return this.#a ? this.#i.corner : this.#t.corner ?? this.#i.corner;
+    return this.#r ? this.#i.corner : this.#t.corner ?? this.#i.corner;
   }
   /** Whether the person may move the mascot: not when the administrator has locked the personal settings. */
   get canMove() {
-    return !this.#a;
+    return !this.#r;
   }
   /** Whether the choices can be kept on the server, which is also what the do-not-disturb items need. */
   get remote() {
@@ -1528,7 +1582,7 @@ class we {
    * chosen there is newer than a drop the server once refused, so the browser lets that one go.
    */
   reload(t, e = !1) {
-    e && this.#t.corner !== null && t.server.corner !== this.#i.corner && (this.#t.corner = null, this.#s(this.#t)), this.#e = t.api, this.#i = t.server, this.#n = t.quietForced, this.#a = t.locked, this.#r(this.view());
+    e && this.#t.corner !== null && t.server.corner !== this.#i.corner && (this.#t.corner = null, this.#s(this.#t)), this.#e = t.api, this.#i = t.server, this.#n = t.quietForced, this.#r = t.locked, this.#a(this.view());
   }
   toggle(t) {
     t === "quiet" && !this.canQuiet || this.#v(t, !this.view()[t]);
@@ -1539,7 +1593,7 @@ class we {
   /** Where the person dropped the mascot. Like the other choices: shown at once, kept in the browser until the server has it. */
   setCorner(t) {
     if (!(!this.canMove || t === this.corner)) {
-      if (this.#t.corner = t, this.#r(this.view()), this.#e === null) {
+      if (this.#t.corner = t, this.#a(this.view()), this.#e === null) {
         this.#s(this.#t);
         return;
       }
@@ -1559,7 +1613,7 @@ class we {
     return this.#c;
   }
   #v(t, e) {
-    if (this.#t[t] = e, this.#r(this.view()), this.#e === null) {
+    if (this.#t[t] = e, this.#a(this.view()), this.#e === null) {
       this.#s(this.#t);
       return;
     }
@@ -1574,21 +1628,21 @@ class we {
         this.#s(this.#t);
         return;
       }
-      this.#i = ke(s, this.#i.quiet, this.#i.corner), e !== null && this.#t[e.key] === e.value && (this.#t[e.key] = null, this.#s(this.#t));
-      const a = this.#t.seen.filter((r) => !this.#i.seen.includes(r));
-      a.length !== this.#t.seen.length && (this.#t.seen = a, this.#s(this.#t)), this.#r(this.view());
+      this.#i = Te(s, this.#i.quiet, this.#i.corner), e !== null && this.#t[e.key] === e.value && (this.#t[e.key] = null, this.#s(this.#t));
+      const r = this.#t.seen.filter((a) => !this.#i.seen.includes(a));
+      r.length !== this.#t.seen.length && (this.#t.seen = r, this.#s(this.#t)), this.#a(this.view());
     }), this.#c;
   }
 }
-function Ae(i) {
+function Oe(i) {
   for (const t of document.cookie.split("; ")) {
     const e = t.indexOf("=");
     if (e > 0 && t.slice(0, e) === i) return t.slice(e + 1);
   }
   return null;
 }
-function xe() {
-  const i = Ae("XSRF-TOKEN");
+function Le() {
+  const i = Oe("XSRF-TOKEN");
   if (i !== null)
     try {
       return { "X-XSRF-TOKEN": decodeURIComponent(i) };
@@ -1598,46 +1652,46 @@ function xe() {
   const t = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content");
   return t ? { "X-CSRF-TOKEN": t } : {};
 }
-class Me {
+class Pe {
   constructor(t, e) {
-    this.url = t, this.locale = e;
+    this.base = t, this.locale = e;
   }
-  url;
+  base;
   locale;
   get() {
-    return this.#e("GET");
+    return this.#e("GET", "show");
   }
   put(t) {
-    return this.#e("PUT", t);
+    return this.#e("PUT", "update", t);
   }
-  async #e(t, e) {
+  async #e(t, e, n) {
     try {
-      const n = await fetch(this.url, {
+      const s = await fetch(`${this.base}/${e}`, {
         method: t,
         credentials: "same-origin",
         headers: {
           Accept: "application/json",
           "X-Requested-With": "XMLHttpRequest",
           "X-Admin-Locale": this.locale(),
-          ...e === void 0 ? {} : { "Content-Type": "application/json", ...xe() }
+          ...n === void 0 ? {} : { "Content-Type": "application/json", ...Le() }
         },
-        ...e === void 0 ? {} : { body: JSON.stringify(e) }
+        ...n === void 0 ? {} : { body: JSON.stringify(n) }
       });
-      if (!n.ok) return null;
-      const s = await n.json(), a = typeof s == "object" && s !== null ? s.payload : null, r = typeof a == "object" && a !== null ? a.prefs : null;
-      return typeof r == "object" && r !== null && !Array.isArray(r) ? r : null;
+      if (!s.ok) return null;
+      const r = await s.json(), a = typeof r == "object" && r !== null ? r.payload : null, o = typeof a == "object" && a !== null ? a.prefs : null;
+      return typeof o == "object" && o !== null && !Array.isArray(o) ? o : null;
     } catch {
       return null;
     }
   }
 }
-function Se(i, t, e) {
+function _e(i, t, e) {
   return i.height <= 0 || i.right <= t.left || i.left >= t.right || i.top + i.height <= t.top ? 0 : Math.max(0, Math.ceil(t.bottom - (i.top - e)));
 }
-function Ee(i, t, e) {
-  return i.reduce((n, s) => Math.max(n, Se(s, t, e)), 0);
+function De(i, t, e) {
+  return i.reduce((n, s) => Math.max(n, _e(s, t, e)), 0);
 }
-const Z = "(prefers-reduced-motion: reduce)", qe = 1e3, Te = ".uid-toast-list", Ce = '[data-testid="screen-savebar"], [data-testid="form-savebar"]', Oe = 8, Le = 120, Pe = 3600 * 1e3, tt = 60, De = /* @__PURE__ */ new Set([
+const rt = "(prefers-reduced-motion: reduce)", Ne = 1e3, Ie = ".uid-toast-list", ze = '[data-testid="screen-savebar"], [data-testid="form-savebar"]', Ue = 8, Re = 120, je = 3600 * 1e3, at = 60, Fe = /* @__PURE__ */ new Set([
   "page:enter",
   "request:start",
   "request:end",
@@ -1652,25 +1706,27 @@ const Z = "(prefers-reduced-motion: reduce)", qe = 1e3, Te = ".uid-toast-list", 
   "field:focus",
   "field:blur",
   "auth:change",
-  "theme:change"
+  "theme:change",
+  "notifications:change",
+  "status:change"
 ]);
-function et(i) {
+function ot(i) {
   return { enabled: i.enabled, quiet: i.quiet, paused: i.paused, corner: i.corner, seen: i.seen };
 }
-function st(i, t) {
-  return i.api === null ? null : new Me(i.api, () => t.locale);
+function lt(i, t) {
+  return i.api === null ? null : new Pe(i.api, () => t.locale);
 }
-function _e() {
+function We() {
   const i = navigator, t = i.userAgentData?.platform ?? i.platform ?? "";
   return /mac|iphone|ipad/i.test(t) ? "⌘K" : "Ctrl+K";
 }
-class Ie {
+class He {
   #e;
   #i;
   #n;
-  #a;
-  #t;
   #r;
+  #t;
+  #a;
   #s = null;
   #c = null;
   #v = 0;
@@ -1679,7 +1735,7 @@ class Ie {
   #T = null;
   #M = [];
   #b = null;
-  #S = null;
+  #E = null;
   #h = null;
   #y = null;
   #k = null;
@@ -1690,46 +1746,46 @@ class Ie {
   #d = !1;
   #A = !1;
   /** The pack in the element, or the one about to be: the built-in one until another has come. */
-  #E = j;
+  #S = Y;
   /** Whether the first pack has come and the mascot has started. */
   #u = !1;
   /** The address of the pack asked for; `undefined` before the first look at the config. A failed address is not asked again. */
   #q = void 0;
   /** Counts the choices of a pack, so that an answer that comes late for an earlier choice is dropped. */
   #P = 0;
-  #D;
   #_;
+  #D;
   /** Whether a change of the quiet mode that arrives now is one the person has just made on this page. */
-  #I = !0;
+  #N = !0;
   constructor(t, e, n, s = {}) {
-    const a = s.random ?? Math.random;
-    this.#e = t, this.#i = n, this.#n = e, this.#_ = a, this.#D = s.loadPack ?? ((o) => ne(o)), this.#a = new At(e.phrases, () => t.locale, a), this.#t = new we({
-      api: st(e, t),
-      server: et(e),
+    const r = s.random ?? Math.random;
+    this.#e = t, this.#i = n, this.#n = e, this.#D = r, this.#_ = s.loadPack ?? ((o) => ue(o)), this.#r = new Ot(e.phrases, () => t.locale, r), this.#t = new Ce({
+      api: lt(e, t),
+      server: ot(e),
       quietForced: e.quietForced,
       locked: e.locked,
-      local: ge(),
+      local: Me(),
       onChange: (o) => this.#o(() => this.#it(o))()
     });
-    const r = this.#t.view();
-    this.#r = ht({
+    const a = this.#t.view();
+    this.#a = bt({
       now: Date.now(),
       authenticated: t.session.authenticated,
-      lastWelcomeAt: ye(),
-      quiet: r.quiet,
+      lastWelcomeAt: Se(),
+      quiet: a.quiet,
       browserOffline: typeof navigator < "u" && navigator.onLine === !1,
       hintSeen: this.#t.isSeen("search"),
       hidden: document.hidden,
       modifiers: {
         dark: t.theme === "dark",
         disguise: t.session.impersonating || t.session.rolePreview,
-        reduced: window.matchMedia(Z).matches,
-        paused: r.paused || document.hidden
+        reduced: window.matchMedia(rt).matches,
+        paused: a.paused || document.hidden
       }
     });
   }
   start() {
-    this.#K(), this.#N();
+    this.#K(), this.#I();
   }
   /**
    * Everything after the first pack is in hand: the character is drawn, the Director is fed and the listeners are
@@ -1738,20 +1794,20 @@ class Ie {
    */
   #F() {
     this.#U(), this.#l({ type: "tick" }), this.#T = this.#e.events.onAny(
-      this.#o((s, a) => {
-        De.has(s) && this.#l({ type: "event", name: s, payload: a });
+      this.#o((s, r) => {
+        Fe.has(s) && this.#l({ type: "event", name: s, payload: r });
       })
     ), this.#e.page !== null && this.#l({ type: "event", name: "page:enter", payload: { kind: this.#e.page } }), this.#g(window, "online", () => this.#l({ type: "online", online: !0 })), this.#g(window, "offline", () => this.#l({ type: "online", online: !1 })), this.#g(document, "visibilitychange", () => this.#Q());
-    const t = window.matchMedia(Z), e = this.#o(() => this.#l({ type: "modifier", name: "reduced", on: t.matches }));
+    const t = window.matchMedia(rt), e = this.#o(() => this.#l({ type: "modifier", name: "reduced", on: t.matches }));
     t.addEventListener("change", e), this.#M.push(() => t.removeEventListener("change", e));
     const n = { passive: !0, capture: !0 };
     this.#g(window, "pointermove", (s) => {
-      this.#B(), this.#at(s);
+      this.#B(), this.#rt(s);
     }, n), this.#g(window, "pointerdown", () => this.#B(), n), this.#g(window, "keydown", () => this.#B(), n), this.#G();
   }
   stop() {
     if (!this.#d) {
-      this.#d = !0, this.#T?.(), this.#T = null, this.#S?.disconnect(), this.#S = null, this.#b = null, this.#y?.disconnect(), this.#y = null, this.#h = null, this.#k !== null && clearTimeout(this.#k), this.#k = null, cancelAnimationFrame(this.#w), this.#p !== null && clearTimeout(this.#p), this.#p = null, this.#c !== null && clearTimeout(this.#c), this.#c = null, cancelAnimationFrame(this.#f);
+      this.#d = !0, this.#T?.(), this.#T = null, this.#E?.disconnect(), this.#E = null, this.#b = null, this.#y?.disconnect(), this.#y = null, this.#h = null, this.#k !== null && clearTimeout(this.#k), this.#k = null, cancelAnimationFrame(this.#w), this.#p !== null && clearTimeout(this.#p), this.#p = null, this.#c !== null && clearTimeout(this.#c), this.#c = null, cancelAnimationFrame(this.#f);
       for (const t of this.#M.splice(0)) t();
       this.#R();
     }
@@ -1760,12 +1816,12 @@ class Ie {
   apply(t, e = !1) {
     if (this.#d) return;
     e && (this.#m = 0);
-    const n = it(t);
-    this.#n = n, this.#a.setBooks(n.phrases), this.#N(), this.#K(), this.#I = e;
+    const n = ht(t);
+    this.#n = n, this.#r.setBooks(n.phrases), this.#I(), this.#K(), this.#N = e;
     try {
-      this.#t.reload({ api: st(n, this.#e), server: et(n), quietForced: n.quietForced, locked: n.locked }, e);
+      this.#t.reload({ api: lt(n, this.#e), server: ot(n), quietForced: n.quietForced, locked: n.locked }, e);
     } finally {
-      this.#I = !0;
+      this.#N = !0;
     }
     const s = this.#s;
     s !== null && (this.#C(s), s.setSize(n.size), s.setCapabilities(this.#j()), s.setItems(this.#H()), s.setPoke(this.#X()), s.hidden = !this.#z()), this.#l({ type: "tick" });
@@ -1791,36 +1847,36 @@ class Ie {
     };
   }
   #g(t, e, n, s) {
-    const a = this.#o(n);
-    t.addEventListener(e, a, s), this.#M.push(() => t.removeEventListener(e, a, s));
+    const r = this.#o(n);
+    t.addEventListener(e, r, s), this.#M.push(() => t.removeEventListener(e, r, s));
   }
   /**
    * Puts the pack the config names in place. The built-in character is there at once, as it always was. Any other
    * comes from the server: until it has, the character is not drawn, and when it cannot be had (the server says
    * no, the answer is not a pack) the built-in one is drawn instead and the console says why.
    */
-  #N() {
+  #I() {
     const t = this.#n.pack.url;
     if (t === this.#q) return;
     this.#q = t;
     const e = ++this.#P;
     if (t === null) {
-      this.#L(j);
+      this.#L(Y);
       return;
     }
-    this.#D(t).then(
+    this.#_(t).then(
       this.#o((n) => {
         e === this.#P && this.#L(n);
       }),
       this.#o((n) => {
-        e === this.#P && (this.#e.warn(`The pack ${this.#n.pack.id} was not loaded, the built-in one is shown: ${n instanceof Error ? n.message : String(n)}`), this.#L(j));
+        e === this.#P && (this.#e.warn(`The pack ${this.#n.pack.id} was not loaded, the built-in one is shown: ${n instanceof Error ? n.message : String(n)}`), this.#L(Y));
       })
     );
   }
   /** The first pack starts the mascot; a later one takes the place of the character that is drawn. */
   #L(t) {
     if (!this.#d) {
-      if (this.#R(), this.#E = t, this.#a.setPack(t.manifest.phrases ?? {}), !this.#u) {
+      if (this.#R(), this.#S = t, this.#r.setPack(t.manifest.phrases ?? {}), !this.#u) {
         this.#u = !0, this.#F();
         return;
       }
@@ -1829,26 +1885,26 @@ class Ie {
   }
   #U() {
     if (this.#s !== null || this.#d) return;
-    pe();
+    xe();
     const t = document.createElement("admin-mascot");
     t.onAction = this.#o((e) => this.#et(e)), t.onSelect = this.#o((e) => this.#tt(e)), t.onError = (e) => this.crash(e), t.onPoke = this.#o(() => this.#l({ type: "poke" })), t.onMove = this.#o((e) => this.#t.setCorner(e)), t.hidden = !this.#z(), document.body.append(t), t.mount({
-      pack: this.#E,
+      pack: this.#S,
       corner: this.#t.corner,
       size: this.#n.size,
       prefs: this.#Y(),
       capabilities: this.#j(),
       items: this.#H(),
       labels: {
-        open: this.#a.get("menu.open"),
-        pause: this.#a.get("menu.pause"),
-        quiet: this.#a.get("menu.quiet"),
-        dndHour: this.#a.get("menu.dnd-hour"),
-        dndDay: this.#a.get("menu.dnd-day"),
-        settings: this.#a.get("menu.settings"),
-        hide: this.#a.get("menu.hide"),
-        show: this.#a.get("menu.show")
+        open: this.#r.get("menu.open"),
+        pause: this.#r.get("menu.pause"),
+        quiet: this.#r.get("menu.quiet"),
+        dndHour: this.#r.get("menu.dnd-hour"),
+        dndDay: this.#r.get("menu.dnd-day"),
+        settings: this.#r.get("menu.settings"),
+        hide: this.#r.get("menu.hide"),
+        show: this.#r.get("menu.show")
       }
-    }), this.#s = t, t.setLifeOffsets(this.#_() * tt, this.#_() * tt), t.setPoke(this.#X()), t.setDraggable(this.#t.canMove), t.render(this.#r.state, this.#r.modifiers);
+    }), this.#s = t, t.setLifeOffsets(this.#D() * at, this.#D() * at), t.setPoke(this.#X()), t.setDraggable(this.#t.canMove), t.render(this.#a.state, this.#a.modifiers), t.setConcern(X(this.#a));
   }
   /** Puts the character in the corner in force and lets it be taken from there only where the person may move it. */
   #C(t) {
@@ -1862,8 +1918,13 @@ class Ie {
   }
   #l(t) {
     if (this.#d) return;
-    const e = this.#r, n = ut(e, t, Date.now(), this.#Z());
-    this.#r = n.state, t.type === "event" && t.name === "auth:change" && !n.state.authenticated && (this.#n = { ...this.#n, menu: { items: [], dropped: 0 }, api: null, screen: null }), this.#s !== null && (t.type === "event" && t.name === "page:enter" && (this.#s.hidden = !this.#z()), t.type === "event" && t.name === "auth:change" && (this.#s.setItems(this.#H()), this.#s.setCapabilities(this.#j())), (n.state.state !== e.state || !ze(n.state, e)) && this.#s.render(n.state.state, n.state.modifiers)), t.type === "event" && t.name === "toast" && this.#V();
+    const e = this.#a, n = vt(e, t, Date.now(), this.#Z());
+    if (this.#a = n.state, t.type === "event" && t.name === "auth:change" && !n.state.authenticated && (this.#n = { ...this.#n, menu: { items: [], dropped: 0 }, api: null, screen: null }), this.#s !== null) {
+      t.type === "event" && t.name === "page:enter" && (this.#s.hidden = !this.#z()), t.type === "event" && t.name === "auth:change" && (this.#s.setItems(this.#H()), this.#s.setCapabilities(this.#j())), (n.state.state !== e.state || !Ye(n.state, e)) && this.#s.render(n.state.state, n.state.modifiers);
+      const s = X(n.state);
+      s !== X(e) && this.#s.setConcern(s);
+    }
+    t.type === "event" && t.name === "toast" && this.#V();
     for (const s of n.effects) this.#J(s);
     this.#c !== null && clearTimeout(this.#c), this.#c = null, n.wakeAt !== null && (this.#c = setTimeout(
       this.#o(() => this.#l({ type: "tick" })),
@@ -1873,8 +1934,8 @@ class Ie {
   /** The stack is the kit's; it is looked up when a toast appears and followed while it grows. */
   #V() {
     if (typeof ResizeObserver > "u") return;
-    const t = document.querySelector(Te);
-    t === null || t === this.#b || (this.#S?.disconnect(), this.#b = t, this.#S = new ResizeObserver(this.#o(() => this.#O())), this.#S.observe(t), this.#O());
+    const t = document.querySelector(Ie);
+    t === null || t === this.#b || (this.#E?.disconnect(), this.#b = t, this.#E = new ResizeObserver(this.#o(() => this.#O())), this.#E.observe(t), this.#O());
   }
   /**
    * The bar of unsaved changes comes and goes with the person's edits, which
@@ -1885,10 +1946,10 @@ class Ie {
     if (typeof MutationObserver > "u") return;
     const t = this.#o(() => {
       this.#k = null;
-      const a = document.querySelector(Ce);
-      a !== this.#h && (this.#y?.disconnect(), this.#y = null, this.#h = a, a !== null && typeof ResizeObserver < "u" && (this.#y = new ResizeObserver(this.#o(() => this.#O())), this.#y.observe(a))), this.#O();
+      const r = document.querySelector(ze);
+      r !== this.#h && (this.#y?.disconnect(), this.#y = null, this.#h = r, r !== null && typeof ResizeObserver < "u" && (this.#y = new ResizeObserver(this.#o(() => this.#O())), this.#y.observe(r))), this.#O();
     }), e = () => {
-      this.#k === null && (this.#k = setTimeout(t, Le));
+      this.#k === null && (this.#k = setTimeout(t, Re));
     }, n = new MutationObserver(this.#o(e));
     n.observe(document.body, { childList: !0, subtree: !0 }), this.#M.push(() => n.disconnect());
     const s = () => {
@@ -1905,14 +1966,14 @@ class Ie {
     const e = t.naturalBox(), n = [];
     for (const s of [this.#b, this.#h]) {
       if (s === null || !s.isConnected) continue;
-      const a = s.getBoundingClientRect();
-      n.push({ left: a.left, right: a.right, top: a.top, height: a.height });
+      const r = s.getBoundingClientRect();
+      n.push({ left: r.left, right: r.right, top: r.top, height: r.height });
     }
-    t.setLift(e === null ? 0 : Ee(n, e, Oe));
+    t.setLift(e === null ? 0 : De(n, e, Ue));
   }
   #J(t) {
     if (t.type === "persist") {
-      ve(t.lastWelcomeAt);
+      qe(t.lastWelcomeAt);
       return;
     }
     if (t.type === "seen") {
@@ -1923,7 +1984,7 @@ class Ie {
       this.#s?.move(t.move);
       return;
     }
-    const e = (this.#e.user?.name ?? "").trim().split(/\s+/)[0] ?? "", n = this.#a.get(t.phrase, { name: e, key: _e() }, this.#W() !== "plain");
+    const e = (this.#e.user?.name ?? "").trim().split(/\s+/)[0] ?? "", n = this.#r.get(t.phrase, { name: e, key: We() }, this.#W() !== "plain");
     this.#s?.say(n, void 0, t.phrase.startsWith("grumble."));
   }
   /**
@@ -1932,7 +1993,7 @@ class Ie {
    */
   #W() {
     const t = this.#n.director.profile;
-    return t === "lively" && !this.#a.native("grumble.wait") ? "calm" : t;
+    return t === "lively" && !this.#r.native("grumble.wait") ? "calm" : t;
   }
   #Z() {
     return { ...this.#n.director, profile: this.#W() };
@@ -1943,11 +2004,11 @@ class Ie {
   }
   /** The project's items, only for a signed-in person: the server sends none to a guest, and a sign-out takes them away. */
   #H() {
-    return this.#r.authenticated ? vt(this.#n.menu.items, this.#e.locale) : [];
+    return this.#a.authenticated ? qt(this.#n.menu.items, this.#e.locale) : [];
   }
   /** The settings and the do-not-disturb items need the server and a person; the quiet item needs the administrator's leave (not silenced, not locked). */
   #j() {
-    const t = this.#r.authenticated && this.#t.remote, e = this.#n.screen, n = t && e !== null ? W(`${this.#e.base}/screens/${e}`, location.href) : null;
+    const t = this.#a.authenticated && this.#t.remote, e = this.#n.screen, n = t && e !== null ? K(`${this.#e.base}/screens/${e}`, location.href) : null;
     return { quiet: this.#t.canQuiet, dnd: t, settingsHref: n };
   }
   #K() {
@@ -1955,10 +2016,10 @@ class Ie {
   }
   /** Only the id of the item leaves the mascot; what to do about it is the project's script. */
   #tt(t) {
-    window.dispatchEvent(new CustomEvent(mt, { detail: { id: t } }));
+    window.dispatchEvent(new CustomEvent(At, { detail: { id: t } }));
   }
   #et(t) {
-    t === "pause" ? this.#t.toggle("paused") : t === "quiet" ? this.#t.toggle("quiet") : t === "hide" ? this.#t.setHidden(!0) : t === "show" ? this.#st() : this.#nt(t === "dnd-hour" ? Date.now() + Pe : Ne());
+    t === "pause" ? this.#t.toggle("paused") : t === "quiet" ? this.#t.toggle("quiet") : t === "hide" ? this.#t.setHidden(!0) : t === "show" ? this.#st() : this.#nt(t === "dnd-hour" ? Date.now() + je : $e());
   }
   /** The way back ends a do-not-disturb and a hide, whichever the person chose. */
   #st() {
@@ -1985,45 +2046,48 @@ class Ie {
     return this.#m > 0 ? { ...t, hidden: !0 } : t;
   }
   #it(t) {
-    this.#d || (this.#s?.setPrefs(this.#Y(t)), this.#s?.setCapabilities(this.#j()), this.#s !== null && this.#C(this.#s), this.#l({ type: "quiet", on: t.quiet, announce: this.#I && this.#t.canQuiet }), this.#Q());
+    this.#d || (this.#s?.setPrefs(this.#Y(t)), this.#s?.setCapabilities(this.#j()), this.#s !== null && this.#C(this.#s), this.#l({ type: "quiet", on: t.quiet, announce: this.#N && this.#t.canQuiet }), this.#Q());
   }
   #Q() {
     this.#l({ type: "hidden", on: document.hidden }), this.#l({ type: "modifier", name: "paused", on: this.#t.view().paused || document.hidden });
   }
   #B() {
     const t = Date.now();
-    t - this.#v < qe || (this.#v = t, this.#l({ type: "activity" }));
+    t - this.#v < Ne || (this.#v = t, this.#l({ type: "activity" }));
   }
-  #at(t) {
-    this.#x = { x: t.clientX, y: t.clientY }, !(this.#f !== 0 || this.#r.modifiers.reduced) && (this.#f = requestAnimationFrame(
+  #rt(t) {
+    this.#x = { x: t.clientX, y: t.clientY }, !(this.#f !== 0 || this.#a.modifiers.reduced) && (this.#f = requestAnimationFrame(
       this.#o(() => {
         this.#f = 0;
         const e = this.#x, n = this.#s?.center() ?? null;
         if (e === null || n === null) return;
-        const s = e.x - n.x, a = e.y - n.y, r = Math.hypot(s, a);
-        if (r < 1) return this.#s?.look(0, 0);
-        const o = Math.min(1, r / 160);
-        this.#s?.look(s / r * o, a / r * o);
+        const s = e.x - n.x, r = e.y - n.y, a = Math.hypot(s, r);
+        if (a < 1) return this.#s?.look(0, 0);
+        const o = Math.min(1, a / 160);
+        this.#s?.look(s / a * o, r / a * o);
       })
     ));
   }
 }
-function Ne() {
+function $e() {
   const i = /* @__PURE__ */ new Date();
   return i.setHours(24, 0, 0, 0), i.getTime();
 }
-function ze(i, t) {
+function X(i) {
+  return i.modifiers.concern ? yt(i) : null;
+}
+function Ye(i, t) {
   return Object.keys(i.modifiers).every((n) => i.modifiers[n] === t.modifiers[n]);
 }
-function Ue(i, t, e, n = {}) {
-  const s = new Ie(i, it(t), e, n);
+function Be(i, t, e, n = {}) {
+  const s = new He(i, ht(t), e, n);
   try {
     s.start();
-  } catch (a) {
-    s.crash(a);
+  } catch (r) {
+    s.crash(r);
   }
-  return { stop: () => s.stop(), apply: (a, r) => s.apply(a, r) };
+  return { stop: () => s.stop(), apply: (r, a) => s.apply(r, a) };
 }
 export {
-  Ue as start
+  Be as start
 };

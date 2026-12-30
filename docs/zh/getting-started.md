@@ -15,7 +15,7 @@ translated_at: 2026-12-30
 
 - PHP 8.2 至 8.5
 - Laravel 11、12 或 13
-- `dskripchenko/laravel-admin` ^1.84：该版本带有软件包所需的前端扩展 API，以及可用的设置组页面，吉祥物的面板设置就在这个页面里编辑（参见[路线图](roadmap.md)）
+- `dskripchenko/laravel-admin` ^1.85：该版本带有软件包所需的前端扩展 API、可用的设置组页面（吉祥物的面板设置就在这个页面里编辑）以及插件的 API 控制器（个人设置通过它们传输）（参见[路线图](roadmap.md)）
 - PostgreSQL，用于存放个人设置的数据表，与面板本身使用的数据库相同
 
 ## 安装

@@ -20,11 +20,13 @@ holds the exit criteria and the risks. The package starts at 1.0, and the later 
 | 1.5 | Optional adapters for Rive and Lottie, seasonal looks | planned |
 
 The reactions to notifications and to the mood of the system, the menu items of the companion packages and the preview of
-a pack on the settings page were planned for 1.2. They need the core release 1.85 and move to a later release, which this
-page will name when it is planned.
+a pack on the settings page were planned for 1.2 and move to a later release, which this page will name when it is
+planned. The core release 1.85 they needed is out. The reactions to notifications and to the mood of the system and the
+guide for the authors of companion packages are already written and wait for that release.
 
-The panel core got the frontend extension API in the release `1.83.0` (2026-12-29) and the working page of a settings
-group in `1.84.0`. The mascot needs both, so it needs `dskripchenko/laravel-admin` ^1.84.
+The panel core got the frontend extension API in the release `1.83.0` (2026-12-29), the working page of a settings
+group in `1.84.0` and the API controllers of plugins in `1.85.0` (2026-12-30). The mascot needs all three, so it needs
+`dskripchenko/laravel-admin` ^1.85.
 
 ## Not planned
 

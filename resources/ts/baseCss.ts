@@ -133,6 +133,23 @@ export const baseCss = `
   background: var(--uid-color-primary, #0d9488);
 }
 
+/* R-21: the mood of the system. The colour follows the worst status of the indicators of the top bar. */
+.badge {
+  display: none;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--uid-color-surface-raised, #fff);
+  background: var(--uid-color-warning, #d97706);
+  pointer-events: none;
+}
+:host([data-modifiers~="concern"]) .badge { display: block; }
+:host([data-concern="error"]) .badge { background: var(--uid-color-danger, #dc2626); }
+
 .restore {
   all: unset;
   box-sizing: border-box;

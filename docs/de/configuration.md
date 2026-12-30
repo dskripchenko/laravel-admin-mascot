@@ -38,6 +38,7 @@ alles, was den Server braucht. Die Einträge, die Ihr Projekt dem Menü hinzugef
 | `quiet` | `false` | Keine Sprechblasen mit Phrasen für niemanden. Die Figur reagiert weiter, und eine Person kann die Phrasen nicht einschalten |
 | `personality` | `lively` | Der Charakter, den die Leute bekommen, solange sie keinen eigenen wählen: `plain`, `calm` oder `lively`, siehe [Charakter](#charakter) |
 | `personality_max` | `lively` | Der lebendigste Charakter, den jemand wählen darf. Ein höheres `personality` oder eine höhere persönliche Wahl wird auf ihn gesenkt |
+| `signal_phrases` | `false` | Phrasen zu den Signalen anderer Pakete: „New notification“ bei einer Benachrichtigung der Stufe `warning` und eine Phrase, wenn ein Indikator der oberen Leiste auf `error` springt. Standardmäßig aus: das Bild reagiert, das Maskottchen schweigt. Ruhemodus und die Reaktionen `notifications` und `concern` schalten die Phrasen ebenfalls ab. Nur in der Konfiguration einstellbar, nicht auf der Einstellungsseite |
 | `pack` | `ball` | Die ID des Packs, das die Figur zeichnet. `ball` gehört zum Paket. Ein Pack, das nicht gefunden wird oder die Prüfungen nicht besteht, wird durch `ball` ersetzt. Siehe [Eine eigene Figur](packs.md) |
 | `packs` | `[]` | Ordner mit eigenen Packs: ein Pfad zu einem Pack (dem Ordner mit `mascot.json`) oder zu einem Ordner voller Packs. Ein relativer Pfad beginnt bei `base_path()`. Packs in Composer-Paketen werden über `extra.admin-mascot.packs` gefunden. Nicht pro Panel einstellbar |
 | `thresholds.thinking_ms` | `1200` | So lange läuft eine Anfrage, bevor das Maskottchen nachdenkt (100 bis 60000) |
@@ -45,7 +46,7 @@ alles, was den Server braucht. Die Einträge, die Ihr Projekt dem Menü hinzugef
 | `thresholds.sleep_ms` | `300000` | So lange keine Eingabe, dann schläft das Maskottchen (10000 bis 86400000) |
 | `lock_user_prefs` | `false` | Die persönlichen Einstellungen verbieten |
 | `disabled_reactions` | `[]` | Für alle abgeschaltete Reaktionen (siehe unten) |
-| `throttle` | `'60,1'` | Das Anfragelimit der eigenen API des Maskottchens, `Versuche,Minuten`, getrennt vom Limit des Panels gezählt |
+| `throttle` | `'60,1'` | Das Anfragelimit der eigenen API des Maskottchens, `Versuche,Minuten`, getrennt vom Limit des Panels gezählt (das allgemeine Limit des Panels zählt diese Aufrufe ebenfalls) |
 | `panels` | `[]` | Die obigen Schlüssel für ein Panel, nach seiner ID: `'panels' => ['client' => ['enabled' => false]]` |
 | `menu.max_items` | `6` | Wie viele Projekteinträge das Menü zeigt, von 0 (keine) bis 12. Die Einträge werden im Code hinzugefügt, siehe [Projekteinträge im Menü](project-menu.md) |
 | `locales` | `['en', 'ru']` | Die Sprachen der Phrasen, die an den Browser gesendet werden |
@@ -55,8 +56,8 @@ Bereich zurückgeholt.
 
 ## Abschaltbare Reaktionen
 
-`blocked`, `danger`, `error`, `grumble`, `life`, `long-wait`, `lost`, `offline`, `poke`, `privacy`, `search`, `shrug`,
-`success`, `thinking` und `welcome`. Die Liste ist die Konstante `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. Eine
+`blocked`, `concern`, `danger`, `error`, `grumble`, `life`, `long-wait`, `lost`, `notifications`, `offline`, `poke`,
+`privacy`, `search`, `shrug`, `success`, `thinking` und `welcome`. Die Liste ist die Konstante `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. Eine
 abgeschaltete Reaktion verändert die Figur nicht und sagt nichts. Ein Administrator schaltet sie für alle ab, eine
 Person für sich selbst. Drei davon gehören zum Charakter:
 
@@ -65,6 +66,13 @@ Person für sich selbst. Drei davon gehören zum Charakter:
 | `life` | Das Leben im Ruhezustand (Umsehen, Wiegen, Strecken, Schütteln) sowie das Gähnen und das Strecken der Posen |
 | `grumble` | Die Bemerkungen beim Warten, beim Aufwachen und beim Einschalten des Ruhemodus |
 | `poke` | Die Antworten auf Klicks auf die Figur |
+
+Zwei weitere antworten auf die Signale anderer Pakete, sie brauchen den Kern 1.85:
+
+| Reaktion | Was sie abschaltet |
+| --- | --- |
+| `notifications` | Die Reaktion auf eine neue Benachrichtigung: `success` und `error` nach ihrer Stufe und die Phrase für `warning` |
+| `concern` | Das Abzeichen an der Figur, solange ein Indikator der oberen Leiste auf `warning` oder `error` steht, und die Phrase dazu |
 
 ## Charakter
 
@@ -168,20 +176,28 @@ wird auch auf dem Screen „Mascot“ festgelegt, ebenso mit der Tastatur.
 
 ### Die API dahinter
 
-Das Skript liest und schreibt die persönlichen Einstellungen über die eigene Sitzung des Panels:
+Das Skript liest und schreibt die persönlichen Einstellungen über die eigene Sitzung des Panels. Sie bilden den Controller
+`mascot_prefs` der API des Panels, deshalb stehen seine Aktionen im OpenAPI-Dokument des Panels (`/api/doc`) und bestehen
+`api:lint`:
 
 ```text
-GET    /{api path}/mascot/me/prefs
-PUT    /{api path}/mascot/me/prefs
-DELETE /{api path}/mascot/me/prefs
+GET    /{api path}/mascot_prefs/show
+PUT    /{api path}/mascot_prefs/update
+DELETE /{api path}/mascot_prefs/reset
 ```
 
-Die Antwort ist `{"success": true, "payload": {"prefs": {...}}}`. `PUT` nimmt `enabled`, `quiet`, `paused`, `corner`,
+Die Antwort ist `{"success": true, "payload": {"prefs": {...}}}`. `update` nimmt `enabled`, `quiet`, `paused`, `corner`,
 `size`, `personality`, `dnd_until` (Epoch-Millisekunden, höchstens 48 Stunden im Voraus), `disabled_reactions` und
 `seen`. Ein `null` in `enabled`, `quiet`, `paused`, `corner`, `size` oder `personality` entfernt diese persönliche
-Wahl. Ein `personality` über der Obergrenze bekommt den Status 422. `DELETE` setzt zurück. Die Routen brauchen
-`admin.mascot.view` und das Limit `throttle`. Sind die Einstellungen gesperrt, lehnen `PUT` und `DELETE` ab, und das
-Skript ruft sie nicht auf.
+Wahl. Ein Wert außerhalb des Erlaubten, etwa eine `personality` über der Obergrenze, bekommt den Status 422 im Format des
+Panels (`payload.errorKey` ist `validation`). `reset` nimmt jede persönliche Wahl zurück.
+
+Die Aktionen brauchen `admin.mascot.view` und das Limit `throttle`. Sind die Einstellungen gesperrt, antworten `update`
+und `reset` mit 403 (`prefs_locked`), und das Skript ruft sie nicht auf. Im schreibgeschützten Demo-Modus antworten sie
+mit 403 (`demo_readonly`).
+
+Die Adressen der ersten Releases, `/{api path}/mascot/me/prefs` mit denselben drei Verben, bleiben für ein Minor-Release
+als Aliase erhalten und gelten als veraltet. Sie antworten wie bisher.
 
 ## Berechtigungen
 

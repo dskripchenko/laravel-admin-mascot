@@ -19,8 +19,8 @@ php artisan admin:publish
 ```
 
 Then give the permission `admin.mascot.view` to the roles that should see the mascot. The package needs
-`dskripchenko/laravel-admin` ^1.84, the release with the frontend extension API and a working page for settings
-groups. Details:
+`dskripchenko/laravel-admin` ^1.85, the release with the frontend extension API, a working page for settings groups
+and the API controllers of plugins. Details:
 [Getting started](docs/en/getting-started.md).
 
 ## What it does
@@ -55,8 +55,9 @@ groups. Details:
 - **1.4** - answers of a language model through `laravel-llm`, on an explicit question only.
 - **1.5** - adapters for Rive and Lottie, seasonal looks.
 - **Later** - reactions to notifications and to the mood of the system, items of the companion packages in the menu, a
-  preview of a pack on the settings page. They wait for the core: new events and extension points planned for its
-  release 1.85, and a field that shows a drawing.
+  preview of a pack on the settings page. The core release 1.85 has the
+  events and extension points they need. The reactions to notifications and to the mood of the system and the guide for
+  the authors of companion packages are written and wait for a release number. The preview needs a core field that shows a drawing.
 
 The built-in character, "Ball", is part of the bundle in 1.0. See the [roadmap](docs/en/roadmap.md).
 
@@ -95,7 +96,7 @@ when they are out of date.
 
 ## Requirements
 
-PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.84.
+PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.85.
 
 ## Security
 

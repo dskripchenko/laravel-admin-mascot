@@ -101,6 +101,61 @@ still wrong.
 There are no icons, no submenus and no confirmation dialogs in 1.0. A confirmation belongs to your handler of the
 event.
 
+## Items from another package
+
+A package of your own that works next to the panel, such as a health check or a monitor of queues, can put a shortcut
+in the menu of the mascot. The package must not require the mascot: not everyone who installs your package has it.
+Register the item only when the mascot is there:
+
+```php
+use Dskripchenko\LaravelAdminMascot\Facades\Mascot;
+use Dskripchenko\LaravelAdminMascot\Menu\MascotItem;
+use Illuminate\Support\ServiceProvider;
+
+class HealthServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        if (! class_exists(Mascot::class)) {
+            return;
+        }
+
+        Mascot::menu()->add(
+            MascotItem::make('health.status', 'health::mascot.status')
+                ->url('/admin/r/system-health-results')
+                ->permission('admin.health.view')
+                ->order(30),
+        );
+    }
+}
+```
+
+In the `composer.json` of the package the mascot is a suggestion, not a requirement:
+
+```json
+{
+    "suggest": {
+        "dskripchenko/laravel-admin-mascot": "Adds a shortcut to the system status in the menu of the mascot"
+    }
+}
+```
+
+The rules:
+
+- Ask `class_exists(Mascot::class)`. The `use` lines are harmless without the mascot, because PHP loads a class only
+  when the code touches it. Do not touch the classes of the mascot outside that check, and do not put the mascot into
+  `require`.
+- Register in `boot()`, not in `register()`. By then every provider has registered, so the menu of the mascot exists
+  whatever the order of the providers.
+- Start the id with the name of your package (`health.status`). An id is unique in the whole project, other packages
+  included, and a second item with the same id throws when it is registered.
+- Ship the label with the package: a translation key from your own namespace (`health::mascot.status`, the translations
+  are loaded with `loadTranslationsFrom`) or a map of languages. A key the server cannot find is shown as it is.
+- Use the permission of the package itself (`->permission('admin.health.view')`), so that only the people who may open
+  the page behind the item see it.
+- Add one item, not several. A person sees at most `menu.max_items` items (6 by default), and your item shares that
+  room with the items of the project and of other packages.
+- Without the mascot the package works as before: no item and no error. Test both cases, with the mascot and without it.
 ## After a sign-in
 
 A page opened on the login form holds the settings of a guest. After a sign-in without a reload the panel reads the

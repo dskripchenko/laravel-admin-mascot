@@ -223,7 +223,13 @@ export class MascotElement extends HTMLElement {
     restore.setAttribute('aria-label', options.labels.show)
     restore.addEventListener('click', this.#safe(() => this.onAction?.('show')))
 
-    root.append(bubble, trigger, menu, restore)
+    // The badge of the mood of the system (R-21): the host draws it for every pack, a pack may add its own drawing to it.
+    const badge = document.createElement('span')
+    badge.className = 'badge'
+    badge.setAttribute('aria-hidden', 'true')
+    badge.setAttribute('data-testid', 'mascot-concern')
+
+    root.append(bubble, trigger, badge, menu, restore)
     shadow.append(root)
 
     this.#root = root
@@ -255,6 +261,12 @@ export class MascotElement extends HTMLElement {
     this.setAttribute('data-modifiers', names.join(' '))
     this.#renderer.play(state)
     this.#renderer.setModifiers(modifiers)
+  }
+
+  /** The worst status behind the `concern` modifier, for the colour of the badge; null takes it away. */
+  setConcern(level: 'warning' | 'error' | null): void {
+    if (level === null) this.removeAttribute('data-concern')
+    else this.setAttribute('data-concern', level)
   }
 
   setCorner(corner: Corner): void {

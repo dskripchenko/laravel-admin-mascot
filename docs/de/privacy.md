@@ -17,6 +17,8 @@ Nur den Typ eines Ereignisses und einige Attribute, die nicht geheim sind: „ei
 Bestätigung einer destruktiven Aktion wurde geöffnet“, „ein geheimes Feld hat den Fokus bekommen“. Es erhält nie den
 Text, der in ein Feld getippt wurde, eine Suchanfrage, den Inhalt eines Datensatzes oder den Text eines Toasts. Die
 Ereignisse sind in der Frontend-Erweiterungs-API von `laravel-admin` typisiert, und keines hat ein solches Feld. Die
+Ereignisse der Signale anderer Pakete tragen eine Zahl und eine Stufe (eine neue Benachrichtigung) oder einen Schlüssel
+und einen Status (ein Indikator der oberen Leiste), nie einen Titel, einen Text, eine Beschriftung oder eine Adresse. Die
 Tests des Pakets füttern das Maskottchen nur mit diesen Ereignissen.
 
 ## Das Brummen liest keine Daten
@@ -34,7 +36,7 @@ Sorgfalt wie vorher.
 
 ## Was den Browser verlässt
 
-Nichts außer den Anfragen an die eigene API des Pakets (`mascot/me/prefs`, die persönlichen Einstellungen). Es gibt keine
+Nichts außer den Anfragen an die eigene API des Pakets (`mascot_prefs`, die persönlichen Einstellungen). Es gibt keine
 Telemetrie, keine Anfrage an Dritte und keine Auswertung dessen, was Personen tun.
 
 ## Was gespeichert wird

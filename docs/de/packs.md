@@ -166,8 +166,12 @@ Validator lehnt einen unbekannten Zustand ab, einen Zustand, der sich selbst ers
 eine Kette, die zu ihrem eigenen Zustand zurückführt, und eine Kette für einen Zustand, den das Pack zeichnet (sie
 würde nie gebraucht).
 
-Modifikatoren lassen sich mit jedem Zustand kombinieren: `disguise`, `paused`, `reduced` (reduzierte Bewegung), `dark`
-und seit 1.1 `life`.
+Modifikatoren lassen sich mit jedem Zustand kombinieren: `disguise`, `paused`, `reduced` (reduzierte Bewegung), `dark`,
+`concern` (ein Indikator der oberen Leiste steht auf `warning` oder `error`, es braucht den Kern 1.85) und seit 1.1 `life`.
+
+Das Abzeichen für `concern` zeichnet das Maskottchen über jedes Pack, in der Farbe der Warnung oder des Fehlers. Ein
+Pack, das eine eigene Zeichnung will, ergänzt sie auf `svg[data-modifiers~="concern"]`, zum Beispiel eine Lampe oder eine
+hochgezogene Braue. Das Abzeichen des Maskottchens bleibt.
 
 ## Zeichnen
 
@@ -355,7 +359,7 @@ Pack angekommen ist. Kommt das Pack nicht binnen 5 Sekunden an oder besteht die 
 
 `phrases` im Manifest ersetzen die eingebauten Phrasen pro Sprache, damit eine Figur mit eigener Stimme sprechen kann.
 Die Schlüssel sind die IDs der Phrasen: `welcome` (der Text nimmt `:name`), `long-wait`, `error`, `danger`,
-`hint.search` (nimmt `:key`), `grumble.wait`, `grumble.wait-long`, `grumble.relief`, `grumble.wake`, `grumble.poke.1`,
+`hint.search` (nimmt `:key`), `notification`, `concern` (diese beiden erklingen nur, wenn der Administrator `signal_phrases` eingeschaltet hat), `grumble.wait`, `grumble.wait-long`, `grumble.relief`, `grumble.wake`, `grumble.poke.1`,
 `grumble.poke.2`, `grumble.poke.3` und `grumble.quiet`. Ein Wert ist ein Text oder eine Liste von bis zu 8 Varianten mit
 1 bis 160 Zeichen, das Maskottchen wählt zufällig eine und wiederholt nicht die letzte. Die Wörter des Menüs lassen sich
 nicht ersetzen. Für eine Sprache, in der das Pack keine Phrase hat, gilt die eingebaute Phrase dieser Sprache. Phrasen

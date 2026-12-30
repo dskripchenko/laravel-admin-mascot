@@ -6,7 +6,9 @@ use Dskripchenko\LaravelAdmin\Settings\Storage\SettingsStorage;
 use Dskripchenko\LaravelAdminMascot\Models\MascotPreference;
 use Dskripchenko\LaravelAdminMascot\Permissions;
 
-const PREFS = '/api/admin/mascot/me/prefs';
+const PREFS_SHOW = '/api/admin/mascot_prefs/show';
+const PREFS_UPDATE = '/api/admin/mascot_prefs/update';
+const PREFS_RESET = '/api/admin/mascot_prefs/reset';
 
 function lockPrefs(bool $locked = true): void
 {
@@ -14,24 +16,24 @@ function lockPrefs(bool $locked = true): void
 }
 
 it('answers a guest with 401', function (): void {
-    $this->getJson(PREFS)->assertUnauthorized();
-    $this->putJson(PREFS, ['quiet' => true])->assertUnauthorized();
-    $this->deleteJson(PREFS)->assertUnauthorized();
+    $this->getJson(PREFS_SHOW)->assertUnauthorized();
+    $this->putJson(PREFS_UPDATE, ['quiet' => true])->assertUnauthorized();
+    $this->deleteJson(PREFS_RESET)->assertUnauthorized();
 });
 
 it('refuses a person without the view permission, whatever they send', function (): void {
     $this->actingAsAdmin(permissions: [Permissions::SETTINGS_VIEW]);
 
-    $this->getJson(PREFS)->assertForbidden();
-    $this->putJson(PREFS, ['quiet' => true])->assertForbidden();
-    $this->deleteJson(PREFS)->assertForbidden();
+    $this->getJson(PREFS_SHOW)->assertForbidden();
+    $this->putJson(PREFS_UPDATE, ['quiet' => true])->assertForbidden();
+    $this->deleteJson(PREFS_RESET)->assertForbidden();
     expect(MascotPreference::query()->count())->toBe(0);
 });
 
 it('gives a new person the administrator\'s values', function (): void {
     $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-    $this->getJson(PREFS)->assertOk()->assertJson([
+    $this->getJson(PREFS_SHOW)->assertOk()->assertJson([
         'success' => true,
         'payload' => ['prefs' => [
             'enabled' => true, 'quiet' => false, 'paused' => false, 'hidden_until' => null,
@@ -43,7 +45,7 @@ it('gives a new person the administrator\'s values', function (): void {
 it('saves a change and gives the whole state back', function (): void {
     $admin = $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-    $this->putJson(PREFS, ['corner' => 'top-left', 'size' => 'l', 'quiet' => true, 'disabled_reactions' => ['success']])
+    $this->putJson(PREFS_UPDATE, ['corner' => 'top-left', 'size' => 'l', 'quiet' => true, 'disabled_reactions' => ['success']])
         ->assertOk()
         ->assertJsonPath('payload.prefs.corner', 'top-left')
         ->assertJsonPath('payload.prefs.size', 'l')
@@ -54,20 +56,20 @@ it('saves a change and gives the whole state back', function (): void {
     expect($row?->corner)->toBe('top-left')->and($row?->panel)->toBe('admin');
 
     // A later change of one key leaves the others as they are.
-    $this->putJson(PREFS, ['paused' => true])->assertOk()->assertJsonPath('payload.prefs.corner', 'top-left');
+    $this->putJson(PREFS_UPDATE, ['paused' => true])->assertOk()->assertJsonPath('payload.prefs.corner', 'top-left');
 });
 
 it('hands a cleared choice back to the administrator', function (): void {
     $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-    $this->putJson(PREFS, ['corner' => 'top-left'])->assertOk();
-    $this->putJson(PREFS, ['corner' => null])->assertOk()->assertJsonPath('payload.prefs.corner', 'bottom-right');
+    $this->putJson(PREFS_UPDATE, ['corner' => 'top-left'])->assertOk();
+    $this->putJson(PREFS_UPDATE, ['corner' => null])->assertOk()->assertJsonPath('payload.prefs.corner', 'bottom-right');
 });
 
 it('refuses what is outside the allowed values', function (array $body): void {
     $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-    $this->putJson(PREFS, $body)->assertStatus(422);
+    $this->putJson(PREFS_UPDATE, $body)->assertStatus(422);
 })->with([
     'corner' => [['corner' => 'middle']],
     'size' => [['size' => 'xl']],
@@ -82,31 +84,31 @@ it('keeps do not disturb inside the allowed range', function (): void {
     $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
     $hour = (now()->getTimestamp() + 3600) * 1000;
-    $this->putJson(PREFS, ['dnd_until' => $hour])->assertOk()->assertJsonPath('payload.prefs.hidden_until', $hour);
+    $this->putJson(PREFS_UPDATE, ['dnd_until' => $hour])->assertOk()->assertJsonPath('payload.prefs.hidden_until', $hour);
 
     // Far in the future: cut to two days.
     $far = (now()->getTimestamp() + 90 * 86400) * 1000;
-    $until = $this->putJson(PREFS, ['dnd_until' => $far])->assertOk()->json('payload.prefs.hidden_until');
+    $until = $this->putJson(PREFS_UPDATE, ['dnd_until' => $far])->assertOk()->json('payload.prefs.hidden_until');
     expect($until)->toBeLessThanOrEqual((now()->getTimestamp() + 172_800) * 1000)->toBeGreaterThan($hour);
 
     // In the past, or null: no do not disturb.
-    $this->putJson(PREFS, ['dnd_until' => (now()->getTimestamp() - 5) * 1000])->assertOk()->assertJsonPath('payload.prefs.hidden_until', null);
-    $this->putJson(PREFS, ['dnd_until' => $hour])->assertOk();
-    $this->putJson(PREFS, ['dnd_until' => null])->assertOk()->assertJsonPath('payload.prefs.hidden_until', null);
+    $this->putJson(PREFS_UPDATE, ['dnd_until' => (now()->getTimestamp() - 5) * 1000])->assertOk()->assertJsonPath('payload.prefs.hidden_until', null);
+    $this->putJson(PREFS_UPDATE, ['dnd_until' => $hour])->assertOk();
+    $this->putJson(PREFS_UPDATE, ['dnd_until' => null])->assertOk()->assertJsonPath('payload.prefs.hidden_until', null);
 });
 
 it('remembers a seen hint for good', function (): void {
     $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-    $this->putJson(PREFS, ['seen' => ['search']])->assertOk()->assertJsonPath('payload.prefs.seen', ['search']);
-    $this->putJson(PREFS, ['seen' => []])->assertOk()->assertJsonPath('payload.prefs.seen', ['search']);
+    $this->putJson(PREFS_UPDATE, ['seen' => ['search']])->assertOk()->assertJsonPath('payload.prefs.seen', ['search']);
+    $this->putJson(PREFS_UPDATE, ['seen' => []])->assertOk()->assertJsonPath('payload.prefs.seen', ['search']);
 });
 
 it('resets to the administrator\'s values and keeps the seen hints', function (): void {
     $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-    $this->putJson(PREFS, ['corner' => 'top-left', 'size' => 's', 'quiet' => true, 'seen' => ['search']])->assertOk();
-    $this->deleteJson(PREFS)->assertOk()
+    $this->putJson(PREFS_UPDATE, ['corner' => 'top-left', 'size' => 's', 'quiet' => true, 'seen' => ['search']])->assertOk();
+    $this->deleteJson(PREFS_RESET)->assertOk()
         ->assertJsonPath('payload.prefs.corner', 'bottom-right')
         ->assertJsonPath('payload.prefs.size', 'm')
         ->assertJsonPath('payload.prefs.quiet', false)
@@ -116,7 +118,7 @@ it('resets to the administrator\'s values and keeps the seen hints', function ()
 it('resets cleanly when the person has no row yet', function (): void {
     $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-    $this->deleteJson(PREFS)->assertOk();
+    $this->deleteJson(PREFS_RESET)->assertOk();
     expect(MascotPreference::query()->count())->toBe(0);
 });
 
@@ -127,12 +129,12 @@ it('never reaches another person\'s settings', function (): void {
     $row = MascotPreference::for($other, 'admin');
     $row->fill(['corner' => 'top-left', 'quiet' => true])->save();
 
-    $this->getJson(PREFS)->assertOk()
+    $this->getJson(PREFS_SHOW)->assertOk()
         ->assertJsonPath('payload.prefs.corner', 'bottom-right')
         ->assertJsonPath('payload.prefs.quiet', false);
 
-    $this->putJson(PREFS, ['size' => 's'])->assertOk();
-    $this->deleteJson(PREFS)->assertOk();
+    $this->putJson(PREFS_UPDATE, ['size' => 's'])->assertOk();
+    $this->deleteJson(PREFS_RESET)->assertOk();
 
     $row->refresh();
     expect($row->corner)->toBe('top-left')
@@ -142,14 +144,14 @@ it('never reaches another person\'s settings', function (): void {
 
 it('takes no writes while the administrator has locked the settings', function (): void {
     $admin = $this->actingAsAdmin(permissions: [Permissions::VIEW]);
-    $this->putJson(PREFS, ['corner' => 'top-left'])->assertOk();
+    $this->putJson(PREFS_UPDATE, ['corner' => 'top-left'])->assertOk();
     lockPrefs();
 
-    $this->putJson(PREFS, ['corner' => 'top-right'])->assertForbidden()->assertJsonPath('payload.errorKey', 'prefs_locked');
-    $this->deleteJson(PREFS)->assertForbidden()->assertJsonPath('payload.errorKey', 'prefs_locked');
+    $this->putJson(PREFS_UPDATE, ['corner' => 'top-right'])->assertForbidden()->assertJsonPath('payload.errorKey', 'prefs_locked');
+    $this->deleteJson(PREFS_RESET)->assertForbidden()->assertJsonPath('payload.errorKey', 'prefs_locked');
 
     // Reading works, and what the person chose before is not applied while the lock holds.
-    $this->getJson(PREFS)->assertOk()->assertJsonPath('payload.prefs.locked', true)->assertJsonPath('payload.prefs.corner', 'bottom-right');
+    $this->getJson(PREFS_SHOW)->assertOk()->assertJsonPath('payload.prefs.locked', true)->assertJsonPath('payload.prefs.corner', 'bottom-right');
     expect(MascotPreference::existing($admin, 'admin')?->corner)->toBe('top-left');
 });
 
@@ -157,16 +159,16 @@ it('answers a write in the demo\'s read-only mode with demo_readonly', function 
     config(['admin.demo.enabled' => true, 'admin.demo.readonly' => true]);
     $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-    $this->putJson(PREFS, ['corner' => 'top-left'])->assertForbidden()->assertJsonPath('payload.errorKey', 'demo_readonly');
-    $this->deleteJson(PREFS)->assertForbidden()->assertJsonPath('payload.errorKey', 'demo_readonly');
-    $this->getJson(PREFS)->assertOk();
+    $this->putJson(PREFS_UPDATE, ['corner' => 'top-left'])->assertForbidden()->assertJsonPath('payload.errorKey', 'demo_readonly');
+    $this->deleteJson(PREFS_RESET)->assertForbidden()->assertJsonPath('payload.errorKey', 'demo_readonly');
+    $this->getJson(PREFS_SHOW)->assertOk();
 });
 
 it('has a request limit of its own', function (): void {
     config(['admin-mascot.throttle' => '2,1']);
     $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-    $this->getJson(PREFS)->assertOk();
-    $this->getJson(PREFS)->assertOk();
-    $this->getJson(PREFS)->assertStatus(429);
+    $this->getJson(PREFS_SHOW)->assertOk();
+    $this->getJson(PREFS_SHOW)->assertOk();
+    $this->getJson(PREFS_SHOW)->assertStatus(429);
 });

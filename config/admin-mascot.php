@@ -46,6 +46,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Lines about the signals of other packages
+    |--------------------------------------------------------------------------
+    | signal_phrases: whether the mascot says a line when a notification of the
+    | level "warning" arrives ("New notification") and when an indicator of the
+    | top bar turns to "error" ("There is a warning in the top bar"). Off by
+    | default: the picture reacts, the mascot stays quiet. Quiet mode and the
+    | reactions "notifications" and "concern" switch the lines off as well.
+    */
+    'signal_phrases' => false,
+
+    /*
+    |--------------------------------------------------------------------------
     | The character's look: packs
     |--------------------------------------------------------------------------
     | pack: the id of the pack the panel draws; "ball" is the one that ships with

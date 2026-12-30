@@ -34,6 +34,7 @@ project added to the menu stay.
 | `quiet` | `false` | No bubbles with phrases for anyone. The character still reacts, and a person cannot turn the phrases on |
 | `personality` | `lively` | The character people get unless they choose their own: `plain`, `calm` or `lively`, see [Character](#character) |
 | `personality_max` | `lively` | The liveliest character anyone may choose. A higher `personality` or a higher personal choice is lowered to it |
+| `signal_phrases` | `false` | Lines about the signals of other packages: "New notification" for a notification of the level `warning`, and a line when an indicator of the top bar turns to `error`. Off by default: the picture reacts and the mascot stays quiet. Quiet mode and the reactions `notifications` and `concern` switch the lines off too. Set in the config only, not on the settings page |
 | `pack` | `ball` | The id of the pack that draws the character. `ball` ships with the package. A pack that is not found, or fails the checks, is replaced by `ball`. See [Your own character](packs.md) |
 | `packs` | `[]` | Folders with packs of your own: a path to one pack (the folder with `mascot.json`) or to a folder of packs. A relative path starts at `base_path()`. Packs in Composer packages are found by `extra.admin-mascot.packs`. Not set per panel |
 | `thresholds.thinking_ms` | `1200` | A request runs this long before the mascot starts to think (100 to 60000) |
@@ -41,7 +42,7 @@ project added to the menu stay.
 | `thresholds.sleep_ms` | `300000` | No input for this long, and the mascot sleeps (10000 to 86400000) |
 | `lock_user_prefs` | `false` | Forbid the personal settings |
 | `disabled_reactions` | `[]` | Reactions switched off for everyone (see below) |
-| `throttle` | `'60,1'` | The request limit of the mascot's own API, `attempts,minutes`, counted apart from the panel's limit |
+| `throttle` | `'60,1'` | The request limit of the mascot's own API, `attempts,minutes`, counted apart from the panel's limit (the panel's general limit counts these calls too) |
 | `panels` | `[]` | The keys above for one panel, by its id: `'panels' => ['client' => ['enabled' => false]]` |
 | `menu.max_items` | `6` | How many project items the menu shows, from 0 (none) to 12. The items are added in code, see [Project items in the menu](project-menu.md) |
 | `locales` | `['en', 'ru']` | The languages of the phrases sent to the browser |
@@ -50,8 +51,8 @@ Environment variables are read only inside the config file. A value out of its r
 
 ## Reactions that can be switched off
 
-`blocked`, `danger`, `error`, `grumble`, `life`, `long-wait`, `lost`, `offline`, `poke`, `privacy`, `search`, `shrug`,
-`success`, `thinking` and `welcome`. The list is the constant `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. A
+`blocked`, `concern`, `danger`, `error`, `grumble`, `life`, `long-wait`, `lost`, `notifications`, `offline`, `poke`,
+`privacy`, `search`, `shrug`, `success`, `thinking` and `welcome`. The list is the constant `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. A
 switched-off reaction does not change the character and says nothing. An administrator switches them off for everyone,
 and a person for themselves. Three of them belong to the character:
 
@@ -60,6 +61,13 @@ and a person for themselves. Three of them belong to the character:
 | `life` | Idle life (glances, sways, stretches, shakes) and the yawn and the stretch of the poses |
 | `grumble` | The remarks while waiting, on waking and when quiet mode is switched on |
 | `poke` | The answers to clicks on the character |
+
+Two more answer the signals of other packages, which need the core 1.85:
+
+| Reaction | What it switches off |
+| --- | --- |
+| `notifications` | The reaction to a new notification: `success` and `error` by its level, and the line for `warning` |
+| `concern` | The badge on the character while an indicator of the top bar is in `warning` or `error`, and the line about it |
 
 ## Character
 
@@ -158,19 +166,27 @@ also set on the "Mascot" screen, with the keyboard as well.
 
 ### The API behind it
 
-The script reads and writes the personal settings through the panel's own session:
+The script reads and writes the personal settings through the panel's own session. They are the controller
+`mascot_prefs` of the panel's API, so its actions are listed in the OpenAPI document of the panel (`/api/doc`) and pass
+`api:lint`:
 
 ```text
-GET    /{api path}/mascot/me/prefs
-PUT    /{api path}/mascot/me/prefs
-DELETE /{api path}/mascot/me/prefs
+GET    /{api path}/mascot_prefs/show
+PUT    /{api path}/mascot_prefs/update
+DELETE /{api path}/mascot_prefs/reset
 ```
 
-The answer is `{"success": true, "payload": {"prefs": {...}}}`. `PUT` takes `enabled`, `quiet`, `paused`, `corner`,
+The answer is `{"success": true, "payload": {"prefs": {...}}}`. `update` takes `enabled`, `quiet`, `paused`, `corner`,
 `size`, `personality`, `dnd_until` (epoch milliseconds, at most 48 hours ahead), `disabled_reactions` and `seen`. A
-`null` in `enabled`, `quiet`, `paused`, `corner`, `size` or `personality` removes that personal choice. A `personality` above the ceiling gets the status 422. `DELETE` resets.
-The routes need `admin.mascot.view` and the limit `throttle`. When the settings are locked, `PUT` and `DELETE` refuse
-and the script does not call them.
+`null` in `enabled`, `quiet`, `paused`, `corner`, `size` or `personality` removes that personal choice. A value outside
+the allowed ones, such as a `personality` above the ceiling, gets the status 422 in the panel's format
+(`payload.errorKey` is `validation`). `reset` takes back every personal choice.
+
+The actions need `admin.mascot.view` and the limit `throttle`. When the settings are locked, `update` and `reset` answer
+403 (`prefs_locked`) and the script does not call them. In the read-only demo mode they answer 403 (`demo_readonly`).
+
+The addresses of the first releases, `/{api path}/mascot/me/prefs` with the same three verbs, are kept as aliases for one
+minor release and are deprecated. They answer as they always did.
 
 ## Permissions
 

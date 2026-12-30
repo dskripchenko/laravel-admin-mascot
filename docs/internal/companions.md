@@ -57,7 +57,7 @@
 | `laravel-admin-process` | `StatusIndicator` с ключом `admin.process`: инциденты и процессы, ждущие оператора. Отдаёт `ok` людям без права оператора | S | `BHV-10` |
 | `laravel-admin-wiki` | `SearchProvider` вики с проверкой `PageRestrictions` | S | `HLP-06` |
 | `laravel-admin-wiki` | Служба «страница по ключу» с проверкой доступа: заголовок, краткий текст, адрес | M | `HLP-07` |
-| `health`, `jobs`, `wiki`, `process` | Пункт меню маскота при `class_exists(Mascot::class)`, в `composer.json` строка `suggest` | S каждому | `PRS-12` |
+| `health`, `jobs`, `wiki`, `process` | Пункт меню маскота при `class_exists(Mascot::class)`, в `composer.json` строка `suggest`. Образец и правила для авторов: раздел «Items from another package» страницы [project-menu.md](../en/project-menu.md), сторона маскота готова и покрыта тестом `CompanionMenuTest` | S каждому | `PRS-12` |
 | `laravel-telemetry` | Ничего: заголовок уже есть. Нужен `TELEMETRY_SERVER_TIMING=auto` или `full` | 0 | `BHV-11` |
 
 ## 5. Проверка совместимости на стенде (2026-12-30)

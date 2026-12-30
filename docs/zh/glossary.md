@@ -33,7 +33,7 @@ translated_at: 2026-12-30
 
 ## Modifier（修饰符）
 
-可以与任何状态组合的标记：`disguise`、`paused`、`reduced`、`dark`，以及自 1.1 起的 `life`。
+可以与任何状态组合的标记：`disguise`、`paused`、`reduced`、`dark`、`concern`（系统状态），以及自 1.1 起的 `life`。
 
 ## Fallback chain（回退链）
 

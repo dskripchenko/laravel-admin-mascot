@@ -152,6 +152,7 @@ it('keeps what a stylesheet of a pack really needs', function (): void {
     svg[data-state="idle"][data-modifiers~="life"]:not([data-modifiers~="paused"]):not([data-move]) .glance { animation: glance 29s ease-in-out calc(var(--life-a, 0) * 1s) infinite; }
     svg > g + g ~ rect:not(.x, .y):nth-child(2n+1):first-child, linearGradient stop { opacity: .5; }
     .body { fill: url( #grad ); stroke: url(#grad); transform: translate(calc(var(--look-x, 0) * 3px), 2px) rotate(-3deg); transform-box: fill-box; transform-origin: 48px 84px; transition: transform 0.2s cubic-bezier(.2, .8, .2, 1); }
+    svg[data-modifiers~="concern"] .alarm { opacity: 1; }
     .eye { stroke-dasharray: 58 219; stop-color: rgb(0 0 0 / 50%); visibility: hidden; }
     @keyframes glance { from { transform: none; } 96.5% { transform: translateX(-3.5px); } to, 100% { transform: none; } }
     CSS;

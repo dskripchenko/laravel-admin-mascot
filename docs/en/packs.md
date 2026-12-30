@@ -158,7 +158,12 @@ as it is when nothing in the chain is drawn. A chain lists 1 to 8 states. The va
 state that replaces itself, a state listed twice, a chain that leads back to its own state, and a chain for a state
 that the pack draws (it would never be used).
 
-Modifiers combine with any state: `disguise`, `paused`, `reduced` (reduced motion), `dark` and, since 1.1, `life`.
+Modifiers combine with any state: `disguise`, `paused`, `reduced` (reduced motion), `dark`, `concern` (an indicator of the
+top bar is in `warning` or `error`, it needs the core 1.85) and, since 1.1, `life`.
+
+The mascot draws a badge for `concern` over every pack, in the colour of the warning or of the error. A pack that wants
+a drawing of its own adds it on `svg[data-modifiers~="concern"]`, a lamp or a raised brow for example. The badge of the
+mascot stays.
 
 ## Drawing
 
@@ -337,7 +342,7 @@ built-in "Ball" is shown and a warning goes to the browser console.
 
 `phrases` in the manifest replace the built-in phrases per language, so a character can speak in its own voice. The keys
 are the ids of the phrases: `welcome` (the text takes `:name`), `long-wait`, `error`, `danger`, `hint.search` (takes
-`:key`), `grumble.wait`, `grumble.wait-long`, `grumble.relief`, `grumble.wake`, `grumble.poke.1`, `grumble.poke.2`,
+`:key`), `notification`, `concern` (these two are said only when the administrator turned `signal_phrases` on), `grumble.wait`, `grumble.wait-long`, `grumble.relief`, `grumble.wake`, `grumble.poke.1`, `grumble.poke.2`,
 `grumble.poke.3` and `grumble.quiet`. A value is a text or a list of up to 8 variants of 1 to 160 characters, and the
 mascot picks one at random without repeating the last. The words of the menu are not replaceable. For a language in
 which the pack has no phrase, the built-in phrase of that language is used. Phrases are shown as text and never as HTML.
