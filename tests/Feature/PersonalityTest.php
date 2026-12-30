@@ -11,7 +11,9 @@ use Dskripchenko\LaravelAdminMascot\Support\MascotConfig;
 use Dskripchenko\LaravelAdminMascot\Support\PhraseBook;
 use Illuminate\Support\Facades\Schema;
 
-const CHARACTER_PREFS = '/api/admin/mascot/me/prefs';
+const CHARACTER_SHOW = '/api/admin/mascot_prefs/show';
+const CHARACTER_UPDATE = '/api/admin/mascot_prefs/update';
+const CHARACTER_RESET = '/api/admin/mascot_prefs/reset';
 const CHARACTER_SCREEN = '/api/admin/mascot';
 
 /** @param array<string, mixed> $values */
@@ -38,7 +40,7 @@ describe('the profile a person gets', function (): void {
     it('is lively on an installation nobody has touched', function (): void {
         $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-        $this->getJson(CHARACTER_PREFS)->assertOk()->assertJsonPath('payload.prefs.personality', 'lively');
+        $this->getJson(CHARACTER_SHOW)->assertOk()->assertJsonPath('payload.prefs.personality', 'lively');
         expect(app(MascotConfig::class)->defaults('admin'))->toMatchArray(['personality' => 'lively', 'personality_max' => 'lively']);
     });
 
@@ -46,10 +48,10 @@ describe('the profile a person gets', function (): void {
         $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
         config(['admin-mascot.personality' => 'calm']);
-        $this->getJson(CHARACTER_PREFS)->assertJsonPath('payload.prefs.personality', 'calm');
+        $this->getJson(CHARACTER_SHOW)->assertJsonPath('payload.prefs.personality', 'calm');
 
         config(['admin-mascot.panels.admin' => ['personality' => 'plain']]);
-        $this->getJson(CHARACTER_PREFS)->assertJsonPath('payload.prefs.personality', 'plain');
+        $this->getJson(CHARACTER_SHOW)->assertJsonPath('payload.prefs.personality', 'plain');
     });
 
     it('follows the settings page over the config file', function (): void {
@@ -58,14 +60,14 @@ describe('the profile a person gets', function (): void {
 
         characterSettings(['personality' => 'plain']);
 
-        $this->getJson(CHARACTER_PREFS)->assertJsonPath('payload.prefs.personality', 'plain');
+        $this->getJson(CHARACTER_SHOW)->assertJsonPath('payload.prefs.personality', 'plain');
     });
 
     it('falls back to lively on a value it does not know', function (): void {
         $this->actingAsAdmin(permissions: [Permissions::VIEW]);
         config(['admin-mascot.personality' => 'grumpy', 'admin-mascot.personality_max' => 'loud']);
 
-        $this->getJson(CHARACTER_PREFS)->assertJsonPath('payload.prefs.personality', 'lively');
+        $this->getJson(CHARACTER_SHOW)->assertJsonPath('payload.prefs.personality', 'lively');
     });
 
     it('is never livelier than the ceiling, whoever chose it', function (string $default, string $ceiling, ?string $own, string $expected): void {
@@ -75,7 +77,7 @@ describe('the profile a person gets', function (): void {
             MascotPreference::for($me, 'admin')->fill(['personality' => $own])->save();
         }
 
-        $this->getJson(CHARACTER_PREFS)->assertOk()->assertJsonPath('payload.prefs.personality', $expected);
+        $this->getJson(CHARACTER_SHOW)->assertOk()->assertJsonPath('payload.prefs.personality', $expected);
     })->with([
         'default above the ceiling' => ['lively', 'calm', null, 'calm'],
         'choice above the ceiling' => ['plain', 'calm', 'lively', 'calm'],
@@ -89,11 +91,11 @@ describe('the profile a person gets', function (): void {
         MascotPreference::for($me, 'admin')->fill(['personality' => 'lively'])->save();
 
         characterSettings(['personality_max' => 'calm']);
-        $this->getJson(CHARACTER_PREFS)->assertJsonPath('payload.prefs.personality', 'calm');
+        $this->getJson(CHARACTER_SHOW)->assertJsonPath('payload.prefs.personality', 'calm');
         expect(MascotPreference::existing($me, 'admin')?->personality)->toBe('lively');
 
         characterSettings(['personality_max' => 'lively']);
-        $this->getJson(CHARACTER_PREFS)->assertJsonPath('payload.prefs.personality', 'lively');
+        $this->getJson(CHARACTER_SHOW)->assertJsonPath('payload.prefs.personality', 'lively');
     });
 
     it('is the administrator\'s while the personal settings are locked', function (): void {
@@ -101,7 +103,7 @@ describe('the profile a person gets', function (): void {
         MascotPreference::for($me, 'admin')->fill(['personality' => 'plain'])->save();
         characterSettings(['personality' => 'calm', 'lock_user_prefs' => true]);
 
-        $this->getJson(CHARACTER_PREFS)->assertOk()->assertJsonPath('payload.prefs.personality', 'calm');
+        $this->getJson(CHARACTER_SHOW)->assertOk()->assertJsonPath('payload.prefs.personality', 'calm');
     });
 
     it('reaches the browser in the config of the panel', function (): void {
@@ -118,7 +120,7 @@ describe('the personal API', function (): void {
     it('saves the character of the person and gives it back', function (): void {
         $me = $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-        $this->putJson(CHARACTER_PREFS, ['personality' => 'calm'])
+        $this->putJson(CHARACTER_UPDATE, ['personality' => 'calm'])
             ->assertOk()
             ->assertJsonPath('payload.prefs.personality', 'calm');
 
@@ -129,16 +131,16 @@ describe('the personal API', function (): void {
         $this->actingAsAdmin(permissions: [Permissions::VIEW]);
         characterSettings(['personality' => 'calm']);
 
-        $this->putJson(CHARACTER_PREFS, ['personality' => 'plain'])->assertJsonPath('payload.prefs.personality', 'plain');
-        $this->putJson(CHARACTER_PREFS, ['personality' => null])->assertOk()->assertJsonPath('payload.prefs.personality', 'calm');
+        $this->putJson(CHARACTER_UPDATE, ['personality' => 'plain'])->assertJsonPath('payload.prefs.personality', 'plain');
+        $this->putJson(CHARACTER_UPDATE, ['personality' => null])->assertOk()->assertJsonPath('payload.prefs.personality', 'calm');
     });
 
     it('refuses a character above the ceiling and stores nothing', function (): void {
         $me = $this->actingAsAdmin(permissions: [Permissions::VIEW]);
         characterSettings(['personality_max' => 'calm']);
 
-        $this->putJson(CHARACTER_PREFS, ['personality' => 'lively'])->assertStatus(422)->assertJsonValidationErrors('personality');
-        $this->putJson(CHARACTER_PREFS, ['personality' => 'calm'])->assertOk();
+        $this->putJson(CHARACTER_UPDATE, ['personality' => 'lively'])->assertStatus(422)->assertJsonPath('payload.errorKey', 'validation')->assertJsonStructure(['payload' => ['messages' => ['personality']]]);
+        $this->putJson(CHARACTER_UPDATE, ['personality' => 'calm'])->assertOk();
 
         expect(MascotPreference::existing($me, 'admin')?->personality)->toBe('calm');
     });
@@ -146,13 +148,13 @@ describe('the personal API', function (): void {
     it('refuses a character it does not know', function (mixed $value): void {
         $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-        $this->putJson(CHARACTER_PREFS, ['personality' => $value])->assertStatus(422);
+        $this->putJson(CHARACTER_UPDATE, ['personality' => $value])->assertStatus(422);
     })->with(['a word' => ['grumpy'], 'a number' => [2], 'a list' => [['calm']]]);
 
     it('takes the three new reactions to switch off', function (): void {
         $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-        $this->putJson(CHARACTER_PREFS, ['disabled_reactions' => ['poke', 'grumble', 'life']])
+        $this->putJson(CHARACTER_UPDATE, ['disabled_reactions' => ['poke', 'grumble', 'life']])
             ->assertOk()
             ->assertJsonPath('payload.prefs.disabled_reactions', ['life', 'grumble', 'poke']);
     });
@@ -162,7 +164,7 @@ describe('the personal API', function (): void {
         characterSettings(['personality' => 'calm']);
         MascotPreference::for($me, 'admin')->fill(['personality' => 'plain'])->save();
 
-        $this->deleteJson(CHARACTER_PREFS)->assertOk()->assertJsonPath('payload.prefs.personality', 'calm');
+        $this->deleteJson(CHARACTER_RESET)->assertOk()->assertJsonPath('payload.prefs.personality', 'calm');
 
         expect(MascotPreference::existing($me, 'admin')?->personality)->toBeNull();
     });

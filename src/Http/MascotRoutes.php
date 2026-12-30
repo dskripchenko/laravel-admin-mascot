@@ -10,18 +10,28 @@ use Dskripchenko\LaravelAdminMascot\Permissions;
 use Illuminate\Support\Facades\Route;
 
 /**
- * A person's own mascot settings, beside the panel's own API:
+ * A person's own mascot settings are the controller `mascot_prefs` of the panel's API
+ * (MascotPlugin::apiControllers()):
+ *
+ *     GET    /{panel api path}/mascot_prefs/show
+ *     PUT    /{panel api path}/mascot_prefs/update
+ *     DELETE /{panel api path}/mascot_prefs/reset
+ *
+ * The routes of the first releases stay as aliases of these three, for scripts that still call them, and are
+ * deprecated: they go in the next minor release.
  *
  *     GET|PUT|DELETE /{panel api path}/mascot/me/prefs
  *
- *     GET /{panel api path}/mascot/pack/{id}/{hash}   (a checked pack, open to guests)
- *
  * laravel-api serves `{version}/{controller}/{action}` only, and a URL of that
- * shape would be taken for one of its own: these are routes of their own,
+ * shape would be taken for one of its own: the aliases are routes of their own,
  * with a fourth segment. They run laravel-api's group (session, CSRF, locale,
  * AdminAuth on the panel's guard), then the permission, then the panel API's
  * global middleware ({@see RunPanelApiMiddleware}). The panel is fixed by the
  * route (`adminPanel`), as the core does for its own extra routes.
+ *
+ * And one route that is not the API's:
+ *
+ *     GET /{panel api path}/mascot/pack/{id}/{hash}   (a checked pack, open to guests)
  */
 final class MascotRoutes
 {
@@ -31,6 +41,18 @@ final class MascotRoutes
     /** The request limit of the pack route, as "attempts,minutes". It is counted per address. */
     private const PACK_LIMIT = '120,1';
 
+    /** The key of the mascot's controller in the panel's API. The screen and the settings page of the mascot already hold `mascot`. */
+    public const API_KEY = 'mascot_prefs';
+
+    /** The address the browser calls: the actions are `show`, `update` and `reset` under it. */
+    public static function apiPath(string $apiPath): string
+    {
+        $prefix = trim($apiPath, '/');
+
+        return ($prefix === '' ? '' : '/'.$prefix).'/'.self::API_KEY;
+    }
+
+    /** The deprecated address of the first releases. */
     public static function path(string $apiPath): string
     {
         $prefix = trim($apiPath, '/');

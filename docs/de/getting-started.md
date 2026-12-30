@@ -16,9 +16,9 @@ passiert, reagiert darauf und bleibt dabei im Hintergrund. Im Paket ist eine Fig
 
 - PHP 8.2 bis 8.5
 - Laravel 11, 12 oder 13
-- `dskripchenko/laravel-admin` ^1.84, das Release mit der Frontend-Erweiterungs-API, die das Paket braucht, und mit der
-  funktionierenden Seite einer Einstellungsgruppe, auf der die Panel-Einstellungen des Maskottchens bearbeitet werden
-  (siehe [Roadmap](roadmap.md))
+- `dskripchenko/laravel-admin` ^1.85, das Release mit der Frontend-Erweiterungs-API, die das Paket braucht, mit der
+  funktionierenden Seite einer Einstellungsgruppe, auf der die Panel-Einstellungen des Maskottchens bearbeitet werden,
+  und mit API-Controllern für Plugins, über die die persönlichen Einstellungen laufen (siehe [Roadmap](roadmap.md))
 - PostgreSQL für die Tabelle der persönlichen Einstellungen, wie sie auch das Panel selbst verwendet
 
 ## Installation

@@ -27,8 +27,8 @@ eines Packs auf der Einstellungsseite waren für 1.2 geplant. Sie brauchen das K
 späteres Release, das diese Seite nennt, sobald es geplant ist.
 
 Der Panel-Kern erhielt die Frontend-Erweiterungs-API im Release `1.83.0` (2026-12-29) und die funktionierende Seite
-einer Einstellungsgruppe in `1.84.0`. Das Maskottchen braucht beides, deshalb braucht es
-`dskripchenko/laravel-admin` ^1.84.
+einer Einstellungsgruppe in `1.84.0` und die API-Controller von Plugins in `1.85.0` (2026-12-30). Das Maskottchen braucht
+alle drei, deshalb braucht es `dskripchenko/laravel-admin` ^1.85.
 
 ## Nicht geplant
 

@@ -19,7 +19,7 @@ php artisan admin:publish
 ```
 
 Geben Sie dann die Berechtigung `admin.mascot.view` den Rollen, die das Maskottchen sehen sollen. Das Paket braucht
-`dskripchenko/laravel-admin` ^1.84, das Release mit der Frontend-Erweiterungs-API und einer funktionierenden Seite für
+`dskripchenko/laravel-admin` ^1.85, das Release mit der Frontend-Erweiterungs-API, API-Controllern für Plugins und einer funktionierenden Seite für
 Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
 
 ## Was es tut
@@ -97,7 +97,7 @@ veraltet, schlägt die CI fehl.
 
 ## Anforderungen
 
-PHP 8.2 bis 8.5, Laravel 11, 12 oder 13 und `dskripchenko/laravel-admin` ^1.84.
+PHP 8.2 bis 8.5, Laravel 11, 12 oder 13 und `dskripchenko/laravel-admin` ^1.85.
 
 ## Sicherheit
 

@@ -6,6 +6,21 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+It needs `dskripchenko/laravel-admin` ^1.85 (it was ^1.84).
+
+### Changed
+- The personal settings are the controller `mascot_prefs` of the panel's API (`ProvidesApi` of the core 1.85):
+  `show` (GET), `update` (PUT) and `reset` (DELETE) under `/{api path}/mascot_prefs/`. They are listed in the OpenAPI
+  document of the panel (`/api/doc`) with their inputs and outputs and pass `api:lint`. The script calls them. The key
+  is not `mascot`, because the screen of the mascot holds that one.
+- On the new addresses a value outside the allowed ones gets the validation error in the panel's format
+  (`payload.errorKey` is `validation`). The request limit of the panel counts these calls too, besides
+  `admin-mascot.throttle`, which is still counted apart.
+
+### Deprecated
+- `GET`, `PUT` and `DELETE /{api path}/mascot/me/prefs`, the addresses of the first releases. They stay as aliases of
+  the three actions, answer as before and go in the next minor release.
+
 ## [1.2.0] - 2026-12-30
 
 Your own character, and a mascot that goes where you drag it. It needs the same `dskripchenko/laravel-admin` ^1.84,

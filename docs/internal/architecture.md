@@ -14,7 +14,7 @@
 | Режиссёр | Чистая функция `reduce(state, input)`, время подаётся снаружи |
 | Глобальные настройки | Страница настроек ядра `MascotSettings`: группа `mascot` в `admin_settings` (у панели с подклассом своя группа) |
 | Личные настройки | Собственная таблица `admin_mascot_preferences` (вопрос O-02 закрыт). Экран плагина «Маскот» и меню маскота |
-| API | Конверт ядра `{ success, payload }`. Права и ограничение частоты на сервере. Маршрут `/{api path}/mascot/me/prefs` |
+| API | Конверт ядра `{ success, payload }`. Права и ограничение частоты на сервере. Контроллер `mascot_prefs` в API панели (`/{api path}/mascot_prefs/show`, `update`, `reset`) |
 | Права | `admin.mascot.view`, `admin.mascot.settings.view`, `admin.mascot.settings.update` |
 | PHP и Laravel | PHP ^8.2, Laravel 11, 12, 13, `dskripchenko/laravel-admin` ^1.84 |
 | База данных | PostgreSQL. SQLite не используется (`STACK-03`) |
@@ -62,7 +62,7 @@ flowchart LR
 | `Models\MascotPreference` | Личные настройки человека | 1.0 |
 | `Support\MascotConfig` | Слои настроек: конфиг, `panels.{id}`, страница настроек, личные. Выдаёт `defaults()`, `administrator()`, `effective()` | 1.0 |
 | `Support\Preferences` | Запись и сброс личных настроек (`apply`, `applyForm`, `reset`) с проверкой значений | 1.0 |
-| `Http\MascotController`, `Http\MascotRoutes`, `Http\RunPanelApiMiddleware` | Чтение, запись и сброс личных настроек. Маршруты зарегистрированы отдельно от `laravel-api`, с ограничением частоты `admin-mascot.throttle` | 1.0 |
+| `Http\MascotController`, `Http\MascotRoutes`, `Http\MascotThrottle`, `Http\RunPanelApiMiddleware` | Чтение, запись и сброс личных настроек. С ядром `1.85` это контроллер `mascot_prefs` панели (`MascotPlugin::apiControllers()`, `ProvidesApi`), с ограничением частоты `admin-mascot.throttle` (`MascotThrottle`). Прежние маршруты `mascot/me/prefs` остаются алиасами, отдельно от `laravel-api`, с `RunPanelApiMiddleware` | 1.0, с 1.2 новый адрес |
 | `Permissions`, `Reactions` | Ключи прав. Список реакций и подсказок (сверяется с TypeScript тестом паритета) | 1.0 |
 | `Pack\PackRepository`, `Pack\Pack`, `Pack\PackReport` | Подбор паков: встроенный, пути из `config('admin-mascot.packs')`, метка `extra.admin-mascot.packs` в пакетах Composer. Кеш проверки следует за файлами (имена, размеры, время). Проверенный пак со своим хешем и полезной нагрузкой, отчёт о пропущенных паках с первой ошибкой | 1.2 |
 | `Pack\PackValidator`, `Pack\ManifestValidator` | Файлы, размеры, лимиты, манифест: поля, цепочки замен, переменные, реплики | 1.2 |
@@ -174,20 +174,21 @@ export class SvgRenderer {
 
 ## 6. API
 
-Ответы идут в конверте ядра `{ success, payload }`. Маршруты находятся за сессией и авторизацией панели (группа `api-middleware-group`, потом `AdminAccess:admin.mascot.view`) и за ограничением частоты `admin-mascot.throttle`. До входа маскот получает только конфигурацию от `frontendConfig()` без обращения к API, и `api` в ней `null`. Исключение составляет маршрут пака: он открыт и гостю, потому что маскот виден на странице входа. Пункты меню проекта гостю не отправляются, а после входа без перезагрузки панель перечитывает конфигурацию плагина и шлёт `config:change` (`EXT-11`).
+Ответы идут в конверте ядра `{ success, payload }`. Действия находятся за сессией и авторизацией панели (middleware панели, потом `AdminAccess:admin.mascot.view`) и за ограничением частоты `admin-mascot.throttle`, которое считается отдельно от общего ограничения панели. До входа маскот получает только конфигурацию от `frontendConfig()` без обращения к API, и `api` в ней `null`. Исключение составляет маршрут пака: он открыт и гостю, потому что маскот виден на странице входа. Пункты меню проекта гостю не отправляются, а после входа без перезагрузки панель перечитывает конфигурацию плагина и шлёт `config:change` (`EXT-11`).
 
 | Метод | Путь | Назначение | Вер. |
 |---|---|---|---|
-| GET | `/{api path}/mascot/me/prefs` | Личные настройки | 1.0 |
-| PUT | `/{api path}/mascot/me/prefs` | Сохранить: `enabled`, `quiet`, `paused`, `corner`, `size`, `dnd_until` (не дальше 48 часов), `disabled_reactions`, `seen`, с 1.1 `personality` (не выше потолка, иначе 422) | 1.0 |
-| DELETE | `/{api path}/mascot/me/prefs` | Сбросить | 1.0 |
+| GET | `/{api path}/mascot_prefs/show` | Личные настройки | с ядром 1.85 |
+| PUT | `/{api path}/mascot_prefs/update` | Сохранить: `enabled`, `quiet`, `paused`, `corner`, `size`, `dnd_until` (не дальше 48 часов), `disabled_reactions`, `seen`, с 1.1 `personality` (не выше потолка, иначе 422 в формате панели) | с ядром 1.85 |
+| DELETE | `/{api path}/mascot_prefs/reset` | Сбросить | с ядром 1.85 |
+| GET, PUT, DELETE | `/{api path}/mascot/me/prefs` | Устаревшие алиасы трёх действий выше, ответы прежние (ошибка проверки в формате Laravel). Уйдут в следующем минорном выпуске | 1.0 |
 | GET | `/{api path}/mascot/pack/{id}/{hash}` | Проверенный пак: манифест, SVG, CSS. Без сессии и кук, ответ кешируется на год, чужой хеш даёт 404, не больше 120 запросов в минуту с адреса | 1.2 |
 | GET | `/mascot/help/hints` | Подсказка для экрана | 1.3 |
 | POST | `/mascot/help/search` | Поиск по документации | 1.3 |
 | POST | `/mascot/help/escalate` | Передать вопрос в поддержку | 1.3 |
 | POST | `/mascot/help/ask` | Ответ языковой модели | 1.4 |
 
-Путь с четвёртым сегментом (`/mascot/me/prefs`) выбран потому, что `laravel-api` обслуживает только `{version}/{controller}/{action}`, и маршрут такой формы он принял бы за свой.
+Алиасы с четвёртым сегментом (`/mascot/me/prefs`) остались такими, какими были в `1.0`: `laravel-api` обслуживает только `{version}/{controller}/{action}`, и маршрут такой формы он принял бы за свой. Маршрут пака остался отдельным по той же причине и потому, что он открыт гостю.
 
 ## 7. Конфигурация
 

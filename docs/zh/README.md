@@ -16,7 +16,7 @@ php artisan migrate
 php artisan admin:publish
 ```
 
-然后把权限 `admin.mascot.view` 授予应当看到吉祥物的角色。软件包需要 `dskripchenko/laravel-admin` ^1.84，这个版本带有前端扩展 API 和可用的设置组页面。详情：[快速开始](getting-started.md)。
+然后把权限 `admin.mascot.view` 授予应当看到吉祥物的角色。软件包需要 `dskripchenko/laravel-admin` ^1.85，这个版本带有前端扩展 API、可用的设置组页面和插件的 API 控制器。详情：[快速开始](getting-started.md)。
 
 ## 它能做什么
 
@@ -76,7 +76,7 @@ npm run build && npm run check:size                                       # 重�
 
 ## 要求
 
-PHP 8.2 至 8.5，Laravel 11、12 或 13，以及 `dskripchenko/laravel-admin` ^1.84。
+PHP 8.2 至 8.5，Laravel 11、12 或 13，以及 `dskripchenko/laravel-admin` ^1.85。
 
 ## 安全
 

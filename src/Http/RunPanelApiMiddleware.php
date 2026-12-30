@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * The panel's own request limit is left out: it is shared by everything a
  * person does in the panel, and the mascot's few calls must not spend it. The
- * routes take a limit of their own, `admin-mascot.throttle`, counted apart.
+ * routes take a limit of their own, `admin-mascot.throttle`, counted apart ({@see MascotThrottle}).
  */
 final class RunPanelApiMiddleware
 {
@@ -35,18 +35,8 @@ final class RunPanelApiMiddleware
         $stack = array_values(array_filter((array) ($methods['middleware'] ?? []), 'is_string'));
         $stack = array_values(array_filter($stack, static fn (string $m): bool => ! self::isThrottle($m)));
 
-        $limit = config('admin-mascot.throttle', '60,1');
-        if (is_string($limit) && $limit !== '') {
-            $stack[] = ThrottleRequests::class.':'.$limit.',admin-mascot-'.Panels::current()->id;
-        }
+        $stack[] = MascotThrottle::class;
         $stack = $this->router->resolveMiddleware($stack);
-
-        if ($stack === []) {
-            /** @var Response $response */
-            $response = $next($request);
-
-            return $response;
-        }
 
         /** @var Response $response */
         $response = (new Pipeline($this->container))

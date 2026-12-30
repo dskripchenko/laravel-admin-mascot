@@ -128,7 +128,7 @@ function supervise(ctx: PluginContext, load: LoadRuntime): () => void {
     const api = raw['api']
     if (typeof api !== 'string' || !SITE_PATH.test(api) || !ctx.session.authenticated) return
     try {
-      const response = await fetch(api, {
+      const response = await fetch(`${api}/show`, {
         credentials: 'same-origin',
         headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-Admin-Locale': ctx.locale },
       })

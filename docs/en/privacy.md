@@ -30,7 +30,7 @@ looks at the screen or from software that records it. Treat the screen with the 
 
 ## What leaves the browser
 
-Nothing except the requests to the own API of the package (`mascot/me/prefs`, the personal settings). There is no
+Nothing except the requests to the own API of the package (`mascot_prefs`, the personal settings). There is no
 telemetry, no request to a third party and no analysis of what people do.
 
 ## What is stored

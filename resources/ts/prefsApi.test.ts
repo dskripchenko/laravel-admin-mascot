@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PrefsApi } from './prefsApi'
 
-const URL = '/api/admin/mascot/me/prefs'
+const URL = '/api/admin/mascot_prefs'
 const ok = (prefs: unknown): Response =>
   new Response(JSON.stringify({ success: true, payload: { prefs } }), { status: 200, headers: { 'Content-Type': 'application/json' } })
 
@@ -29,7 +29,7 @@ describe('PrefsApi', () => {
 
     expect(prefs).toEqual({ enabled: true })
     const { url, init } = lastCall()
-    expect(url).toBe(URL)
+    expect(url).toBe(`${URL}/show`)
     expect(init.method).toBe('GET')
     expect(init.credentials).toBe('same-origin')
     expect(init.headers).toMatchObject({ Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-Admin-Locale': 'ru' })
@@ -42,7 +42,8 @@ describe('PrefsApi', () => {
     document.cookie = 'XSRF-TOKEN=abc%3Ddef'
     await new PrefsApi(URL, () => 'en').put({ quiet: true, dnd_until: 5 })
 
-    const { init } = lastCall()
+    const { url, init } = lastCall()
+    expect(url).toBe(`${URL}/update`)
     expect(init.method).toBe('PUT')
     expect(init.headers['X-XSRF-TOKEN']).toBe('abc=def')
     expect(init.headers['Content-Type']).toBe('application/json')

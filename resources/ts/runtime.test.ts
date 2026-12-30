@@ -7,7 +7,7 @@ const docs = { id: 'docs', label: { en: 'Documentation' }, kind: 'link', url: '/
 const report = { id: 'report', label: { en: 'Report' }, kind: 'event' }
 const other = { id: 'other', label: { en: 'Other' }, kind: 'event' }
 
-const API = '/api/admin/mascot/me/prefs'
+const API = '/api/admin/mascot_prefs'
 
 /** What the PHP side sends a signed-in person; the hint is marked seen so it stays out of the way. */
 function config(over: Record<string, unknown> = {}): Record<string, unknown> {

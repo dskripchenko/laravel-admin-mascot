@@ -30,7 +30,7 @@ export interface MascotConfig {
   paused: boolean
   /** Whether the administrator has locked the personal settings. */
   locked: boolean
-  /** The path of the person's own settings in the panel's API, or null when nothing can be written. */
+  /** The path of the controller of the person's own settings in the panel's API (its actions are `show` and `update`), or null when nothing can be written. */
   api: string | null
   /** The slug of the person's own "Mascot" screen. */
   screen: string | null

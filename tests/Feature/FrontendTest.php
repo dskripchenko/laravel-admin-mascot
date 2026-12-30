@@ -109,7 +109,7 @@ describe('the config in the bootstrap', function (): void {
     it('gives a person the path of their own settings', function (): void {
         $this->actingAsAdmin(permissions: [Permissions::VIEW]);
 
-        expect(mascotConfig()['api'])->toBe('/api/admin/mascot/me/prefs');
+        expect(mascotConfig()['api'])->toBe('/api/admin/mascot_prefs');
     });
 
     it('says only "off" to a person without the permission', function (): void {

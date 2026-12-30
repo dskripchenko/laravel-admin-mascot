@@ -11,7 +11,7 @@ the import line from `templates/claude-import.md`.
 | Standards | `dskripchenko/laravel-standards` @ 1.0.0 |
 | AI agents | Droid (Factory), recorded in [docs/internal/agent-compatibility.md](docs/internal/agent-compatibility.md). Confirmation by the owner is pending |
 | Shape | None of the four application shapes. A published package: `PKG-01`, `docs/packages.md` |
-| PHP / Laravel | PHP ^8.2 (CI 8.2 to 8.5), Laravel 11, 12, 13, `dskripchenko/laravel-admin` ^1.84 (the release with the frontend extension API and the working settings page) |
+| PHP / Laravel | PHP ^8.2 (CI 8.2 to 8.5), Laravel 11, 12, 13, `dskripchenko/laravel-admin` ^1.85 (the release with the frontend extension API, the working settings page and the API controllers of plugins) |
 | Database | PostgreSQL 18 in tests and CI, no SQLite (`STACK-03`, `DB-01`) |
 | Formatter | `pint`, preset `laravel` with `declare_strict_types` (`pint.json`) |
 | Line length in old files | 120 |

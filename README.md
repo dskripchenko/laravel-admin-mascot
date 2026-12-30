@@ -19,8 +19,8 @@ php artisan admin:publish
 ```
 
 Then give the permission `admin.mascot.view` to the roles that should see the mascot. The package needs
-`dskripchenko/laravel-admin` ^1.84, the release with the frontend extension API and a working page for settings
-groups. Details:
+`dskripchenko/laravel-admin` ^1.85, the release with the frontend extension API, a working page for settings groups
+and the API controllers of plugins. Details:
 [Getting started](docs/en/getting-started.md).
 
 ## What it does
@@ -95,7 +95,7 @@ when they are out of date.
 
 ## Requirements
 
-PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.84.
+PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.85.
 
 ## Security
 

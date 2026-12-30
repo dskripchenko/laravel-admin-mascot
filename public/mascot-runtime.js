@@ -1600,32 +1600,32 @@ function xe() {
 }
 class Me {
   constructor(t, e) {
-    this.url = t, this.locale = e;
+    this.base = t, this.locale = e;
   }
-  url;
+  base;
   locale;
   get() {
-    return this.#e("GET");
+    return this.#e("GET", "show");
   }
   put(t) {
-    return this.#e("PUT", t);
+    return this.#e("PUT", "update", t);
   }
-  async #e(t, e) {
+  async #e(t, e, n) {
     try {
-      const n = await fetch(this.url, {
+      const s = await fetch(`${this.base}/${e}`, {
         method: t,
         credentials: "same-origin",
         headers: {
           Accept: "application/json",
           "X-Requested-With": "XMLHttpRequest",
           "X-Admin-Locale": this.locale(),
-          ...e === void 0 ? {} : { "Content-Type": "application/json", ...xe() }
+          ...n === void 0 ? {} : { "Content-Type": "application/json", ...xe() }
         },
-        ...e === void 0 ? {} : { body: JSON.stringify(e) }
+        ...n === void 0 ? {} : { body: JSON.stringify(n) }
       });
-      if (!n.ok) return null;
-      const s = await n.json(), a = typeof s == "object" && s !== null ? s.payload : null, r = typeof a == "object" && a !== null ? a.prefs : null;
-      return typeof r == "object" && r !== null && !Array.isArray(r) ? r : null;
+      if (!s.ok) return null;
+      const a = await s.json(), r = typeof a == "object" && a !== null ? a.payload : null, o = typeof r == "object" && r !== null ? r.prefs : null;
+      return typeof o == "object" && o !== null && !Array.isArray(o) ? o : null;
     } catch {
       return null;
     }

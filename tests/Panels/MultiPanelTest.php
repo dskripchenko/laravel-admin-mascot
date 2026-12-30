@@ -96,13 +96,13 @@ it('switches the mascot off in one panel and leaves the other as it is', functio
 it('gives each panel its own address for the personal settings', function (): void {
     clientPerson(Permissions::VIEW);
 
-    expect(panelMascot('client')['mascot-client']['api'])->toBe('/api/client/mascot/me/prefs');
+    expect(panelMascot('client')['mascot-client']['api'])->toBe('/api/client/mascot_prefs');
 });
 
 it('stores a person\'s choices per panel', function (): void {
     $user = clientPerson(Permissions::VIEW);
 
-    $this->putJson('/api/client/mascot/me/prefs', ['corner' => 'top-left'])->assertOk()->assertJsonPath('payload.prefs.corner', 'top-left');
+    $this->putJson('/api/client/mascot_prefs/update', ['corner' => 'top-left'])->assertOk()->assertJsonPath('payload.prefs.corner', 'top-left');
 
     expect(MascotPreference::existing($user, 'client')?->corner)->toBe('top-left')
         ->and(MascotPreference::existing($user, 'admin'))->toBeNull()
@@ -112,13 +112,13 @@ it('stores a person\'s choices per panel', function (): void {
 it('does not let a person of one panel into the API of the other', function (): void {
     clientPerson(Permissions::VIEW);
 
-    $this->getJson('/api/admin/mascot/me/prefs')->assertUnauthorized();
+    $this->getJson('/api/admin/mascot_prefs/show')->assertUnauthorized();
 });
 
 it('asks the person\'s own permission in each panel', function (): void {
     clientPerson();
 
-    $this->getJson('/api/client/mascot/me/prefs')->assertForbidden();
+    $this->getJson('/api/client/mascot_prefs/show')->assertForbidden();
     expect(panelMascot('client')['mascot-client'])->toBe(['enabled' => false]);
 });
 

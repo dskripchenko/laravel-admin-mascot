@@ -34,7 +34,7 @@ Sorgfalt wie vorher.
 
 ## Was den Browser verlässt
 
-Nichts außer den Anfragen an die eigene API des Pakets (`mascot/me/prefs`, die persönlichen Einstellungen). Es gibt keine
+Nichts außer den Anfragen an die eigene API des Pakets (`mascot_prefs`, die persönlichen Einstellungen). Es gibt keine
 Telemetrie, keine Anfrage an Dritte und keine Auswertung dessen, was Personen tun.
 
 ## Was gespeichert wird

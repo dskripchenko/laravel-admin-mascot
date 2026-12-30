@@ -9,11 +9,15 @@ use Dskripchenko\LaravelAdmin\Admin;
 use Dskripchenko\LaravelAdmin\Menu\MenuNode;
 use Dskripchenko\LaravelAdmin\Panel\Panels;
 use Dskripchenko\LaravelAdmin\Permission\ItemPermission;
+use Dskripchenko\LaravelAdmin\Permission\Middleware\AdminAccess;
 use Dskripchenko\LaravelAdmin\Permission\PermissionCheck;
 use Dskripchenko\LaravelAdmin\Plugin\AdminPlugin;
+use Dskripchenko\LaravelAdmin\Plugin\ProvidesApi;
 use Dskripchenko\LaravelAdmin\Plugin\ProvidesFrontend;
 use Dskripchenko\LaravelAdmin\Settings\SettingsRegistry;
+use Dskripchenko\LaravelAdminMascot\Http\MascotController;
 use Dskripchenko\LaravelAdminMascot\Http\MascotRoutes;
+use Dskripchenko\LaravelAdminMascot\Http\MascotThrottle;
 use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
 use Dskripchenko\LaravelAdminMascot\Pack\Pack;
 use Dskripchenko\LaravelAdminMascot\Pack\PackRepository;
@@ -28,13 +32,14 @@ use Illuminate\Support\Facades\Auth;
 /**
  * The mascot as an admin plugin. It hands the panel's shell a script and the
  * script its settings, adds the administrator's settings page, a person's own
- * "Mascot" screen and the API behind it.
+ * "Mascot" screen and the API behind it (the controller `mascot_prefs`, which
+ * the panel's OpenAPI document lists).
  *
  * One plugin serves one panel. A second panel registers a subclass that
  * overrides name(), settingsClass() and screenClass(), so that its settings,
  * its screen and its script config stay apart from the first panel's.
  */
-class MascotPlugin implements AdminPlugin, ProvidesFrontend
+class MascotPlugin implements AdminPlugin, ProvidesApi, ProvidesFrontend
 {
     /** The public path the script is published to, relative to public/. */
     private const ASSET_DIR = 'vendor/admin-mascot';
@@ -87,6 +92,27 @@ class MascotPlugin implements AdminPlugin, ProvidesFrontend
     protected function screenClass(): string
     {
         return MascotScreen::class;
+    }
+
+    /**
+     * The person's own settings as a controller of the panel's API. The panel asks while it builds its routes, so
+     * nothing here needs a request or the database. The key is not `mascot`: the screen of the same name holds it.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function apiControllers(): array
+    {
+        return [
+            MascotRoutes::API_KEY => [
+                'controller' => MascotController::class,
+                'middleware' => [AdminAccess::class.':'.Permissions::VIEW, MascotThrottle::class],
+                'actions' => [
+                    'show' => ['method' => ['get']],
+                    'update' => ['method' => ['put']],
+                    'reset' => ['method' => ['delete']],
+                ],
+            ],
+        ];
     }
 
     /**
@@ -144,7 +170,7 @@ class MascotPlugin implements AdminPlugin, ProvidesFrontend
         return [
             ...$effective,
             // Nobody to write for, or nothing the server would accept.
-            'api' => $user !== null && ! $effective['locked'] ? MascotRoutes::path($panel->apiPath) : null,
+            'api' => $user !== null && ! $effective['locked'] ? MascotRoutes::apiPath($panel->apiPath) : null,
             // The person's own screen: the browser links to it and reads the settings again while it is open.
             'screen' => $this->screenClass()::slug(),
             'pack' => $this->pack($panel->id, $panel->apiPath),

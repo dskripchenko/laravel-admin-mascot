@@ -104,7 +104,7 @@ describe('parseConfig, the personal part', () => {
       quiet_forced: true,
       paused: true,
       locked: false,
-      api: '/api/admin/mascot/me/prefs',
+      api: '/api/admin/mascot_prefs',
       screen: 'mascot',
       seen: ['search'],
       disabled_reactions: ['thinking', 'welcome'],
@@ -115,7 +115,7 @@ describe('parseConfig, the personal part', () => {
       quietForced: true,
       paused: true,
       locked: false,
-      api: '/api/admin/mascot/me/prefs',
+      api: '/api/admin/mascot_prefs',
       screen: 'mascot',
       seen: ['search'],
     })
@@ -139,7 +139,7 @@ describe('parseConfig, the personal part', () => {
   })
 
   it('takes no api from a locked panel, whatever it says', () => {
-    expect(parseConfig({ locked: true, api: '/api/admin/mascot/me/prefs' }).api).toBeNull()
+    expect(parseConfig({ locked: true, api: '/api/admin/mascot_prefs' }).api).toBeNull()
   })
 
   it('refuses an api path that leaves the site', () => {

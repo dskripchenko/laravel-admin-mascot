@@ -45,7 +45,7 @@ alles, was den Server braucht. Die Einträge, die Ihr Projekt dem Menü hinzugef
 | `thresholds.sleep_ms` | `300000` | So lange keine Eingabe, dann schläft das Maskottchen (10000 bis 86400000) |
 | `lock_user_prefs` | `false` | Die persönlichen Einstellungen verbieten |
 | `disabled_reactions` | `[]` | Für alle abgeschaltete Reaktionen (siehe unten) |
-| `throttle` | `'60,1'` | Das Anfragelimit der eigenen API des Maskottchens, `Versuche,Minuten`, getrennt vom Limit des Panels gezählt |
+| `throttle` | `'60,1'` | Das Anfragelimit der eigenen API des Maskottchens, `Versuche,Minuten`, getrennt vom Limit des Panels gezählt (das allgemeine Limit des Panels zählt diese Aufrufe ebenfalls) |
 | `panels` | `[]` | Die obigen Schlüssel für ein Panel, nach seiner ID: `'panels' => ['client' => ['enabled' => false]]` |
 | `menu.max_items` | `6` | Wie viele Projekteinträge das Menü zeigt, von 0 (keine) bis 12. Die Einträge werden im Code hinzugefügt, siehe [Projekteinträge im Menü](project-menu.md) |
 | `locales` | `['en', 'ru']` | Die Sprachen der Phrasen, die an den Browser gesendet werden |
@@ -168,20 +168,28 @@ wird auch auf dem Screen „Mascot“ festgelegt, ebenso mit der Tastatur.
 
 ### Die API dahinter
 
-Das Skript liest und schreibt die persönlichen Einstellungen über die eigene Sitzung des Panels:
+Das Skript liest und schreibt die persönlichen Einstellungen über die eigene Sitzung des Panels. Sie bilden den Controller
+`mascot_prefs` der API des Panels, deshalb stehen seine Aktionen im OpenAPI-Dokument des Panels (`/api/doc`) und bestehen
+`api:lint`:
 
 ```text
-GET    /{api path}/mascot/me/prefs
-PUT    /{api path}/mascot/me/prefs
-DELETE /{api path}/mascot/me/prefs
+GET    /{api path}/mascot_prefs/show
+PUT    /{api path}/mascot_prefs/update
+DELETE /{api path}/mascot_prefs/reset
 ```
 
-Die Antwort ist `{"success": true, "payload": {"prefs": {...}}}`. `PUT` nimmt `enabled`, `quiet`, `paused`, `corner`,
+Die Antwort ist `{"success": true, "payload": {"prefs": {...}}}`. `update` nimmt `enabled`, `quiet`, `paused`, `corner`,
 `size`, `personality`, `dnd_until` (Epoch-Millisekunden, höchstens 48 Stunden im Voraus), `disabled_reactions` und
 `seen`. Ein `null` in `enabled`, `quiet`, `paused`, `corner`, `size` oder `personality` entfernt diese persönliche
-Wahl. Ein `personality` über der Obergrenze bekommt den Status 422. `DELETE` setzt zurück. Die Routen brauchen
-`admin.mascot.view` und das Limit `throttle`. Sind die Einstellungen gesperrt, lehnen `PUT` und `DELETE` ab, und das
-Skript ruft sie nicht auf.
+Wahl. Ein Wert außerhalb des Erlaubten, etwa eine `personality` über der Obergrenze, bekommt den Status 422 im Format des
+Panels (`payload.errorKey` ist `validation`). `reset` nimmt jede persönliche Wahl zurück.
+
+Die Aktionen brauchen `admin.mascot.view` und das Limit `throttle`. Sind die Einstellungen gesperrt, antworten `update`
+und `reset` mit 403 (`prefs_locked`), und das Skript ruft sie nicht auf. Im schreibgeschützten Demo-Modus antworten sie
+mit 403 (`demo_readonly`).
+
+Die Adressen der ersten Releases, `/{api path}/mascot/me/prefs` mit denselben drei Verben, bleiben für ein Minor-Release
+als Aliase erhalten und gelten als veraltet. Sie antworten wie bisher.
 
 ## Berechtigungen
 
