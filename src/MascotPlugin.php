@@ -1,0 +1,215 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Dskripchenko\LaravelAdminMascot;
+
+use Composer\InstalledVersions;
+use Dskripchenko\LaravelAdmin\Admin;
+use Dskripchenko\LaravelAdmin\Menu\MenuNode;
+use Dskripchenko\LaravelAdmin\Panel\Panels;
+use Dskripchenko\LaravelAdmin\Permission\ItemPermission;
+use Dskripchenko\LaravelAdmin\Permission\PermissionCheck;
+use Dskripchenko\LaravelAdmin\Plugin\AdminPlugin;
+use Dskripchenko\LaravelAdmin\Plugin\ProvidesFrontend;
+use Dskripchenko\LaravelAdmin\Settings\SettingsRegistry;
+use Dskripchenko\LaravelAdminMascot\Http\MascotRoutes;
+use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
+use Dskripchenko\LaravelAdminMascot\Screens\MascotScreen;
+use Dskripchenko\LaravelAdminMascot\Settings\MascotSettings;
+use Dskripchenko\LaravelAdminMascot\Support\MascotConfig;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
+
+/**
+ * The mascot as an admin plugin. It hands the panel's shell a script and the
+ * script its settings, adds the administrator's settings page, a person's own
+ * "Mascot" screen and the API behind it.
+ *
+ * One plugin serves one panel. A second panel registers a subclass that
+ * overrides name(), settingsClass() and screenClass(), so that its settings,
+ * its screen and its script config stay apart from the first panel's.
+ */
+class MascotPlugin implements AdminPlugin, ProvidesFrontend
+{
+    /** The public path the script is published to, relative to public/. */
+    private const ASSET_DIR = 'vendor/admin-mascot';
+
+    /** The name the script installs itself under, unless the URL says otherwise. */
+    public const DEFAULT_NAME = 'mascot';
+
+    public function name(): string
+    {
+        return self::DEFAULT_NAME;
+    }
+
+    public function version(): string
+    {
+        return InstalledVersions::getPrettyVersion('dskripchenko/laravel-admin-mascot') ?? 'dev';
+    }
+
+    public function register(): void {}
+
+    public function boot(Admin $admin): void
+    {
+        // Source strings: the core translates them per request.
+        $admin->permissions(ItemPermission::group('Mascot')
+            ->addPermission(Permissions::VIEW, 'Mascot: see the mascot and keep personal settings')
+            ->addPermission(Permissions::SETTINGS_VIEW, 'Mascot: open the settings of the panel')
+            ->addPermission(Permissions::SETTINGS_UPDATE, 'Mascot: change the settings of the panel'));
+
+        app(SettingsRegistry::class)->add($this->settingsClass(), $admin->registrationPanel());
+
+        $screen = $this->screenClass();
+        $admin->screen($screen);
+        $admin->menu()->add(
+            MenuNode::screen($screen::slug())->icon('smile')->permissions(Permissions::VIEW),
+        );
+
+        MascotRoutes::register($admin->registrationPanel());
+    }
+
+    /**
+     * @return class-string<MascotSettings>
+     */
+    protected function settingsClass(): string
+    {
+        return MascotSettings::class;
+    }
+
+    /**
+     * @return class-string<MascotScreen>
+     */
+    protected function screenClass(): string
+    {
+        return MascotScreen::class;
+    }
+
+    /**
+     * Only a small loader: it decides whether the rest is needed at all. The
+     * panel's shell asks without a request, so the person is read from the
+     * panel's guard.
+     *
+     * @return array{js?: list<string>, css?: list<string>}
+     */
+    public function frontendAssets(): array
+    {
+        $panel = Panels::current();
+        if (! app(MascotConfig::class)->administrator($panel->id)['enabled']) {
+            return [];
+        }
+
+        $user = $this->user();
+        if ($user !== null && ! PermissionCheck::allows(Permissions::VIEW, $user)) {
+            return [];
+        }
+
+        $file = public_path(self::ASSET_DIR.'/mascot.js');
+        if (! is_file($file)) {
+            // Not published yet: the panel works without the mascot.
+            return [];
+        }
+
+        $url = asset(self::ASSET_DIR.'/mascot.js').'?v='.filemtime($file);
+        if ($this->name() !== self::DEFAULT_NAME) {
+            $url .= '&plugin='.rawurlencode($this->name());
+        }
+
+        return ['js' => [$url]];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function frontendConfig(?Request $request = null): array
+    {
+        $panel = Panels::current();
+        $config = app(MascotConfig::class);
+
+        if (! $config->administrator($panel->id)['enabled']) {
+            return ['enabled' => false];
+        }
+
+        $user = $this->user();
+        if ($user !== null && ! PermissionCheck::allows(Permissions::VIEW, $user)) {
+            return ['enabled' => false];
+        }
+
+        $effective = $config->effective($panel->id, $user);
+
+        return [
+            ...$effective,
+            // Nobody to write for, or nothing the server would accept.
+            'api' => $user !== null && ! $effective['locked'] ? MascotRoutes::path($panel->apiPath) : null,
+            // The person's own screen: the browser links to it and reads the settings again while it is open.
+            'screen' => $this->screenClass()::slug(),
+            'phrases' => $this->phrases(),
+            'menu' => $this->menu($request),
+        ];
+    }
+
+    private function user(): ?Model
+    {
+        try {
+            $user = Auth::guard(Panels::currentGuard())->user();
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $user instanceof Model ? $user : null;
+    }
+
+    /**
+     * The project's items for the person behind the request. The ceiling of 12
+     * keeps the menu small whatever the config says; 0 switches them off.
+     *
+     * @return array{items: list<array<string, mixed>>, dropped: int}
+     */
+    private function menu(?Request $request): array
+    {
+        $configured = config('admin-mascot.menu.max_items', 6);
+        $max = max(0, min(12, is_numeric($configured) ? (int) $configured : 6));
+
+        return app(MascotMenu::class)->resolve($request, $this->locales(), $max);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function locales(): array
+    {
+        return array_values(array_filter(
+            (array) config('admin-mascot.locales', ['en']),
+            static fn (mixed $locale): bool => is_string($locale) && $locale !== '',
+        ));
+    }
+
+    /**
+     * The phrases of every configured language, flat: `{locale: {key: text}}`.
+     * The browser picks by the panel's language, so a switch needs no reload.
+     *
+     * @return array<string, array<string, string>>
+     */
+    private function phrases(): array
+    {
+        $out = [];
+
+        foreach ($this->locales() as $locale) {
+            $group = trans('admin-mascot::mascot', [], $locale);
+            if (! is_array($group)) {
+                continue;
+            }
+            $texts = [];
+            foreach (Arr::dot($group) as $key => $text) {
+                if (is_string($text)) {
+                    $texts[(string) $key] = $text;
+                }
+            }
+            $out[$locale] = $texts;
+        }
+
+        return $out;
+    }
+}

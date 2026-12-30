@@ -1,0 +1,220 @@
+/*
+ * Ball: the built-in character of laravel-admin-mascot.
+ *
+ * The pack only dresses the states. What the runtime sets on the root <svg>:
+ * data-state, data-modifiers, --look-x and --look-y (-1..1) and the --mascot-*
+ * variables of the manifest. The runtime also switches animations off for
+ * reduced motion and pauses them, so every state is told apart by properties
+ * (opacity, transform, colour) and not by motion alone.
+ */
+
+svg {
+  --mascot-signal: var(--mascot-accent);
+}
+svg[data-state="danger"] { --mascot-signal: var(--mascot-warn); }
+svg[data-state="error"],
+svg[data-state="blocked"] { --mascot-signal: var(--mascot-danger); }
+svg[data-state="offline"] { --mascot-signal: var(--mascot-muted); }
+
+.ground { fill: var(--mascot-ground); opacity: 0.16; }
+
+.body { fill: var(--mascot-body); stroke: var(--mascot-outline); stroke-width: 1.5; }
+.sheen { fill: #fff; opacity: 0.08; }
+.shine { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0.3; }
+
+.squash {
+  transform-box: view-box;
+  transform-origin: 48px 84px;
+  animation: ball-breathe 4.4s ease-in-out infinite;
+}
+.mover {
+  transform-box: view-box;
+  transform-origin: 48px 84px;
+  transition: transform 0.2s ease-out;
+}
+
+/* Eyes */
+.eyes {
+  transform: translate(calc(var(--look-x, 0) * 2.4px), calc(var(--look-y, 0) * 1.8px));
+  transition: transform 0.12s linear;
+}
+.eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.18s ease-out, opacity 0.15s;
+  animation: ball-blink 5.2s infinite;
+}
+.sclera { fill: var(--mascot-sclera); }
+.pupil {
+  fill: var(--mascot-pupil);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.18s ease-out;
+}
+.glint { fill: var(--mascot-sclera); }
+.iris {
+  transform: translate(calc(var(--look-x, 0) * 2.6px), calc(var(--look-y, 0) * 2.6px));
+  transition: transform 0.12s linear;
+}
+
+.arcs path,
+.brows path,
+.glasses circle,
+.glasses path {
+  fill: none;
+  stroke: var(--mascot-face);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.glasses circle,
+.glasses path { stroke-width: 2.4; }
+.arcs,
+.brows,
+.glasses { opacity: 0; transition: opacity 0.15s; }
+
+/* The halo: a ring that carries the state's colour */
+.halo {
+  fill: none;
+  stroke: var(--mascot-signal);
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 48px 48px;
+  transition: opacity 0.2s;
+}
+
+/* Marks beside the ball */
+.mark {
+  fill: none;
+  stroke: var(--mascot-signal);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.mark-z { stroke: var(--mascot-muted); }
+.mark-drop { fill: var(--mascot-accent); stroke: none; }
+.mark-check { stroke: var(--mascot-accent); stroke-width: 4.5; }
+
+/* sleep */
+svg[data-state="sleep"] .squash { animation-duration: 7s; }
+svg[data-state="sleep"] .eye { opacity: 0; }
+svg[data-state="sleep"] .closed { opacity: 1; }
+svg[data-state="sleep"] .mark-z { opacity: 1; animation: ball-float 3.6s ease-in-out infinite; }
+
+/* privacy: the eyes are shut. This is a gesture, not a guarantee. */
+svg[data-state="privacy"] .eye { opacity: 0; }
+svg[data-state="privacy"] .closed { opacity: 1; }
+
+/* welcome */
+svg[data-state="welcome"] .eye { opacity: 0; }
+svg[data-state="welcome"] .happy { opacity: 1; }
+svg[data-state="welcome"] .halo { opacity: 0.9; }
+svg[data-state="welcome"] .mover { animation: ball-hop 0.6s ease-out 2; }
+
+/* success */
+svg[data-state="success"] .eye { opacity: 0; }
+svg[data-state="success"] .happy { opacity: 1; }
+svg[data-state="success"] .halo { opacity: 0.9; }
+svg[data-state="success"] .mark-check { opacity: 1; }
+svg[data-state="success"] .mover { animation: ball-hop 0.5s ease-out 1; }
+
+/* thinking: looks up and aside, a ring runs around */
+svg[data-state="thinking"] .iris { transform: translate(2.4px, -2.6px); }
+svg[data-state="thinking"] .halo {
+  opacity: 0.9;
+  stroke-dasharray: 58 219;
+  animation: ball-spin 2.4s linear infinite;
+}
+
+/* long-wait: the same, slower, with a drop of sweat and heavy eyelids */
+svg[data-state="long-wait"] .iris { transform: translate(2.4px, -1.6px); }
+svg[data-state="long-wait"] .eye { transform: scaleY(0.6); animation: none; }
+svg[data-state="long-wait"] .halo {
+  opacity: 0.9;
+  stroke-dasharray: 58 219;
+  animation: ball-spin 6s linear infinite;
+}
+svg[data-state="long-wait"] .mark-drop { opacity: 1; }
+
+/* search: eyes wide, scanning */
+svg[data-state="search"] .eye { transform: scale(1.12); animation: none; }
+svg[data-state="search"] .iris { animation: ball-scan 1.6s ease-in-out infinite; }
+svg[data-state="search"] .halo { opacity: 0.55; }
+
+/* shrug: tilts and asks */
+svg[data-state="shrug"] .mover { transform: rotate(-7deg); }
+svg[data-state="shrug"] .mark-q { opacity: 1; }
+
+/* lost: looks around */
+svg[data-state="lost"] .iris { animation: ball-wander 2.6s ease-in-out infinite; }
+svg[data-state="lost"] .mark-q { opacity: 1; }
+
+/* danger: wide eyes, small pupils, worried brows, a warm ring */
+svg[data-state="danger"] .brows { opacity: 1; }
+svg[data-state="danger"] .eye { transform: scale(1.08); animation: none; }
+svg[data-state="danger"] .pupil { transform: scale(0.7); }
+svg[data-state="danger"] .halo { opacity: 0.9; }
+svg[data-state="danger"] .mark-bang { opacity: 1; }
+svg[data-state="danger"] .squash { animation: ball-alert 1.2s ease-in-out infinite; }
+
+/* error: worried brows, a red ring, a short shake */
+svg[data-state="error"] .brows { opacity: 1; }
+svg[data-state="error"] .pupil { transform: scale(0.75); }
+svg[data-state="error"] .halo { opacity: 0.9; }
+svg[data-state="error"] .mark-bang { opacity: 1; }
+svg[data-state="error"] .mover { animation: ball-shake 0.4s linear 2; }
+
+/* blocked: like an error, without the shake */
+svg[data-state="blocked"] .brows { opacity: 1; }
+svg[data-state="blocked"] .pupil { transform: scale(0.75); }
+svg[data-state="blocked"] .halo { opacity: 0.9; }
+svg[data-state="blocked"] .mark-bang { opacity: 1; }
+
+/* offline: heavy eyes and a dotted grey ring */
+svg[data-state="offline"] .eye { transform: scaleY(0.5); animation: none; }
+svg[data-state="offline"] .iris { transform: translate(0, 1.6px); }
+svg[data-state="offline"] .halo { opacity: 0.8; stroke-dasharray: 3 9; }
+
+/* disguise: glasses, over any state */
+svg[data-modifiers~="disguise"] .glasses { opacity: 1; }
+
+@keyframes ball-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.015, 1.03); }
+}
+@keyframes ball-alert {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.04, 0.97); }
+}
+@keyframes ball-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+@keyframes ball-hop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-10px); }
+}
+@keyframes ball-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+@keyframes ball-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes ball-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes ball-scan {
+  0%, 100% { transform: translate(-2.4px, 1.2px); }
+  50% { transform: translate(2.4px, 1.2px); }
+}
+@keyframes ball-wander {
+  0%, 100% { transform: translate(-2.4px, 0); }
+  33% { transform: translate(2.4px, -1.6px); }
+  66% { transform: translate(0.8px, 2.4px); }
+}

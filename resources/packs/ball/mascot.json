@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "ball",
+  "name": { "en": "Ball", "ru": "Шарик" },
+  "version": "0.1.0",
+  "author": "Denis Skripchenko",
+  "license": "MIT",
+  "renderer": "svg",
+  "files": { "image": "ball.svg", "styles": "ball.css" },
+  "size": { "width": 96, "height": 96 },
+  "anchor": { "x": 0.5, "y": 0.2 },
+  "look": { "group": "eyes", "radius": 3 },
+  "states": {
+    "idle": {},
+    "sleep": {},
+    "welcome": { "duration": 2500 },
+    "thinking": {},
+    "long-wait": {},
+    "search": {},
+    "shrug": { "duration": 1500 },
+    "success": { "duration": 1200 },
+    "error": { "duration": 1500 },
+    "danger": {},
+    "privacy": {},
+    "blocked": { "duration": 2000 },
+    "lost": { "duration": 2000 },
+    "offline": {}
+  },
+  "variables": {
+    "light": {
+      "--mascot-body": "#18181b",
+      "--mascot-outline": "#18181b",
+      "--mascot-sclera": "#ffffff",
+      "--mascot-pupil": "#18181b",
+      "--mascot-face": "#fafafa",
+      "--mascot-accent": "#0d9488",
+      "--mascot-danger": "#e11d48",
+      "--mascot-warn": "#d97706",
+      "--mascot-muted": "#a1a1aa",
+      "--mascot-ground": "#18181b"
+    },
+    "dark": {
+      "--mascot-body": "#3f3f46",
+      "--mascot-outline": "#71717a",
+      "--mascot-sclera": "#fafafa",
+      "--mascot-pupil": "#18181b",
+      "--mascot-face": "#fafafa",
+      "--mascot-accent": "#2dd4bf",
+      "--mascot-danger": "#fb7185",
+      "--mascot-warn": "#fbbf24",
+      "--mascot-muted": "#71717a",
+      "--mascot-ground": "#000000"
+    }
+  }
+}

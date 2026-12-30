@@ -1,42 +1,92 @@
 # dskripchenko/laravel-admin-mascot
 
-An animated mascot for [`dskripchenko/laravel-admin`](https://github.com/dskripchenko/laravel-admin)
-panels: a small character that reacts to what people do in the panel, points
-them to help and documentation, and can be replaced with your own.
+> 🌐 **English** · [Русский](docs/ru/README.md)
 
-> **Status: design phase.** There is no code and no release yet. This
-> repository holds the requirements, the architecture and the decisions the
-> package will be built from. Nothing here is installable.
+An animated mascot for [`dskripchenko/laravel-admin`](https://github.com/dskripchenko/laravel-admin) panels: a small
+character that reacts to what people do in the panel, stays out of the way, and can be tuned by the administrator and
+by each person.
 
-## What it is going to do
+[![CI](https://github.com/dskripchenko/laravel-admin-mascot/actions/workflows/ci.yml/badge.svg)](https://github.com/dskripchenko/laravel-admin-mascot/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/dskripchenko/laravel-admin-mascot)](https://packagist.org/packages/dskripchenko/laravel-admin-mascot)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-- **React to the panel's life without getting in the way.** Think during long
-  requests and exports, look at the search, turn serious before a destructive
-  action, close its eyes while a password or another secret is typed, cheer or
-  wince at results.
-- **Help.** Contextual hints, search in the documentation, optionally a local
-  language model, and a way to reach your support.
-- **Be yours.** One mascot ships in the package. A project can plug in its own
-  as a pack of SVG and CSS files described by a `mascot.json`.
-- **Stay quiet by default.** People and administrators can pause, mute or turn
-  it off. It follows `prefers-reduced-motion`, and it never reads what is typed.
+## Install
+
+```bash
+composer require dskripchenko/laravel-admin-mascot
+php artisan migrate
+php artisan admin:publish
+```
+
+Then give the permission `admin.mascot.view` to the roles that should see the mascot. The package needs
+`dskripchenko/laravel-admin` ^1.84, the release with the frontend extension API and a working page for settings
+groups. Details:
+[Getting started](docs/en/getting-started.md).
+
+## What it does
+
+- **Reactions** - thinks during long requests, looks at the search palette, turns serious before a destructive action,
+  closes its eyes while a secret is typed, reacts to success and to errors, falls asleep when nobody is there.
+- **Quiet by default** - no sound, never takes focus, speaks rarely and never twice in a row. Pause, quiet mode and
+  "do not disturb" for every person, and a policy for administrators.
+- **Your items in its menu** - a project adds links and actions to the menu of the mascot in PHP, with permissions
+  ([Project items in the menu](docs/en/project-menu.md)).
+- **Settings on three levels** - the config file, the settings page of the panel for administrators, and a "Mascot"
+  screen for each person. The personal settings are stored on the server and follow the person to another browser.
+- **Private by design** - it receives event types only, never typed text, queries, records or messages. No telemetry,
+  no request to a third party. The closed eyes at a password field are a decoration, not a protection.
+- **Accessible** - follows `prefers-reduced-motion`, can be paused, decorative for screen readers, hidden on narrow
+  screens and in print.
+- **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 15 KB runtime is fetched only for a
+  person who is to see the mascot. CSS and Web Animations, no WASM, no inline scripts.
+- **Per panel** - a panel of its own gets its own settings ([Configuration](docs/en/configuration.md#panels)).
+- **Localised** - English and Russian.
+
+## Planned
+
+- **1.1** - your own character as a pack of SVG and CSS files, `php artisan mascot:validate`, dragging the mascot.
+- **1.2** - hints for screens, search in the documentation, a link to your support.
+- **1.3** - answers of a language model through `laravel-llm`, on an explicit question only.
+- **1.4** - adapters for Rive and Lottie, seasonal looks.
+
+The built-in character, "Ball", is part of the bundle in 1.0. See the [roadmap](docs/en/roadmap.md).
 
 ## Documentation
 
-The design documents are internal notes and are written in Russian. User
-documentation in English and Russian will appear with the first release.
+- [Getting started](docs/en/getting-started.md)
+- [Concepts](docs/en/concepts.md)
+- [Configuration](docs/en/configuration.md)
+- [Project items in the menu](docs/en/project-menu.md)
+- [Your own character](docs/en/packs.md) (planned for 1.1)
+- [Privacy and security](docs/en/privacy.md)
+- [Roadmap](docs/en/roadmap.md)
+- [Glossary](docs/en/glossary.md)
+
+The working documents are internal notes and are written in Russian:
 
 - [Index of the design documents](docs/internal/README.md)
 - [Requirements](docs/internal/requirements.md)
 - [Architecture](docs/internal/architecture.md)
 - [Decisions (ADR)](docs/adr)
-- [Roadmap](docs/internal/roadmap.md)
 
-## Requirements (planned)
+How the documentation is organised: [docs/README.md](docs/README.md).
 
-PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.83,
-the release that is planned to add the frontend extension API this package
-needs ([details](docs/internal/core-extension.md)).
+## Development
+
+```bash
+composer install
+vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G && vendor/bin/pest   # PostgreSQL 18, see phpunit.xml.dist
+npm ci
+npm run typecheck && npm run lint && npm run coverage
+npm run build && npm run check:size                                       # rebuilds public/, which is committed
+```
+
+The built files in `public/` are committed, because the package is installed without a frontend build. The CI fails
+when they are out of date.
+
+## Requirements
+
+PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.84.
 
 ## Security
 
@@ -44,4 +94,4 @@ Please report vulnerabilities privately, see [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+[MIT](LICENSE) © Denis Skripchenko
