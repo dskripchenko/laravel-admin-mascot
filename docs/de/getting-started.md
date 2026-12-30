@@ -1,0 +1,84 @@
+---
+title: Erste Schritte
+audience: developer
+status: stable
+locale: de
+translated_from: en/getting-started.md
+translated_at: 2026-12-30
+---
+
+# Erste Schritte
+
+`laravel-admin-mascot` setzt ein kleines animiertes Maskottchen in eine Ecke Ihres Panels. Es bemerkt, was im Panel
+passiert, reagiert darauf und bleibt dabei im Hintergrund. Im Paket ist eine Figur enthalten.
+
+## Voraussetzungen
+
+- PHP 8.2 bis 8.5
+- Laravel 11, 12 oder 13
+- `dskripchenko/laravel-admin` ^1.84, das Release mit der Frontend-Erweiterungs-API, die das Paket braucht, und mit der
+  funktionierenden Seite einer Einstellungsgruppe, auf der die Panel-Einstellungen des Maskottchens bearbeitet werden
+  (siehe [Roadmap](roadmap.md))
+- PostgreSQL für die Tabelle der persönlichen Einstellungen, wie sie auch das Panel selbst verwendet
+
+## Installation
+
+```bash
+composer require dskripchenko/laravel-admin-mascot
+php artisan migrate
+php artisan admin:publish
+```
+
+Der Service Provider registriert sich selbst und fügt das Plugin dem Panel hinzu. `migrate` legt die Tabelle der
+persönlichen Einstellungen an (`admin_mascot_preferences`). `admin:publish` kopiert zwei Dateien, `mascot.js` und
+`mascot-runtime.js`, nach `public/vendor/admin-mascot`, neben das Bundle des Panels. Einen eigenen Frontend-Build
+brauchen Sie nicht: Das Maskottchen funktioniert mit dem vorgebauten Bundle des Panels und auch mit einem eigenen
+Build.
+
+Führen Sie `php artisan admin:publish` nach jedem Update des Pakets erneut aus, damit beide Dateien gemeinsam ersetzt
+werden.
+
+Um die Standardwerte zu ändern, veröffentlichen Sie die Konfiguration:
+
+```bash
+php artisan vendor:publish --tag=admin-mascot-config
+```
+
+## Berechtigungen
+
+Geben Sie die Berechtigung `admin.mascot.view` den Rollen, die das Maskottchen sehen sollen, und
+`admin.mascot.settings.view` und `admin.mascot.settings.update` den Rollen, die die Einstellungen des Panels öffnen und
+ändern dürfen. Sie stehen in der Gruppe „Mascot“ des Rollen-Screens. Siehe
+[Konfiguration](configuration.md#berechtigungen).
+
+Wer `admin.mascot.view` nicht hat, bekommt kein Maskottchen, keinen Menüeintrag und kein Skript.
+
+## Was Sie sehen
+
+- Eine kleine Figur in einer Ecke des Fensters, im Panel und, wenn `show_on_login` aktiv ist, auch auf der
+  Anmeldeseite. Auf Bildschirmen, die schmaler als 768 px sind, und beim Drucken ist sie ausgeblendet.
+- Ein Klick öffnet ein kleines Menü: Pause, Ruhemodus, „Nicht stören“ für eine Stunde oder bis zum Ende des Tages, die
+  Einstellungen, Ausblenden. Ihr Projekt kann darüber eigene Einträge hinzufügen
+  ([Projekteinträge im Menü](project-menu.md)).
+- Eine Begrüßung auf der ersten Seite nach der Anmeldung und ein einmaliger Hinweis auf die Suche mit ⌘K (anderswo
+  Strg+K).
+- Reaktionen auf die Ereignisse aus [Konzepte](concepts.md#worauf-es-reagiert). Auf nichts anderes.
+- Ein Eintrag „Mascot“ in der Seitennavigation: die persönlichen Einstellungen
+  ([Konfiguration](configuration.md#persönliche-einstellungen)).
+
+## Ausschalten
+
+- **Eine Person:** das Menü, dann Ausblenden. In der Ecke bleibt ein kleiner Button, der das Maskottchen zurückholt.
+  Nach einem Neuladen holt eine Person, die es auf dem Server ausgeblendet hat, es auf dem Screen „Mascot“ zurück. Ein
+  ausgeblendetes Maskottchen lädt nur den kleinen Loader.
+- **Ein Administrator:** `'enabled' => false` in `config/admin-mascot.php` für alle, die Einstellung „Maskottchen
+  anzeigen“ auf der Einstellungsseite des Panels oder `panels.<id>.enabled` für ein einzelnes Panel. Ein `false` in
+  der Konfigurationsdatei lässt sich auf der Einstellungsseite nicht wieder einschalten.
+
+## Weiter
+
+- [Konzepte](concepts.md): worauf es reagiert und was es nie tut
+- [Konfiguration](configuration.md): die Ebenen der Einstellungen, die Schlüssel, die Berechtigungen, mehrere Panels
+- [Projekteinträge im Menü](project-menu.md): eigene Links und Aktionen im Menü des Maskottchens
+- [Datenschutz und Sicherheit](privacy.md): was das Maskottchen sehen kann und was nicht
+- [Eine eigene Figur](packs.md): geplant für 1.1

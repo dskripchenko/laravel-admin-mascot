@@ -1,0 +1,84 @@
+# dskripchenko/laravel-admin-mascot
+
+> 🌐 [English](../../README.md) · [Русский](../ru/README.md) · [Deutsch](../de/README.md) · **中文**
+
+为基于 [`dskripchenko/laravel-admin`](https://github.com/dskripchenko/laravel-admin) 的面板准备的动画吉祥物：一个小角色，会对人们在面板中的操作做出反应，不妨碍工作，管理员和每个人都可以对它进行设置。
+
+[![CI](https://github.com/dskripchenko/laravel-admin-mascot/actions/workflows/ci.yml/badge.svg)](https://github.com/dskripchenko/laravel-admin-mascot/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/dskripchenko/laravel-admin-mascot)](https://packagist.org/packages/dskripchenko/laravel-admin-mascot)
+[![License](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
+
+## 安装
+
+```bash
+composer require dskripchenko/laravel-admin-mascot
+php artisan migrate
+php artisan admin:publish
+```
+
+然后把权限 `admin.mascot.view` 授予应当看到吉祥物的角色。软件包需要 `dskripchenko/laravel-admin` ^1.84，这个版本带有前端扩展 API 和可用的设置组页面。详情：[快速开始](getting-started.md)。
+
+## 它能做什么
+
+- **反应。** 请求耗时较长时会思考，会看向搜索面板，在破坏性操作之前变得严肃，输入机密时会闭上眼睛，对成功和错误做出反应，没有人在时会睡着。
+- **默认安静。** 没有声音，从不抢占焦点，很少说话，也不会连续重复。每个人都有暂停、安静模式和“勿扰”，管理员有统一的策略。
+- **您的项目出现在它的菜单里。** 项目用 PHP 向吉祥物的菜单添加链接和动作，并带有权限（[项目菜单项](project-menu.md)）。
+- **三个层级的设置。** 配置文件、供管理员使用的面板设置页面，以及供每个人使用的“Mascot”Screen。个人设置存放在服务器上，会跟着这个人到另一个浏览器。
+- **隐私是内在设计。** 它只接收事件类型，从不接收输入的文本、查询、记录或消息。没有遥测，不向第三方发请求。密码字段处闭上的眼睛只是装饰，不是保护。
+- **无障碍。** 遵循 `prefers-reduced-motion`，可以暂停，对屏幕阅读器是装饰性的，在窄屏幕和打印时隐藏。
+- **轻量。** 1.5 KB（gzip）的加载器决定是否需要其余部分；15 KB 的运行时只会为应当看到吉祥物的人获取。CSS 和 Web Animations，没有 WASM，没有内联脚本。
+- **按面板。** 独立的面板有自己的设置（[配置](configuration.md#面板)）。
+- **本地化。** 英文和俄文。
+
+## 计划中
+
+- **1.1。** 自己的角色：由 SVG 和 CSS 文件组成的角色包、`php artisan mascot:validate`、拖动吉祥物。
+- **1.2。** 屏幕提示、文档搜索、指向您的支持的链接。
+- **1.3。** 通过 `laravel-llm` 提供语言模型的回答，只针对明确的提问。
+- **1.4。** Rive 和 Lottie 的适配器、季节性外观。
+
+内置角色“Ball”（球，`ball`）在 1.0 中属于 bundle 的一部分。参见[路线图](roadmap.md)。
+
+## 文档
+
+- [快速开始](getting-started.md)
+- [概念](concepts.md)
+- [配置](configuration.md)
+- [项目菜单项](project-menu.md)
+- [自定义角色](packs.md)（计划在 1.1 中提供）
+- [隐私与安全](privacy.md)
+- [路线图](roadmap.md)
+- [术语表](glossary.md)
+
+工作文档是内部笔记，使用俄文编写：
+
+- [设计文档索引](../internal/README.md)
+- [需求](../internal/requirements.md)
+- [架构](../internal/architecture.md)
+- [决策（ADR）](../adr)
+
+文档的组织方式：[docs/README.md](../README.md)。
+
+## 开发
+
+```bash
+composer install
+vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G && vendor/bin/pest   # PostgreSQL 18，参见 phpunit.xml.dist
+npm ci
+npm run typecheck && npm run lint && npm run coverage
+npm run build && npm run check:size                                       # 重新构建 public/，它存放在仓库中
+```
+
+`public/` 中构建好的文件存放在仓库中，因为软件包安装时不需要构建前端。如果它们已经过期，CI 会失败。
+
+## 要求
+
+PHP 8.2 至 8.5，Laravel 11、12 或 13，以及 `dskripchenko/laravel-admin` ^1.84。
+
+## 安全
+
+请私下报告漏洞，参见 [SECURITY.md](../../SECURITY.md)（英文）。
+
+## 许可证
+
+[MIT](../../LICENSE) © Denis Skripchenko

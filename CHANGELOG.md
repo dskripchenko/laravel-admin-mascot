@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Documentation in German and Chinese: the same eight pages as in English and Russian, and a `README.md` of each language
+  in `docs/de` and `docs/zh`. The interface of the mascot still speaks English and Russian.
+
 ## [1.0.0] - 2026-12-30
 
 The first release. It needs `dskripchenko/laravel-admin` ^1.84 (the frontend extension API and the working page of a
