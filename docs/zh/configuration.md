@@ -28,6 +28,8 @@ translated_at: 2026-12-30
 | `size` | `m` | `s`（56 px）、`m`（72 px）或 `l`（96 px） |
 | `show_on_login` | `false` | 在登录页上显示吉祥物，此时还没有人登录 |
 | `quiet` | `false` | 对所有人都不显示带台词的气泡。角色仍然会做出反应，个人无法重新打开台词 |
+| `personality` | `lively` | 人们在选择自己之前的性格配置档：`plain`、`calm` 或 `lively`，参见[性格](#性格) |
+| `personality_max` | `lively` | 任何人可以选择的最活泼的配置档。更高的 `personality` 或更高的个人选择会被降低到它 |
 | `thresholds.thinking_ms` | `1200` | 请求持续这么久之后，吉祥物开始思考（100 至 60000） |
 | `thresholds.long_wait_ms` | `8000` | 请求持续这么久之后，进入长时间等待（1000 至 600000） |
 | `thresholds.sleep_ms` | `300000` | 没有输入这么久之后，吉祥物进入睡眠（10000 至 86400000） |
@@ -42,7 +44,26 @@ translated_at: 2026-12-30
 
 ## 可以关闭的反应
 
-`blocked`、`danger`、`error`、`long-wait`、`lost`、`offline`、`privacy`、`search`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。
+`blocked`、`danger`、`error`、`grumble`、`life`、`long-wait`、`lost`、`offline`、`poke`、`privacy`、`search`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。其中三个属于性格：
+
+| 反应 | 关闭的是什么 |
+| --- | --- |
+| `life` | 待机小动作（左右看、摇晃、伸懒腰、抖动），以及姿态中的打哈欠和伸懒腰 |
+| `grumble` | 等待时、唤醒时和打开安静模式时的嘀咕 |
+| `poke` | 对点击角色的回应 |
+
+## 性格
+
+配置档决定吉祥物在多大程度上自己“活着”。三个配置档及各自的行为见[概念](concepts.md#性格)。
+
+- **`personality`** 是人们在选择自己之前得到的配置档。默认值是 `lively`。
+- **`personality_max`** 是上限，即任何人可以拥有的最活泼的配置档。顺序为 `plain`、`calm`、`lively`。高于上限的默认值会被降低到上限，个人选择也一样。上限的默认值是 `lively`。
+- 这两个键都在 `config/admin-mascot.php`、`panels.<id>` 和面板的设置页面中。
+- 个人在“Mascot”Screen 上从不超过上限的配置档中选择。选择存放在服务器上，即 `admin_mascot_preferences` 表的 `personality` 列。如果管理员后来降低了上限，则按较低的配置档执行，而已保存的选择不会被删除：上限恢复后它会再次生效。
+- 使用 `lock_user_prefs` 时，所有人都使用管理员的配置档。
+- 服务器会以状态码 422 拒绝写入高于上限的配置档。读取时始终返回实际生效的、已被上限限制的配置档。
+- 默认值 `lively` 比 1.0 的安静更活泼。要让所有人保持 1.0 的行为，请设置 `'personality' => 'plain'`，或在设置页面上降低性格。该更改对没有选择自己配置档的人生效。
+- `lively` 的台词有英语和俄语版本。在其他语言中，`lively` 表现得像 `calm`。
 
 ## 默认值
 
@@ -65,6 +86,7 @@ translated_at: 2026-12-30
 
 - 为面板开启或关闭“显示吉祥物”，以及“在登录页显示”；
 - 角落和大小；
+- 性格配置档，以及个人选择的上限；
 - “对所有人启用安静模式”；
 - “禁止个人设置”；
 - 三个阈值；
@@ -78,6 +100,7 @@ translated_at: 2026-12-30
 
 - 开启或关闭；
 - 角落和大小；
+- 性格配置档，从不超过管理员上限的选项中选择；
 - 安静模式（不显示台词）；
 - 暂停动画；
 - “勿扰”：吉祥物会隐藏一小时或到当天结束，然后自动回来。点击小按钮“显示吉祥物”或在这个 Screen 上可以提前结束。如果在此期间刷新页面，在结束之前不会加载任何内容，并且只有这个 Screen 可以结束它；
@@ -99,7 +122,7 @@ PUT    /{api path}/mascot/me/prefs
 DELETE /{api path}/mascot/me/prefs
 ```
 
-响应是 `{"success": true, "payload": {"prefs": {...}}}`。`PUT` 接受 `enabled`、`quiet`、`paused`、`corner`、`size`、`dnd_until`（纪元毫秒，最多提前 48 小时）、`disabled_reactions` 和 `seen`。`DELETE` 用于重置。这些路由需要 `admin.mascot.view` 和限制 `throttle`。当设置被锁定时，`PUT` 和 `DELETE` 会拒绝，脚本也不会调用它们。
+响应是 `{"success": true, "payload": {"prefs": {...}}}`。`PUT` 接受 `enabled`、`quiet`、`paused`、`corner`、`size`、`personality`、`dnd_until`（纪元毫秒，最多提前 48 小时）、`disabled_reactions` 和 `seen`。在 `enabled`、`quiet`、`paused`、`corner`、`size` 或 `personality` 中传 `null` 会删除该项个人选择。高于上限的 `personality` 会得到状态码 422。`DELETE` 用于重置。这些路由需要 `admin.mascot.view` 和限制 `throttle`。当设置被锁定时，`PUT` 和 `DELETE` 会拒绝，脚本也不会调用它们。
 
 ## 权限
 

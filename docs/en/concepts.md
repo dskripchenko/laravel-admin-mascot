@@ -11,7 +11,7 @@ locale: en
 
 - **Mascot:** the character as a whole, with its pack, states, reactions, menu and phrases.
 - **Pack:** the files that describe one character: `mascot.json`, an SVG drawing and a CSS file. The built-in pack is
-  called `ball` and is part of the bundle in 1.0. Packs of your own are planned for 1.1, see
+  called `ball` and is part of the bundle in 1.0. Packs of your own are planned for 1.2, see
   [Your own character](packs.md).
 - **State:** a named pose or animation such as `idle`, `thinking` or `privacy`. A pack draws the states it can. The
   missing ones are replaced by a fallback chain.
@@ -42,7 +42,7 @@ The thresholds in the table are the defaults, and an administrator can change th
 | Gaze | The cursor moves, if the pack supports it | `idle` that follows the cursor |
 | Sleep | No input for 5 minutes | `sleep` |
 
-Later versions add a celebration after a big import or download (1.1) and pointing at elements of the interface (1.2).
+Later versions add a celebration after a big import or download (1.2) and pointing at elements of the interface (1.3).
 
 When several reactions apply at once, the one with the higher priority wins: `privacy`, `danger`, `offline`, `error`,
 `long-wait`, `thinking`, `search`, then short moments such as `success`. `privacy` is above `danger` on purpose: a
@@ -64,10 +64,71 @@ Background polling, such as the counters of the menu and the notifications, does
   in a row.
 - It never takes focus, makes no sound and does not intercept clicks around it. It stands above the toasts of the
   panel and above the bar of unsaved changes at the bottom of a form, so it never covers "Save".
-- By default phrases appear only for rare events: the greeting, a long wait, errors, a dangerous action and the
-  one-time ⌘K tip.
+- The phrases of the base cases appear only for rare events: the greeting, a long wait, errors, a dangerous action and
+  the one-time ⌘K tip. The remarks of the profile `lively` come on top, in four calm situations (see
+  [Character](#character)). An administrator who wants the quiet of 1.0 sets the profile `plain`.
 - No jokes after a loss. After `error`, `offline` and `blocked` the phrase is to the point, or there is none.
 - An administrator can switch off every reaction for everyone, and each person can do it for themselves.
+
+## Character
+
+Since 1.1 the mascot has a character. The character is a **profile**. An administrator sets the profile people get and
+the liveliest one anyone may choose ([Configuration](configuration.md#character)).
+
+| Profile | What it adds |
+| --- | --- |
+| `plain` | Nothing. The mascot behaves as in 1.0: one phrase per case, no idle life, no remarks |
+| `calm` | Idle life, and a few variants of the phrases for the greeting and the long wait |
+| `lively` | Everything of `calm`, and the remarks below. It is the default |
+
+### Idle life
+
+At rest the ball does a little more than breathe and blink. Now and then it glances aside, sways, stretches or shakes
+itself, and 1.5 s before it falls asleep it yawns. The four slow moves are CSS animations of the pack with periods of
+29, 43, 67 and 97 s. Each move takes a few percent of its period, and the rest of the time nothing changes. The page
+runs no timer for them. The start of each move is picked once at random, so two people see different patterns.
+
+Idle life runs only in the state `idle`. It stops during a pause, with `prefers-reduced-motion: reduce` and on a hidden
+tab.
+
+### Remarks
+
+A remark is a short line with a pose. It is aimed at the situation, never at the person or at their work. The list of
+situations is closed:
+
+| Situation | When | Pose |
+| --- | --- | --- |
+| Waiting | The same request runs for 30 s, then for 60 s. When it ends without an error and the mascot has already grumbled, one line of relief | `squint`, then `huff` |
+| Waking | The first input after a sleep that lasted at least 10 minutes (15 minutes without input) | `stretch` |
+| Clicks | Three clicks on the character within 1.5 s. The first opens the menu as usual, the third closes it and gets an answer | `huff` |
+| Quiet mode | A person switches quiet mode on in the menu or on the "Mascot" screen, on this page. One last line | `nod` |
+
+The limits keep the remarks rare:
+
+- At most three remarks during one wait, and the next wait grumbles no sooner than 3 minutes later. Background polling
+  does not count as a wait.
+- A wake-up remark at most once per 30 minutes.
+- Clicks answer in three steps. After the third answer the mascot is silent for 5 minutes. A click is the person's own
+  action, so the general pause of 20 s between phrases does not apply to it.
+- The quiet-mode line at most once per minute, and never at page load or when the administrator set quiet mode.
+- At most 8 remarks per page load.
+
+The remarks never joke about the person, how fast or how often they work, or what time it is. After an error, a loss of
+connection or a refusal the mascot says only what matters.
+
+### Where it keeps silent
+
+Idle life, poses and remarks do not start, and do not go on, in these cases:
+
+- in `privacy`, `danger`, `offline`, `error`, `blocked` and `lost`, and for 10 s after them;
+- during a pause, with `prefers-reduced-motion` and on a hidden tab (the movement);
+- in quiet mode (the phrases), except the last line when quiet mode is switched on;
+- in a language that has no variants of the remarks in the package: there `lively` works as `calm`. In 1.1 these are
+  English and Russian;
+- when the reaction is switched off, by an administrator or by the person (`life`, `grumble` and `poke`, see
+  [Configuration](configuration.md#reactions-that-can-be-switched-off)).
+
+The phrases of `error`, `danger` and the ⌘K tip stay in one variant and to the point.
 
 ## Motion and accessibility
 
@@ -75,7 +136,8 @@ Background polling, such as the counters of the menu and the notifications, does
   poses.
 - A person can pause all animations at any time: the menu, then Pause.
 - The character is decorative for screen readers (`aria-hidden`). The menu button has an accessible name and a visible
-  focus ring. A phrase with useful information is announced, a decorative one is not.
+  focus ring. A phrase with useful information is announced. A decorative one is not, and every remark of the
+  character is decorative.
 - The mascot does not take focus and does not change the tab order. Its menu button comes last.
 - Nothing flashes more than three times per second.
 - On screens narrower than 768 px and when printing the mascot is hidden. Below 768 px only the small loader is

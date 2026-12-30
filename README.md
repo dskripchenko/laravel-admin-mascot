@@ -27,6 +27,9 @@ groups. Details:
 
 - **Reactions** - thinks during long requests, looks at the search palette, turns serious before a destructive action,
   closes its eyes while a secret is typed, reacts to success and to errors, falls asleep when nobody is there.
+- **Character** - small movements at rest (a glance, a sway, a stretch) and short remarks in calm moments: while you
+  wait, on waking, on clicks. Three profiles, `plain`, `calm` and `lively`, with a ceiling set by the administrator.
+  `lively` is the default, and `plain` keeps the quiet of 1.0.
 - **Quiet by default** - no sound, never takes focus, speaks rarely and never twice in a row. Pause, quiet mode and
   "do not disturb" for every person, and a policy for administrators.
 - **Your items in its menu** - a project adds links and actions to the menu of the mascot in PHP, with permissions
@@ -37,17 +40,17 @@ groups. Details:
   no request to a third party. The closed eyes at a password field are a decoration, not a protection.
 - **Accessible** - follows `prefers-reduced-motion`, can be paused, decorative for screen readers, hidden on narrow
   screens and in print.
-- **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 15 KB runtime is fetched only for a
+- **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 20 KB runtime is fetched only for a
   person who is to see the mascot. CSS and Web Animations, no WASM, no inline scripts.
 - **Per panel** - a panel of its own gets its own settings ([Configuration](docs/en/configuration.md#panels)).
 - **Localised** - English and Russian.
 
 ## Planned
 
-- **1.1** - your own character as a pack of SVG and CSS files, `php artisan mascot:validate`, dragging the mascot.
-- **1.2** - hints for screens, search in the documentation, a link to your support.
-- **1.3** - answers of a language model through `laravel-llm`, on an explicit question only.
-- **1.4** - adapters for Rive and Lottie, seasonal looks.
+- **1.2** - your own character as a pack of SVG and CSS files, `php artisan mascot:validate`, dragging the mascot.
+- **1.3** - hints for screens, search in the documentation, a link to your support.
+- **1.4** - answers of a language model through `laravel-llm`, on an explicit question only.
+- **1.5** - adapters for Rive and Lottie, seasonal looks.
 
 The built-in character, "Ball", is part of the bundle in 1.0. See the [roadmap](docs/en/roadmap.md).
 
@@ -57,7 +60,7 @@ The built-in character, "Ball", is part of the bundle in 1.0. See the [roadmap](
 - [Concepts](docs/en/concepts.md)
 - [Configuration](docs/en/configuration.md)
 - [Project items in the menu](docs/en/project-menu.md)
-- [Your own character](docs/en/packs.md) (planned for 1.1)
+- [Your own character](docs/en/packs.md) (planned for 1.2)
 - [Privacy and security](docs/en/privacy.md)
 - [Roadmap](docs/en/roadmap.md)
 - [Glossary](docs/en/glossary.md)

@@ -26,6 +26,13 @@
     "lost": { "duration": 2000 },
     "offline": {}
   },
+  "moves": {
+    "yawn": { "duration": 1500 },
+    "stretch": { "duration": 1400 },
+    "squint": { "duration": 900 },
+    "huff": { "duration": 900 },
+    "nod": { "duration": 900 }
+  },
   "variables": {
     "light": {
       "--mascot-body": "#18181b",

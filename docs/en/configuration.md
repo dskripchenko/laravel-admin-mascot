@@ -32,6 +32,8 @@ menu stay.
 | `size` | `m` | `s` (56 px), `m` (72 px) or `l` (96 px) |
 | `show_on_login` | `false` | Show the mascot on the login page, before anybody has signed in |
 | `quiet` | `false` | No bubbles with phrases for anyone. The character still reacts, and a person cannot turn the phrases on |
+| `personality` | `lively` | The character people get unless they choose their own: `plain`, `calm` or `lively`, see [Character](#character) |
+| `personality_max` | `lively` | The liveliest character anyone may choose. A higher `personality` or a higher personal choice is lowered to it |
 | `thresholds.thinking_ms` | `1200` | A request runs this long before the mascot starts to think (100 to 60000) |
 | `thresholds.long_wait_ms` | `8000` | A request runs this long before the long wait (1000 to 600000) |
 | `thresholds.sleep_ms` | `300000` | No input for this long, and the mascot sleeps (10000 to 86400000) |
@@ -46,9 +48,36 @@ Environment variables are read only inside the config file. A value out of its r
 
 ## Reactions that can be switched off
 
-`blocked`, `danger`, `error`, `long-wait`, `lost`, `offline`, `privacy`, `search`, `shrug`, `success`, `thinking` and
-`welcome`. The list is the constant `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. A switched-off reaction does not
-change the character and says nothing. An administrator switches them off for everyone, and a person for themselves.
+`blocked`, `danger`, `error`, `grumble`, `life`, `long-wait`, `lost`, `offline`, `poke`, `privacy`, `search`, `shrug`,
+`success`, `thinking` and `welcome`. The list is the constant `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. A
+switched-off reaction does not change the character and says nothing. An administrator switches them off for everyone,
+and a person for themselves. Three of them belong to the character:
+
+| Reaction | What it switches off |
+| --- | --- |
+| `life` | Idle life (glances, sways, stretches, shakes) and the yawn and the stretch of the poses |
+| `grumble` | The remarks while waiting, on waking and when quiet mode is switched on |
+| `poke` | The answers to clicks on the character |
+
+## Character
+
+The profile sets how much the mascot lives on its own. The three profiles and what each one does are in
+[Concepts](concepts.md#character).
+
+- **`personality`** is the profile people get unless they choose their own. The default is `lively`.
+- **`personality_max`** is the ceiling, the liveliest profile anyone may have. The order is `plain`, `calm`, `lively`.
+  A default above the ceiling is lowered to it, and so is a personal choice. The default of the ceiling is `lively`.
+- Both keys are in `config/admin-mascot.php`, in `panels.<id>` and on the settings page of the panel.
+- A person picks their profile on the "Mascot" screen, from the profiles up to the ceiling. The choice is stored on the
+  server, in the column `personality` of `admin_mascot_preferences`. If the administrator lowers the ceiling later,
+  the lower profile applies, and the stored choice is not erased: it works again when the ceiling goes up.
+- With `lock_user_prefs` the profile of the administrator applies to everybody.
+- The server refuses a write of a profile above the ceiling with the status 422. A read always returns the profile
+  that applies, already limited by the ceiling.
+- The default `lively` is livelier than the quiet of 1.0. To keep the behaviour of 1.0 for everybody, set
+  `'personality' => 'plain'`, or lower the character on the settings page. The change takes effect for the people who
+  have not chosen their own profile.
+- The phrases of `lively` exist in English and Russian. In another language `lively` works as `calm`.
 
 ## Defaults
 
@@ -76,6 +105,7 @@ An administrator sets:
 
 - "Show the mascot" on or off for the panel, and "Show on the sign-in page";
 - the corner and the size;
+- the character, and the ceiling for the personal choice;
 - "Quiet mode for everyone";
 - "Forbid personal settings";
 - the three thresholds;
@@ -90,6 +120,7 @@ A person sets, for themselves, on the screen "Mascot" (`/screens/mascot` of the 
 
 - on or off;
 - the corner and the size;
+- the character, from the profiles up to the ceiling of the administrator;
 - quiet mode (no phrases);
 - pause of the animation;
 - "do not disturb": the mascot is hidden for an hour or until the end of the day and comes back by itself. The small "Show the mascot" button, or this screen, ends it earlier. If the page is reloaded in that time, nothing is loaded until it is over, and only the screen can end it;
@@ -117,9 +148,10 @@ DELETE /{api path}/mascot/me/prefs
 ```
 
 The answer is `{"success": true, "payload": {"prefs": {...}}}`. `PUT` takes `enabled`, `quiet`, `paused`, `corner`,
-`size`, `dnd_until` (epoch milliseconds, at most 48 hours ahead), `disabled_reactions` and `seen`. `DELETE` resets. The
-routes need `admin.mascot.view` and the limit `throttle`. When the settings are locked, `PUT` and `DELETE` refuse and
-the script does not call them.
+`size`, `personality`, `dnd_until` (epoch milliseconds, at most 48 hours ahead), `disabled_reactions` and `seen`. A
+`null` in `enabled`, `quiet`, `paused`, `corner`, `size` or `personality` removes that personal choice. A `personality` above the ceiling gets the status 422. `DELETE` resets.
+The routes need `admin.mascot.view` and the limit `throttle`. When the settings are locked, `PUT` and `DELETE` refuse
+and the script does not call them.
 
 ## Permissions
 

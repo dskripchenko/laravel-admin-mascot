@@ -57,5 +57,16 @@
     "Saved": "Сохранено",
     "Reset": "Сброшено",
     "Unauthenticated": "Не выполнен вход",
-    "Demo mode: this action is disabled.": "Демо-режим: это действие отключено."
+    "Demo mode: this action is disabled.": "Демо-режим: это действие отключено.",
+    "Plain: as before, no idle life and no remarks": "Простой: как раньше, без жизни в покое и без реплик характера",
+    "Calm: idle life and varied phrases": "Спокойный: жизнь в покое и разные фразы",
+    "Lively: also remarks while waiting, on waking and on clicks": "Живой: ещё и реплики при ожидании, побудке и щелчках",
+    "Character": "Характер",
+    "What people get unless they choose their own. It cannot be livelier than the ceiling below.": "Что получают люди, если не выбрали свой. Не может быть живее потолка ниже.",
+    "Character ceiling": "Потолок характера",
+    "The liveliest character anyone may choose. A higher default or choice is lowered to it.": "Самый живой характер, который можно выбрать. Более высокое значение по умолчанию или выбор понижается до него.",
+    "How much the mascot lives on its own. The administrator sets the most it may do.": "Насколько маскот живёт сам по себе. Предел задаёт администратор.",
+    "Idle life: looks around, stretches": "Жизнь в покое: оглядывается, тянется",
+    "Remarks while waiting, on waking and in quiet mode": "Реплики при ожидании, побудке и в тихом режиме",
+    "Replies to clicks on the character": "Ответы на щелчки по персонажу"
 }

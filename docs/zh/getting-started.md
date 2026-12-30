@@ -47,13 +47,15 @@ php artisan vendor:publish --tag=admin-mascot-config
 - 窗口角落里有一个小角色：在面板内显示；当 `show_on_login` 开启时，登录页上也会显示。屏幕宽度小于 768 px 时以及打印时，它会被隐藏。
 - 点击它会打开一个小菜单：暂停、安静模式、“勿扰”（一小时或到当天结束）、设置、隐藏。您的项目可以在这些项目上方添加自己的菜单项（[项目菜单项](project-menu.md)）。
 - 登录后第一个页面上的问候，以及一条只出现一次的 ⌘K 搜索提示（其他系统上是 Ctrl+K）。
-- 对[概念](concepts.md#它会对什么做出反应)中列出的事件做出反应，除此之外不会有别的反应。
+- 对[概念](concepts.md#它会对什么做出反应)中列出的事件做出反应。
+- 空闲时的小动作，以及偶尔在平静时刻（等待时、唤醒时、点击时）说出的一句简短嘀咕。这是默认配置档 `lively`，参见[概念](concepts.md#性格)。除此之外不会有别的。
 - 侧边导航中的“Mascot”项：个人设置（[配置](configuration.md#个人设置)）。
 
 ## 关闭它
 
 - **个人：** 打开菜单，选择“隐藏”。角落里会留下一个小按钮，用来重新显示吉祥物。刷新页面后，在服务器上隐藏了吉祥物的人可以在“Mascot”Screen 上把它找回来。被隐藏的吉祥物只会加载那个小加载器。
 - **管理员：** 在 `config/admin-mascot.php` 中设置 `'enabled' => false` 对所有人关闭；在面板设置页面中关闭“显示吉祥物”；或者对单个面板设置 `panels.<id>.enabled`。配置文件中的 `false` 无法在设置页面中重新打开。
+- **只关闭嘀咕和动作：** 使用配置档。在 `config/admin-mascot.php` 中设置 `'personality' => 'plain'` 可以回到 1.0 的安静，`calm` 保留动作并去掉嘀咕。参见[配置](configuration.md#性格)。
 
 ## 下一步
 
@@ -61,4 +63,4 @@ php artisan vendor:publish --tag=admin-mascot-config
 - [配置](configuration.md)：设置的各个层级、配置键、权限、多个面板
 - [项目菜单项](project-menu.md)：向吉祥物的菜单添加自己的链接和动作
 - [隐私与安全](privacy.md)：吉祥物能看到什么，不能看到什么
-- [自定义角色](packs.md)：计划在 1.1 中提供
+- [自定义角色](packs.md)：计划在 1.2 中提供

@@ -13,7 +13,7 @@ translated_at: 2026-12-30
 
 - **Maskottchen:** die Figur als Ganzes, mit ihrem Pack, den Zuständen, Reaktionen, dem Menü und den Phrasen.
 - **Pack:** die Dateien, die eine Figur beschreiben: `mascot.json`, eine SVG-Zeichnung und eine CSS-Datei. Das
-  eingebaute Pack heißt `ball` und ist in 1.0 Teil des Bundles. Eigene Packs sind für 1.1 geplant, siehe
+  eingebaute Pack heißt `ball` und ist in 1.0 Teil des Bundles. Eigene Packs sind für 1.2 geplant, siehe
   [Eine eigene Figur](packs.md).
 - **Zustand:** eine benannte Pose oder Animation wie `idle`, `thinking` oder `privacy`. Ein Pack zeichnet die Zustände,
   die es kann. Die fehlenden ersetzt eine Rückfallkette.
@@ -45,8 +45,8 @@ Die Schwellenwerte in der Tabelle sind die Standardwerte, ein Administrator kann
 | Blick | Der Cursor bewegt sich, wenn das Pack es unterstützt | `idle`, der dem Cursor folgt |
 | Schlaf | Keine Eingabe seit 5 Minuten | `sleep` |
 
-Spätere Versionen ergänzen eine Feier nach einem großen Import oder Download (1.1) und das Zeigen auf Elemente der
-Oberfläche (1.2).
+Spätere Versionen ergänzen eine Feier nach einem großen Import oder Download (1.2) und das Zeigen auf Elemente der
+Oberfläche (1.3).
 
 Wenn mehrere Reaktionen gleichzeitig zutreffen, gewinnt die mit der höheren Priorität: `privacy`, `danger`, `offline`,
 `error`, `long-wait`, `thinking`, `search`, danach kurze Momente wie `success`. `privacy` steht absichtlich über
@@ -68,10 +68,74 @@ Hintergrund-Polling, etwa die Zähler des Menüs und der Benachrichtigungen, zä
   wiederholt sich nie direkt hintereinander.
 - Es nimmt nie den Fokus, macht kein Geräusch und fängt keine Klicks in seiner Umgebung ab. Es steht über den Toasts des
   Panels und über der Leiste ungespeicherter Änderungen am unteren Rand eines Formulars, deckt also nie „Speichern“ ab.
-- Standardmäßig erscheinen Phrasen nur bei seltenen Ereignissen: der Begrüßung, einer langen Wartezeit, Fehlern, einer
-  gefährlichen Aktion und dem einmaligen ⌘K-Hinweis.
+- Die Phrasen der Grundfälle erscheinen nur bei seltenen Ereignissen: der Begrüßung, einer langen Wartezeit, Fehlern,
+  einer gefährlichen Aktion und dem einmaligen ⌘K-Hinweis. Die Bemerkungen des Profils `lively` kommen in vier ruhigen
+  Situationen hinzu (siehe [Charakter](#charakter)). Ein Administrator, der die Ruhe von 1.0 will, setzt das Profil
+  `plain`.
 - Keine Scherze nach einem Verlust. Nach `error`, `offline` und `blocked` ist die Phrase sachlich, oder es gibt keine.
 - Ein Administrator kann alle Reaktionen für alle abschalten, und jede Person kann es für sich selbst tun.
+
+## Charakter
+
+Seit 1.1 hat das Maskottchen einen Charakter. Der Charakter ist ein **Profil**. Ein Administrator legt das Profil fest,
+das die Leute bekommen, und das lebendigste, das jemand wählen darf ([Konfiguration](configuration.md#charakter)).
+
+| Profil | Was es hinzufügt |
+| --- | --- |
+| `plain` | Nichts. Das Maskottchen verhält sich wie in 1.0: eine Phrase pro Fall, kein Leben im Ruhezustand, keine Bemerkungen |
+| `calm` | Leben im Ruhezustand und einige Varianten der Phrasen für die Begrüßung und die lange Wartezeit |
+| `lively` | Alles von `calm` und die Bemerkungen unten. Das ist der Standard |
+
+### Leben im Ruhezustand
+
+In Ruhe tut der Ball etwas mehr, als zu atmen und zu blinzeln. Hin und wieder blickt er zur Seite, wiegt sich, streckt
+sich oder schüttelt sich, und 1,5 s bevor er einschläft, gähnt er. Die vier langsamen Bewegungen sind CSS-Animationen
+des Packs mit Perioden von 29, 43, 67 und 97 s. Jede Bewegung dauert nur einige Prozent ihrer Periode, in der übrigen
+Zeit ändert sich nichts. Die Seite startet dafür keinen Timer. Der Beginn jeder Bewegung wird einmal zufällig gewählt,
+daher sehen zwei Personen ein unterschiedliches Muster.
+
+Das Leben im Ruhezustand läuft nur im Zustand `idle`. Es stoppt bei einer Pause, mit `prefers-reduced-motion: reduce`
+und in einem verborgenen Tab.
+
+### Bemerkungen
+
+Eine Bemerkung ist eine kurze Zeile mit einer Pose. Sie richtet sich an die Situation, nie an die Person oder ihre
+Arbeit. Die Liste der Situationen ist geschlossen:
+
+| Situation | Wann | Pose |
+| --- | --- | --- |
+| Warten | Dieselbe Anfrage läuft 30 s, dann 60 s. Endet sie ohne Fehler und hat das Maskottchen schon gebrummt, kommt eine Zeile der Erleichterung | `squint`, dann `huff` |
+| Aufwachen | Die erste Eingabe nach einem Schlaf von mindestens 10 Minuten (15 Minuten ohne Eingabe) | `stretch` |
+| Klicks | Drei Klicks auf die Figur innerhalb von 1,5 s. Der erste öffnet wie gewohnt das Menü, der dritte schließt es und bekommt eine Antwort | `huff` |
+| Ruhemodus | Eine Person schaltet den Ruhemodus im Menü oder auf dem Screen „Mascot“ auf dieser Seite ein. Eine letzte Zeile | `nod` |
+
+Die Grenzen halten die Bemerkungen selten:
+
+- Höchstens drei Bemerkungen während eines Wartens, und das nächste Warten brummt frühestens 3 Minuten später.
+  Hintergrund-Polling zählt nicht als Warten.
+- Eine Bemerkung beim Aufwachen höchstens einmal in 30 Minuten.
+- Klicks werden in drei Stufen beantwortet. Nach der dritten Antwort schweigt das Maskottchen 5 Minuten. Ein Klick ist
+  die eigene Handlung der Person, deshalb gilt die allgemeine Pause von 20 s zwischen Phrasen hier nicht.
+- Die Zeile des Ruhemodus höchstens einmal pro Minute, nie beim Laden der Seite und nie, wenn der Administrator den
+  Ruhemodus gesetzt hat.
+- Höchstens 8 Bemerkungen pro Seitenaufruf.
+
+Die Bemerkungen scherzen nie über die Person, darüber, wie schnell oder wie oft sie arbeitet, oder über die Uhrzeit.
+Nach einem Fehler, einem Verbindungsverlust oder einer Ablehnung sagt das Maskottchen nur, was zählt.
+
+### Wo es schweigt
+
+Leben im Ruhezustand, Posen und Bemerkungen beginnen und laufen in diesen Fällen nicht weiter:
+
+- in `privacy`, `danger`, `offline`, `error`, `blocked` und `lost` und für 10 s danach;
+- bei einer Pause, mit `prefers-reduced-motion` und in einem verborgenen Tab (die Bewegung);
+- im Ruhemodus (die Phrasen), außer der letzten Zeile beim Einschalten des Ruhemodus;
+- in einer Sprache, für die das Paket keine Varianten der Bemerkungen hat: Dort arbeitet `lively` wie `calm`. In 1.1 sind
+  das Englisch und Russisch;
+- wenn die Reaktion abgeschaltet ist, von einem Administrator oder von der Person (`life`, `grumble` und `poke`, siehe
+  [Konfiguration](configuration.md#abschaltbare-reaktionen)).
+
+Die Phrasen von `error`, `danger` und der ⌘K-Hinweis bleiben in einer Variante und sachlich.
 
 ## Bewegung und Barrierefreiheit
 
@@ -79,7 +143,8 @@ Hintergrund-Polling, etwa die Zähler des Menüs und der Benachrichtigungen, zä
   als ruhende Posen.
 - Jede Person kann alle Animationen jederzeit anhalten: das Menü, dann Pause.
 - Die Figur ist für Screenreader dekorativ (`aria-hidden`). Der Menü-Button hat einen zugänglichen Namen und einen
-  sichtbaren Fokusring. Eine Phrase mit nützlicher Information wird vorgelesen, eine dekorative nicht.
+  sichtbaren Fokusring. Eine Phrase mit nützlicher Information wird vorgelesen. Eine dekorative nicht, und jede
+  Bemerkung des Charakters ist dekorativ.
 - Das Maskottchen nimmt nicht den Fokus und ändert nicht die Tab-Reihenfolge. Sein Menü-Button kommt zuletzt.
 - Nichts blinkt öfter als dreimal pro Sekunde.
 - Auf Bildschirmen, die schmaler als 768 px sind, und beim Drucken ist das Maskottchen ausgeblendet. Unter 768 px wird

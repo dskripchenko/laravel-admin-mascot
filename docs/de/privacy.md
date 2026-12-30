@@ -19,6 +19,13 @@ Text, der in ein Feld getippt wurde, eine Suchanfrage, den Inhalt eines Datensat
 Ereignisse sind in der Frontend-Erweiterungs-API von `laravel-admin` typisiert, und keines hat ein solches Feld. Die
 Tests des Pakets füttern das Maskottchen nur mit diesen Ereignissen.
 
+## Das Brummen liest keine Daten
+
+Das Brummen der Figur (1.1) nutzt nur drei Dinge, alle innerhalb der Seite: wie lange eine Anfrage läuft, wie lange die
+Person weg war und wie oft sie auf das Maskottchen klickt. Es liest keinen Wert, sendet nichts und speichert nichts.
+Die Zeilen sind feste Phrasen des Pakets, kein Text der Person steckt darin. Siehe
+[Konzepte](concepts.md#charakter).
+
 ## Geschlossene Augen sind Dekoration
 
 Das Maskottchen schließt die Augen bei einem Passwortfeld als Dekoration, nicht als Schutz. Es verbirgt nichts vor einer
@@ -33,8 +40,9 @@ Telemetrie, keine Anfrage an Dritte und keine Auswertung dessen, was Personen tu
 ## Was gespeichert wird
 
 - **Persönliche Einstellungen** in der Tabelle `admin_mascot_preferences`, für jede Person und jedes Panel: an oder aus,
-  Ruhemodus, Pause, die Zeit von „Nicht stören“, die Ecke, die Größe, die abgeschalteten Reaktionen und die
-  einmaligen Hinweise, die bereits gezeigt wurden. Nichts darüber, was die Person getan hat.
+  Ruhemodus, Pause, die Zeit von „Nicht stören“, die Ecke, die Größe, das Charakterprofil (die Spalte `personality`), die
+  abgeschalteten Reaktionen und die einmaligen Hinweise, die bereits gezeigt wurden. Nichts darüber, was die Person
+  getan hat.
 - **Globale Einstellungen** in `admin_settings`, in der Gruppe `mascot`.
 - **Der Speicher des Browsers** (zwei Schlüssel, siehe [Konfiguration](configuration.md#was-der-browser-speichert)): die
   Zeit der letzten Begrüßung, damit das Maskottchen nicht innerhalb von acht Stunden erneut begrüßt, und die
@@ -70,13 +78,13 @@ vorgenommen hat, und den Werten davor und danach (das Ereignis `mascot.settings.
 
 Diese kommen in späteren Releases. Die folgenden Regeln sind der Entwurf, nach dem sie gebaut werden.
 
-- **Ein Pack kann keinen Code ausführen** (1.1). Das Manifest hat kein Feld für Code. Der Server prüft das Manifest und
+- **Ein Pack kann keinen Code ausführen** (1.2). Das Manifest hat kein Feld für Code. Der Server prüft das Manifest und
   die Limits, entfernt alles, was nicht auf der Liste erlaubter SVG-Tags und -Attribute steht, und prüft das CSS. Die
-  Stile eines Packs wirken nur innerhalb eines Shadow Root, und Phrasen werden als Text angezeigt, nie als HTML. In 1.0
+  Stile eines Packs wirken nur innerhalb eines Shadow Root, und Phrasen werden als Text angezeigt, nie als HTML. Bis dahin
   ist die einzige Figur die eingebaute.
-- **Support** (1.2): ein Link, eine E-Mail-Adresse oder ein Webhook, die Sie festlegen. Der Kontext (die Route, die
+- **Support** (1.3): ein Link, eine E-Mail-Adresse oder ein Webhook, die Sie festlegen. Der Kontext (die Route, die
   Version des Panels, die Sprache) wird nur mit Zustimmung der Person angehängt und vor dem Senden angezeigt.
-- **Sprachmodell** (1.3): Antworten über `laravel-llm`, nur auf eine ausdrückliche Frage und auf Grundlage der
+- **Sprachmodell** (1.4): Antworten über `laravel-llm`, nur auf eine ausdrückliche Frage und auf Grundlage der
   Dokumentation. Datensätze, die die Person nicht sehen darf, gelangen nicht in die Anfrage. Ein Cloud-Anbieter wird
   erst verwendet, wenn ein Administrator es erlaubt.
 

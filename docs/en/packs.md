@@ -7,7 +7,7 @@ locale: en
 
 # Your own character
 
-> **Planned for 1.1.** In 1.0 the only character is the built-in "Ball", part of the bundle: the package reads no
+> **Planned for 1.2.** In 1.0 the only character is the built-in "Ball", part of the bundle: the package reads no
 > packs from your folders yet, and `php artisan mascot:validate` does not exist. This page describes the format as it
 > is planned. Schema 1 can still change before it ships.
 
@@ -26,7 +26,7 @@ ball/
 ```
 
 Put the folder under a path listed in `config('admin-mascot.packs')`. Packs that come in Composer packages are found by
-a marker in `composer.json` (planned for 1.1, the key is not decided yet). The built-in pack `ball` is built the same
+a marker in `composer.json` (planned for 1.2, the key is not decided yet). The built-in pack `ball` is built the same
 way.
 
 ## The manifest
@@ -70,6 +70,7 @@ way.
 | `anchor` | object | no | `x` and `y` from 0 to 1: the point the bubble and the pointer attach to |
 | `look` | object | no | `group` (the id of the group of pupils) and `radius` (px): turns on the gaze that follows the cursor |
 | `states` | object | yes | The states the pack implements |
+| `moves` | object | no | The poses the pack can do (since 1.1): `yawn`, `stretch`, `squint`, `huff`, `nod`. Each has a `duration` in ms, at most 2000 |
 | `variables` | object | no | Styling variables for `light` and `dark` |
 | `phrases` | object | no | Phrases that replace the built-in ones, per language |
 
@@ -100,7 +101,7 @@ The states of vocabulary v1:
 | `blocked` | moment | No access, the 403 page |
 | `lost` | moment | The 404 page |
 | `offline` | lasts | No connection to the server |
-| `point-at` | moment | Points at an element (since 1.2) |
+| `point-at` | moment | Points at an element (since 1.3) |
 
 The default chains:
 
@@ -116,7 +117,7 @@ The default chains:
 The validator rejects cycles and unknown states. If no state of a chain is implemented, the mascot stays in the
 current one.
 
-Modifiers combine with any state: `disguise`, `paused`, `reduced` (reduced motion) and `dark`.
+Modifiers combine with any state: `disguise`, `paused`, `reduced` (reduced motion), `dark` and, since 1.1, `life`.
 
 ## Drawing
 
@@ -124,6 +125,8 @@ The mascot puts the SVG of the pack into a shadow root and sets these on the roo
 
 - `data-state`, the current state (`idle`, `thinking`, `privacy` and so on);
 - `data-modifiers`, the modifiers separated by spaces;
+- `data-move`, the pose that is playing (since 1.1), and only while it plays;
+- `--life-a` and `--life-b`, two random delays in seconds (0 to 60) for the idle life (since 1.1);
 - `--look-x` and `--look-y` from -1 to 1, the direction of the gaze, when the manifest sets `look`;
 - the styling variables.
 
@@ -163,6 +166,54 @@ Rules for the author:
 4. **Repeating animations pause.** With `data-modifiers~="paused"` the mascot sets `animation-play-state: paused`. Do
    not rely on JavaScript.
 5. **Take colours from variables.** Hard-coded colours break the dark theme.
+
+## Idle life and poses
+
+Since 1.1 the character can live on its own. A pack takes part in two ways, and both are optional: a pack that does
+neither works as before.
+
+**Idle life** is slow movement at rest. The mascot sets the modifier `life` when the character profile is `calm` or
+`lively` and the reaction `life` is on. It also sets `--life-a` and `--life-b` once at start, so that every person sees
+the moves at their own time. Your CSS draws the moves. Give each move a group of its own, so that moves do not fight for
+one `transform`, and a period of many seconds in which the move takes a few percent:
+
+```css
+svg[data-state="idle"][data-modifiers~="life"]:not([data-modifiers~="paused"]):not([data-modifiers~="reduced"]):not([data-move]) .eyes {
+  animation: glance 29s ease-in-out calc(var(--life-a, 0) * 1s) infinite;
+}
+
+@keyframes glance {
+  0%, 95%, 100% { transform: translateX(0); }
+  96.5% { transform: translateX(-3.5px); }
+  98.5% { transform: translateX(3.5px); }
+}
+```
+
+**Poses** are short moves that the mascot starts on an event: `yawn` before sleep, `stretch` on waking, `squint` and
+`huff` while it grumbles, `nod` when quiet mode is switched on. The pack names the poses it can do in `moves`, with the
+`duration` of each in ms (at most 2000):
+
+```json
+"moves": { "yawn": { "duration": 1500 }, "huff": { "duration": 900 } }
+```
+
+The mascot sets `data-move="huff"` on the root `<svg>` and removes it at `animationend`, or after the `duration` if no
+animation ended. Your CSS plays the pose once:
+
+```css
+svg[data-move="huff"] .squash { animation: huff 0.9s ease-out 1; }
+```
+
+A pose that is not in `moves` is skipped, and the remark that goes with it stays. There is no fallback for poses.
+
+Rules for the author:
+
+1. **Idle life runs only when all of it holds:** the state is `idle`, the modifier `life` is set, and neither `paused`
+   nor `reduced` is set. The example above says so, and the mascot does not do it for you.
+2. **Nothing runs during a pose,** which the `:not([data-move])` takes care of.
+3. **A move is slow and small.** A repeating animation of more than 5 s must be stoppable, and the pause of the mascot
+   does it with `animation-play-state`.
+4. **Do not rely on a timer in JavaScript.** The pack has none. The long periods of the CSS are the whole schedule.
 
 ## Themes
 

@@ -4,13 +4,22 @@ declare(strict_types=1);
 
 use Dskripchenko\LaravelAdmin\Settings\Storage\SettingsStorage;
 use Dskripchenko\LaravelAdminMascot\Permissions;
+use Dskripchenko\LaravelAdminMascot\Support\PhraseBook;
 
 /**
- * @return array<string, string> The phrase keys of a language, flattened, with their texts.
+ * @return array<string, string|list<string>> The phrase keys of a language, flattened, with their texts or variants.
  */
 function phrasesOf(string $locale): array
 {
-    return Illuminate\Support\Arr::dot(require dirname(__DIR__, 2)."/resources/lang/{$locale}/mascot.php");
+    return PhraseBook::flatten(require dirname(__DIR__, 2)."/resources/lang/{$locale}/mascot.php");
+}
+
+/**
+ * @return array<string, list<string>> Every phrase of a language as a list of its variants.
+ */
+function variantsOf(string $locale): array
+{
+    return array_map(static fn (string|array $text): array => (array) $text, phrasesOf($locale));
 }
 
 /** @return list<string> */
@@ -48,9 +57,15 @@ it('has the same phrases in every language', function (): void {
     expect(array_keys(phrasesOf('ru')))->toEqualCanonicalizing(array_keys(phrasesOf('en')));
 });
 
+it('has the same number of variants in every language', function (): void {
+    expect(array_map('count', variantsOf('ru')))->toEqual(array_map('count', variantsOf('en')));
+});
+
 it('has no empty phrase', function (string $locale): void {
-    foreach (phrasesOf($locale) as $key => $text) {
-        expect(trim($text))->not->toBe('', "{$locale}: {$key} is empty");
+    foreach (variantsOf($locale) as $key => $texts) {
+        foreach ($texts as $text) {
+            expect(trim($text))->not->toBe('', "{$locale}: {$key} is empty");
+        }
     }
 })->with(['en', 'ru']);
 
@@ -58,11 +73,39 @@ it('puts nothing of the person in a phrase, apart from the name in the greeting 
     $allowed = ['welcome' => ['name'], 'hint.search' => ['key']];
 
     foreach (['en', 'ru'] as $locale) {
-        foreach (phrasesOf($locale) as $key => $text) {
-            expect(placeholdersOf($text))->toBe($allowed[$key] ?? [], "{$locale}: {$key}");
+        foreach (variantsOf($locale) as $key => $texts) {
+            foreach ($texts as $text) {
+                expect(placeholdersOf($text))->toBe($allowed[$key] ?? [], "{$locale}: {$key}");
+            }
         }
     }
 });
+
+it('keeps the phrases short and calm, in every variant', function (string $locale): void {
+    foreach (variantsOf($locale) as $key => $texts) {
+        foreach ($texts as $text) {
+            // The name or the shortcut takes its place later: count the longest it may be.
+            $shown = str_replace([':name', ':key'], ['Aleksandr', 'Ctrl+K'], $text);
+            expect(mb_strlen($shown))->toBeLessThanOrEqual(60, "{$locale}: {$key}: {$text}");
+            expect($text)->not->toContain('!!', "{$locale}: {$key}: {$text}");
+            // A remark is a line, not a paragraph: two short sentences at most (the catalogue has a few of those).
+            expect(preg_match_all('/[.?!]\s+\p{Lu}/u', $text))->toBeLessThanOrEqual(1, "{$locale}: {$key}: {$text}");
+        }
+    }
+})->with(['en', 'ru']);
+
+it('gives the phrases with variants at least the number of variants the character needs', function (string $locale): void {
+    $few = ['grumble.poke.1', 'grumble.poke.2', 'grumble.poke.3', 'grumble.quiet'];
+    $single = ['error', 'danger', 'hint.search'];
+
+    foreach (variantsOf($locale) as $key => $texts) {
+        if (str_starts_with($key, 'menu.') || in_array($key, $single, true)) {
+            expect($texts)->toHaveCount(1, "{$locale}: {$key}");
+        } else {
+            expect(count($texts))->toBeGreaterThanOrEqual(in_array($key, $few, true) ? 2 : 3, "{$locale}: {$key}");
+        }
+    }
+})->with(['en', 'ru']);
 
 it('keeps the settings and the screen in Russian, down to the last label', function (): void {
     $me = $this->actingAsAdmin(permissions: [Permissions::VIEW, Permissions::SETTINGS_VIEW]);

@@ -9,7 +9,15 @@
  */
 import { parseConfig, type MascotConfig } from './config'
 import type { BusEventName, PluginContext } from './contract'
-import { createDirector, reduce, type DirectorEffect, type DirectorInput, type DirectorState } from './Director'
+import {
+  createDirector,
+  reduce,
+  type DirectorConfig,
+  type DirectorEffect,
+  type DirectorInput,
+  type DirectorState,
+  type Profile,
+} from './Director'
 import { defineMascotElement, type Capabilities, type MascotElement, type MenuAction } from './MascotElement'
 import { resolveItems, safeUrl, SELECT_EVENT, type MenuItemSpec } from './menuItems'
 import { ballPack } from './pack'
@@ -28,6 +36,8 @@ const CLEARANCE_GAP = 8
 /** A burst of changes in the page is looked at once, this long after it ends. */
 const BAR_LOOKUP_MS = 120
 const HOUR_MS = 60 * 60 * 1000
+/** The idle moves of every person start at their own point inside this many seconds. */
+const LIFE_SPREAD_S = 60
 
 /** The events the Director reads; anything else the panel sends is ignored here. */
 const LISTENED: ReadonlySet<BusEventName> = new Set<BusEventName>([
@@ -102,12 +112,16 @@ class Mascot {
   #dndTimer: ReturnType<typeof setTimeout> | null = null
   #stopped = false
   #crashed = false
+  readonly #random: () => number
+  /** Whether a change of the quiet mode that arrives now is one the person has just made on this page. */
+  #announceQuiet = true
 
-  constructor(ctx: PluginContext, config: MascotConfig, host: RuntimeHost) {
+  constructor(ctx: PluginContext, config: MascotConfig, host: RuntimeHost, random: () => number = Math.random) {
     this.#ctx = ctx
     this.#host = host
     this.#config = config
-    this.#phrases = new Phrases(config.phrases, () => ctx.locale)
+    this.#random = random
+    this.#phrases = new Phrases(config.phrases, () => ctx.locale, random)
     this.#prefs = new PrefsModel({
       api: apiOf(config, ctx),
       server: serverOf(config),
@@ -124,6 +138,7 @@ class Mascot {
       quiet: view.quiet,
       browserOffline: typeof navigator !== 'undefined' && navigator.onLine === false,
       hintSeen: this.#prefs.isSeen('search'),
+      hidden: document.hidden,
       modifiers: {
         dark: ctx.theme === 'dark',
         disguise: ctx.session.impersonating || ctx.session.rolePreview,
@@ -136,6 +151,8 @@ class Mascot {
   start(): void {
     this.#warnDropped()
     this.#show()
+    // The first look at the state, so that the character's life is on from the start and not from the first event.
+    this.#feed({ type: 'tick' })
 
     this.#offBus = this.#ctx.events.onAny(
       this.#guard((name: BusEventName, payload: unknown) => {
@@ -197,9 +214,16 @@ class Mascot {
     if (fresh) this.#dndUntil = 0
     const next = parseConfig(raw)
     this.#config = next
-    this.#phrases = new Phrases(next.phrases, () => this.#ctx.locale)
+    this.#phrases.setBooks(next.phrases)
     this.#warnDropped()
-    this.#prefs.reload({ api: apiOf(next, this.#ctx), server: serverOf(next), quietForced: next.quietForced, locked: next.locked })
+    // Only a config the person has just saved on the screen can earn the last remark about quiet mode: one read again
+    // for another reason (a sign-in, a newer config) brings the choice the person made earlier.
+    this.#announceQuiet = fresh
+    try {
+      this.#prefs.reload({ api: apiOf(next, this.#ctx), server: serverOf(next), quietForced: next.quietForced, locked: next.locked })
+    } finally {
+      this.#announceQuiet = true
+    }
 
     const element = this.#element
     if (element !== null) {
@@ -207,6 +231,7 @@ class Mascot {
       element.setSize(next.size)
       element.setCapabilities(this.#capabilities())
       element.setItems(this.#menuItems())
+      element.setPoke(this.#counts())
       element.hidden = !this.#visibleOnThisPage()
     }
     // The thresholds and the reactions that are off belong to the new config; the next input uses them.
@@ -255,6 +280,7 @@ class Mascot {
     element.onAction = this.#guard((action: MenuAction) => this.#onAction(action))
     element.onSelect = this.#guard((id: string) => this.#onSelect(id))
     element.onError = (error) => this.crash(error)
+    element.onPoke = this.#guard(() => this.#feed({ type: 'poke' }))
     // Added hidden when the login page is not to show it, so nothing flashes.
     element.hidden = !this.#visibleOnThisPage()
     document.body.append(element)
@@ -277,6 +303,8 @@ class Mascot {
       },
     })
     this.#element = element
+    element.setLifeOffsets(this.#random() * LIFE_SPREAD_S, this.#random() * LIFE_SPREAD_S)
+    element.setPoke(this.#counts())
     element.render(this.#director.state, this.#director.modifiers)
   }
 
@@ -292,7 +320,7 @@ class Mascot {
   #feed(input: DirectorInput): void {
     if (this.#stopped) return
     const before = this.#director
-    const result = reduce(before, input, Date.now(), this.#config.director)
+    const result = reduce(before, input, Date.now(), this.#directorConfig())
     this.#director = result.state
 
     // What the previous person was given must not outlive the sign-out, nor show to the next one before the new config arrives.
@@ -403,8 +431,32 @@ class Mascot {
       this.#prefs.markSeen(effect.hint)
       return
     }
+    if (effect.type === 'move') {
+      this.#element?.move(effect.move)
+      return
+    }
     const name = (this.#ctx.user?.name ?? '').trim().split(/\s+/)[0] ?? ''
-    this.#element?.say(this.#phrases.get(effect.phrase, { name, key: searchKey() }))
+    const text = this.#phrases.get(effect.phrase, { name, key: searchKey() }, this.#profile() !== 'plain')
+    // The remarks of the character are decoration: a screen reader does not read them (ACC-03).
+    this.#element?.say(text, undefined, effect.phrase.startsWith('grumble.'))
+  }
+
+  /**
+   * The profile in force. The remarks exist in the languages the package has
+   * them in; in any other the lively profile is the calm one (CHR-09).
+   */
+  #profile(): Profile {
+    const profile = this.#config.director.profile
+    return profile === 'lively' && !this.#phrases.native('grumble.wait') ? 'calm' : profile
+  }
+
+  #directorConfig(): DirectorConfig {
+    return { ...this.#config.director, profile: this.#profile() }
+  }
+
+  /** Whether the series of clicks on the character is counted: only where it can be answered. */
+  #counts(): boolean {
+    return this.#profile() === 'lively' && !this.#config.director.disabled.includes('poke')
   }
 
   /** The project's items, only for a signed-in person: the server sends none to a guest, and a sign-out takes them away. */
@@ -485,11 +537,13 @@ class Mascot {
     if (this.#stopped) return
     this.#element?.setPrefs(this.#elementPrefs(view))
     this.#element?.setCapabilities(this.#capabilities())
-    this.#feed({ type: 'quiet', on: view.quiet })
+    // A change the person made on this page earns a last remark; the administrator's silence and a locked panel do not.
+    this.#feed({ type: 'quiet', on: view.quiet, announce: this.#announceQuiet && this.#prefs.canQuiet })
     this.#syncPaused()
   }
 
   #syncPaused(): void {
+    this.#feed({ type: 'hidden', on: document.hidden })
     this.#feed({ type: 'modifier', name: 'paused', on: this.#prefs.view().paused || document.hidden })
   }
 

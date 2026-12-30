@@ -33,6 +33,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Character
+    |--------------------------------------------------------------------------
+    | personality: the profile people get unless they choose their own.
+    |   plain  - as in 1.0: no idle life, one phrase per case, no remarks.
+    |   calm   - plain, plus idle life (glances, sways, stretches) and varied phrases.
+    |   lively - calm, plus remarks while waiting, on waking, on clicks and when quiet mode is switched on.
+    | personality_max: the liveliest profile anyone may have. A higher default or a higher personal choice is lowered to it.
+    */
+    'personality' => 'lively',
+    'personality_max' => 'lively',
+
+    /*
+    |--------------------------------------------------------------------------
     | Thresholds, in milliseconds
     |--------------------------------------------------------------------------
     */

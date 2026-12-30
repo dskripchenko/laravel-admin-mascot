@@ -362,3 +362,125 @@ describe("an error in the element's own handlers", () => {
     expect(() => byId(element, 'mascot-menu-pause').click()).toThrow('boom')
   })
 })
+
+/** A click as a pointer makes it: `detail` counts the clicks, and is 0 for the keyboard's Enter and Space. */
+function click(element: MascotElement, detail = 1): void {
+  byId(element, 'mascot-menu-button').dispatchEvent(new MouseEvent('click', { bubbles: true, detail }))
+}
+
+describe('the series of three clicks (R-26)', () => {
+  beforeEach(() => vi.useFakeTimers({ now: new Date(2026, 11, 30, 10, 0, 0) }))
+  afterEach(() => vi.useRealTimers())
+
+  const poked = (): { element: MascotElement; poke: ReturnType<typeof vi.fn> } => {
+    const element = mounted([])
+    const poke = vi.fn()
+    element.onPoke = poke
+    element.setPoke(true)
+    return { element, poke }
+  }
+
+  it('answers the third click within a moment, and leaves the menu shut', () => {
+    const { element, poke } = poked()
+    click(element)
+    expect(menuOf(element).hidden).toBe(false)
+    click(element)
+    expect(menuOf(element).hidden).toBe(true)
+    expect(poke).not.toHaveBeenCalled()
+    click(element)
+    expect(poke).toHaveBeenCalledTimes(1)
+    expect(menuOf(element).hidden).toBe(true)
+  })
+
+  it('does not count clicks that are spread over more than a moment', () => {
+    const { element, poke } = poked()
+    click(element)
+    vi.advanceTimersByTime(800)
+    click(element)
+    vi.advanceTimersByTime(800)
+    click(element)
+    expect(poke).not.toHaveBeenCalled()
+  })
+
+  it('starts the count again after a series', () => {
+    const { element, poke } = poked()
+    for (let i = 0; i < 6; i++) click(element)
+    expect(poke).toHaveBeenCalledTimes(2)
+  })
+
+  it('never counts the keyboard: Enter and Space make a click with no pointer', () => {
+    const { element, poke } = poked()
+    for (let i = 0; i < 3; i++) click(element, 0)
+    expect(poke).not.toHaveBeenCalled()
+    expect(menuOf(element).hidden).toBe(false)
+  })
+
+  it('counts nothing and works as the first release did while the counting is off', () => {
+    const element = mounted([])
+    const poke = vi.fn()
+    element.onPoke = poke
+    for (let i = 0; i < 3; i++) click(element)
+    expect(poke).not.toHaveBeenCalled()
+    expect(menuOf(element).hidden).toBe(false)
+
+    element.setPoke(true)
+    element.setPoke(false)
+    click(element)
+    click(element)
+    click(element)
+    expect(poke).not.toHaveBeenCalled()
+  })
+
+  it('forgets the clicks made before the counting was switched off', () => {
+    const { element, poke } = poked()
+    click(element)
+    click(element)
+    element.setPoke(false)
+    element.setPoke(true)
+    click(element)
+    expect(poke).not.toHaveBeenCalled()
+  })
+})
+
+describe('the bubble: a line for the announcer and a line for decoration (ACC-03)', () => {
+  const lines = (element: MascotElement): { notice: string; chatter: string } => ({
+    notice: byId(element, 'mascot-bubble-notice').textContent ?? '',
+    chatter: byId(element, 'mascot-bubble-chatter').textContent ?? '',
+  })
+
+  it('announces a plain line: it is the one with the live region', () => {
+    const element = mounted([])
+    element.say('Something went wrong')
+    expect(lines(element)).toEqual({ notice: 'Something went wrong', chatter: '' })
+    const notice = byId(element, 'mascot-bubble-notice')
+    expect(notice.getAttribute('role')).toBe('status')
+    expect(notice.getAttribute('aria-live')).toBe('polite')
+    expect(byId(element, 'mascot-bubble').hasAttribute('data-decorative')).toBe(false)
+  })
+
+  it('does not announce a remark of the character, and marks the bubble', () => {
+    const element = mounted([])
+    element.say('This one is slow.', undefined, true)
+    expect(lines(element)).toEqual({ notice: '', chatter: 'This one is slow.' })
+    expect(byId(element, 'mascot-bubble-chatter').getAttribute('aria-hidden')).toBe('true')
+    expect(byId(element, 'mascot-bubble-chatter').hasAttribute('role')).toBe(false)
+    expect(byId(element, 'mascot-bubble').hasAttribute('data-decorative')).toBe(true)
+  })
+
+  it('shows one line at a time: the next one takes the place of the last, whichever kind it is', () => {
+    const element = mounted([])
+    element.say('Hello', undefined, false)
+    element.say('Hey, that tickles.', undefined, true)
+    expect(lines(element)).toEqual({ notice: '', chatter: 'Hey, that tickles.' })
+    element.say('Check once more before you confirm')
+    expect(lines(element)).toEqual({ notice: 'Check once more before you confirm', chatter: '' })
+    expect(byId(element, 'mascot-bubble').hasAttribute('data-decorative')).toBe(false)
+  })
+
+  it('sets a remark as text, never as markup', () => {
+    const element = mounted([])
+    element.say('<img src=x onerror="window.__pwned=1">', undefined, true)
+    expect(lines(element).chatter).toBe('<img src=x onerror="window.__pwned=1">')
+    expect(element.shadowRoot?.querySelector('img')).toBeNull()
+  })
+})

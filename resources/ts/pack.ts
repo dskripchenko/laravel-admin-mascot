@@ -1,7 +1,7 @@
 import ballCss from '../packs/ball/ball.css?raw'
 import ballSvg from '../packs/ball/ball.svg?raw'
 import ballManifest from '../packs/ball/mascot.json'
-import type { MascotState, Modifiers } from './Director'
+import type { MascotState, Modifiers, MoveId } from './Director'
 
 export interface PackManifest {
   schema: number
@@ -16,6 +16,8 @@ export interface PackManifest {
   anchor?: { x: number; y: number }
   look?: { group: string; radius: number }
   states: Partial<Record<MascotState, { duration?: number }>>
+  /** The short poses the pack can draw, with how long each lasts in milliseconds (docs/internal/mascot-pack.md, section 4). */
+  moves?: Partial<Record<MoveId, { duration: number }>>
   variables?: { light?: Record<string, string>; dark?: Record<string, string> }
 }
 

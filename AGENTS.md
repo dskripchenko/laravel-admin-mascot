@@ -27,7 +27,7 @@ the import line from `templates/claude-import.md`.
 ## Project notes
 
 - **Status.** Release `1.0.0` was published on 2026-12-30 (tag `v1.0.0`, GitHub Release, Packagist). The requirements
-  are approved (`docs/internal/requirements.md`, 2026-12-30). Open: the manual check in Firefox, Safari and Edge
+  are approved (`docs/internal/requirements.md`, 2026-12-30). Release `1.1` (the character) is built and waits for the owner's review and release. Open: the manual check in Firefox, Safari and Edge
   (`CMP-04`) and the owner's decision on `ADR-004`. Publishing (push, pull request, tag, Packagist) needs the owner's
   go-ahead each time.
 - **Built files are committed.** `public/mascot.js` and `public/mascot-runtime.js` come from `npm run build`. Change
@@ -42,7 +42,9 @@ the import line from `templates/claude-import.md`.
   interactive scenarios of 1.0 and the `data-testid` catalogue are in
   `docs/internal/scenarios.md`; change a requirement and its scenarios together. The plan for working with the
   companion packages (`health`, `pulse`, `jobs`, `wiki` and the others) and what the stand check found are in
-  `docs/internal/companions.md`.
+  `docs/internal/companions.md`. The plan for the character (idle life, grumbling, the profiles `plain`, `calm` and
+  `lively`, default `lively`) is in `docs/internal/personality.md` and `docs/adr/ADR-005-personality.md`, accepted by
+  the owner on 2026-12-30.
 - **Docs layout.** It follows `laravel-admin` (`../core/docs/README.md`): English pages in `docs/en`, the same
   paths in `docs/ru`, `docs/de` and `docs/zh` with `translated_from` and `translated_at` in the header, working notes
   in `docs/internal`. A user page is `status: draft` while no code stands behind it. Change an English page and its

@@ -34,8 +34,8 @@ This table is the honest state, not a plan:
 | Section | en | ru | de | zh |
 | :--- | :-: | :-: | :-: | :-: |
 | getting-started, concepts, configuration, project-menu, privacy, roadmap, glossary | ✅ stable | ✅ stable | ✅ stable | ✅ stable |
-| packs (the format is planned for 1.1) | ✅ draft | ✅ draft | ✅ draft | ✅ draft |
+| packs (the format is planned for 1.2) | ✅ draft | ✅ draft | ✅ draft | ✅ draft |
 
 All four languages cover the same pages, file for file, as the panel itself does. The documentation is in four languages,
-but the interface of the mascot speaks English and Russian. German and Chinese phrases arrive in 1.2, see the
+but the interface of the mascot speaks English and Russian. German and Chinese phrases arrive in 1.3, see the
 [roadmap](en/roadmap.md).

@@ -9,7 +9,7 @@ translated_at: 2026-12-30
 
 # Eine eigene Figur
 
-> **Geplant für 1.1.** In 1.0 ist die einzige Figur das eingebaute „Ball“, Teil des Bundles: Das Paket liest noch keine
+> **Geplant für 1.2.** In 1.0 ist die einzige Figur das eingebaute „Ball“, Teil des Bundles: Das Paket liest noch keine
 > Packs aus Ihren Ordnern, und `php artisan mascot:validate` gibt es nicht. Diese Seite beschreibt das Format, wie es
 > geplant ist. Schema 1 kann sich vor der Veröffentlichung noch ändern.
 
@@ -28,7 +28,7 @@ ball/
 ```
 
 Legen Sie den Ordner unter einen Pfad, der in `config('admin-mascot.packs')` steht. Packs, die in Composer-Paketen
-kommen, werden an einer Markierung in `composer.json` gefunden (geplant für 1.1, der Schlüssel steht noch nicht fest).
+kommen, werden an einer Markierung in `composer.json` gefunden (geplant für 1.2, der Schlüssel steht noch nicht fest).
 Das eingebaute Pack `ball` ist genauso aufgebaut.
 
 ## Das Manifest
@@ -72,6 +72,7 @@ Das eingebaute Pack `ball` ist genauso aufgebaut.
 | `anchor` | object | nein | `x` und `y` von 0 bis 1: der Punkt, an dem Sprechblase und Zeiger ansetzen |
 | `look` | object | nein | `group` (die ID der Pupillengruppe) und `radius` (px): schaltet den Blick ein, der dem Cursor folgt |
 | `states` | object | ja | Die Zustände, die das Pack implementiert |
+| `moves` | object | nein | Die Posen, die das Pack kann (seit 1.1): `yawn`, `stretch`, `squint`, `huff`, `nod`. Jede hat eine `duration` in ms, höchstens 2000 |
 | `variables` | object | nein | Stilvariablen für `light` und `dark` |
 | `phrases` | object | nein | Phrasen, die die eingebauten ersetzen, pro Sprache |
 
@@ -102,7 +103,7 @@ Die Zustände des Vokabulars v1:
 | `blocked` | Moment | Kein Zugriff, die Seite 403 |
 | `lost` | Moment | Die Seite 404 |
 | `offline` | dauert an | Keine Verbindung zum Server |
-| `point-at` | Moment | Zeigt auf ein Element (seit 1.2) |
+| `point-at` | Moment | Zeigt auf ein Element (seit 1.3) |
 
 Die Standardketten:
 
@@ -118,8 +119,8 @@ Die Standardketten:
 Der Validator lehnt Zyklen und unbekannte Zustände ab. Ist kein Zustand einer Kette implementiert, bleibt das
 Maskottchen im aktuellen.
 
-Modifikatoren lassen sich mit jedem Zustand kombinieren: `disguise`, `paused`, `reduced` (reduzierte Bewegung) und
-`dark`.
+Modifikatoren lassen sich mit jedem Zustand kombinieren: `disguise`, `paused`, `reduced` (reduzierte Bewegung), `dark`
+und seit 1.1 `life`.
 
 ## Zeichnen
 
@@ -127,6 +128,8 @@ Das Maskottchen setzt das SVG des Packs in einen Shadow Root und setzt am Wurzel
 
 - `data-state`, den aktuellen Zustand (`idle`, `thinking`, `privacy` und so weiter);
 - `data-modifiers`, die Modifikatoren, durch Leerzeichen getrennt;
+- `data-move`, die Pose, die gerade läuft (seit 1.1), und nur solange sie läuft;
+- `--life-a` und `--life-b`, zwei zufällige Verzögerungen in Sekunden (0 bis 60) für das Leben im Ruhezustand (seit 1.1);
 - `--look-x` und `--look-y` von -1 bis 1, die Richtung des Blicks, wenn das Manifest `look` setzt;
 - die Stilvariablen.
 
@@ -167,6 +170,58 @@ Regeln für die Autorin oder den Autor:
 4. **Wiederholte Animationen pausieren.** Mit `data-modifiers~="paused"` setzt das Maskottchen
    `animation-play-state: paused`. Verlassen Sie sich nicht auf JavaScript.
 5. **Nehmen Sie Farben aus Variablen.** Fest eingetragene Farben zerstören das dunkle Theme.
+
+## Leben im Ruhezustand und Posen
+
+Seit 1.1 kann die Figur von selbst leben. Ein Pack beteiligt sich auf zwei Arten, und beide sind optional: Ein Pack,
+das keines von beiden tut, funktioniert wie zuvor.
+
+**Das Leben im Ruhezustand** ist langsame Bewegung in Ruhe. Das Maskottchen setzt den Modifikator `life`, wenn das
+Charakterprofil `calm` oder `lively` ist und die Reaktion `life` eingeschaltet ist. Außerdem setzt es beim Start einmal
+`--life-a` und `--life-b`, damit jede Person die Bewegungen zu ihrer eigenen Zeit sieht. Ihr CSS zeichnet die
+Bewegungen. Geben Sie jeder Bewegung eine eigene Gruppe, damit die Bewegungen nicht um ein `transform` streiten, und
+eine Periode von vielen Sekunden, in der die Bewegung nur einige Prozent einnimmt:
+
+```css
+svg[data-state="idle"][data-modifiers~="life"]:not([data-modifiers~="paused"]):not([data-modifiers~="reduced"]):not([data-move]) .eyes {
+  animation: glance 29s ease-in-out calc(var(--life-a, 0) * 1s) infinite;
+}
+
+@keyframes glance {
+  0%, 95%, 100% { transform: translateX(0); }
+  96.5% { transform: translateX(-3.5px); }
+  98.5% { transform: translateX(3.5px); }
+}
+```
+
+**Posen** sind kurze Bewegungen, die das Maskottchen bei einem Ereignis startet: `yawn` vor dem Schlaf, `stretch` beim
+Aufwachen, `squint` und `huff` beim Brummen, `nod`, wenn der Ruhemodus eingeschaltet wird. Das Pack nennt die Posen,
+die es kann, in `moves`, mit der `duration` jeder Pose in ms (höchstens 2000):
+
+```json
+"moves": { "yawn": { "duration": 1500 }, "huff": { "duration": 900 } }
+```
+
+Das Maskottchen setzt `data-move="huff"` am Wurzelelement `<svg>` und entfernt es bei `animationend`, oder nach der
+`duration`, falls keine Animation endete. Ihr CSS spielt die Pose einmal ab:
+
+```css
+svg[data-move="huff"] .squash { animation: huff 0.9s ease-out 1; }
+```
+
+Eine Pose, die nicht in `moves` steht, wird übersprungen, und die Bemerkung dazu bleibt. Für Posen gibt es keinen
+Rückfall.
+
+Regeln für die Autorin oder den Autor:
+
+1. **Das Leben im Ruhezustand läuft nur, wenn alles zutrifft:** Der Zustand ist `idle`, der Modifikator `life` ist
+   gesetzt, und weder `paused` noch `reduced` ist gesetzt. Das Beispiel oben sagt es, und das Maskottchen nimmt es
+   Ihnen nicht ab.
+2. **Während einer Pose läuft nichts,** dafür sorgt das `:not([data-move])`.
+3. **Eine Bewegung ist langsam und klein.** Eine wiederholte Animation von mehr als 5 s muss sich anhalten lassen, und
+   die Pause des Maskottchens tut das mit `animation-play-state`.
+4. **Verlassen Sie sich nicht auf einen Timer in JavaScript.** Das Pack hat keinen. Die langen Perioden des CSS sind der
+   ganze Zeitplan.
 
 ## Themes
 
