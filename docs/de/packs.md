@@ -1,7 +1,7 @@
 ---
 title: Eine eigene Figur
 audience: developer
-status: draft
+status: stable
 locale: de
 translated_from: en/packs.md
 translated_at: 2026-12-30
@@ -9,27 +9,62 @@ translated_at: 2026-12-30
 
 # Eine eigene Figur
 
-> **Geplant für 1.2.** In 1.0 ist die einzige Figur das eingebaute „Ball“, Teil des Bundles: Das Paket liest noch keine
-> Packs aus Ihren Ordnern, und `php artisan mascot:validate` gibt es nicht. Diese Seite beschreibt das Format, wie es
-> geplant ist. Schema 1 kann sich vor der Veröffentlichung noch ändern.
-
 Ein Projekt bindet sein eigenes Maskottchen als Pack aus Dateien ein, ohne PHP und ohne JavaScript. Das Maskottchen
-entscheidet, was gezeigt wird, und Ihr CSS entscheidet, wie es aussieht. Ein Pack über das Panel hochzuladen ist nicht
-geplant: Ein Pack ist Teil der Dateien des Projekts.
+entscheidet, was gezeigt wird, und Ihr CSS entscheidet, wie es aussieht. Seit 1.2 liest das Paket Packs aus Ihren
+Ordnern und aus Composer-Paketen, und `php artisan mascot:validate` prüft ein Pack. Ein Pack über das Panel
+hochzuladen ist nicht geplant: Ein Pack ist Teil der Dateien des Projekts.
+
+## Ihr erstes Pack in fünf Schritten
+
+1. Kopieren Sie den Ordner [`docs/examples/pebble`](../examples/pebble/) aus dem Repository in Ihr Projekt, zum Beispiel
+   nach `resources/mascot/my-pack`.
+2. Ändern Sie in `mascot.json` `id`, `name`, `author` und `license`. Benennen Sie die SVG- und die CSS-Datei um und
+   passen Sie `files` an.
+3. Zeichnen Sie im SVG und gestalten Sie im CSS. Wie, steht unter [Zeichnen](#zeichnen) und
+   [Was erlaubt ist](#was-erlaubt-ist).
+4. Führen Sie `php artisan mascot:validate resources/mascot/my-pack` aus, bis der Befehl meldet, dass das Pack gültig
+   ist.
+5. Tragen Sie den übergeordneten Ordner in `config/admin-mascot.php` ein: `'packs' => [resource_path('mascot')]`. Öffnen
+   Sie die Einstellungsseite des Maskottchens, wählen Sie Ihr Pack unter „Pack der Figur“ und speichern Sie.
 
 ## Was ein Pack ist
 
 ```text
-ball/
+pebble/
   mascot.json     das Manifest, Pflicht
-  ball.svg        die Zeichnung, Pflicht
-  ball.css        Animationen und Gestaltung, Pflicht
+  pebble.svg      die Zeichnung, Pflicht
+  pebble.css      Animationen und Gestaltung, Pflicht
   README.md       Beschreibung, Urheberschaft, Lizenz (empfohlen)
 ```
 
-Legen Sie den Ordner unter einen Pfad, der in `config('admin-mascot.packs')` steht. Packs, die in Composer-Paketen
-kommen, werden an einer Markierung in `composer.json` gefunden (geplant für 1.2, der Schlüssel steht noch nicht fest).
-Das eingebaute Pack `ball` ist genauso aufgebaut.
+Verwendet werden nur die drei Pflichtdateien. Der Ordner hat höchstens 64 Dateien in höchstens 4 Ebenen, keine
+symbolischen Links, und das Pack als Ganzes bleibt innerhalb der [Limits](#limits). Das eingebaute Pack `ball` ist
+genauso aufgebaut.
+
+## Wo Packs gefunden werden
+
+Das Paket sucht an drei Stellen, in dieser Reihenfolge:
+
+1. das eingebaute Pack `ball`;
+2. die Pfade in `config('admin-mascot.packs')`. Ein Pfad ist ein Pack (ein Ordner mit `mascot.json`) oder ein Ordner
+   voller Packs. Ein relativer Pfad zählt vom Wurzelverzeichnis der Anwendung;
+3. die installierten Composer-Pakete, die ihre Packs in `composer.json` nennen. Die Pfade sind relativ zum Paket und
+   müssen darin bleiben:
+
+```json
+{
+  "extra": {
+    "admin-mascot": { "packs": ["packs"] }
+  }
+}
+```
+
+Das erste Pack mit einer ID behält sie. Ein zweites Pack mit derselben ID wird ausgelassen und gemeldet, ebenso jedes
+Pack, das die ID `ball` beansprucht. Was ausgelassen wurde, steht auf der Einstellungsseite des Maskottchens, mit dem
+ersten Fehler jedes Packs.
+
+Das Ergebnis der Prüfungen wird zwischengespeichert und folgt Ihren Dateien (Namen, Größen und Zeiten). Nach einer
+Änderung an einer Datei prüft die nächste Anfrage das Pack erneut. Einen Cache müssen Sie nicht leeren.
 
 ## Das Manifest
 
@@ -51,6 +86,7 @@ Das eingebaute Pack `ball` ist genauso aufgebaut.
     "success": { "duration": 1200 },
     "privacy": {}
   },
+  "fallbacks": { "danger": ["thinking", "idle"] },
   "variables": {
     "light": { "--mascot-body": "#4f46e5", "--mascot-accent": "#ffffff" },
     "dark": { "--mascot-body": "#818cf8", "--mascot-accent": "#1e1b4b" }
@@ -61,28 +97,30 @@ Das eingebaute Pack `ball` ist genauso aufgebaut.
 | Feld | Typ | Pflicht | Bedeutung |
 | --- | --- | --- | --- |
 | `schema` | integer | ja | Die Schema-Version, jetzt `1` |
-| `id` | string | ja | `^[a-z0-9][a-z0-9-]{1,31}$`, unter den Packs eindeutig |
-| `name` | object | ja | Der Name pro Sprache, der Schlüssel `en` ist Pflicht |
+| `id` | string | ja | `^[a-z0-9][a-z0-9-]{1,31}$`, unter den Packs eindeutig. `ball` gehört dem eingebauten Pack |
+| `name` | object | ja | Der Name pro Sprache, 1 bis 64 Zeichen, der Schlüssel `en` ist Pflicht |
 | `version` | string | ja | Die Version des Packs (semver) |
-| `author` | string | ja | Der Autor |
+| `author` | string | ja | Der Autor, bis zu 100 Zeichen |
 | `license` | string | ja | Die SPDX-ID der Lizenz der Grafik (`MIT`, `CC-BY-4.0`) |
 | `renderer` | string | ja | In Schema 1 nur `svg`. `rive`, `lottie` und `sprite` sind reserviert |
-| `files` | object | ja | `image` (SVG) und `styles` (CSS), Pfade relativ zum Ordner des Packs |
-| `size` | object | ja | `width` und `height` der Basisgröße in px |
+| `files` | object | ja | `image` (eine `.svg`-Datei) und `styles` (eine `.css`-Datei), Pfade relativ zum Ordner des Packs |
+| `size` | object | ja | `width` und `height` der Basisgröße in px, ganze Zahlen von 16 bis 1024 |
 | `anchor` | object | nein | `x` und `y` von 0 bis 1: der Punkt, an dem Sprechblase und Zeiger ansetzen |
-| `look` | object | nein | `group` (die ID der Pupillengruppe) und `radius` (px): schaltet den Blick ein, der dem Cursor folgt |
-| `states` | object | ja | Die Zustände, die das Pack implementiert |
+| `look` | object | nein | `group` (die ID der Pupillengruppe, sie muss im SVG vorkommen) und `radius` (0 bis 32 px): schaltet den Blick ein, der dem Cursor folgt |
+| `states` | object | ja | Die Zustände, die das Pack zeichnet, darunter `idle` |
+| `fallbacks` | object | nein | Ihre eigenen Rückfallketten für Zustände, die das Pack nicht zeichnet |
 | `moves` | object | nein | Die Posen, die das Pack kann (seit 1.1): `yawn`, `stretch`, `squint`, `huff`, `nod`. Jede hat eine `duration` in ms, höchstens 2000 |
 | `variables` | object | nein | Stilvariablen für `light` und `dark` |
 | `phrases` | object | nein | Phrasen, die die eingebauten ersetzen, pro Sprache |
 
-Unbekannte Felder werden abgelehnt. Das schützt vor Tippfehlern und hält Code aus dem Manifest heraus.
+Unbekannte Felder werden überall im Manifest abgelehnt. Das schützt vor Tippfehlern und hält Code aus dem Manifest
+heraus.
 
 ## Zustände und Rückfälle
 
-Nur `idle` ist Pflicht. Ein Zustand, der nicht in `states` steht, wird durch seine Rückfallkette ersetzt. Für jeden
-Zustand in `states` können Sie `duration` setzen, die Länge eines Moments in Millisekunden (ein Zustand, der gilt,
-solange eine Bedingung erfüllt ist, braucht keine), und `fallback`, Ihre eigene Kette.
+Nur `idle` ist Pflicht. Ein Zustand, der nicht in `states` steht, wird durch seine Rückfallkette ersetzt. Jeder Zustand
+in `states` ist ein Objekt, und sein einziges Feld ist `duration`, die Länge eines Moments in Millisekunden (100 bis
+10000). Ein Zustand, der gilt, solange eine Bedingung erfüllt ist, braucht keine.
 
 Die Zustände des Vokabulars v1:
 
@@ -98,10 +136,10 @@ Die Zustände des Vokabulars v1:
 | `success` | Moment | Eine Operation war erfolgreich |
 | `celebrate` | Moment | Eine große Operation ist beendet (selten) |
 | `error` | Moment | Eine Operation ist fehlgeschlagen |
-| `danger` | dauert an | Eine destruktive Aktion wartet auf Bestätigung |
-| `privacy` | dauert an | Ein Geheimnis wird getippt oder ein einmaliger Wert wird angezeigt |
-| `blocked` | Moment | Kein Zugriff, die Seite 403 |
-| `lost` | Moment | Die Seite 404 |
+| `danger` | dauert an | Eine zerstörerische Aktion wartet auf Bestätigung |
+| `privacy` | dauert an | Ein Geheimnis wird eingegeben oder ein Einmalwert wird gezeigt |
+| `blocked` | Moment | Kein Zugriff, die 403-Seite |
+| `lost` | Moment | Die 404-Seite |
 | `offline` | dauert an | Keine Verbindung zum Server |
 | `point-at` | Moment | Zeigt auf ein Element (seit 1.3) |
 
@@ -116,8 +154,17 @@ Die Standardketten:
 | `blocked`, `offline` | `error`, `idle` |
 | `lost` | `shrug`, `search`, `idle` |
 
-Der Validator lehnt Zyklen und unbekannte Zustände ab. Ist kein Zustand einer Kette implementiert, bleibt das
-Maskottchen im aktuellen.
+Um den Ersatz eines Zustands zu ändern, den das Pack nicht zeichnet, nennen Sie ihn in `fallbacks`:
+
+```json
+"fallbacks": { "danger": ["error", "idle"], "privacy": ["sleep", "idle"] }
+```
+
+Eine eigene Kette ersetzt für diesen Zustand die Standardkette. Beenden Sie sie daher mit `idle`, wenn das Maskottchen
+nicht bleiben soll, wie es ist, falls nichts aus der Kette gezeichnet wird. Eine Kette nennt 1 bis 8 Zustände. Der
+Validator lehnt einen unbekannten Zustand ab, einen Zustand, der sich selbst ersetzt, einen doppelt genannten Zustand,
+eine Kette, die zu ihrem eigenen Zustand zurückführt, und eine Kette für einen Zustand, den das Pack zeichnet (sie
+würde nie gebraucht).
 
 Modifikatoren lassen sich mit jedem Zustand kombinieren: `disguise`, `paused`, `reduced` (reduzierte Bewegung), `dark`
 und seit 1.1 `life`.
@@ -225,56 +272,100 @@ Regeln für die Autorin oder den Autor:
 
 ## Themes
 
-`variables.light` und `variables.dark` enthalten Paare aus einem Variablennamen und einem Wert. Die Namen beginnen mit
-`--mascot-`. Das Maskottchen wendet den Satz an, der zum Theme des Panels passt, beim Start und beim Wechsel des Themes.
-Die Werte werden als Farben, Zahlen mit Einheiten und Schlüsselwörter geprüft, ohne `url()`. Die empfohlenen Namen sind
-`--mascot-body`, `--mascot-accent`, `--mascot-outline`, `--mascot-eye` und `--mascot-bubble`.
+`variables.light` und `variables.dark` enthalten Paare aus Variablenname und Wert. Hat das Manifest Variablen, hat es
+beide Sätze mit denselben Namen, damit ein Themenwechsel nichts zurücklässt. Die Namen beginnen mit `--mascot-`. Das
+Maskottchen wendet den Satz an, der zum Theme des Panels passt, beim Start und beim Wechsel des Themes. Ein Wert ist
+eine Farbe (`#4f46e5`, `rgb()`, `hsl()`, `oklch()` und Ähnliches), eine Zahl mit Einheit oder ein Schlüsselwort, bis zu
+64 Zeichen, ohne `url()`. Empfohlene Namen sind `--mascot-body`, `--mascot-accent`, `--mascot-outline`, `--mascot-eye`
+und `--mascot-bubble`. Pebble fügt eigene hinzu, etwa `--mascot-moss`.
 
 ## Was erlaubt ist
 
-Der Server bereinigt das Pack anhand von Listen des Erlaubten. Diese Listen sind der Vorschlag für die erste Version und
-wachsen, wenn ein echter Bedarf und eine Sicherheitsprüfung vorliegen.
+Der Server bereinigt das Pack anhand von Listen des Erlaubten. Ein Pack, das etwas jenseits der Listen enthält, wird
+nicht geladen, und die Prüfung sagt, wo, damit eine Zeichnung nie hinter Ihrem Rücken verändert wird. Das sind die
+Listen der ersten Version, sie wachsen, wenn ein echter Bedarf und eine Sicherheitsprüfung vorliegen.
 
 | | Erlaubt | Verboten |
 | --- | --- | --- |
-| **SVG** | `svg`, `g`, `defs`, `symbol`, `use` (nur `#id`), `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `title`, `desc`. Geometrie- und Darstellungsattribute, `id`, `class` | `script`, `style`, `foreignObject`, `image`, `a`, `animate*`, `set`, jeder Filter (`filter`, `fe*`), die Attribute `on*` und `style`, externes `href` |
-| **CSS** | Selektoren nach Klasse, ID und den Attributen `data-state` und `data-modifiers`. `transform`, `transform-origin`, `transform-box`, `opacity`, `fill`, `stroke*`, `animation*`, `transition*`, `visibility`, Custom Properties, `@keyframes`, `url(#id)` auf einen Verlauf oder eine Maske innerhalb des SVG | `@import`, `@font-face`, ein `url()`, das kein Fragment ist, `filter`, `backdrop-filter`, `position`, `content`, `behavior`, `expression()` |
+| **SVG** | `svg` (mit `viewBox`), `g`, `defs`, `symbol`, `use` (nur `href="#id"`, und nicht auf ein Element, das ein weiteres `use` enthält), `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `title` und `desc` (ein kurzer Text). Geometrie- und Darstellungsattribute, `id`, `class`. `fill`, `stroke` und `stop-color` nehmen eine Farbe, `none`, `currentColor`, `url(#id)` oder `var(--name)` | `script`, `style`, `foreignObject`, `image`, `a`, `animate*`, `set`, jeder Filter (`filter`, `fe*`), jedes andere Element und Text, die Attribute `on*` und `style`, ein externes `href`, ein DOCTYPE oder eine Entität, Editor-Metadaten in einem Namensraum (Inkscape, Sketch: SVGO entfernt sie) |
+| **CSS** | Selektoren nach den SVG-Elementen des Packs, Klassen, IDs und den Attributen `data-state`, `data-modifiers` und `data-move`, mit `:not()`, `:is()`, `:where()`, `:nth-child()`, `:first-child` und Ähnlichem. Die Eigenschaften `transform`, `transform-origin`, `transform-box`, `opacity`, `fill*`, `stroke*`, `stop-color`, `stop-opacity`, `visibility`, `animation*`, `transition*` und benutzerdefinierte Eigenschaften. `@keyframes`. `url(#id)` auf einen Verlauf oder eine Maske im SVG. `var()`, `calc()`, `min()`, `max()`, `clamp()`, die Transform- und Farbfunktionen, `cubic-bezier()`, `steps()` | `@import`, `@font-face`, `@media` und jede andere At-Regel außer `@keyframes`, ein `url()`, das kein Fragment ist, `filter`, `backdrop-filter`, `position`, `content`, `background` und jede Eigenschaft, die nicht in der Liste steht, `!important`, Escapes mit Backslash, verschachtelte Regeln |
 
-Filter sind wegen der Kosten des Zeichnens und wegen der Angriffsfläche ausgeschlossen.
+Zwei weitere Regeln. Die Klassennamen `bubble`, `menu`, `item`, `root`, `restore`, `trigger`, `character` und
+`separator` gehören der eigenen Sprechblase und dem Menü des Maskottchens, die sich das Shadow-Root mit der Zeichnung
+teilen, also darf ein Pack sie nicht verwenden. `!important` ist ausgeschlossen, weil es die Regeln für Pause und
+reduzierte Bewegung des Maskottchens überstimmen würde.
+
+Filter sind wegen der Kosten beim Zeichnen und wegen der Angriffsfläche ausgeschlossen.
 
 ## Limits
 
 | Prüfung | Wert (ein Startwert) |
 | --- | --- |
-| SVG | bis zu 100 KB |
-| CSS | bis zu 50 KB |
-| Das gesamte Pack | bis zu 300 KB |
-| Das Manifest | Schema `1`, unbekannte Felder werden abgelehnt |
-| Rückfallketten | keine Zyklen, keine unbekannten Zustände |
+| SVG | bis 100 KB, bis 32 Ebenen tief verschachtelt |
+| CSS | bis 50 KB |
+| Das Manifest | bis 64 KB, Schema `1`, unbekannte Felder werden abgelehnt |
+| Das ganze Pack | bis 300 KB, 64 Dateien |
+| Rückfallketten | 1 bis 8 Zustände, keine Zyklen, keine unbekannten Zustände |
+| Phrasen | bis zu 8 Varianten mit je bis zu 160 Zeichen |
 | Pflichtfelder | `schema`, `id`, `name.en`, `version`, `author`, `license`, `renderer`, `files`, `size`, `states.idle` |
 
 ## Ihr Pack prüfen
 
 ```bash
-php artisan mascot:validate path/to/ball
+php artisan mascot:validate path/to/pebble
 ```
 
-Der Befehl führt jede Prüfung aus, gibt die Fehler zeilenweise aus und endet bei jedem Fehler mit einem Exit-Code
-ungleich null. Der Server führt dieselben Prüfungen aus, wenn er ein Pack lädt. Ein Pack mit einem Fehler wird nicht
-geladen: Stattdessen arbeitet das eingebaute Pack, und der Fehler wird ins Log geschrieben und in den Einstellungen
-angezeigt.
+Der Befehl führt alle Prüfungen aus und beendet sich bei jedem Fehler mit einem Code ungleich null. Bei einem guten
+Pack sagt er das:
 
-## Phrasen, Lizenz und Versionen
+```text
+The pack "pebble" 1.0.0 is valid: 5 states, 7.7 KB.
+```
 
-- `phrases` im Manifest ersetzen die eingebauten Phrasen pro Sprache, sodass eine Figur mit eigener Stimme sprechen
-  kann. Phrasen werden als Text angezeigt, nie als HTML.
-- Tragen Sie die Lizenz der Grafik in `license` ein. Stellen Sie sicher, dass Sie die Zeichnung nutzen und verbreiten
+Bei einem schlechten gibt er pro Problem eine Zeile aus, mit Datei und Zeile:
+
+```text
+pebble.svg:3: event handler attributes (onclick) are not allowed
+pebble.svg:3: <script> is not allowed
+pebble.css:115: the property filter is not allowed, a pack changes transform, opacity, fill, stroke, animation and transition
+pebble.css:116: the rule @import is not allowed, only @keyframes
+4 problems
+```
+
+Die Meldungen des Befehls sind englisch. Der Server führt dieselben Prüfungen aus, wenn er ein Pack lädt. Ein Pack mit
+einem Fehler wird nicht geladen: Stattdessen arbeitet das eingebaute, der Fehler wird ins Log geschrieben, und die
+Einstellungsseite nennt das Pack und seinen ersten Fehler.
+
+## Wie ein Pack in den Browser kommt
+
+Die Administratorin oder der Administrator wählt das Pack auf der Einstellungsseite des Maskottchens. Die Seite des
+Panels trägt danach nur die ID, die Version und eine Adresse mit einem Hash der Dateien, `…/mascot/pack/{id}/{hash}`.
+Der Browser holt diese Adresse ohne Sitzung und ohne Cookies, und die Antwort wird ein Jahr lang zwischengespeichert,
+weil eine geänderte Datei den Hash ändert. Der Browser prüft das Pack noch einmal (keine Skripte, kein
+`foreignObject`, keine Ereignis-Handler, eine Größenbegrenzung), zeichnet es und startet das Maskottchen erst, wenn das
+Pack angekommen ist. Kommt das Pack nicht binnen 5 Sekunden an oder besteht die Prüfung nicht, wird das eingebaute
+„Ball“ gezeigt, und in der Browser-Konsole erscheint eine Warnung.
+
+## Phrasen
+
+`phrases` im Manifest ersetzen die eingebauten Phrasen pro Sprache, damit eine Figur mit eigener Stimme sprechen kann.
+Die Schlüssel sind die IDs der Phrasen: `welcome` (der Text nimmt `:name`), `long-wait`, `error`, `danger`,
+`hint.search` (nimmt `:key`), `grumble.wait`, `grumble.wait-long`, `grumble.relief`, `grumble.wake`, `grumble.poke.1`,
+`grumble.poke.2`, `grumble.poke.3` und `grumble.quiet`. Ein Wert ist ein Text oder eine Liste von bis zu 8 Varianten mit
+1 bis 160 Zeichen, das Maskottchen wählt zufällig eine und wiederholt nicht die letzte. Die Wörter des Menüs lassen sich
+nicht ersetzen. Für eine Sprache, in der das Pack keine Phrase hat, gilt die eingebaute Phrase dieser Sprache. Phrasen
+werden als Text gezeigt und nie als HTML.
+
+## Lizenz und Versionen
+
+- Tragen Sie die Lizenz der Grafik in `license` ein. Stellen Sie sicher, dass Sie die Zeichnung nutzen und weitergeben
   dürfen.
-- `schema` ist eine ganze Zahl. Ein neues optionales Feld ändert sie nicht. Das Entfernen eines Feldes oder die Änderung
-  seiner Bedeutung erhöht sie. Das Maskottchen lehnt ein Pack mit einem Schema ab, das es nicht unterstützt.
+- `schema` ist eine ganze Zahl. Ein neues optionales Feld ändert sie nicht. Das Entfernen eines Feldes oder eine
+  geänderte Bedeutung erhöht sie. Das Maskottchen lehnt ein Pack mit einem Schema ab, das es nicht unterstützt.
 
 ## Siehe auch
 
 - [Konzepte](concepts.md)
 - [Datenschutz und Sicherheit](privacy.md)
-- [Pack-Format, auf Russisch](../internal/mascot-pack.md)
+- [Das Beispiel Pebble](../examples/pebble/)
+- [Packformat, auf Russisch](../internal/mascot-pack.md)

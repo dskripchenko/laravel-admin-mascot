@@ -19,7 +19,7 @@ Die Figur als Ganzes: das Pack, die Zustände, die Reaktionen, das Menü und die
 ## Pack
 
 Der Dateisatz einer Figur: `mascot.json`, eine SVG-Zeichnung und eine CSS-Datei. Das eingebaute Pack `ball` ist in 1.0
-Teil des Bundles, eigene Packs sind für 1.2 geplant. Siehe [Eine eigene Figur](packs.md).
+Teil des Bundles, eigene Packs funktionieren seit 1.2. Siehe [Eine eigene Figur](packs.md).
 
 ## Zustand
 
@@ -90,7 +90,7 @@ Ereignisse, nie die Werte.
 
 ## Schema
 
-Die Version des Formats von `mascot.json`. Heute `1`, das Format wird in 1.2 veröffentlicht.
+Die Version des Formats von `mascot.json`. Heute `1`. Das Format ist in [Eine eigene Figur](packs.md) beschrieben.
 
 ## Siehe auch
 

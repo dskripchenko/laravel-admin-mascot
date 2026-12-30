@@ -71,6 +71,31 @@ describe('parseConfig', () => {
   })
 })
 
+describe('parseConfig, the pack', () => {
+  const url = '/api/admin/mascot/pack/forest/0123456789ab'
+
+  it('is the built-in pack unless the server names another and says where to fetch it', () => {
+    expect(parseConfig({}).pack).toEqual({ id: 'ball', url: null })
+    expect(parseConfig({ pack: { id: 'ball' } }).pack).toEqual({ id: 'ball', url: null })
+    expect(parseConfig({ pack: { id: 'forest', url } }).pack).toEqual({ id: 'forest', url })
+  })
+
+  it.each([
+    ['no address', { id: 'forest' }],
+    ['an id that is not one', { id: '../forest', url }],
+    ['an address of another site', { id: 'forest', url: 'https://evil.test/pack' }],
+    ['an address without the site root', { id: 'forest', url: '//evil.test/pack' }],
+    ['a script address', { id: 'forest', url: 'javascript:alert(1)' }],
+    ['not an object', 'forest'],
+  ])('keeps the built-in pack for %s', (_name, pack) => {
+    expect(parseConfig({ pack }).pack).toEqual({ id: 'ball', url: null })
+  })
+
+  it('does not ask the built-in pack for an address', () => {
+    expect(parseConfig({ pack: { id: 'ball', url } }).pack).toEqual({ id: 'ball', url: null })
+  })
+})
+
 describe('parseConfig, the personal part', () => {
   it('reads the effective values of the person', () => {
     const config = parseConfig({

@@ -1,0 +1,113 @@
+/*
+ * Pebble: a small example pack for laravel-admin-mascot.
+ *
+ * It draws five states and one pose and leaves the rest to the chains of
+ * replacements in mascot.json. What the runtime sets on the root <svg>:
+ * data-state, data-modifiers, data-move, --look-x and --look-y (-1..1),
+ * --life-a and --life-b (seconds) and the --mascot-* variables of the manifest.
+ * The runtime stops animations for reduced motion and while paused, so every
+ * state is told apart by something other than motion: the marks and the lids.
+ */
+
+svg {
+  --mascot-signal: var(--mascot-accent);
+}
+svg[data-state="error"] { --mascot-signal: var(--mascot-danger); }
+
+.shadow { fill: var(--mascot-edge); opacity: 0.18; }
+
+.stone {
+  transform-box: view-box;
+  transform-origin: 48px 84px;
+}
+.rock { fill: var(--mascot-body); stroke: var(--mascot-edge); stroke-width: 2; stroke-linejoin: round; }
+.glint { fill: none; stroke: var(--mascot-face); stroke-width: 3; stroke-linecap: round; opacity: 0.3; }
+.moss { fill: var(--mascot-moss); transition: opacity 0.2s; }
+
+/* Eyes follow the pointer a little */
+.eyes {
+  transform: translate(calc(var(--look-x, 0) * 2px), calc(var(--look-y, 0) * 1.5px));
+  transition: transform 0.12s linear;
+}
+.eye {
+  fill: var(--mascot-face);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.18s ease-out, opacity 0.15s;
+}
+.lids { opacity: 0; transition: opacity 0.15s; }
+.lids path { fill: none; stroke: var(--mascot-face); stroke-width: 3; stroke-linecap: round; }
+
+/* Marks beside the stone */
+.mark {
+  fill: none;
+  stroke: var(--mascot-signal);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.mark-z { stroke: var(--mascot-muted); }
+.mark-dots circle { fill: var(--mascot-signal); stroke: none; }
+.mark-check { stroke: var(--mascot-accent); stroke-width: 4.5; }
+
+/* idle: it blinks now and then */
+svg[data-state="idle"] .eye { animation: pebble-blink 5.6s infinite; }
+
+/* The life of the idle time: a tiny rock now and then, out of step between people */
+svg[data-state="idle"][data-modifiers~="life"]:not([data-modifiers~="paused"]):not([data-modifiers~="reduced"]):not([data-move]) .stone {
+  animation: pebble-wobble 13s infinite;
+  animation-delay: calc(var(--life-a, 0) * -1s);
+}
+
+/* sleep: the lids are down, a z floats up */
+svg[data-state="sleep"] .eye { opacity: 0; }
+svg[data-state="sleep"] .lids { opacity: 1; }
+svg[data-state="sleep"] .mark-z { opacity: 1; animation: pebble-float 3.6s ease-in-out infinite; }
+
+/* thinking: the eyes look up, three dots pulse */
+svg[data-state="thinking"] .eyes { transform: translate(0, -3px); }
+svg[data-state="thinking"] .mark-dots { opacity: 1; }
+svg[data-state="thinking"] .mark-dots circle { animation: pebble-pulse 1.2s ease-in-out infinite; }
+svg[data-state="thinking"] .mark-dots circle:nth-child(2) { animation-delay: 0.2s; }
+svg[data-state="thinking"] .mark-dots circle:nth-child(3) { animation-delay: 0.4s; }
+
+/* success: a hop and a check mark */
+svg[data-state="success"] .mark-check { opacity: 1; }
+svg[data-state="success"] .stone { animation: pebble-hop 0.6s ease-out 1; }
+svg[data-state="success"] .moss { opacity: 1; }
+
+/* error: the eyes squint and an exclamation mark shows */
+svg[data-state="error"] .mark-bang { opacity: 1; }
+svg[data-state="error"] .eye { transform: scaleY(0.55); }
+
+/* the nod */
+svg[data-move="nod"] .stone { animation: pebble-nod 0.9s ease-in-out 1; }
+
+@keyframes pebble-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes pebble-wobble {
+  0%, 90%, 100% { transform: rotate(0deg); }
+  93% { transform: rotate(-2deg); }
+  97% { transform: rotate(2deg); }
+}
+@keyframes pebble-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes pebble-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+@keyframes pebble-hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6px); }
+}
+@keyframes pebble-nod {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(7deg); }
+  70% { transform: rotate(-3deg); }
+}

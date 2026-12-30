@@ -46,6 +46,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | The character's look: packs
+    |--------------------------------------------------------------------------
+    | pack: the id of the pack the panel draws; "ball" is the one that ships with
+    | the package. The administrator's settings page can change it.
+    | packs: folders of your own packs. A path is one pack (it holds mascot.json)
+    | or a folder of packs; a relative path starts at base_path(). Packs that
+    | come in Composer packages are found by "extra": {"admin-mascot": {"packs": [...]}}
+    | in their composer.json. Check a pack with: php artisan mascot:validate path/to/pack
+    |
+    |   'packs' => [resource_path('mascot')],
+    */
+    'pack' => 'ball',
+    'packs' => [],
+
+    /*
+    |--------------------------------------------------------------------------
     | Thresholds, in milliseconds
     |--------------------------------------------------------------------------
     */

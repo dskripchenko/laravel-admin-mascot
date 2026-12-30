@@ -11,7 +11,7 @@ locale: en
 
 - **Mascot:** the character as a whole, with its pack, states, reactions, menu and phrases.
 - **Pack:** the files that describe one character: `mascot.json`, an SVG drawing and a CSS file. The built-in pack is
-  called `ball` and is part of the bundle in 1.0. Packs of your own are planned for 1.2, see
+  called `ball` and is part of the bundle in 1.0. Packs of your own work since 1.2, see
   [Your own character](packs.md).
 - **State:** a named pose or animation such as `idle`, `thinking` or `privacy`. A pack draws the states it can. The
   missing ones are replaced by a fallback chain.

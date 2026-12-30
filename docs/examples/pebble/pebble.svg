@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <ellipse class="shadow" cx="48" cy="86" rx="30" ry="4"/>
+  <g class="stone">
+    <path class="rock" d="M13 76c-5-19 3-41 22-48c13-5 30-3 40 8c10 11 13 27 8 40c-2 6-8 8-14 8H27c-6 0-12-2-14-8z"/>
+    <path class="glint" d="M26 46c4-8 12-12 20-13"/>
+    <g class="moss">
+      <circle cx="68" cy="34" r="4"/>
+      <circle cx="75" cy="40" r="3"/>
+      <circle cx="63" cy="30" r="2.5"/>
+    </g>
+    <g id="eyes" class="eyes">
+      <circle class="eye" cx="38" cy="60" r="4.6"/>
+      <circle class="eye" cx="58" cy="60" r="4.6"/>
+    </g>
+    <g class="lids">
+      <path d="M32 60q6 5 12 0"/>
+      <path d="M52 60q6 5 12 0"/>
+    </g>
+  </g>
+  <path class="mark mark-z" d="M70 16h10l-10 12h10"/>
+  <g class="mark mark-dots">
+    <circle cx="68" cy="22" r="2.6"/>
+    <circle cx="76" cy="22" r="2.6"/>
+    <circle cx="84" cy="22" r="2.6"/>
+  </g>
+  <path class="mark mark-check" d="M68 24l7 7l13-15"/>
+  <path class="mark mark-bang" d="M80 12v15M80 35v.1"/>
+</svg>

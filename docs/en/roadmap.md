@@ -14,7 +14,7 @@ holds the exit criteria and the risks. The package starts at 1.0, and the later 
 | --- | --- | --- |
 | 1.0 | The package, the global and the personal settings, the built-in pack `ball`, the required reactions, the menu with your items, the bubble, English and Russian, the documentation | released |
 | 1.1 | A livelier character: small movements at rest, remarks in safe moments (while you wait, after a long sleep, when you click the mascot, when quiet mode is switched on), and a choice of profile (`plain`, `calm`, `lively`) with a ceiling set by the administrator. The default is `lively`. English and Russian phrases | built, awaiting release |
-| 1.2 | The pack format v1, the cleaning of SVG and CSS, `php artisan mascot:validate`, packs from Composer packages, the guide for authors, dragging and snapping to the corners | planned |
+| 1.2 | Your own character: the pack format v1, the cleaning of SVG and CSS, `php artisan mascot:validate`, packs from Composer packages, the guide for authors (built). Dragging and snapping to the corners (planned) | in progress |
 | 1.3 | Help: hints for screens, search in the documentation, a link to your support, pointing at elements. German and Chinese interface | planned |
 | 1.4 | Answers of a language model through `laravel-llm`, on an explicit question | planned |
 | 1.5 | Optional adapters for Rive and Lottie, seasonal looks | planned |

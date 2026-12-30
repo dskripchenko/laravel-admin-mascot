@@ -63,4 +63,4 @@ php artisan vendor:publish --tag=admin-mascot-config
 - [配置](configuration.md)：设置的各个层级、配置键、权限、多个面板
 - [项目菜单项](project-menu.md)：向吉祥物的菜单添加自己的链接和动作
 - [隐私与安全](privacy.md)：吉祥物能看到什么，不能看到什么
-- [自定义角色](packs.md)：计划在 1.2 中提供
+- [自定义角色](packs.md)：由 SVG 和 CSS 文件组成的角色包，以及如何检查它

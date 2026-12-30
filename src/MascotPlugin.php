@@ -15,6 +15,8 @@ use Dskripchenko\LaravelAdmin\Plugin\ProvidesFrontend;
 use Dskripchenko\LaravelAdmin\Settings\SettingsRegistry;
 use Dskripchenko\LaravelAdminMascot\Http\MascotRoutes;
 use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
+use Dskripchenko\LaravelAdminMascot\Pack\Pack;
+use Dskripchenko\LaravelAdminMascot\Pack\PackRepository;
 use Dskripchenko\LaravelAdminMascot\Screens\MascotScreen;
 use Dskripchenko\LaravelAdminMascot\Settings\MascotSettings;
 use Dskripchenko\LaravelAdminMascot\Support\MascotConfig;
@@ -145,8 +147,32 @@ class MascotPlugin implements AdminPlugin, ProvidesFrontend
             'api' => $user !== null && ! $effective['locked'] ? MascotRoutes::path($panel->apiPath) : null,
             // The person's own screen: the browser links to it and reads the settings again while it is open.
             'screen' => $this->screenClass()::slug(),
+            'pack' => $this->pack($panel->id, $panel->apiPath),
             'phrases' => $this->phrases(),
             'menu' => $this->menu($request),
+        ];
+    }
+
+    /**
+     * The pack of the panel: its id alone for the built-in character, which
+     * the runtime carries, or the id with where to fetch the rest. A pack that
+     * is not there any more (a folder removed, a check failed) gives way to
+     * the built-in one.
+     *
+     * @return array{id: string, version?: string, hash?: string, url?: string}
+     */
+    private function pack(string $panel, string $apiPath): array
+    {
+        $pack = app(PackRepository::class)->get(app(MascotConfig::class)->administrator($panel)['pack']);
+        if ($pack === null || $pack->source === Pack::BUILT_IN) {
+            return ['id' => PackRepository::BUILT_IN];
+        }
+
+        return [
+            'id' => $pack->id(),
+            'version' => $pack->version(),
+            'hash' => $pack->hash(),
+            'url' => MascotRoutes::packPath($apiPath, $pack->id(), $pack->hash()),
         ];
     }
 

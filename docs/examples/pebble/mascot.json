@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "pebble",
+  "name": {
+    "en": "Pebble",
+    "ru": "Камешек"
+  },
+  "version": "1.0.0",
+  "author": "Denis Skripchenko",
+  "license": "MIT",
+  "renderer": "svg",
+  "files": {
+    "image": "pebble.svg",
+    "styles": "pebble.css"
+  },
+  "size": {
+    "width": 96,
+    "height": 96
+  },
+  "anchor": {
+    "x": 0.5,
+    "y": 0.2
+  },
+  "look": {
+    "group": "eyes",
+    "radius": 2
+  },
+  "states": {
+    "idle": {},
+    "sleep": {},
+    "thinking": {},
+    "success": {
+      "duration": 1200
+    },
+    "error": {
+      "duration": 1500
+    }
+  },
+  "moves": {
+    "nod": {
+      "duration": 900
+    }
+  },
+  "fallbacks": {
+    "danger": [
+      "error",
+      "idle"
+    ],
+    "privacy": [
+      "sleep",
+      "idle"
+    ],
+    "offline": [
+      "sleep",
+      "idle"
+    ]
+  },
+  "variables": {
+    "light": {
+      "--mascot-body": "#9097a3",
+      "--mascot-edge": "#6b7280",
+      "--mascot-face": "#1f2937",
+      "--mascot-moss": "#5a9a5a",
+      "--mascot-accent": "#0d9488",
+      "--mascot-danger": "#e11d48",
+      "--mascot-muted": "#a1a1aa"
+    },
+    "dark": {
+      "--mascot-body": "#5f6672",
+      "--mascot-edge": "#8b929e",
+      "--mascot-face": "#f3f4f6",
+      "--mascot-moss": "#7ec27e",
+      "--mascot-accent": "#2dd4bf",
+      "--mascot-danger": "#fb7185",
+      "--mascot-muted": "#71717a"
+    }
+  },
+  "phrases": {
+    "en": {
+      "welcome": [
+        "Hello, :name.",
+        "Oh, :name. Good."
+      ],
+      "error": "That did not work. It happens.",
+      "danger": "Think twice. I would."
+    },
+    "ru": {
+      "welcome": [
+        "Здравствуйте, :name.",
+        "А, :name. Хорошо."
+      ],
+      "error": "Не вышло. Бывает.",
+      "danger": "Подумайте ещё раз. Я бы подумал."
+    }
+  }
+}

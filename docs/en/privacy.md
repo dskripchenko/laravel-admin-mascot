@@ -68,14 +68,26 @@ sends the id of the item to the page and nothing else. See [Project items in the
 A change of the settings of the panel is written to the audit log of the panel, with who made it and the values before
 and after (the event `mascot.settings.updated`).
 
-## Packs, help and language models (later versions)
+## Character packs
+
+A pack is a drawing and a style sheet, and it cannot run code. The administrator picks the pack. Nobody uploads one
+through the panel.
+
+- **The manifest has no field for code.** `php artisan mascot:validate` and the server run the same checks: the manifest
+  and the limits, the SVG against a list of allowed tags and attributes (no `script`, `foreignObject`, `image`, event
+  handlers or external addresses) and the CSS against a list of allowed properties (no `@import`, no `url()` to another
+  address, no `!important`). A pack that breaks a rule is not loaded, and the built-in "Ball" is shown instead. A
+  drawing is never changed behind your back.
+- **The browser checks the pack once more** before it draws it.
+- **The styles of a pack act only inside the shadow root** of the mascot, and phrases are shown as text, never as HTML.
+- **A pack comes from your own server,** from an address that carries a hash of the files, without a session and
+  without cookies. It makes no request to a third party.
+- **A pack does not see the page.** It is drawn inside a shadow root and receives the name of the state, nothing else.
+
+## Help and language models (later versions)
 
 These arrive in later releases. The rules below are the design they are built to.
 
-- **A pack cannot run code** (1.2). The manifest has no field for code. The server checks the manifest and the limits,
-  removes everything that is not on the list of allowed SVG tags and attributes, and checks the CSS. The styles of a
-  pack act only inside a shadow root, and phrases are shown as text, never as HTML. Until then the only character is the
-  built-in one.
 - **Support** (1.3): a link, an e-mail address or a webhook that you set. The context (the route, the version of the
   panel, the language) is attached only with the consent of the person and is shown before it is sent.
 - **Language model** (1.4): answers through `laravel-llm`, only on an explicit question and based on the

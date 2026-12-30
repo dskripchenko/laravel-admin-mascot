@@ -13,7 +13,7 @@ translated_at: 2026-12-30
 
 - **Maskottchen:** die Figur als Ganzes, mit ihrem Pack, den Zuständen, Reaktionen, dem Menü und den Phrasen.
 - **Pack:** die Dateien, die eine Figur beschreiben: `mascot.json`, eine SVG-Zeichnung und eine CSS-Datei. Das
-  eingebaute Pack heißt `ball` und ist in 1.0 Teil des Bundles. Eigene Packs sind für 1.2 geplant, siehe
+  eingebaute Pack heißt `ball` und ist in 1.0 Teil des Bundles. Eigene Packs funktionieren seit 1.2, siehe
   [Eine eigene Figur](packs.md).
 - **Zustand:** eine benannte Pose oder Animation wie `idle`, `thinking` oder `privacy`. Ein Pack zeichnet die Zustände,
   die es kann. Die fehlenden ersetzt eine Rückfallkette.

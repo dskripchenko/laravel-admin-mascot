@@ -37,6 +37,49 @@ describe('Phrases', () => {
   })
 })
 
+describe('the phrases of a pack', () => {
+  it('say what the pack says in the language that both have, before the package does', () => {
+    const phrases = new Phrases({ en: { welcome: 'Hello' }, ru: { welcome: 'Привет' } }, () => 'ru')
+    phrases.setPack({ ru: { welcome: 'Здорово' }, en: { welcome: 'Ahoy' } })
+    expect(phrases.get('welcome')).toBe('Здорово')
+  })
+
+  it('do not take the place of the package in a language the pack has no words in', () => {
+    const phrases = new Phrases({ en: { welcome: 'Hello' }, ru: { welcome: 'Привет' } }, () => 'ru')
+    phrases.setPack({ en: { welcome: 'Ahoy' } })
+    expect(phrases.get('welcome')).toBe('Привет')
+  })
+
+  it('stand in for English too, and for the built-in text, in a language neither has', () => {
+    const phrases = new Phrases({ en: { welcome: 'Hello' } }, () => 'zh')
+    phrases.setPack({ en: { welcome: 'Ahoy' } })
+    expect(phrases.get('welcome')).toBe('Ahoy')
+    expect(phrases.get('error')).toBe('Something went wrong')
+  })
+
+  it('follow the language of the region, and keep the variants', () => {
+    const phrases = new Phrases({}, () => 'de-AT', () => 0)
+    phrases.setPack({ de: { welcome: ['Servus', 'Hallo'] } })
+    expect(phrases.get('welcome')).toBe('Servus')
+  })
+
+  it('count as the remarks of the language, so that the character may grumble in it', () => {
+    const phrases = new Phrases({ en: {} }, () => 'de')
+    expect(phrases.native('grumble.wait')).toBe(false)
+    phrases.setPack({ de: { 'grumble.wait': 'Hm.' } })
+    expect(phrases.native('grumble.wait')).toBe(true)
+  })
+
+  it('go away with the pack, and a newer set of the package\'s books leaves them be', () => {
+    const phrases = new Phrases({ en: { welcome: 'Hello' } }, () => 'en')
+    phrases.setPack({ en: { welcome: 'Ahoy' } })
+    phrases.setBooks({ en: { welcome: 'Hello again' } })
+    expect(phrases.get('welcome')).toBe('Ahoy')
+    phrases.setPack({})
+    expect(phrases.get('welcome')).toBe('Hello again')
+  })
+})
+
 describe('the hint and the new menu items', () => {
   it('fills the key of the shortcut into the hint', () => {
     const phrases = new Phrases({}, () => 'en')

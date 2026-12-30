@@ -13,6 +13,7 @@ use Dskripchenko\LaravelAdmin\Field\Switcher;
 use Dskripchenko\LaravelAdmin\Panel\Panels;
 use Dskripchenko\LaravelAdmin\Settings\SettingsResource;
 use Dskripchenko\LaravelAdmin\Settings\Storage\SettingsStorage;
+use Dskripchenko\LaravelAdminMascot\Pack\PackRepository;
 use Dskripchenko\LaravelAdminMascot\Permissions;
 use Dskripchenko\LaravelAdminMascot\Personality;
 use Dskripchenko\LaravelAdminMascot\Reactions;
@@ -51,6 +52,7 @@ class MascotSettings extends SettingsResource
     public function fields(): array
     {
         $d = app(MascotConfig::class)->defaults(Panels::current()->id);
+        $d['pack'] = app(MascotConfig::class)->administrator(Panels::current()->id)['pack'];
         [$thinkingMin, $thinkingMax] = MascotConfig::THRESHOLDS['thinking_ms'];
         [$longMin, $longMax] = MascotConfig::THRESHOLDS['long_wait_ms'];
         [$sleepMin, $sleepMax] = MascotConfig::THRESHOLDS['sleep_ms'];
@@ -81,6 +83,7 @@ class MascotSettings extends SettingsResource
                 ->options(['s' => 'Small', 'm' => 'Medium', 'l' => 'Large'])
                 ->default($d['size'])
                 ->rules(['required', 'in:'.implode(',', MascotConfig::SIZES)]),
+            $this->packField($d['pack']),
             Select::make('personality')
                 ->title('Character')
                 ->help('What people get unless they choose their own. It cannot be livelier than the ceiling below.')
@@ -126,6 +129,42 @@ class MascotSettings extends SettingsResource
                 ->multiple()
                 ->default($d['disabled_reactions']),
         ];
+    }
+
+    /**
+     * The pack to choose from: the packs that passed the checks. What was left out, and why, is said in the help, so
+     * that a pack that does not show up can be found without the log.
+     */
+    private function packField(string $chosen): Select
+    {
+        $packs = app(PackRepository::class);
+        $locale = app()->getLocale();
+        $options = [];
+        foreach ($packs->all() as $id => $pack) {
+            $options[$id] = $pack->name($locale).' ('.$pack->version().')';
+        }
+
+        $help = [__('The drawing of the character. Packs come from the folders listed in the config and from installed packages.')];
+        if ($packs->get($chosen) === null) {
+            $help[] = __('The chosen pack ":id" is not available, the built-in one is shown.', ['id' => $chosen]);
+        }
+        $problems = $packs->problems();
+        if ($problems !== []) {
+            $left = array_map(
+                static fn (array $problem): string => basename($problem['directory']).': '.($problem['errors'][0] ?? ''),
+                array_slice($problems, 0, 3),
+            );
+            $help[] = __('Left out, because they failed the check (run "php artisan mascot:validate <folder>" for the full list): :list', [
+                'list' => implode('; ', $left).(count($problems) > 3 ? '; …' : ''),
+            ]);
+        }
+
+        return Select::make('pack')
+            ->title('Character pack')
+            ->help(implode(' ', $help))
+            ->options($options)
+            ->default($packs->get($chosen) === null ? PackRepository::BUILT_IN : $chosen)
+            ->rules(['required', 'in:'.implode(',', array_keys($options))]);
     }
 
     /**

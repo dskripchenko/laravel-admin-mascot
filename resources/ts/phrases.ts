@@ -51,6 +51,26 @@ const BUILT_IN: Record<PhraseId, PhraseText> = {
   'menu.show': 'Show the mascot',
 }
 
+/**
+ * Reads `{locale: {id: text or list of variants}}` as the server or a pack sends it. What is not a text, or is
+ * empty, is left out, so that a phrase always has something to say.
+ */
+export function parseBooks(raw: unknown): Record<string, PhraseBook> {
+  const books: Record<string, PhraseBook> = {}
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return books
+  for (const [locale, book] of Object.entries(raw)) {
+    const source = typeof book === 'object' && book !== null && !Array.isArray(book) ? book : {}
+    const entries = Object.entries(source).flatMap(([id, text]): Array<[string, PhraseText]> => {
+      if (typeof text === 'string') return text === '' ? [] : [[id, text]]
+      if (!Array.isArray(text)) return []
+      const texts = text.filter((variant): variant is string => typeof variant === 'string' && variant !== '')
+      return texts.length === 0 ? [] : [[id, texts]]
+    })
+    books[locale] = Object.fromEntries(entries) as PhraseBook
+  }
+  return books
+}
+
 function variants(text: PhraseText): readonly string[] {
   return typeof text === 'string' ? [text] : text
 }
@@ -65,6 +85,8 @@ function variants(text: PhraseText): readonly string[] {
  */
 export class Phrases {
   readonly #last = new Map<PhraseId, number>()
+  /** What the pack in use says in its own voice: in each language it has, it comes before the package's own (I18-04). */
+  #pack: Record<string, PhraseBook> = {}
 
   constructor(
     private books: Record<string, PhraseBook>,
@@ -77,6 +99,11 @@ export class Phrases {
     this.books = books
   }
 
+  /** The phrases of the pack now shown; an empty set when the pack has none. */
+  setPack(books: Record<string, PhraseBook>): void {
+    this.#pack = books
+  }
+
   /**
    * Whether the book of the panel's own language has this phrase: the English
    * one that stands in for a missing translation does not count. The remarks of
@@ -85,7 +112,7 @@ export class Phrases {
   native(id: PhraseId): boolean {
     const locale = this.locale()
     const language = locale.split(/[-_]/)[0] ?? locale
-    return this.books[locale]?.[id] !== undefined || this.books[language]?.[id] !== undefined
+    return [locale, language].some((key) => this.#pack[key]?.[id] !== undefined || this.books[key]?.[id] !== undefined)
   }
 
   /** `vary` false always gives the first variant: the plain profile speaks as the first release did. */
@@ -99,7 +126,8 @@ export class Phrases {
   #find(id: PhraseId): PhraseText {
     const locale = this.locale()
     const language = locale.split(/[-_]/)[0] ?? locale
-    return this.books[locale]?.[id] ?? this.books[language]?.[id] ?? this.books['en']?.[id] ?? BUILT_IN[id]
+    const say = (key: string): PhraseText | undefined => this.#pack[key]?.[id] ?? this.books[key]?.[id]
+    return say(locale) ?? say(language) ?? say('en') ?? BUILT_IN[id]
   }
 
   #pick(id: PhraseId, count: number): number {

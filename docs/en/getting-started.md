@@ -74,4 +74,4 @@ A person without `admin.mascot.view` gets no mascot, no menu entry and no script
 - [Configuration](configuration.md): the levels of settings, the keys, the permissions, several panels
 - [Project items in the menu](project-menu.md): add your own links and actions to the menu of the mascot
 - [Privacy and security](privacy.md): what the mascot can and cannot see
-- [Your own character](packs.md): planned for 1.2
+- [Your own character](packs.md): a pack of SVG and CSS files, and how to check it

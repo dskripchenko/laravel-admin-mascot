@@ -6,32 +6,13 @@ use Dskripchenko\LaravelAdmin\Audit\AuditLog;
 use Dskripchenko\LaravelAdminMascot\Permissions;
 use Dskripchenko\LaravelAdminMascot\Support\MascotConfig;
 
-/** @return array<string, mixed> */
-function settingsValues(array $over = []): array
-{
-    return [...[
-        'enabled' => true,
-        'show_on_login' => false,
-        'corner' => 'bottom-right',
-        'size' => 'm',
-        'personality' => 'lively',
-        'personality_max' => 'lively',
-        'quiet' => false,
-        'lock_user_prefs' => false,
-        'thinking_ms' => 1200,
-        'long_wait_ms' => 8000,
-        'sleep_ms' => 300000,
-        'disabled_reactions' => [],
-    ], ...$over];
-}
-
 it('describes the page by its fields', function (): void {
     $this->actingAsAdmin(permissions: [Permissions::SETTINGS_VIEW]);
 
     $response = $this->getJson('/api/admin/settings_mascot/meta')->assertOk();
 
     expect(collect($response->json('payload.fields'))->pluck('name')->all())->toBe([
-        'enabled', 'show_on_login', 'corner', 'size', 'personality', 'personality_max', 'quiet', 'lock_user_prefs',
+        'enabled', 'show_on_login', 'corner', 'size', 'pack', 'personality', 'personality_max', 'quiet', 'lock_user_prefs',
         'thinking_ms', 'long_wait_ms', 'sleep_ms', 'disabled_reactions',
     ])->and($response->json('payload.permissions'))->toBe([
         'view' => Permissions::SETTINGS_VIEW,

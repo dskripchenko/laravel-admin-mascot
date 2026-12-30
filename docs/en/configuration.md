@@ -34,6 +34,8 @@ menu stay.
 | `quiet` | `false` | No bubbles with phrases for anyone. The character still reacts, and a person cannot turn the phrases on |
 | `personality` | `lively` | The character people get unless they choose their own: `plain`, `calm` or `lively`, see [Character](#character) |
 | `personality_max` | `lively` | The liveliest character anyone may choose. A higher `personality` or a higher personal choice is lowered to it |
+| `pack` | `ball` | The id of the pack that draws the character. `ball` ships with the package. A pack that is not found, or fails the checks, is replaced by `ball`. See [Your own character](packs.md) |
+| `packs` | `[]` | Folders with packs of your own: a path to one pack (the folder with `mascot.json`) or to a folder of packs. A relative path starts at `base_path()`. Packs in Composer packages are found by `extra.admin-mascot.packs`. Not set per panel |
 | `thresholds.thinking_ms` | `1200` | A request runs this long before the mascot starts to think (100 to 60000) |
 | `thresholds.long_wait_ms` | `8000` | A request runs this long before the long wait (1000 to 600000) |
 | `thresholds.sleep_ms` | `300000` | No input for this long, and the mascot sleeps (10000 to 86400000) |
@@ -105,6 +107,7 @@ An administrator sets:
 
 - "Show the mascot" on or off for the panel, and "Show on the sign-in page";
 - the corner and the size;
+- the pack that draws the character ("Character pack");
 - the character, and the ceiling for the personal choice;
 - "Quiet mode for everyone";
 - "Forbid personal settings";
