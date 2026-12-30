@@ -38,6 +38,8 @@ braucht. Die Einträge, die Ihr Projekt dem Menü hinzugefügt hat, bleiben.
 | `quiet` | `false` | Keine Sprechblasen mit Phrasen für niemanden. Die Figur reagiert weiter, und eine Person kann die Phrasen nicht einschalten |
 | `personality` | `lively` | Der Charakter, den die Leute bekommen, solange sie keinen eigenen wählen: `plain`, `calm` oder `lively`, siehe [Charakter](#charakter) |
 | `personality_max` | `lively` | Der lebendigste Charakter, den jemand wählen darf. Ein höheres `personality` oder eine höhere persönliche Wahl wird auf ihn gesenkt |
+| `pack` | `ball` | Die ID des Packs, das die Figur zeichnet. `ball` gehört zum Paket. Ein Pack, das nicht gefunden wird oder die Prüfungen nicht besteht, wird durch `ball` ersetzt. Siehe [Eine eigene Figur](packs.md) |
+| `packs` | `[]` | Ordner mit eigenen Packs: ein Pfad zu einem Pack (dem Ordner mit `mascot.json`) oder zu einem Ordner voller Packs. Ein relativer Pfad beginnt bei `base_path()`. Packs in Composer-Paketen werden über `extra.admin-mascot.packs` gefunden. Nicht pro Panel einstellbar |
 | `thresholds.thinking_ms` | `1200` | So lange läuft eine Anfrage, bevor das Maskottchen nachdenkt (100 bis 60000) |
 | `thresholds.long_wait_ms` | `8000` | So lange läuft eine Anfrage, bevor die lange Wartezeit beginnt (1000 bis 600000) |
 | `thresholds.sleep_ms` | `300000` | So lange keine Eingabe, dann schläft das Maskottchen (10000 bis 86400000) |
@@ -112,6 +114,7 @@ Ein Administrator legt fest:
 
 - „Maskottchen anzeigen“ an oder aus für das Panel und „Auf der Anmeldeseite anzeigen“;
 - die Ecke und die Größe;
+- das Pack, das die Figur zeichnet („Character pack“);
 - den Charakter und die Obergrenze für die persönliche Wahl;
 - „Ruhemodus für alle“;
 - „Persönliche Einstellungen verbieten“;

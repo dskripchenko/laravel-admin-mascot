@@ -74,14 +74,28 @@ der ein Ereignis ist, sendet das Maskottchen nur die ID des Eintrags an die Seit
 Eine Änderung der Einstellungen des Panels wird in das Audit-Log des Panels geschrieben, mit der Angabe, wer sie
 vorgenommen hat, und den Werten davor und danach (das Ereignis `mascot.settings.updated`).
 
-## Packs, Hilfe und Sprachmodelle (spätere Versionen)
+## Figuren-Packs
+
+Ein Pack ist eine Zeichnung und ein Stylesheet, und es kann keinen Code ausführen. Das Pack wählt der Administrator aus.
+Über das Panel lässt sich kein Pack hochladen.
+
+- **Das Manifest hat kein Feld für Code.** `php artisan mascot:validate` und der Server führen dieselben Prüfungen aus:
+  das Manifest und die Limits, das SVG gegen eine Liste erlaubter Tags und Attribute (kein `script`, `foreignObject`,
+  `image`, keine Ereignis-Handler und keine externen Adressen) und das CSS gegen eine Liste erlaubter Eigenschaften
+  (kein `@import`, kein `url()` auf eine andere Adresse, kein `!important`). Ein Pack, das eine Regel verletzt, wird
+  nicht geladen, stattdessen wird der eingebaute „Ball“ gezeigt. Eine Zeichnung wird nie hinter Ihrem Rücken verändert.
+- **Der Browser prüft das Pack noch einmal,** bevor er es zeichnet.
+- **Die Stile eines Packs wirken nur innerhalb des Shadow Root** des Maskottchens, und Phrasen werden als Text
+  angezeigt, nie als HTML.
+- **Ein Pack kommt von Ihrem eigenen Server,** von einer Adresse mit einem Hash der Dateien, ohne Sitzung und ohne
+  Cookies. Es richtet keine Anfrage an Dritte.
+- **Ein Pack sieht die Seite nicht.** Es wird innerhalb eines Shadow Root gezeichnet und erhält nur den Namen des
+  Zustands, sonst nichts.
+
+## Hilfe und Sprachmodelle (spätere Versionen)
 
 Diese kommen in späteren Releases. Die folgenden Regeln sind der Entwurf, nach dem sie gebaut werden.
 
-- **Ein Pack kann keinen Code ausführen** (1.2). Das Manifest hat kein Feld für Code. Der Server prüft das Manifest und
-  die Limits, entfernt alles, was nicht auf der Liste erlaubter SVG-Tags und -Attribute steht, und prüft das CSS. Die
-  Stile eines Packs wirken nur innerhalb eines Shadow Root, und Phrasen werden als Text angezeigt, nie als HTML. Bis dahin
-  ist die einzige Figur die eingebaute.
 - **Support** (1.3): ein Link, eine E-Mail-Adresse oder ein Webhook, die Sie festlegen. Der Kontext (die Route, die
   Version des Panels, die Sprache) wird nur mit Zustimmung der Person angehängt und vor dem Senden angezeigt.
 - **Sprachmodell** (1.4): Antworten über `laravel-llm`, nur auf eine ausdrückliche Frage und auf Grundlage der

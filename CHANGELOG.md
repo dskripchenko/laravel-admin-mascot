@@ -6,6 +6,36 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Your own character as a pack, format v1: a folder with `mascot.json`, one SVG and one CSS file. The server checks the
+  manifest and the limits, the SVG against a list of allowed tags and attributes and the CSS against a list of allowed
+  properties. A pack that holds anything beyond the lists is not loaded, and the check names the file and the line:
+  nothing is cut out silently. The browser checks the pack once more before it draws it.
+- `php artisan mascot:validate {path}`: runs every check on a pack folder, prints one line per problem with the file
+  and the line, and exits with a non-zero code on any error. The server runs the same checks when it loads a pack.
+- Packs from the folders in the new config key `packs` and from Composer packages that name their packs in
+  `extra.admin-mascot.packs` of their `composer.json`. The first pack with an id keeps it. A second pack with the same
+  id and any pack that claims the id `ball` are left out and reported. The outcome of the checks is cached and follows
+  the files, so there is no cache to clear.
+- The setting `pack` (default `ball`) in `config/admin-mascot.php`, in `panels.<id>` and as a "Character pack" select
+  on the settings page of the panel. The page names the packs that failed the checks, each with its first error. A
+  chosen pack that is gone or fails the checks gives way to the built-in "Ball", and the error goes to the log.
+- The optional manifest field `fallbacks`: a pack names its own chain of replacement for a state it does not draw.
+- The route `GET {api}/mascot/pack/{id}/{hash}` hands the browser a checked pack. It needs no session and carries no
+  cookie, because the mascot can stand on the sign-in page. The address holds a hash of the files, so the answer is
+  cached for a year, and a changed pack gets a new address. If the pack does not arrive within 5 seconds or fails the
+  check in the browser, "Ball" is shown and one warning goes to the console.
+- A second example pack, "Pebble", in `docs/examples/pebble`, and the guide for pack authors, "Your own character", in
+  English, Russian, German and Chinese. A test keeps the example valid.
+
+### Changed
+- When a pack other than `ball` is chosen, the mascot starts when the pack has arrived, so that the greeting does not
+  go to a character that is replaced a moment later. The built-in pack starts at once, as before.
+- The page "Your own character" is `status: stable` and no longer says "planned for 1.2".
+
+### Not in this change
+- The preview of a pack on the settings page: the core has no field that shows a drawing.
+- Dragging the mascot, and the signals of the companion packages. They stay in the plan for 1.2.
 ## [1.1.0] - 2026-12-30
 
 The character release. It needs the same `dskripchenko/laravel-admin` ^1.84, PHP 8.2 to 8.5 and Laravel 11, 12 or 13,

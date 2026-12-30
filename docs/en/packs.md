@@ -1,33 +1,64 @@
 ---
 title: Your own character
 audience: developer
-status: draft
+status: stable
 locale: en
 ---
 
 # Your own character
 
-> **Planned for 1.2.** In 1.0 the only character is the built-in "Ball", part of the bundle: the package reads no
-> packs from your folders yet, and `php artisan mascot:validate` does not exist. This page describes the format as it
-> is planned. Schema 1 can still change before it ships.
-
 A project plugs in its own mascot as a pack of files, with no PHP and no JavaScript. The mascot decides what to show,
-and your CSS decides how it looks. Uploading a pack through the panel is not planned: a pack is a part of the
+and your CSS decides how it looks. Since 1.2 the package reads packs from your folders and from Composer packages, and
+`php artisan mascot:validate` checks one. Uploading a pack through the panel is not planned: a pack is a part of the
 files of the project.
+
+## Your first pack in five steps
+
+1. Copy the folder [`docs/examples/pebble`](../examples/pebble/) from the repository into your project, for example to
+   `resources/mascot/my-pack`.
+2. In `mascot.json` change `id`, `name`, `author` and `license`. Rename the SVG and the CSS file and change `files` to
+   match.
+3. Draw in the SVG and style in the CSS. [Drawing](#drawing) and [What is allowed](#what-is-allowed) say how.
+4. Run `php artisan mascot:validate resources/mascot/my-pack` until it says the pack is valid.
+5. List the parent folder in `config/admin-mascot.php` as `'packs' => [resource_path('mascot')]`. Open the mascot
+   settings page, choose your pack under "Character pack" and save.
 
 ## What a pack is
 
 ```text
-ball/
+pebble/
   mascot.json     the manifest, required
-  ball.svg        the drawing, required
-  ball.css        animations and styling, required
+  pebble.svg      the drawing, required
+  pebble.css      animations and styling, required
   README.md       description, authorship, licence (recommended)
 ```
 
-Put the folder under a path listed in `config('admin-mascot.packs')`. Packs that come in Composer packages are found by
-a marker in `composer.json` (planned for 1.2, the key is not decided yet). The built-in pack `ball` is built the same
-way.
+Only the three required files are used. The folder holds at most 64 files in at most 4 levels, no symbolic links, and
+the pack as a whole stays within [the limits](#limits). The built-in pack `ball` is built the same way.
+
+## Where packs are found
+
+The package looks in three places, in this order:
+
+1. the built-in pack `ball`;
+2. the paths in `config('admin-mascot.packs')`. A path is one pack (a folder with a `mascot.json`) or a folder of
+   packs. A relative path counts from the root of the application;
+3. the installed Composer packages that name their packs in `composer.json`. The paths are relative to the package and
+   must stay inside it:
+
+```json
+{
+  "extra": {
+    "admin-mascot": { "packs": ["packs"] }
+  }
+}
+```
+
+The first pack with an id keeps it. A second pack with the same id is left out and reported, and so is any pack that
+claims the id `ball`. What is left out is listed on the mascot settings page, next to the first error of each.
+
+The outcome of the checks is cached and follows your files (their names, sizes and times), so after you edit a file the
+next request checks the pack again. There is no cache to clear.
 
 ## The manifest
 
@@ -49,6 +80,7 @@ way.
     "success": { "duration": 1200 },
     "privacy": {}
   },
+  "fallbacks": { "danger": ["thinking", "idle"] },
   "variables": {
     "light": { "--mascot-body": "#4f46e5", "--mascot-accent": "#ffffff" },
     "dark": { "--mascot-body": "#818cf8", "--mascot-accent": "#1e1b4b" }
@@ -59,28 +91,29 @@ way.
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `schema` | integer | yes | The schema version, now `1` |
-| `id` | string | yes | `^[a-z0-9][a-z0-9-]{1,31}$`, unique among the packs |
-| `name` | object | yes | The name per language, the key `en` is required |
+| `id` | string | yes | `^[a-z0-9][a-z0-9-]{1,31}$`, unique among the packs. `ball` belongs to the built-in pack |
+| `name` | object | yes | The name per language, 1 to 64 characters, the key `en` is required |
 | `version` | string | yes | The version of the pack (semver) |
-| `author` | string | yes | The author |
+| `author` | string | yes | The author, up to 100 characters |
 | `license` | string | yes | The SPDX id of the licence of the artwork (`MIT`, `CC-BY-4.0`) |
 | `renderer` | string | yes | In schema 1 only `svg`. `rive`, `lottie` and `sprite` are reserved |
-| `files` | object | yes | `image` (SVG) and `styles` (CSS), paths relative to the folder of the pack |
-| `size` | object | yes | `width` and `height` of the base size in px |
+| `files` | object | yes | `image` (an `.svg` file) and `styles` (a `.css` file), paths relative to the folder of the pack |
+| `size` | object | yes | `width` and `height` of the base size in px, whole numbers from 16 to 1024 |
 | `anchor` | object | no | `x` and `y` from 0 to 1: the point the bubble and the pointer attach to |
-| `look` | object | no | `group` (the id of the group of pupils) and `radius` (px): turns on the gaze that follows the cursor |
-| `states` | object | yes | The states the pack implements |
+| `look` | object | no | `group` (the id of the group of pupils, which must exist in the SVG) and `radius` (0 to 32 px): turns on the gaze that follows the cursor |
+| `states` | object | yes | The states the pack draws, `idle` among them |
+| `fallbacks` | object | no | Your own chains of replacement for states the pack does not draw |
 | `moves` | object | no | The poses the pack can do (since 1.1): `yawn`, `stretch`, `squint`, `huff`, `nod`. Each has a `duration` in ms, at most 2000 |
 | `variables` | object | no | Styling variables for `light` and `dark` |
 | `phrases` | object | no | Phrases that replace the built-in ones, per language |
 
-Unknown fields are rejected. This guards against typos and keeps code out of the manifest.
+Unknown fields are rejected, everywhere in the manifest. This guards against typos and keeps code out of the manifest.
 
 ## States and fallbacks
 
-Only `idle` is required. A state that is not listed in `states` is replaced by its fallback chain. For each state in
-`states` you can set `duration`, the length of a moment in milliseconds (a state that lasts while a condition holds
-needs none), and `fallback`, your own chain.
+Only `idle` is required. A state that is not listed in `states` is replaced by its fallback chain. Each state in
+`states` is an object, and its only field is `duration`, the length of a moment in milliseconds (100 to 10000). A state
+that lasts while a condition holds needs none.
 
 The states of vocabulary v1:
 
@@ -114,8 +147,16 @@ The default chains:
 | `blocked`, `offline` | `error`, `idle` |
 | `lost` | `shrug`, `search`, `idle` |
 
-The validator rejects cycles and unknown states. If no state of a chain is implemented, the mascot stays in the
-current one.
+To change the replacement of a state the pack does not draw, name it in `fallbacks`:
+
+```json
+"fallbacks": { "danger": ["error", "idle"], "privacy": ["sleep", "idle"] }
+```
+
+A chain of your own replaces the default one for that state, so end it with `idle` unless you want the mascot to stay
+as it is when nothing in the chain is drawn. A chain lists 1 to 8 states. The validator rejects an unknown state, a
+state that replaces itself, a state listed twice, a chain that leads back to its own state, and a chain for a state
+that the pack draws (it would never be used).
 
 Modifiers combine with any state: `disguise`, `paused`, `reduced` (reduced motion), `dark` and, since 1.1, `life`.
 
@@ -217,20 +258,27 @@ Rules for the author:
 
 ## Themes
 
-`variables.light` and `variables.dark` hold pairs of a variable name and a value. The names start with `--mascot-`.
-The mascot applies the set that matches the theme of the panel when it starts and when the theme changes. The values
-are checked as colours, numbers with units and keywords, with no `url()`. The recommended names are `--mascot-body`,
-`--mascot-accent`, `--mascot-outline`, `--mascot-eye` and `--mascot-bubble`.
+`variables.light` and `variables.dark` hold pairs of a variable name and a value. If the manifest has variables, it has
+both sets, with the same names in each, so that a change of theme leaves nothing behind. The names start with
+`--mascot-`. The mascot applies the set that matches the theme of the panel when it starts and when the theme changes.
+A value is a colour (`#4f46e5`, `rgb()`, `hsl()`, `oklch()` and the like), a number with a unit or a keyword, up to 64
+characters, with no `url()`. The recommended names are `--mascot-body`, `--mascot-accent`, `--mascot-outline`,
+`--mascot-eye` and `--mascot-bubble`. Pebble adds its own, such as `--mascot-moss`.
 
 ## What is allowed
 
-The server cleans the pack by lists of what is allowed. These lists are the proposal for the first version and grow
+The server cleans the pack by lists of what is allowed. A pack that holds anything beyond the lists is not loaded, and
+the check says where, so that a drawing is never changed behind your back. These lists are the first version and grow
 when a real need and a security check appear.
 
 | | Allowed | Forbidden |
 | --- | --- | --- |
-| **SVG** | `svg`, `g`, `defs`, `symbol`, `use` (only `#id`), `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `title`, `desc`. Geometry and presentation attributes, `id`, `class` | `script`, `style`, `foreignObject`, `image`, `a`, `animate*`, `set`, every filter (`filter`, `fe*`), the attributes `on*` and `style`, external `href` |
-| **CSS** | Selectors by class, id and the attributes `data-state` and `data-modifiers`. `transform`, `transform-origin`, `transform-box`, `opacity`, `fill`, `stroke*`, `animation*`, `transition*`, `visibility`, custom properties, `@keyframes`, `url(#id)` to a gradient or mask inside the SVG | `@import`, `@font-face`, a `url()` that is not a fragment, `filter`, `backdrop-filter`, `position`, `content`, `behavior`, `expression()` |
+| **SVG** | `svg` (with a `viewBox`), `g`, `defs`, `symbol`, `use` (only `href="#id"`, not at an element that holds another `use`), `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `title` and `desc` (a short text). Geometry and presentation attributes, `id`, `class`. `fill`, `stroke` and `stop-color` take a colour, `none`, `currentColor`, `url(#id)` or `var(--name)` | `script`, `style`, `foreignObject`, `image`, `a`, `animate*`, `set`, every filter (`filter`, `fe*`), any other element or text, the attributes `on*` and `style`, an external `href`, a DOCTYPE or an entity, editor metadata in a namespace (Inkscape, Sketch: SVGO removes it) |
+| **CSS** | Selectors by the SVG elements of the pack, classes, ids and the attributes `data-state`, `data-modifiers` and `data-move`, with `:not()`, `:is()`, `:where()`, `:nth-child()` and `:first-child` and the like. The properties `transform`, `transform-origin`, `transform-box`, `opacity`, `fill*`, `stroke*`, `stop-color`, `stop-opacity`, `visibility`, `animation*`, `transition*` and custom properties. `@keyframes`. `url(#id)` to a gradient or mask inside the SVG. `var()`, `calc()`, `min()`, `max()`, `clamp()`, the transform and colour functions, `cubic-bezier()`, `steps()` | `@import`, `@font-face`, `@media` and every other at-rule but `@keyframes`, a `url()` that is not a fragment, `filter`, `backdrop-filter`, `position`, `content`, `background` and any property not in the list, `!important`, backslash escapes, nested rules |
+
+Two more rules. The class names `bubble`, `menu`, `item`, `root`, `restore`, `trigger`, `character` and `separator`
+belong to the mascot's own bubble and menu, which share the shadow root with the drawing, so a pack may not use them.
+`!important` is out because it would override the pause and the reduced-motion rules of the mascot.
 
 Filters are out because of the cost of drawing them and because of the attack surface.
 
@@ -238,27 +286,59 @@ Filters are out because of the cost of drawing them and because of the attack su
 
 | Check | Value (a starting value) |
 | --- | --- |
-| SVG | up to 100 KB |
+| SVG | up to 100 KB, nested up to 32 levels |
 | CSS | up to 50 KB |
-| The whole pack | up to 300 KB |
-| The manifest | schema `1`, unknown fields rejected |
-| Fallback chains | no cycles, no unknown states |
+| The manifest | up to 64 KB, schema `1`, unknown fields rejected |
+| The whole pack | up to 300 KB, 64 files |
+| Fallback chains | 1 to 8 states, no cycles, no unknown states |
+| Phrases | up to 8 variants of up to 160 characters |
 | Required fields | `schema`, `id`, `name.en`, `version`, `author`, `license`, `renderer`, `files`, `size`, `states.idle` |
 
 ## Check your pack
 
 ```bash
-php artisan mascot:validate path/to/ball
+php artisan mascot:validate path/to/pebble
 ```
 
-The command runs every check, prints the errors line by line and exits with a non-zero code on any error. The server
-runs the same checks when it loads a pack. A pack with an error is not loaded: the built-in pack works instead, and the
-error is written to the log and shown in the settings.
+The command runs every check and exits with a non-zero code on any error. For a good pack it says so:
 
-## Phrases, licence and versions
+```text
+The pack "pebble" 1.0.0 is valid: 5 states, 7.7 KB.
+```
 
-- `phrases` in the manifest replace the built-in phrases per language, so a character can speak in its own voice.
-  Phrases are shown as text and never as HTML.
+For a bad one it prints one line per problem, with the file and the line:
+
+```text
+pebble.svg:3: event handler attributes (onclick) are not allowed
+pebble.svg:3: <script> is not allowed
+pebble.css:115: the property filter is not allowed, a pack changes transform, opacity, fill, stroke, animation and transition
+pebble.css:116: the rule @import is not allowed, only @keyframes
+4 problems
+```
+
+The messages of the command are in English. The server runs the same checks when it loads a pack. A pack with an error is not loaded: the built-in pack works
+instead, the error is written to the log, and the settings page names the pack and its first error.
+
+## How a pack reaches the browser
+
+The administrator picks the pack on the settings page of the mascot. The page of the panel then carries only the id,
+the version and an address with a hash of the files, `…/mascot/pack/{id}/{hash}`. The browser fetches that address
+without a session and without cookies, and the answer is cached for a year because a changed file changes the hash. The
+browser checks the pack once more (no scripts, no `foreignObject`, no event handlers, a size limit), draws it, and
+starts the mascot only when the pack has arrived. If the pack does not arrive within 5 seconds or fails the check, the
+built-in "Ball" is shown and a warning goes to the browser console.
+
+## Phrases
+
+`phrases` in the manifest replace the built-in phrases per language, so a character can speak in its own voice. The keys
+are the ids of the phrases: `welcome` (the text takes `:name`), `long-wait`, `error`, `danger`, `hint.search` (takes
+`:key`), `grumble.wait`, `grumble.wait-long`, `grumble.relief`, `grumble.wake`, `grumble.poke.1`, `grumble.poke.2`,
+`grumble.poke.3` and `grumble.quiet`. A value is a text or a list of up to 8 variants of 1 to 160 characters, and the
+mascot picks one at random without repeating the last. The words of the menu are not replaceable. For a language in
+which the pack has no phrase, the built-in phrase of that language is used. Phrases are shown as text and never as HTML.
+
+## Licence and versions
+
 - Record the licence of the artwork in `license`. Make sure you have the right to use and distribute the drawing.
 - `schema` is an integer. A new optional field does not change it. Removing a field or changing its meaning raises it.
   The mascot rejects a pack with a schema it does not support.
@@ -267,4 +347,5 @@ error is written to the log and shown in the settings.
 
 - [Concepts](concepts.md)
 - [Privacy and security](privacy.md)
+- [The Pebble example](../examples/pebble/)
 - [Pack format, in Russian](../internal/mascot-pack.md)

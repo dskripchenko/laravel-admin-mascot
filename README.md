@@ -47,7 +47,7 @@ groups. Details:
 
 ## Planned
 
-- **1.2** - your own character as a pack of SVG and CSS files, `php artisan mascot:validate`, dragging the mascot.
+- **1.2** - your own character as a pack of SVG and CSS files with `php artisan mascot:validate` (built, awaiting release), and dragging the mascot (to come).
 - **1.3** - hints for screens, search in the documentation, a link to your support.
 - **1.4** - answers of a language model through `laravel-llm`, on an explicit question only.
 - **1.5** - adapters for Rive and Lottie, seasonal looks.
@@ -60,7 +60,7 @@ The built-in character, "Ball", is part of the bundle in 1.0. See the [roadmap](
 - [Concepts](docs/en/concepts.md)
 - [Configuration](docs/en/configuration.md)
 - [Project items in the menu](docs/en/project-menu.md)
-- [Your own character](docs/en/packs.md) (planned for 1.2)
+- [Your own character](docs/en/packs.md)
 - [Privacy and security](docs/en/privacy.md)
 - [Roadmap](docs/en/roadmap.md)
 - [Glossary](docs/en/glossary.md)
