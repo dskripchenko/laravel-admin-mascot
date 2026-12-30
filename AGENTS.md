@@ -27,7 +27,7 @@ the import line from `templates/claude-import.md`.
 ## Project notes
 
 - **Status.** Release `1.0.0` was published on 2026-12-30 (tag `v1.0.0`, GitHub Release, Packagist). The requirements
-  are approved (`docs/internal/requirements.md`, 2026-12-30). Release `1.1.0` (the character) was published on 2026-12-30 (tag `v1.1.0`, GitHub Release, Packagist), and the core patch `1.84.1` (`EXT-14`) is out. Release `1.2.0` (your own character: the pack format v1, `mascot:validate`, choosing a pack, dragging, `PRS-07`) was published on 2026-12-30 (tag `v1.2.0`, GitHub Release, Packagist). The companion signals, `EXT-12` and the pack preview moved to a later release and wait for the core `1.85`. Open: the manual check in Firefox, Safari and Edge
+  are approved (`docs/internal/requirements.md`, 2026-12-30). Release `1.1.0` (the character) was published on 2026-12-30 (tag `v1.1.0`, GitHub Release, Packagist), and the core patch `1.84.1` (`EXT-14`) is out. Release `1.2.0` (your own character: the pack format v1, `mascot:validate`, choosing a pack, dragging, `PRS-07`) was published on 2026-12-30 (tag `v1.2.0`, GitHub Release, Packagist). The core `1.85.0` is out. On the branch `feature/companion-signals` (not merged yet) `EXT-12` and the reactions to notifications and to the mood of the system (`BHV-09`, `BHV-10`) are built; the menu items of the companions (`PRS-12`) and the pack preview are still open and have no release number. Open: the manual check in Firefox, Safari and Edge
   (`CMP-04`). `ADR-004` was accepted by the owner on 2026-12-30. Publishing (push, pull request, tag, Packagist) needs the owner's
   go-ahead each time.
 - **Built files are committed.** `public/mascot.js` and `public/mascot-runtime.js` come from `npm run build`. Change

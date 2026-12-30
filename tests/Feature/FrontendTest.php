@@ -181,6 +181,27 @@ describe('the config in the bootstrap', function (): void {
         expect(mascotConfig())->toBe(['enabled' => false]);
     });
 
+    it('keeps the lines about the signals of other packages off unless the config turns them on', function (): void {
+        expect(mascotConfig()['signal_phrases'])->toBeFalse();
+
+        config(['admin-mascot.signal_phrases' => true]);
+        expect(mascotConfig()['signal_phrases'])->toBeTrue();
+
+        config(['admin-mascot.signal_phrases' => 'yes please', 'admin-mascot.panels.admin' => ['signal_phrases' => false]]);
+        expect(mascotConfig()['signal_phrases'])->toBeFalse();
+    });
+
+    it('sends the phrases of the signals and lets a person switch the reactions off', function (): void {
+        $me = $this->actingAsAdmin(permissions: [Permissions::VIEW]);
+        MascotPreference::for($me, 'admin')->fill(['disabled_reactions' => ['notifications', 'concern']])->save();
+
+        $config = mascotConfig();
+
+        expect($config['phrases']['en'])->toMatchArray(['notification' => 'New notification', 'concern' => 'There is a warning in the top bar'])
+            ->and($config['phrases']['ru'])->toHaveKeys(['notification', 'concern'])
+            ->and($config['disabled_reactions'])->toBe(['notifications', 'concern']);
+    });
+
     it('keeps the phrases to the configured languages', function (): void {
         config(['admin-mascot.locales' => ['ru']]);
 

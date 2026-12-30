@@ -90,7 +90,7 @@ describe('resolveState with the chains of a pack', () => {
 
 describe('variablesFor', () => {
   it('chooses by the dark modifier', () => {
-    const base = { dark: false, disguise: false, reduced: false, paused: false, life: false }
+    const base = { dark: false, disguise: false, reduced: false, paused: false, life: false, concern: false }
     expect(variablesFor(ballPack.manifest, base)).toEqual(ballPack.manifest.variables?.light)
     expect(variablesFor(ballPack.manifest, { ...base, dark: true })).toEqual(ballPack.manifest.variables?.dark)
   })
@@ -193,7 +193,7 @@ describe('parsePack', () => {
     expect(pack.manifest.moves).toEqual({ nod: { duration: 600 } })
     expect(pack.manifest.fallbacks).toEqual({ error: ['danger', 'idle'] })
     expect(pack.manifest.look).toEqual({ group: 'eyes', radius: 3 })
-    expect(variablesFor(pack.manifest, { dark: true, disguise: false, reduced: false, paused: false, life: false })).toEqual({ '--mascot-body': '#000' })
+    expect(variablesFor(pack.manifest, { dark: true, disguise: false, reduced: false, paused: false, life: false, concern: false })).toEqual({ '--mascot-body': '#000' })
     expect(pack.manifest.phrases).toEqual({ en: { welcome: ['Ahoy, :name', 'Hi, :name'], error: 'Oops' } })
   })
 

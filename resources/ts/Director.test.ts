@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { BusEventName, BusEvents } from './contract'
 import {
   DEFAULT_CONFIG,
+  concernLevel,
   createDirector,
   reduce,
   type DirectorEffect,
@@ -474,5 +475,182 @@ describe('Director: the search hint', () => {
     const { effects, last } = play([[0, page], [6.1, tick()]])
     expect(effects.filter((e) => e.type === 'speak').map((e) => (e as { phrase: string }).phrase)).toEqual(['welcome', 'hint.search'])
     expect(last.state.cooldownUntil.speak).toBe(T0 + 6100 + DEFAULT_CONFIG.cooldownMs.speak)
+  })
+})
+
+describe('Director: a new notification (R-20)', () => {
+  const notice = (level: BusEvents['notifications:change']['level'], added = 1): DirectorInput =>
+    ev('notifications:change', { unread: added, added, level })
+  const said = (effects: DirectorEffect[]): string[] =>
+    effects.filter((e): e is Extract<DirectorEffect, { type: 'speak' }> => e.type === 'speak').map((e) => e.phrase)
+
+  it('cheers at a success notification, for a moment', () => {
+    expect(stateAt([[0, notice('success')], [1, tick()]])).toBe('success')
+    expect(stateAt([[0, notice('success')], [1.3, tick()]])).toBe('idle')
+  })
+
+  it('shows the error for an error notification, and says nothing about it', () => {
+    const { last, effects } = play([[0, notice('error')]])
+    expect(last.state.state).toBe('error')
+    expect(said(effects)).toEqual([])
+    expect(said(playWith({ signalPhrases: true }, [[0, notice('error')]]).effects)).toEqual([])
+  })
+
+  it('does nothing for an info notification, one without a level or one that was read', () => {
+    expect(play([[0, notice('info')]]).last.state.state).toBe('idle')
+    expect(play([[0, notice(null)]]).last.state.state).toBe('idle')
+    expect(play([[0, notice('success', 0)]]).last.state.state).toBe('idle')
+    expect(play([[0, ev('notifications:change', { unread: 0, added: 0, level: null })]]).last.state.state).toBe('idle')
+  })
+
+  it('has no line for an info notification or one without a level, even when the lines are on', () => {
+    const on = { signalPhrases: true }
+    expect(said(playWith(on, [[0, notice('info')]]).effects)).toEqual([])
+    expect(said(playWith(on, [[0, notice(null)]]).effects)).toEqual([])
+    expect(said(playWith(on, [[0, notice('warning', 0)]]).effects)).toEqual([])
+  })
+
+  it('has no line for a warning unless the administrator turned the lines on', () => {
+    expect(play([[0, notice('warning')]]).last.state.state).toBe('idle')
+    expect(said(play([[0, notice('warning')]]).effects)).toEqual([])
+    expect(said(playWith({ signalPhrases: true }, [[0, notice('warning')]]).effects)).toEqual(['notification'])
+  })
+
+  it('keeps the line for a warning to the common cooldown of the lines', () => {
+    const on = { signalPhrases: true }
+    expect(said(playWith(on, [[0, notice('warning')], [5, notice('warning')]]).effects)).toEqual(['notification'])
+    expect(said(playWith(on, [[0, notice('warning')], [21, notice('warning')]]).effects)).toEqual(['notification', 'notification'])
+  })
+
+  it('keeps the line out of the quiet mode', () => {
+    expect(said(playWith({ signalPhrases: true }, [[0, notice('warning')]], { quiet: true }).effects)).toEqual([])
+  })
+
+  it('does not cheer twice within thirty seconds, together with the toasts', () => {
+    expect(stateAt([[0, notice('success')], [2, tick()], [10, notice('success')]])).toBe('idle')
+    expect(stateAt([[0, ev('toast', { level: 'success' })], [2, tick()], [10, notice('success')]])).toBe('idle')
+    expect(stateAt([[0, notice('success')], [31, notice('success')]])).toBe('success')
+  })
+
+  it('waits for the tab to be seen: nothing happens in a hidden one', () => {
+    const hidden: DirectorInput = { type: 'hidden', on: true }
+    const { last, effects } = playWith({ signalPhrases: true }, [[0, hidden], [1, notice('success')], [2, notice('error')], [3, notice('warning')]])
+    expect(last.state.state).toBe('idle')
+    expect(said(effects)).toEqual([])
+    expect(play([[0, hidden], [1, { type: 'hidden', on: false }], [2, notice('success')]]).last.state.state).toBe('success')
+  })
+
+  it('has its own switch, and the switches of success and error hold as well', () => {
+    expect(playWith({ disabled: ['notifications'] }, [[0, notice('success')]]).last.state.state).toBe('idle')
+    expect(playWith({ disabled: ['notifications'] }, [[0, notice('error')]]).last.state.state).toBe('idle')
+    expect(said(playWith({ disabled: ['notifications'], signalPhrases: true }, [[0, notice('warning')]]).effects)).toEqual([])
+    expect(playWith({ disabled: ['success'] }, [[0, notice('success')]]).last.state.state).toBe('idle')
+    expect(playWith({ disabled: ['error'] }, [[0, notice('error')]]).last.state.state).toBe('idle')
+    // The toasts do not depend on the switch of the notifications.
+    expect(playWith({ disabled: ['notifications'] }, [[0, ev('toast', { level: 'success' })]]).last.state.state).toBe('success')
+  })
+
+  it('keeps the line for a safe moment: not over a secret, and not in the seconds after it', () => {
+    const on = { signalPhrases: true }
+    const focus = ev('field:focus', { sensitive: true, kind: 'password' })
+    const blur = ev('field:blur')
+    expect(said(playWith(on, [[0, focus], [1, notice('warning')]]).effects)).toEqual([])
+    expect(said(playWith(on, [[0, focus], [1, blur], [5, notice('warning')]]).effects)).toEqual([])
+    expect(said(playWith(on, [[0, focus], [1, blur], [20, notice('warning')]]).effects)).toEqual(['notification'])
+  })
+})
+
+describe('Director: the mood of the system (R-21)', () => {
+  const status = (key: string, value: BusEvents['status:change']['status']): DirectorInput => ev('status:change', { key, status: value })
+  const said = (effects: DirectorEffect[]): string[] =>
+    effects.filter((e): e is Extract<DirectorEffect, { type: 'speak' }> => e.type === 'speak').map((e) => e.phrase)
+  const on = { signalPhrases: true }
+
+  it('wears the modifier while an indicator is in warning or error, and takes it off at ok', () => {
+    expect(play([[0, status('admin.health', 'warning')]]).last.state.modifiers.concern).toBe(true)
+    expect(play([[0, status('admin.health', 'error')]]).last.state.modifiers.concern).toBe(true)
+    expect(play([[0, status('admin.health', 'warning')], [1, status('admin.health', 'ok')]]).last.state.modifiers.concern).toBe(false)
+  })
+
+  it('does not count ok or unknown, and keeps the state it was in', () => {
+    expect(play([[0, status('admin.health', 'ok')]]).last.state.modifiers.concern).toBe(false)
+    expect(play([[0, status('admin.health', 'unknown')]]).last.state.modifiers.concern).toBe(false)
+    expect(play([[0, status('admin.health', 'warning')], [1, status('admin.health', 'unknown')]]).last.state.modifiers.concern).toBe(false)
+    expect(play([[0, status('admin.health', 'error')]]).last.state.state).toBe('idle')
+  })
+
+  it('holds while one of several indicators is not fine', () => {
+    const steps: Array<[number, DirectorInput]> = [
+      [0, status('admin.health', 'warning')],
+      [1, status('admin.jobs', 'error')],
+      [2, status('admin.health', 'ok')],
+    ]
+    expect(play(steps).last.state.modifiers.concern).toBe(true)
+    expect(play([...steps, [3, status('admin.jobs', 'ok')]]).last.state.modifiers.concern).toBe(false)
+  })
+
+  it('tells the worst status among the indicators', () => {
+    expect(concernLevel(play([[0, tick()]]).last.state)).toBeNull()
+    expect(concernLevel(play([[0, status('a', 'warning')]]).last.state)).toBe('warning')
+    expect(concernLevel(play([[0, status('a', 'warning')], [1, status('b', 'error')]]).last.state)).toBe('error')
+  })
+
+  it('has its own switch, and takes effect when the switch is moved', () => {
+    expect(playWith({ disabled: ['concern'] }, [[0, status('admin.health', 'error')]]).last.state.modifiers.concern).toBe(false)
+    const off = playWith({ disabled: ['concern'] }, [[0, status('admin.health', 'error')]]).last.state
+    expect(reduce(off, tick(), T0 + 1000, DEFAULT_CONFIG).state.modifiers.concern).toBe(true)
+  })
+
+  it('does not take the state of the character over', () => {
+    const { last } = play([[0, status('admin.health', 'error')], [1, ev('request:start', { id: 1, background: false })], [3, tick()]])
+    expect(last.state.state).toBe('thinking')
+    expect(last.state.modifiers.concern).toBe(true)
+  })
+
+  it('forgets the indicators of a person who signed out', () => {
+    const out = ev('auth:change', { authenticated: false, impersonating: false, rolePreview: false })
+    expect(play([[0, status('admin.health', 'error')], [1, out]]).last.state.modifiers.concern).toBe(false)
+  })
+
+  it('has no line unless the administrator turned the lines on', () => {
+    expect(said(play([[0, status('admin.health', 'error')]]).effects)).toEqual([])
+    expect(said(playWith(on, [[0, status('admin.health', 'error')]]).effects)).toEqual(['concern'])
+  })
+
+  it('says a line at the step into error, not at warning, and not again for an indicator that stays in error', () => {
+    expect(said(playWith(on, [[0, status('admin.health', 'warning')]]).effects)).toEqual([])
+    expect(said(playWith(on, [[0, status('admin.health', 'warning')], [1, status('admin.health', 'error')]]).effects)).toEqual(['concern'])
+    expect(said(playWith(on, [[0, status('admin.health', 'error')], [2000, status('admin.health', 'error')]]).effects)).toEqual(['concern'])
+  })
+
+  it('says it at most once in thirty minutes', () => {
+    const steps: Array<[number, DirectorInput]> = [
+      [0, status('admin.health', 'error')],
+      [60, status('admin.health', 'ok')],
+      [120, status('admin.health', 'error')],
+      [1801, status('admin.health', 'ok')],
+      [1900, status('admin.health', 'error')],
+    ]
+    expect(said(playWith(on, steps).effects)).toEqual(['concern', 'concern'])
+  })
+
+  it('does not spend the half hour on a line it did not say', () => {
+    const hidden: DirectorInput = { type: 'hidden', on: true }
+    const shown: DirectorInput = { type: 'hidden', on: false }
+    const steps: Array<[number, DirectorInput]> = [
+      [0, hidden],
+      [1, status('admin.health', 'error')],
+      [2, shown],
+      [3, status('admin.health', 'ok')],
+      [4, status('admin.health', 'error')],
+    ]
+    const { last, effects } = playWith(on, steps)
+    expect(said(effects)).toEqual(['concern'])
+    expect(last.state.modifiers.concern).toBe(true)
+  })
+
+  it('keeps the line out of the quiet mode and out of the switch of the reaction', () => {
+    expect(said(playWith(on, [[0, status('admin.health', 'error')]], { quiet: true }).effects)).toEqual([])
+    expect(said(playWith({ ...on, disabled: ['concern'] }, [[0, status('admin.health', 'error')]]).effects)).toEqual([])
   })
 })

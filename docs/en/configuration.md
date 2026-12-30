@@ -34,6 +34,7 @@ project added to the menu stay.
 | `quiet` | `false` | No bubbles with phrases for anyone. The character still reacts, and a person cannot turn the phrases on |
 | `personality` | `lively` | The character people get unless they choose their own: `plain`, `calm` or `lively`, see [Character](#character) |
 | `personality_max` | `lively` | The liveliest character anyone may choose. A higher `personality` or a higher personal choice is lowered to it |
+| `signal_phrases` | `false` | Lines about the signals of other packages: "New notification" for a notification of the level `warning`, and a line when an indicator of the top bar turns to `error`. Off by default: the picture reacts and the mascot stays quiet. Quiet mode and the reactions `notifications` and `concern` switch the lines off too. Set in the config only, not on the settings page |
 | `pack` | `ball` | The id of the pack that draws the character. `ball` ships with the package. A pack that is not found, or fails the checks, is replaced by `ball`. See [Your own character](packs.md) |
 | `packs` | `[]` | Folders with packs of your own: a path to one pack (the folder with `mascot.json`) or to a folder of packs. A relative path starts at `base_path()`. Packs in Composer packages are found by `extra.admin-mascot.packs`. Not set per panel |
 | `thresholds.thinking_ms` | `1200` | A request runs this long before the mascot starts to think (100 to 60000) |
@@ -50,8 +51,8 @@ Environment variables are read only inside the config file. A value out of its r
 
 ## Reactions that can be switched off
 
-`blocked`, `danger`, `error`, `grumble`, `life`, `long-wait`, `lost`, `offline`, `poke`, `privacy`, `search`, `shrug`,
-`success`, `thinking` and `welcome`. The list is the constant `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. A
+`blocked`, `concern`, `danger`, `error`, `grumble`, `life`, `long-wait`, `lost`, `notifications`, `offline`, `poke`,
+`privacy`, `search`, `shrug`, `success`, `thinking` and `welcome`. The list is the constant `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. A
 switched-off reaction does not change the character and says nothing. An administrator switches them off for everyone,
 and a person for themselves. Three of them belong to the character:
 
@@ -60,6 +61,13 @@ and a person for themselves. Three of them belong to the character:
 | `life` | Idle life (glances, sways, stretches, shakes) and the yawn and the stretch of the poses |
 | `grumble` | The remarks while waiting, on waking and when quiet mode is switched on |
 | `poke` | The answers to clicks on the character |
+
+Two more answer the signals of other packages, which need the core 1.85:
+
+| Reaction | What it switches off |
+| --- | --- |
+| `notifications` | The reaction to a new notification: `success` and `error` by its level, and the line for `warning` |
+| `concern` | The badge on the character while an indicator of the top bar is in `warning` or `error`, and the line about it |
 
 ## Character
 

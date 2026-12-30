@@ -96,7 +96,7 @@ it('keeps the phrases short and calm, in every variant', function (string $local
 
 it('gives the phrases with variants at least the number of variants the character needs', function (string $locale): void {
     $few = ['grumble.poke.1', 'grumble.poke.2', 'grumble.poke.3', 'grumble.quiet'];
-    $single = ['error', 'danger', 'hint.search'];
+    $single = ['error', 'danger', 'hint.search', 'notification', 'concern'];
 
     foreach (variantsOf($locale) as $key => $texts) {
         if (str_starts_with($key, 'menu.') || in_array($key, $single, true)) {

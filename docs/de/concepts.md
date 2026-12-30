@@ -41,12 +41,14 @@ Die Schwellenwerte in der Tabelle sind die Standardwerte, ein Administrator kann
 | Geheimnis | Ein geheimes Feld hat den Fokus, oder ein einmaliger Wert wird angezeigt | `privacy` |
 | Kein Zugriff, nicht gefunden | Die Seite 403 oder 404 | `blocked`, `lost` |
 | Offline | Der Browser ist offline, oder Anfragen scheitern am Netzwerk | `offline` |
+| Neue Benachrichtigung | Die Zahl der ungelesenen Benachrichtigungen wächst (Kern 1.85) | `success` oder `error` nach ihrer Stufe, siehe [Signale anderer Pakete](#signale-anderer-pakete) |
+| Stimmung des Systems | Ein Indikator der oberen Leiste steht auf `warning` oder `error` (Kern 1.85) | `concern` (ein Modifikator, ein Abzeichen an der Figur) |
 | Verkleidung | Sie arbeiten unter dem Konto einer anderen Person oder sehen das Panel als eine Rolle | `disguise` (ein Modifikator) |
 | Blick | Der Cursor bewegt sich, wenn das Pack es unterstützt | `idle`, der dem Cursor folgt |
 | Schlaf | Keine Eingabe seit 5 Minuten | `sleep` |
 
-Spätere Versionen ergänzen eine Feier nach einem großen Import oder Download (1.2) und das Zeigen auf Elemente der
-Oberfläche (1.3).
+Spätere Versionen ergänzen das Zeigen auf Elemente der Oberfläche (1.3) und eine Feier nach einem großen
+Import oder Download.
 
 Wenn mehrere Reaktionen gleichzeitig zutreffen, gewinnt die mit der höheren Priorität: `privacy`, `danger`, `offline`,
 `error`, `long-wait`, `thinking`, `search`, danach kurze Momente wie `success`. `privacy` steht absichtlich über
@@ -60,6 +62,7 @@ Hintergrund-Polling, etwa die Zähler des Menüs und der Benachrichtigungen, zä
 - Validierungsfehler einzelner Felder. Nur das Ergebnis des Absendens eines Formulars zählt.
 - Autosave und Hintergrund-Polling.
 - Informative Toasts und Warnungen.
+- Eine Benachrichtigung der Stufe `info`. Eine der Stufe `warning` löst nur eine Phrase aus, und nur wenn der Administrator die Phrasen eingeschaltet hat.
 - Was eine andere Person tut. Das Maskottchen reagiert nur auf das, was in diesem Tab passiert.
 
 ## Standardmäßig leise
@@ -73,7 +76,28 @@ Hintergrund-Polling, etwa die Zähler des Menüs und der Benachrichtigungen, zä
   Situationen hinzu (siehe [Charakter](#charakter)). Ein Administrator, der die Ruhe von 1.0 will, setzt das Profil
   `plain`.
 - Keine Scherze nach einem Verlust. Nach `error`, `offline` und `blocked` ist die Phrase sachlich, oder es gibt keine.
+- Die Phrasen zu Benachrichtigungen und zur oberen Leiste sind standardmäßig aus (`signal_phrases`, siehe [Konfiguration](configuration.md)).
 - Ein Administrator kann alle Reaktionen für alle abschalten, und jede Person kann es für sich selbst tun.
+
+## Signale anderer Pakete
+
+Seit dem Kern 1.85 meldet das Panel dem Maskottchen, wenn die Zahl der ungelesenen Benachrichtigungen wächst und wenn ein
+Indikator der oberen Leiste seinen Status wechselt. Das Maskottchen liest nur die Stufe der neuen Benachrichtigung sowie
+den Schlüssel und den Status des Indikators. Es sieht weder den Titel noch den Text einer Benachrichtigung, noch die
+Beschriftung, den Hinweis oder die Adresse eines Indikators.
+
+- **Eine neue Benachrichtigung.** Eine Benachrichtigung der Stufe `success` ergibt den Moment `success`, eine der Stufe
+  `error` den Moment `error`, mit den üblichen Pausen (30 s und 10 s). Eine der Stufe `warning` löst die Phrase „New
+  notification“ aus, nur wenn `signal_phrases` an ist. `info` löst nichts aus. Nichts geschieht beim ersten Lesen des
+  Zählers, beim Lesen von Benachrichtigungen und in einem verborgenen Tab.
+- **Die Stimmung des Systems.** Solange mindestens ein Indikator auf `warning` oder `error` steht, trägt die Figur ein
+  Abzeichen (der Modifikator `concern`) in der Farbe des schlimmsten Status. Das Abzeichen verschwindet, wenn alle
+  Indikatoren wieder `ok` sind. Wenn ein Indikator auf `error` springt, kann das Maskottchen „There is a warning in
+  the top bar“ sagen, höchstens einmal in 30 Minuten und nur bei eingeschaltetem `signal_phrases`. Das Abzeichen ist für
+  die Personen, denen das Panel den Indikator zeigt: Es gibt kein eigenes Recht.
+- Beide lassen sich als Reaktionen abschalten, `notifications` und `concern`.
+
+Was gezeigt wird, entscheidet das Paket, dem der Indikator oder die Benachrichtigung gehört. Das Maskottchen folgt nur der oberen Leiste. Die beiden Phrasen gibt es bisher auf Englisch und Russisch.
 
 ## Charakter
 

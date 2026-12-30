@@ -55,8 +55,9 @@ and the API controllers of plugins. Details:
 - **1.4** - answers of a language model through `laravel-llm`, on an explicit question only.
 - **1.5** - adapters for Rive and Lottie, seasonal looks.
 - **Later** - reactions to notifications and to the mood of the system, items of the companion packages in the menu, a
-  preview of a pack on the settings page. They wait for the core: new events and extension points planned for its
-  release 1.85, and a field that shows a drawing.
+  preview of a pack on the settings page. The core release 1.85 has the
+  events and extension points they need. The reactions to notifications and to the mood of the system are written and
+  wait for a release number. The preview needs a core field that shows a drawing.
 
 The built-in character, "Ball", is part of the bundle in 1.0. See the [roadmap](docs/en/roadmap.md).
 

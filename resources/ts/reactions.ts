@@ -16,6 +16,8 @@ export const REACTIONS = [
   'blocked',
   'lost',
   'offline',
+  'notifications',
+  'concern',
   'life',
   'grumble',
   'poke',

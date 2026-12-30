@@ -42,6 +42,8 @@ export type PhraseKey =
   | 'error'
   | 'danger'
   | 'hint.search'
+  | 'notification'
+  | 'concern'
   | 'grumble.wait'
   | 'grumble.wait-long'
   | 'grumble.relief'
@@ -58,6 +60,8 @@ export interface Modifiers {
   paused: boolean
   /** The pack may let the character live in its idle time: set by the Director while the profile and the moment allow it. */
   life: boolean
+  /** An indicator of the top bar is in `warning` or `error` (R-21). The Director's own decision, like `life`. */
+  concern: boolean
 }
 
 /** The modifiers an input can switch; `life` is the Director's own decision. */
@@ -122,6 +126,10 @@ export interface DirectorConfig {
   hintDelayMs: number
   /** The reactions switched off, by the administrator or by the person. */
   disabled: readonly ReactionId[]
+  /** Whether the lines about the companion signals are said at all (R-20, R-21); off unless the administrator turns them on (CTL-05). */
+  signalPhrases: boolean
+  /** The least time between two lines about the top bar. */
+  concernEveryMs: number
 }
 
 export const DEFAULT_CHARACTER: CharacterConfig = {
@@ -148,6 +156,8 @@ export const DEFAULT_CONFIG: DirectorConfig = {
   welcomeEveryMs: 8 * 60 * 60 * 1000,
   hintDelayMs: 6000,
   disabled: [],
+  signalPhrases: false,
+  concernEveryMs: 30 * 60_000,
 }
 
 export interface DirectorState {
@@ -195,6 +205,9 @@ export interface DirectorState {
   quietLineNextAt: number
   /** The remarks said in this page load. */
   lines: number
+  /** The indicators of the top bar that are not fine, by key (R-21). Keys and statuses only: never a label, a hint or an address. */
+  concern: Map<string, 'warning' | 'error'>
+  concernLineNextAt: number
 }
 
 export type DirectorInput =
@@ -240,7 +253,7 @@ export interface DirectorInit {
 export function createDirector(init: DirectorInit): DirectorState {
   return {
     state: 'idle',
-    modifiers: { disguise: false, dark: false, reduced: false, paused: false, life: false, ...init.modifiers },
+    modifiers: { disguise: false, dark: false, reduced: false, paused: false, life: false, concern: false, ...init.modifiers },
     quiet: init.quiet ?? false,
     authenticated: init.authenticated,
     greeted: false,
@@ -271,7 +284,19 @@ export function createDirector(init: DirectorInit): DirectorState {
     pokeQuietUntil: 0,
     quietLineNextAt: 0,
     lines: 0,
+    concern: new Map(),
+    concernLineNextAt: 0,
   }
+}
+
+/** The worst status among the indicators that are not fine, or null when all of them are. */
+export function concernLevel(state: DirectorState): 'warning' | 'error' | null {
+  let level: 'warning' | 'error' | null = null
+  for (const status of state.concern.values()) {
+    if (status === 'error') return 'error'
+    level = 'warning'
+  }
+  return level
 }
 
 function event<K extends BusEventName>(input: Extract<DirectorInput, { type: 'event' }>, name: K): BusEvents[K] | null {
@@ -289,6 +314,7 @@ export function reduce(
     modifiers: { ...prev.modifiers },
     requests: { ...prev.requests },
     cooldownUntil: { ...prev.cooldownUntil },
+    concern: new Map(prev.concern),
   }
   const effects: DirectorEffect[] = []
 
@@ -297,15 +323,18 @@ export function reduce(
   let poked = false
   let announceQuiet = false
   let relief = false
+  let noticeWarned = false
+  let concernRaised = false
 
   if (s.moment !== null && now >= s.moment.until) s.moment = null
 
   const off = (id: ReactionId): boolean => cfg.disabled.includes(id)
 
-  const speak = (phrase: PhraseKey): void => {
-    if (s.quiet || now < s.cooldownUntil.speak) return
+  const speak = (phrase: PhraseKey): boolean => {
+    if (s.quiet || now < s.cooldownUntil.speak) return false
     s.cooldownUntil.speak = now + cfg.cooldownMs.speak
     effects.push({ type: 'speak', phrase })
+    return true
   }
 
   /** A moment gives way to a more important one that is still running. */
@@ -381,11 +410,28 @@ export function reduce(
       }
 
       const toast = event(input, 'toast')
-      if (toast?.level === 'success' && !off('success') && now >= s.cooldownUntil.success) {
-        s.cooldownUntil.success = now + cfg.cooldownMs.success
-        startMoment('success')
-      }
+      if (toast?.level === 'success') succeed()
       if (toast?.level === 'error') fail()
+
+      // R-20: a new notification, by its most important level. A hidden tab is not reacted to: the person sees the bell by themselves.
+      const notice = event(input, 'notifications:change')
+      if (notice !== null && notice.added > 0 && !s.hidden && !off('notifications')) {
+        if (notice.level === 'success') succeed()
+        if (notice.level === 'error') fail(false)
+        if (notice.level === 'warning') noticeWarned = true
+      }
+
+      // R-21: the indicators of the top bar that are not fine. `unknown` and `ok` both mean there is nothing to worry about.
+      const indicator = event(input, 'status:change')
+      if (indicator !== null && typeof indicator.key === 'string') {
+        const before = s.concern.get(indicator.key)
+        if (indicator.status === 'warning' || indicator.status === 'error') {
+          s.concern.set(indicator.key, indicator.status)
+          if (indicator.status === 'error' && before !== 'error') concernRaised = true
+        } else {
+          s.concern.delete(indicator.key)
+        }
+      }
 
       const confirm = event(input, 'confirm:open')
       if (confirm?.destructive === true && !s.danger && !off('danger')) {
@@ -409,7 +455,11 @@ export function reduce(
       const auth = event(input, 'auth:change')
       if (auth !== null) {
         s.authenticated = auth.authenticated
-        if (!auth.authenticated) s.greeted = false
+        if (!auth.authenticated) {
+          s.greeted = false
+          // What the previous person's top bar said is not for the next one.
+          s.concern.clear()
+        }
         s.modifiers.disguise = auth.impersonating || auth.rolePreview
       }
 
@@ -419,12 +469,21 @@ export function reduce(
     }
   }
 
-  /** An error moment, at most once in the cooldown, with a short phrase. */
-  function fail(): void {
+  /** An error moment, at most once in the cooldown, with a short phrase unless it comes from a notification. */
+  function fail(withPhrase = true): void {
     if (off('error') || now < s.cooldownUntil.error) return
     s.cooldownUntil.error = now + cfg.cooldownMs.error
-    if (startMoment('error')) speak('error')
+    if (startMoment('error') && withPhrase) speak('error')
   }
+
+  /** A success moment, at most once in the cooldown. */
+  function succeed(): void {
+    if (off('success') || now < s.cooldownUntil.success) return
+    s.cooldownUntil.success = now + cfg.cooldownMs.success
+    startMoment('success')
+  }
+
+  s.modifiers.concern = s.concern.size > 0 && !off('concern')
 
   const asleep = now - s.lastActivityAt >= cfg.sleepMs
   const oldest = oldestForeground(s)
@@ -452,6 +511,7 @@ export function reduce(
   }
 
   character()
+  signals()
 
   if (s.hintAt !== null && now >= s.hintAt) {
     s.hintAt = null
@@ -464,6 +524,18 @@ export function reduce(
   }
 
   return { state: s, effects, wakeAt: nextWake(s, now, cfg, oldest) }
+
+  /**
+   * The lines about the companion signals (R-20, R-21). They are off unless the administrator turns them on, and, like the
+   * remarks of the character, they wait for a safe moment and a tab someone sees: a line that comes at the wrong time is dropped.
+   */
+  function signals(): void {
+    if (!cfg.signalPhrases || s.hidden || UNSAFE.has(best) || now < s.silentUntil) return
+    if (noticeWarned) speak('notification')
+    if (concernRaised && !off('concern') && now >= s.concernLineNextAt && speak('concern')) {
+      s.concernLineNextAt = now + cfg.concernEveryMs
+    }
+  }
 
   /**
    * The life and the remarks of the character (CHR-01 to CHR-07). Every one of

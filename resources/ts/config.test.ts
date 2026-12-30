@@ -138,6 +138,12 @@ describe('parseConfig, the personal part', () => {
     expect(config.director.disabled).toEqual(['error'])
   })
 
+  it('says the lines of the companion signals only when the server turns them on', () => {
+    expect(parseConfig({}).director.signalPhrases).toBe(false)
+    expect(parseConfig({ signal_phrases: 'yes' }).director.signalPhrases).toBe(false)
+    expect(parseConfig({ signal_phrases: true }).director.signalPhrases).toBe(true)
+  })
+
   it('takes no api from a locked panel, whatever it says', () => {
     expect(parseConfig({ locked: true, api: '/api/admin/mascot_prefs' }).api).toBeNull()
   })

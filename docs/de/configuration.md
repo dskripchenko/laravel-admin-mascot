@@ -38,6 +38,7 @@ alles, was den Server braucht. Die Einträge, die Ihr Projekt dem Menü hinzugef
 | `quiet` | `false` | Keine Sprechblasen mit Phrasen für niemanden. Die Figur reagiert weiter, und eine Person kann die Phrasen nicht einschalten |
 | `personality` | `lively` | Der Charakter, den die Leute bekommen, solange sie keinen eigenen wählen: `plain`, `calm` oder `lively`, siehe [Charakter](#charakter) |
 | `personality_max` | `lively` | Der lebendigste Charakter, den jemand wählen darf. Ein höheres `personality` oder eine höhere persönliche Wahl wird auf ihn gesenkt |
+| `signal_phrases` | `false` | Phrasen zu den Signalen anderer Pakete: „New notification“ bei einer Benachrichtigung der Stufe `warning` und eine Phrase, wenn ein Indikator der oberen Leiste auf `error` springt. Standardmäßig aus: das Bild reagiert, das Maskottchen schweigt. Ruhemodus und die Reaktionen `notifications` und `concern` schalten die Phrasen ebenfalls ab. Nur in der Konfiguration einstellbar, nicht auf der Einstellungsseite |
 | `pack` | `ball` | Die ID des Packs, das die Figur zeichnet. `ball` gehört zum Paket. Ein Pack, das nicht gefunden wird oder die Prüfungen nicht besteht, wird durch `ball` ersetzt. Siehe [Eine eigene Figur](packs.md) |
 | `packs` | `[]` | Ordner mit eigenen Packs: ein Pfad zu einem Pack (dem Ordner mit `mascot.json`) oder zu einem Ordner voller Packs. Ein relativer Pfad beginnt bei `base_path()`. Packs in Composer-Paketen werden über `extra.admin-mascot.packs` gefunden. Nicht pro Panel einstellbar |
 | `thresholds.thinking_ms` | `1200` | So lange läuft eine Anfrage, bevor das Maskottchen nachdenkt (100 bis 60000) |
@@ -55,8 +56,8 @@ Bereich zurückgeholt.
 
 ## Abschaltbare Reaktionen
 
-`blocked`, `danger`, `error`, `grumble`, `life`, `long-wait`, `lost`, `offline`, `poke`, `privacy`, `search`, `shrug`,
-`success`, `thinking` und `welcome`. Die Liste ist die Konstante `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. Eine
+`blocked`, `concern`, `danger`, `error`, `grumble`, `life`, `long-wait`, `lost`, `notifications`, `offline`, `poke`,
+`privacy`, `search`, `shrug`, `success`, `thinking` und `welcome`. Die Liste ist die Konstante `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. Eine
 abgeschaltete Reaktion verändert die Figur nicht und sagt nichts. Ein Administrator schaltet sie für alle ab, eine
 Person für sich selbst. Drei davon gehören zum Charakter:
 
@@ -65,6 +66,13 @@ Person für sich selbst. Drei davon gehören zum Charakter:
 | `life` | Das Leben im Ruhezustand (Umsehen, Wiegen, Strecken, Schütteln) sowie das Gähnen und das Strecken der Posen |
 | `grumble` | Die Bemerkungen beim Warten, beim Aufwachen und beim Einschalten des Ruhemodus |
 | `poke` | Die Antworten auf Klicks auf die Figur |
+
+Zwei weitere antworten auf die Signale anderer Pakete, sie brauchen den Kern 1.85:
+
+| Reaktion | Was sie abschaltet |
+| --- | --- |
+| `notifications` | Die Reaktion auf eine neue Benachrichtigung: `success` und `error` nach ihrer Stufe und die Phrase für `warning` |
+| `concern` | Das Abzeichen an der Figur, solange ein Indikator der oberen Leiste auf `warning` oder `error` steht, und die Phrase dazu |
 
 ## Charakter
 

@@ -16,6 +16,10 @@ export type PageKind =
   | 'notFound'
   | 'other'
 
+export type NoticeLevel = 'info' | 'success' | 'warning' | 'error'
+
+export type IndicatorStatus = 'ok' | 'warning' | 'error' | 'unknown'
+
 export type RequestErrorKind = 'network' | 'unauthenticated' | 'forbidden' | 'notFound' | 'validation' | 'server'
 
 type Empty = Record<string, never>
@@ -39,6 +43,13 @@ export interface BusEvents {
   'locale:change': { locale: string }
   /** The panel read `ctx.config` again, after a sign-in without a reload. Newer cores only. */
   'config:change': Empty
+  /**
+   * The count of unread notifications changed (core 1.85). `added` is the growth, 0 when the count fell; `level` is the most
+   * important one among the new notifications. The first read of the count is not an event. Neither the title nor the text is sent.
+   */
+  'notifications:change': { unread: number; added: number; level: NoticeLevel | null }
+  /** An indicator of the top bar changed its status (core 1.85). Only its key and status are sent, not the label, the hint or the address. */
+  'status:change': { key: string; status: IndicatorStatus }
 }
 
 export type BusEventName = keyof BusEvents

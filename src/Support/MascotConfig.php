@@ -25,8 +25,8 @@ use Illuminate\Database\Eloquent\Model;
  * the administrator has not locked them.
  *
  * @phpstan-type Thresholds array{thinking_ms: int, long_wait_ms: int, sleep_ms: int}
- * @phpstan-type Administrator array{enabled: bool, show_on_login: bool, quiet: bool, lock_user_prefs: bool, corner: string, size: string, personality: string, personality_max: string, pack: string, disabled_reactions: list<string>, thresholds: Thresholds}
- * @phpstan-type Effective array{enabled: bool, show_on_login: bool, quiet: bool, quiet_forced: bool, paused: bool, hidden_until: int|null, corner: string, size: string, personality: string, disabled_reactions: list<string>, seen: list<string>, locked: bool, thresholds: Thresholds}
+ * @phpstan-type Administrator array{enabled: bool, show_on_login: bool, quiet: bool, lock_user_prefs: bool, corner: string, size: string, personality: string, personality_max: string, pack: string, disabled_reactions: list<string>, signal_phrases: bool, thresholds: Thresholds}
+ * @phpstan-type Effective array{enabled: bool, show_on_login: bool, quiet: bool, quiet_forced: bool, paused: bool, hidden_until: int|null, corner: string, size: string, personality: string, disabled_reactions: list<string>, signal_phrases: bool, seen: list<string>, locked: bool, thresholds: Thresholds}
  */
 final class MascotConfig
 {
@@ -124,6 +124,7 @@ final class MascotConfig
                 [...$admin['disabled_reactions'], ...($row->disabled_reactions ?? [])],
                 Reactions::ALL,
             ),
+            'signal_phrases' => $admin['signal_phrases'],
             'seen' => Reactions::only($row->seen ?? [], Reactions::HINTS),
             'locked' => $admin['lock_user_prefs'],
             'thresholds' => $admin['thresholds'],
@@ -191,6 +192,7 @@ final class MascotConfig
             'personality_max' => Personality::normalize($raw['personality_max'] ?? null),
             'pack' => $this->packId($raw['pack'] ?? null),
             'disabled_reactions' => Reactions::only($raw['disabled_reactions'] ?? [], Reactions::ALL),
+            'signal_phrases' => (bool) ($raw['signal_phrases'] ?? false),
             'thresholds' => [
                 'thinking_ms' => $number('thinking_ms'),
                 'long_wait_ms' => $number('long_wait_ms'),

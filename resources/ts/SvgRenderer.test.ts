@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ballPack, type LoadedPack } from './pack'
 import { SvgRenderer } from './SvgRenderer'
 
-const modifiers = { disguise: false, dark: false, reduced: false, paused: false, life: false }
+const modifiers = { disguise: false, dark: false, reduced: false, paused: false, life: false, concern: false }
 
 function mounted(pack: LoadedPack = ballPack): { renderer: SvgRenderer; svg: SVGSVGElement } {
   const parent = document.createElement('div')

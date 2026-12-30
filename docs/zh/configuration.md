@@ -30,6 +30,7 @@ translated_at: 2026-12-30
 | `quiet` | `false` | 对所有人都不显示带台词的气泡。角色仍然会做出反应，个人无法重新打开台词 |
 | `personality` | `lively` | 人们在选择自己之前的性格配置档：`plain`、`calm` 或 `lively`，参见[性格](#性格) |
 | `personality_max` | `lively` | 任何人可以选择的最活泼的配置档。更高的 `personality` 或更高的个人选择会被降低到它 |
+| `signal_phrases` | `false` | 关于其他包信号的台词：等级为 `warning` 的通知到来时说 “New notification”，顶部栏的指示器变为 `error` 时说一句台词。默认关闭：画面有反应，吉祥物不说话。安静模式以及 `notifications`、`concern` 这两个反应也会关闭这些台词。只能在配置文件中设置，设置页面上没有 |
 | `pack` | `ball` | 绘制角色的角色包的 id。`ball` 随软件包提供。找不到或未通过检查的角色包会被 `ball` 取代。参见[自定义角色](packs.md) |
 | `packs` | `[]` | 存放您自己的角色包的文件夹：指向一个角色包（含有 `mascot.json` 的文件夹）或一个装有多个角色包的文件夹的路径。相对路径从 `base_path()` 开始。Composer 软件包中的角色包通过 `extra.admin-mascot.packs` 找到。不能按面板单独设置 |
 | `thresholds.thinking_ms` | `1200` | 请求持续这么久之后，吉祥物开始思考（100 至 60000） |
@@ -46,13 +47,20 @@ translated_at: 2026-12-30
 
 ## 可以关闭的反应
 
-`blocked`、`danger`、`error`、`grumble`、`life`、`long-wait`、`lost`、`offline`、`poke`、`privacy`、`search`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。其中三个属于性格：
+`blocked`、`concern`、`danger`、`error`、`grumble`、`life`、`long-wait`、`lost`、`notifications`、`offline`、`poke`、`privacy`、`search`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。其中三个属于性格：
 
 | 反应 | 关闭的是什么 |
 | --- | --- |
 | `life` | 待机小动作（左右看、摇晃、伸懒腰、抖动），以及姿态中的打哈欠和伸懒腰 |
 | `grumble` | 等待时、唤醒时和打开安静模式时的嘀咕 |
 | `poke` | 对点击角色的回应 |
+
+另外两个回应其他包的信号，需要核心 1.85：
+
+| 反应 | 关闭的是什么 |
+| --- | --- |
+| `notifications` | 对新通知的反应：按其等级给出 `success` 或 `error`，以及 `warning` 的台词 |
+| `concern` | 顶部栏的指示器处于 `warning` 或 `error` 时角色身上的徽标，以及相关的台词 |
 
 ## 性格
 

@@ -10,6 +10,7 @@
 import { parseConfig, type Corner, type MascotConfig } from './config'
 import type { BusEventName, PluginContext } from './contract'
 import {
+  concernLevel,
   createDirector,
   reduce,
   type DirectorConfig,
@@ -56,6 +57,8 @@ const LISTENED: ReadonlySet<BusEventName> = new Set<BusEventName>([
   'field:blur',
   'auth:change',
   'theme:change',
+  'notifications:change',
+  'status:change',
 ])
 
 /** Where the runtime gets a pack from; a test puts its own. */
@@ -377,6 +380,7 @@ class Mascot {
     element.setPoke(this.#counts())
     element.setDraggable(this.#prefs.canMove)
     element.render(this.#director.state, this.#director.modifiers)
+    element.setConcern(shownConcern(this.#director))
   }
 
   /** Puts the character in the corner in force and lets it be taken from there only where the person may move it. */
@@ -418,6 +422,8 @@ class Mascot {
       if (result.state.state !== before.state || !sameModifiers(result.state, before)) {
         this.#element.render(result.state.state, result.state.modifiers)
       }
+      const concern = shownConcern(result.state)
+      if (concern !== shownConcern(before)) this.#element.setConcern(concern)
     }
 
     if (input.type === 'event' && input.name === 'toast') this.#watchToasts()
@@ -660,6 +666,11 @@ function endOfToday(): number {
   const end = new Date()
   end.setHours(24, 0, 0, 0)
   return end.getTime()
+}
+
+/** The status the badge shows: the worst one while the `concern` modifier is on. */
+function shownConcern(state: DirectorState): 'warning' | 'error' | null {
+  return state.modifiers.concern ? concernLevel(state) : null
 }
 
 function sameModifiers(a: DirectorState, b: DirectorState): boolean {

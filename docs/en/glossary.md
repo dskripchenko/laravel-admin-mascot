@@ -35,7 +35,7 @@ A state that holds while a condition is true, such as `privacy` or `danger`. The
 
 ## Modifier
 
-A flag that combines with any state: `disguise`, `paused`, `reduced`, `dark` and, since 1.1, `life`.
+A flag that combines with any state: `disguise`, `paused`, `reduced`, `dark`, `concern` (the mood of the system) and, since 1.1, `life`.
 
 ## Fallback chain
 

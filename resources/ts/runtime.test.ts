@@ -1006,3 +1006,77 @@ describe('a failure inside the mascot (BHV-04)', () => {
     expect(s.warn).toHaveBeenCalledWith('The mascot stopped after an error: plain text')
   })
 })
+
+describe('the signals of the companion packages', () => {
+  const notice = (level: string | null, added = 1): { unread: number; added: number; level: string | null } => ({ unread: added, added, level })
+
+  it('cheers at a new success notification and shows the error of an error one', () => {
+    const s = stand(config(), true)
+    run(s, config())
+    s.emit('notifications:change', notice('success'))
+    expect(element()?.getAttribute('data-state')).toBe('success')
+
+    s.emit('notifications:change', notice('error'))
+    expect(element()?.getAttribute('data-state')).toBe('error')
+  })
+
+  it('does not react to a notification that was read, or to an info one', () => {
+    const s = stand(config(), true)
+    run(s, config())
+    s.emit('notifications:change', notice('success', 0))
+    s.emit('notifications:change', notice('info'))
+    expect(element()?.getAttribute('data-state')).toBe('idle')
+  })
+
+  it('says a line for a warning only when the config turns the lines on', () => {
+    const quiet = stand(config(), true)
+    run(quiet, config())
+    quiet.emit('notifications:change', notice('warning'))
+    expect(bubble().shown).toBe(false)
+    handle?.stop()
+
+    const loud = stand(config({ signal_phrases: true }), true)
+    run(loud, config({ signal_phrases: true }))
+    loud.emit('notifications:change', notice('warning'))
+    expect(bubble()).toEqual({ shown: true, text: 'New notification' })
+  })
+
+  it('wears a badge, in the colour of the worst status, while an indicator is not fine', () => {
+    const s = stand(config(), true)
+    run(s, config())
+    expect(element()?.getAttribute('data-modifiers')).toBe('')
+    expect(element()?.hasAttribute('data-concern')).toBe(false)
+
+    s.emit('status:change', { key: 'admin.health', status: 'warning' })
+    expect(element()?.getAttribute('data-modifiers')).toBe('concern')
+    expect(element()?.getAttribute('data-concern')).toBe('warning')
+    expect(shadow().querySelector('svg')?.getAttribute('data-modifiers')).toBe('concern')
+    expect(byId('mascot-concern')).not.toBeNull()
+
+    s.emit('status:change', { key: 'admin.jobs', status: 'error' })
+    expect(element()?.getAttribute('data-concern')).toBe('error')
+
+    s.emit('status:change', { key: 'admin.health', status: 'ok' })
+    s.emit('status:change', { key: 'admin.jobs', status: 'ok' })
+    expect(element()?.getAttribute('data-modifiers')).toBe('')
+    expect(element()?.hasAttribute('data-concern')).toBe(false)
+  })
+
+  it('says the line about the top bar once, at the step into error, when the config turns the lines on', () => {
+    const raw = config({ signal_phrases: true })
+    const s = stand(raw, true)
+    run(s, raw)
+    s.emit('status:change', { key: 'admin.health', status: 'error' })
+    expect(bubble()).toEqual({ shown: true, text: 'There is a warning in the top bar' })
+  })
+
+  it('shows no badge and no line while the reaction is switched off', () => {
+    const raw = config({ signal_phrases: true, disabled_reactions: ['concern'] })
+    const s = stand(raw, true)
+    run(s, raw)
+    s.emit('status:change', { key: 'admin.health', status: 'error' })
+    expect(element()?.getAttribute('data-modifiers')).toBe('')
+    expect(element()?.hasAttribute('data-concern')).toBe(false)
+    expect(bubble().shown).toBe(false)
+  })
+})

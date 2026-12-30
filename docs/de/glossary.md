@@ -37,7 +37,7 @@ Ein Zustand, der gilt, solange eine Bedingung wahr ist, etwa `privacy` oder `dan
 
 ## Modifikator
 
-Ein Merkmal, das sich mit jedem Zustand kombinieren lässt: `disguise`, `paused`, `reduced`, `dark` und seit 1.1 `life`.
+Ein Merkmal, das sich mit jedem Zustand kombinieren lässt: `disguise`, `paused`, `reduced`, `dark`, `concern` (die Stimmung des Systems) und seit 1.1 `life`.
 
 ## Rückfallkette
 

@@ -8,6 +8,20 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 It needs `dskripchenko/laravel-admin` ^1.85 (it was ^1.84).
 
+### Added
+- Reactions to the notifications of the panel (`BHV-09`). When the unread count grows, the mascot reacts to the most
+  important level among the new ones: `success` gives the `success` moment, `error` gives `error` (without a remark),
+  `warning` and `info` change nothing. There is no reaction on the first load of the counter, when you read a
+  notification or while the tab is hidden, and the usual cool-downs apply. The mascot never sees the text of a
+  notification: the event carries the counts and the level only. The reaction has its own switch, `notifications`.
+- The mood of the system (`BHV-10`). While any status indicator of the top bar is in `warning` or `error`, the mascot
+  wears a small badge (the modifier `concern`). A pack can draw its own with `svg[data-modifiers~="concern"]`, and a
+  pack that does not gets the badge from the base styles. The mascot reads the key and the status of the indicator and
+  never its label, hint or address. Signing out clears the list. The reaction has its own switch, `concern`.
+- The config key `signal_phrases` (default `false`). When it is on, the mascot says "New notification" for a
+  `warning` notification and "There is a warning in the top bar" when an indicator turns to `error`, at most once in
+  30 minutes. English and Russian phrases. The phrases are off by default because the reactions are quiet.
+- The two reactions in the list of the settings pages: "A new notification" and "A warning in the top bar".
 ### Changed
 - The personal settings are the controller `mascot_prefs` of the panel's API (`ProvidesApi` of the core 1.85):
   `show` (GET), `update` (PUT) and `reset` (DELETE) under `/{api path}/mascot_prefs/`. They are listed in the OpenAPI

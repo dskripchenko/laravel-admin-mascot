@@ -69,7 +69,7 @@ ball/
 Рантайм встраивает SVG в теневой DOM и ставит на корневой `<svg>`:
 
 - `data-state` текущее состояние (`idle`, `thinking`, `privacy` и т. д.);
-- `data-modifiers` модификаторы через пробел (`disguise`, `paused`, `reduced`, `dark`, с `1.1` ещё `life`);
+- `data-modifiers` модификаторы через пробел (`disguise`, `paused`, `reduced`, `dark`, с `1.1` ещё `life`, с сигналами спутников ещё `concern`);
 - переменные `--look-x` и `--look-y` от −1 до 1 (направление взгляда), если в манифесте задан `look`;
 - переменные оформления из раздела 5.
 

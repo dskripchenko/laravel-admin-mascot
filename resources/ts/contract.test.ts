@@ -26,6 +26,10 @@ const ALLOWED_FIELDS = new Set([
   'rolePreview',
   'theme',
   'locale',
+  'unread',
+  'added',
+  'key',
+  'status',
 ])
 
 function busEvents(): Map<string, string[]> {
