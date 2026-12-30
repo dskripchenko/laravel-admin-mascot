@@ -26,8 +26,9 @@ the import line from `templates/claude-import.md`.
 
 ## Project notes
 
-- **Status.** Release `1.0.0` is prepared on `feature/p1-prototype`: the requirements are approved
-  (`docs/internal/requirements.md`, 2026-12-30). Publishing (push, pull request, tag, Packagist) needs the owner's
+- **Status.** Release `1.0.0` was published on 2026-12-30 (tag `v1.0.0`, GitHub Release, Packagist). The requirements
+  are approved (`docs/internal/requirements.md`, 2026-12-30). Open: the manual check in Firefox, Safari and Edge
+  (`CMP-04`) and the owner's decision on `ADR-004`. Publishing (push, pull request, tag, Packagist) needs the owner's
   go-ahead each time.
 - **Built files are committed.** `public/mascot.js` and `public/mascot-runtime.js` come from `npm run build`. Change
   `resources/ts`, rebuild, commit both. The package is installed without a frontend build.

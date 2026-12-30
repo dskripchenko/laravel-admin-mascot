@@ -10,6 +10,10 @@ adheres to [Semantic Versioning](https://semver.org/).
 - Documentation in German and Chinese: the same eight pages as in English and Russian, and a `README.md` of each language
   in `docs/de` and `docs/zh`. The interface of the mascot still speaks English and Russian.
 
+### Changed
+- The description and the keywords in `composer.json` no longer promise help with documentation, which arrives in 1.2,
+  and no longer call the character replaceable, which arrives in 1.1.
+
 ## [1.0.0] - 2026-12-30
 
 The first release. It needs `dskripchenko/laravel-admin` ^1.84 (the frontend extension API and the working page of a
@@ -38,3 +42,6 @@ settings group), PHP 8.2 to 8.5 and Laravel 11, 12 or 13.
 - Documentation in English and Russian, the requirements, the architecture and the decisions (ADR-001 to ADR-004).
 - A CI workflow: Pint, PHPStan at level max, Pest on PostgreSQL 18 for PHP 8.2 to 8.5 and Laravel 11 to 13, the
   frontend checks with a coverage threshold and a size budget.
+
+[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/dskripchenko/laravel-admin-mascot/releases/tag/v1.0.0
