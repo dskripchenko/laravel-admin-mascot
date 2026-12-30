@@ -706,6 +706,136 @@ describe('what it reads of the panel', () => {
   })
 })
 
+describe('dragging the character (PRS-07)', () => {
+  const AT: Record<string, [number, number]> = {
+    'top-left': [16, 16],
+    'top-right': [912, 16],
+    'bottom-left': [16, 712],
+    'bottom-right': [912, 712],
+  }
+
+  /** A window of 1000 by 800, and a character that stands where its corner puts it. */
+  function stage(): void {
+    Object.defineProperty(document.documentElement, 'clientWidth', { value: 1000, configurable: true })
+    Object.defineProperty(document.documentElement, 'clientHeight', { value: 800, configurable: true })
+    const node = element() as HTMLElement
+    vi.spyOn(node, 'getBoundingClientRect').mockImplementation(() => {
+      const [left, top] = AT[node.getAttribute('data-corner') ?? 'bottom-right'] as [number, number]
+      return { left, top, right: left + 72, bottom: top + 72, width: 72, height: 72, x: left, y: top, toJSON: () => ({}) }
+    })
+  }
+
+  /** The press in the middle of the character at the bottom right, taken to a point and let go. */
+  function dragTo(x: number, y: number): void {
+    const trigger = byId('mascot-menu-button')
+    const at = (type: string, clientX: number, clientY: number): boolean =>
+      trigger.dispatchEvent(new PointerEvent(type, { clientX, clientY, pointerId: 1, isPrimary: true, button: 0, bubbles: true, composed: true }))
+    at('pointerdown', 948, 748)
+    at('pointermove', x, y)
+    at('pointerup', x, y)
+  }
+
+  /** The browser's copy is written again only when the server has answered: until then nothing of the drop is stored. */
+  const serverTookIt = (): Promise<void> => vi.waitFor(() => expect(localStorage.getItem('admin-mascot:prefs:v1')).not.toBeNull())
+
+  afterEach(() => {
+    Reflect.deleteProperty(document.documentElement, 'clientWidth')
+    Reflect.deleteProperty(document.documentElement, 'clientHeight')
+  })
+
+  it('takes the character to the corner it is let go in and tells the server, which then holds the corner and not the browser', async () => {
+    const { calls } = serverFetch()
+    run(stand(config(), true), config())
+    stage()
+
+    dragTo(100, 100)
+
+    expect(element()?.getAttribute('data-corner')).toBe('top-left')
+    await vi.waitFor(() => expect(calls).toEqual([{ method: 'PUT', body: { corner: 'top-left' } }]))
+    await serverTookIt()
+    expect(loadPrefs().corner).toBeNull()
+    expect(element()?.getAttribute('data-corner')).toBe('top-left')
+  })
+
+  it('keeps the corner in the browser when the server refuses, and draws the character there on the next page', async () => {
+    run(stand(config(), true), config())
+    stage()
+    dragTo(100, 100)
+    await vi.waitFor(() => expect(loadPrefs().corner).toBe('top-left'))
+
+    handle?.stop()
+    document.body.replaceChildren()
+    run(stand(config(), true), config())
+    expect(element()?.getAttribute('data-corner')).toBe('top-left')
+  })
+
+  it('does not let a person whose settings the administrator has locked move it, and ignores a corner kept earlier', () => {
+    const { fn } = serverFetch()
+    localStorage.setItem('admin-mascot:prefs:v1', JSON.stringify({ quiet: null, paused: null, hidden: null, corner: 'top-right', seen: [] }))
+    const raw = config({ locked: true })
+    run(stand(raw, true), raw)
+    stage()
+
+    expect(element()?.hasAttribute('data-draggable')).toBe(false)
+    expect(element()?.getAttribute('data-corner')).toBe('bottom-right')
+    dragTo(100, 100)
+
+    expect(element()?.getAttribute('data-corner')).toBe('bottom-right')
+    expect(fn).not.toHaveBeenCalled()
+  })
+
+  it('keeps the move of a guest in the browser alone', () => {
+    const { fn } = serverFetch()
+    const raw = config({ show_on_login: true, api: null })
+    run(stand(raw, false), raw)
+    stage()
+
+    dragTo(100, 700)
+
+    expect(element()?.getAttribute('data-corner')).toBe('bottom-left')
+    expect(loadPrefs().corner).toBe('bottom-left')
+    expect(fn).not.toHaveBeenCalled()
+  })
+
+  it('goes back to what the server holds for the person once the administrator locks the panel', () => {
+    const h = run(stand(config(), true), config())
+    stage()
+    dragTo(100, 100)
+    expect(element()?.getAttribute('data-corner')).toBe('top-left')
+
+    h.apply(config({ locked: true, api: null, corner: 'top-right' }))
+
+    expect(element()?.getAttribute('data-corner')).toBe('top-right')
+    expect(element()?.hasAttribute('data-draggable')).toBe(false)
+  })
+
+  it('follows a corner saved on the screen over a drop the server refused, and keeps the drop over a config read for another reason', async () => {
+    const h = run(stand(config(), true), config())
+    stage()
+    dragTo(100, 100)
+    await vi.waitFor(() => expect(loadPrefs().corner).toBe('top-left'))
+
+    h.apply(config({ corner: 'bottom-left' }))
+    expect(element()?.getAttribute('data-corner')).toBe('top-left')
+
+    h.apply(config({ corner: 'top-right' }), true)
+    expect(element()?.getAttribute('data-corner')).toBe('top-right')
+    expect(loadPrefs().corner).toBeNull()
+  })
+
+  it('draws the corner of the person\'s config again after the person has dragged and the server has taken it', async () => {
+    serverFetch()
+    const h = run(stand(config(), true), config())
+    stage()
+    dragTo(100, 100)
+    await serverTookIt()
+
+    h.apply(config({ corner: 'bottom-left' }))
+
+    expect(element()?.getAttribute('data-corner')).toBe('bottom-left')
+  })
+})
+
 describe('a config read again', () => {
   it('moves the character to a new corner and size', () => {
     const h = run(stand(config(), true), config())

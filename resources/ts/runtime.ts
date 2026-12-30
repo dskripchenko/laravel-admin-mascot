@@ -7,7 +7,7 @@
  * what it decides is drawn. An error anywhere in here takes the mascot down
  * for the rest of the session and leaves the panel alone (BHV-04).
  */
-import { parseConfig, type MascotConfig } from './config'
+import { parseConfig, type Corner, type MascotConfig } from './config'
 import type { BusEventName, PluginContext } from './contract'
 import {
   createDirector,
@@ -79,7 +79,7 @@ export interface RuntimeHandle {
 }
 
 function serverOf(config: MascotConfig): ServerState {
-  return { enabled: config.enabled, quiet: config.quiet, paused: config.paused, seen: config.seen }
+  return { enabled: config.enabled, quiet: config.quiet, paused: config.paused, corner: config.corner, seen: config.seen }
 }
 
 function apiOf(config: MascotConfig, ctx: PluginContext): PrefsApi | null {
@@ -247,14 +247,14 @@ class Mascot {
     // for another reason (a sign-in, a newer config) brings the choice the person made earlier.
     this.#announceQuiet = fresh
     try {
-      this.#prefs.reload({ api: apiOf(next, this.#ctx), server: serverOf(next), quietForced: next.quietForced, locked: next.locked })
+      this.#prefs.reload({ api: apiOf(next, this.#ctx), server: serverOf(next), quietForced: next.quietForced, locked: next.locked }, fresh)
     } finally {
       this.#announceQuiet = true
     }
 
     const element = this.#element
     if (element !== null) {
-      element.setCorner(next.corner)
+      this.#place(element)
       element.setSize(next.size)
       element.setCapabilities(this.#capabilities())
       element.setItems(this.#menuItems())
@@ -350,12 +350,13 @@ class Mascot {
     element.onSelect = this.#guard((id: string) => this.#onSelect(id))
     element.onError = (error) => this.crash(error)
     element.onPoke = this.#guard(() => this.#feed({ type: 'poke' }))
+    element.onMove = this.#guard((corner: Corner) => this.#prefs.setCorner(corner))
     // Added hidden when the login page is not to show it, so nothing flashes.
     element.hidden = !this.#visibleOnThisPage()
     document.body.append(element)
     element.mount({
       pack: this.#pack,
-      corner: this.#config.corner,
+      corner: this.#prefs.corner,
       size: this.#config.size,
       prefs: this.#elementPrefs(),
       capabilities: this.#capabilities(),
@@ -374,7 +375,16 @@ class Mascot {
     this.#element = element
     element.setLifeOffsets(this.#random() * LIFE_SPREAD_S, this.#random() * LIFE_SPREAD_S)
     element.setPoke(this.#counts())
+    element.setDraggable(this.#prefs.canMove)
     element.render(this.#director.state, this.#director.modifiers)
+  }
+
+  /** Puts the character in the corner in force and lets it be taken from there only where the person may move it. */
+  #place(element: MascotElement): void {
+    element.setCorner(this.#prefs.corner)
+    element.setDraggable(this.#prefs.canMove)
+    // The corner decides what can stand over the character's place: the toasts and the bar of unsaved changes stand at the bottom.
+    this.#stepClear()
   }
 
   #hide(): void {
@@ -606,6 +616,7 @@ class Mascot {
     if (this.#stopped) return
     this.#element?.setPrefs(this.#elementPrefs(view))
     this.#element?.setCapabilities(this.#capabilities())
+    if (this.#element !== null) this.#place(this.#element)
     // A change the person made on this page earns a last remark; the administrator's silence and a locked panel do not.
     this.#feed({ type: 'quiet', on: view.quiet, announce: this.#announceQuiet && this.#prefs.canQuiet })
     this.#syncPaused()

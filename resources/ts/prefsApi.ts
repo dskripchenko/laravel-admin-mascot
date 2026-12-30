@@ -1,3 +1,5 @@
+import type { Corner } from './config'
+
 /**
  * The person's own settings on the server: GET, PUT and DELETE on the path the
  * config gives (`/mascot/me/prefs` of the panel's API). It is the mascot's
@@ -12,6 +14,7 @@ export interface PrefsPatch {
   enabled?: boolean | null
   quiet?: boolean | null
   paused?: boolean | null
+  corner?: Corner | null
   /** Epoch milliseconds, or null to end the do not disturb mode. */
   dnd_until?: number | null
   seen?: string[]

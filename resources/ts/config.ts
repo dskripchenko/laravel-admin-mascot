@@ -42,10 +42,15 @@ export interface MascotConfig {
   director: DirectorConfig
 }
 
-const CORNERS: readonly Corner[] = ['bottom-right', 'bottom-left', 'top-right', 'top-left']
+export const CORNERS: readonly Corner[] = ['bottom-right', 'bottom-left', 'top-right', 'top-left']
 const SIZES: readonly Size[] = ['s', 'm', 'l']
 const SLUG = /^[a-z0-9][a-z0-9_-]{0,63}$/
 const PACK_ID = /^[a-z0-9][a-z0-9-]{1,31}$/
+
+/** The corner a value names, or null when it names none. */
+export function cornerOf(value: unknown): Corner | null {
+  return CORNERS.find((corner) => corner === value) ?? null
+}
 
 function record(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
@@ -66,7 +71,7 @@ export function parseConfig(raw: unknown, base: string = location.href): MascotC
   // A pack without a place to fetch it from cannot be shown: the built-in one stands in.
   const pack: PackRef = url === null ? { id: BUILT_IN_PACK, url: null } : { id, url }
 
-  const corner = CORNERS.find((c) => c === source['corner']) ?? 'bottom-right'
+  const corner = cornerOf(source['corner']) ?? 'bottom-right'
   const size = SIZES.find((s) => s === source['size']) ?? 'm'
   const personality = PROFILES.find((profile) => profile === source['personality']) ?? 'plain'
   const screen = typeof source['screen'] === 'string' && SLUG.test(source['screen']) ? source['screen'] : null

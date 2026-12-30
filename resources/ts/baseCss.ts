@@ -44,6 +44,8 @@ export const baseCss = `
   transition: opacity 0.3s ease-out;
 }
 .root[data-ready] { opacity: 1; }
+.root[data-settling] { transition: transform 0.2s ease-out, opacity 0.3s ease-out; }
+:host([data-modifiers~="reduced"]) .root[data-settling] { transition: none; }
 
 .trigger {
   all: unset;
@@ -55,6 +57,9 @@ export const baseCss = `
   pointer-events: auto;
   cursor: pointer;
 }
+:host([data-draggable]) .trigger { cursor: grab; touch-action: none; }
+:host([data-dragging]) .trigger { cursor: grabbing; }
+.trigger { user-select: none; -webkit-user-select: none; }
 .trigger:focus-visible,
 .item:focus-visible,
 .restore:focus-visible {
@@ -154,6 +159,6 @@ svg[data-modifiers~="paused"],
 svg[data-modifiers~="paused"] * { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .root, .bubble { transition: none; }
+  .root, .root[data-settling], .bubble { transition: none; }
 }
 `

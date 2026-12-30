@@ -11,6 +11,7 @@
  * (the value is set before the request goes), and a failure leaves it where it
  * is without an error on the screen.
  */
+import { cornerOf, type Corner } from './config'
 import type { PrefsPatch, ServerPrefs } from './prefsApi'
 import type { HintId } from './reactions'
 import { savePrefs, type LocalPrefs } from './storage'
@@ -26,6 +27,8 @@ export interface ServerState {
   enabled: boolean
   quiet: boolean
   paused: boolean
+  /** The corner in force for this person on the server: their own choice, or the administrator's. */
+  corner: Corner
   seen: readonly string[]
 }
 
@@ -47,11 +50,19 @@ export interface PrefsDeps {
 
 type Key = 'quiet' | 'paused' | 'hidden'
 
-export function serverState(source: ServerPrefs | Record<string, unknown>, quietFallback = false): ServerState {
+/** A choice kept in the browser until the server has taken the same one. */
+type Choice = { key: Key; value: boolean } | { key: 'corner'; value: Corner }
+
+export function serverState(
+  source: ServerPrefs | Record<string, unknown>,
+  quietFallback = false,
+  cornerFallback: Corner = 'bottom-right',
+): ServerState {
   return {
     enabled: source['enabled'] !== false,
     quiet: typeof source['quiet'] === 'boolean' ? source['quiet'] : quietFallback,
     paused: source['paused'] === true,
+    corner: cornerOf(source['corner']) ?? cornerFallback,
     seen: Array.isArray(source['seen']) ? source['seen'].filter((id): id is string => typeof id === 'string') : [],
   }
 }
@@ -89,6 +100,16 @@ export class PrefsModel {
     return !this.#quietForced && !this.#locked
   }
 
+  /** The corner in force: the person's own drag while it stands, the server's value otherwise. A locked panel has only the administrator's. */
+  get corner(): Corner {
+    return this.#locked ? this.#server.corner : (this.#local.corner ?? this.#server.corner)
+  }
+
+  /** Whether the person may move the mascot: not when the administrator has locked the personal settings. */
+  get canMove(): boolean {
+    return !this.#locked
+  }
+
   /** Whether the choices can be kept on the server, which is also what the do-not-disturb items need. */
   get remote(): boolean {
     return this.#api !== null
@@ -98,8 +119,15 @@ export class PrefsModel {
     return this.#server.seen.includes(hint) || this.#local.seen.includes(hint)
   }
 
-  /** The settings as the server holds them now, after the person saved them on the screen. */
-  reload(deps: Pick<PrefsDeps, 'api' | 'server' | 'quietForced' | 'locked'>): void {
+  /**
+   * The settings as the server holds them now. `saved` is true right after the person saved them on the screen: a corner
+   * chosen there is newer than a drop the server once refused, so the browser lets that one go.
+   */
+  reload(deps: Pick<PrefsDeps, 'api' | 'server' | 'quietForced' | 'locked'>, saved = false): void {
+    if (saved && this.#local.corner !== null && deps.server.corner !== this.#server.corner) {
+      this.#local.corner = null
+      this.#save(this.#local)
+    }
     this.#api = deps.api
     this.#server = deps.server
     this.#quietForced = deps.quietForced
@@ -114,6 +142,19 @@ export class PrefsModel {
 
   setHidden(hidden: boolean): void {
     this.#choose('hidden', hidden)
+  }
+
+  /** Where the person dropped the mascot. Like the other choices: shown at once, kept in the browser until the server has it. */
+  setCorner(corner: Corner): void {
+    if (!this.canMove || corner === this.corner) return
+    this.#local.corner = corner
+    this.#onChange(this.view())
+
+    if (this.#api === null) {
+      this.#save(this.#local)
+      return
+    }
+    void this.#enqueue({ corner }, { key: 'corner', value: corner })
   }
 
   /** The hint is kept in the browser at once and on the server when it can be reached; once the server holds it, the browser lets go. */
@@ -147,7 +188,7 @@ export class PrefsModel {
     void this.#enqueue(patch, { key, value })
   }
 
-  #enqueue(patch: PrefsPatch, choice: { key: Key; value: boolean } | null): Promise<void> {
+  #enqueue(patch: PrefsPatch, choice: Choice | null): Promise<void> {
     const api = this.#api
     this.#queue = this.#queue.then(async () => {
       const prefs = api === null ? null : await api.put(patch)
@@ -156,7 +197,7 @@ export class PrefsModel {
         this.#save(this.#local)
         return
       }
-      this.#server = serverState(prefs, this.#server.quiet)
+      this.#server = serverState(prefs, this.#server.quiet, this.#server.corner)
       if (choice !== null && this.#local[choice.key] === choice.value) {
         this.#local[choice.key] = null
         this.#save(this.#local)
