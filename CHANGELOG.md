@@ -6,6 +6,53 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+A replaceable renderer, seasonal looks and small surprises on holidays (release 1.6). The main package ships no other
+renderer: an adapter, such as the one for Lottie, is a separate Composer package. The release adds no migration and
+needs no change of an existing `config/admin-mascot.php`. Packs of 1.2 to 1.5 work as they did.
+
+### Added
+
+- The renderer is a seam (`PCK-13`, `PCK-14`). `Mascot::renderers()` is a registry of the renderers that adapter
+  packages install, and `PackRenderer` is the contract of one: `id()`, `version()`, `module()`, `capabilities()`,
+  `files()` and `check()`, which returns `RendererCheck::failed(...)` or `RendererCheck::passed($data)`. The schema of
+  a pack stays `1`. The field `renderer` takes `svg` or the id of an installed renderer, and `files` follows the
+  renderer. A renderer says which of `look`, `moves`, `seasons` and `variables` it can draw. A manifest field it did not
+  claim is refused, naming the field and the renderer, and the browser asks a renderer only for what it claimed, and
+  only to play a state the pack draws (the host puts the stand-in of a missing one in its place). See
+  [Your own character](docs/en/packs.md#other-renderers).
+- In the browser the runtime loads the module of an adapter only for a pack of that renderer. The page names its
+  address, with the version of the adapter in the query, and the browser takes it only as a path of the site, so a pack
+  cannot send the browser to another script. If the module does not load (404, an error, no factory, no answer in 5
+  seconds) or cannot mount the pack, the built-in "Ball" is drawn and one warning goes to the console. A renderer that
+  fails after the start switches the mascot off for the session and the panel goes on.
+- Six seasonal looks of the "Ball" (`CHR-12`, `CHR-14`): New Year (20 December to 10 January), Valentine's Day (14
+  February), Defender of the Fatherland Day (23 February), International Women's Day (8 March), Programmer's Day (the
+  256th day of the year) and Halloween (24 to 31 October). The single days run three days either side. The mascot sets
+  `data-season` on the drawing while a season is on, and the CSS of the pack draws the look. A pack lists the looks it
+  draws in the new manifest field `seasons`. The date is the clock of the browser, it is read when the page opens, on
+  every new page and when a tab comes back, and no timer runs for it.
+- A look shows only with the profile `lively`, when the reaction `seasons` is not switched off, the pack lists the season
+  and the renderer can draw seasons. The administrator switches it off in `disabled_reactions` or on the settings page,
+  and a person on the "Mascot" screen. Quiet mode and the pause do not take a look away.
+- Two small surprises (`CHR-13`): on the day of the holiday itself a congratulation in place of the greeting, and in the
+  window of the season a festive answer to a series of clicks in place of the grumble. They depend only on the date and
+  on clicks on the mascot itself, and nothing new is read, stored or sent. The remarks (`season.{id}.greeting` and
+  `season.{id}.poke`) are in English and Russian. A pack can replace them. German and Chinese wait for a reading by
+  native speakers.
+- The reaction `seasons` in `Reactions::ALL`, the "Mascot" screen and the settings page.
+- Docs: seasonal looks and other renderers in [Your own character](docs/en/packs.md), with a guide for the authors of
+  adapters, [Concepts](docs/en/concepts.md#seasonal-looks-and-holiday-remarks) and
+  [Privacy](docs/en/privacy.md#seasonal-looks-and-holiday-remarks-16), in English, Russian, German and Chinese.
+
+### Changed
+
+- The built-in "Ball" is version `0.2.0`: six groups of looks and their styles. It is 5.1 KB gzip (the limit is 30 KB).
+- The error for a renderer that is not installed names the renderer and the installed ones
+  (`renderer: "lottie" is not installed (installed: svg)`). It replaces the earlier `renderer: "lottie" is reserved, schema 1 has only "svg"`.
+- The pack cache is stamped with the installed renderers as well, so a pack that needs an adapter is checked again when
+  the adapter is installed or updated.
+- The runtime is 36191 bytes gzip (it was 32230) and the loader 1528 bytes. The limits stay at 40 KB and 2 KB.
+
 ## [1.5.0] - 2026-12-31
 
 Answers of a language model and remarks about speed (release 1.5). A person can ask a question and get a short answer

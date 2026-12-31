@@ -28,10 +28,16 @@ final class ManifestValidator
     /** The longest pose, in milliseconds. */
     public const MAX_MOVE_MS = 2000;
 
+    /** The seasonal looks a pack may draw, in the order of the year (docs/internal/mascot-pack.md, section 4). */
+    public const SEASONS = ['new-year', 'valentines-day', 'defenders-day', 'womens-day', 'programmers-day', 'halloween'];
+
     private const FIELDS = [
         'schema', 'id', 'name', 'version', 'author', 'license', 'renderer', 'files', 'size',
-        'anchor', 'look', 'moves', 'states', 'fallbacks', 'variables', 'phrases',
+        'anchor', 'look', 'moves', 'seasons', 'states', 'fallbacks', 'variables', 'phrases',
     ];
+
+    /** The fields that only a renderer which says it can draw them may have in a manifest. */
+    private const CAPABILITY_FIELDS = ['look', 'moves', 'seasons', 'variables'];
 
     /** The shape of a pack id; the URL of a pack and the settings page use it too. */
     public const ID = '/^[a-z0-9][a-z0-9-]{1,31}$/';
@@ -68,8 +74,12 @@ final class ManifestValidator
 
     /**
      * @param  list<string>  $phraseIds  The phrases a pack may replace (I18-04).
+     * @param  RendererRegistry|null  $renderers  The renderers that adapter packages installed; none by default.
      */
-    public function __construct(private readonly array $phraseIds = []) {}
+    public function __construct(
+        private readonly array $phraseIds = [],
+        private readonly ?RendererRegistry $renderers = null,
+    ) {}
 
     /**
      * @return list<string> One line per problem, each starting with the path of the field.
@@ -108,6 +118,8 @@ final class ManifestValidator
             ...$this->anchor($manifest),
             ...$this->look($manifest),
             ...$this->moves($manifest),
+            ...$this->seasons($manifest),
+            ...$this->capabilities($manifest),
             ...$this->states($manifest),
             ...$this->fallbacks($manifest),
             ...$this->variables($manifest),
@@ -230,14 +242,78 @@ final class ManifestValidator
         if (! array_key_exists('renderer', $m)) {
             return [];
         }
-        if ($m['renderer'] === 'svg') {
+        $id = $m['renderer'];
+        if ($id === RendererRegistry::BUILT_IN || (is_string($id) && $this->renderers?->get($id) !== null)) {
             return [];
         }
-        if (in_array($m['renderer'], ['rive', 'lottie', 'sprite'], true)) {
-            return ['renderer: "'.$m['renderer'].'" is reserved, schema 1 has only "svg"'];
+        $installed = 'installed: '.implode(', ', $this->renderers?->ids() ?? [RendererRegistry::BUILT_IN]);
+
+        return is_string($id)
+            ? ['renderer: "'.$id.'" is not installed ('.$installed.')']
+            : ['renderer: must be the id of a renderer ('.$installed.')'];
+    }
+
+    /**
+     * The renderer an adapter installed, when the manifest names one; null for "svg" and for a name nobody installed.
+     *
+     * @param  array<string, mixed>  $m
+     */
+    private function adapter(array $m): ?PackRenderer
+    {
+        $id = $m['renderer'] ?? null;
+
+        return is_string($id) ? $this->renderers?->get($id) : null;
+    }
+
+    /**
+     * What the renderer can draw has to be said by it: a field of the manifest that needs a capability the renderer
+     * did not declare is refused, and the message names the field and the renderer.
+     *
+     * @param  array<string, mixed>  $m
+     * @return list<string>
+     */
+    private function capabilities(array $m): array
+    {
+        $adapter = $this->adapter($m);
+        if ($adapter === null) {
+            return [];
         }
 
-        return ['renderer: must be "svg"'];
+        $errors = [];
+        foreach (self::CAPABILITY_FIELDS as $field) {
+            if (array_key_exists($field, $m) && ! in_array($field, $adapter->capabilities(), true)) {
+                $errors[] = $field.': the renderer "'.$adapter->id().'" does not support '.$field;
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * @param  array<string, mixed>  $m
+     * @return list<string>
+     */
+    private function seasons(array $m): array
+    {
+        if (! array_key_exists('seasons', $m)) {
+            return [];
+        }
+        $seasons = $m['seasons'];
+        if (! is_array($seasons) || ! array_is_list($seasons) || $seasons === [] || count($seasons) > count(self::SEASONS)) {
+            return ['seasons: must be a list of the looks the pack draws: '.implode(', ', self::SEASONS)];
+        }
+
+        $errors = [];
+        foreach ($seasons as $season) {
+            if (! is_string($season) || ! in_array($season, self::SEASONS, true)) {
+                $errors[] = 'seasons: "'.(is_scalar($season) ? (string) $season : 'value').'" is not a known look, the looks are '.implode(', ', self::SEASONS);
+            }
+        }
+        if (count($seasons) !== count(array_unique(array_map('strval', array_filter($seasons, 'is_scalar'))))) {
+            $errors[] = 'seasons: lists a look twice';
+        }
+
+        return $errors;
     }
 
     /**
@@ -249,17 +325,23 @@ final class ManifestValidator
         if (! array_key_exists('files', $m)) {
             return [];
         }
+        // The renderer decides what a pack's files are; one nobody installed has no say, and `renderer` already says so.
+        $adapter = $this->adapter($m);
+        if (($m['renderer'] ?? null) !== RendererRegistry::BUILT_IN && $adapter === null) {
+            return [];
+        }
+        $entries = $adapter !== null ? $adapter->files() : ['image' => 'svg', 'styles' => 'css'];
         if (! $this->isObject($m['files'])) {
-            return ['files: must be an object with "image" and "styles"'];
+            return ['files: must be an object with '.implode(' and ', array_map(static fn (string $key): string => '"'.$key.'"', array_keys($entries)))];
         }
 
         $errors = [];
         foreach (array_keys($m['files']) as $key) {
-            if (! in_array((string) $key, ['image', 'styles'], true)) {
+            if (! array_key_exists((string) $key, $entries)) {
                 $errors[] = 'files.'.$key.': unknown field';
             }
         }
-        foreach (['image' => 'svg', 'styles' => 'css'] as $key => $extension) {
+        foreach ($entries as $key => $extension) {
             if (! array_key_exists($key, $m['files'])) {
                 $errors[] = 'files.'.$key.': is required';
 

@@ -14,7 +14,7 @@ describe('onlyKnown', () => {
     expect([...REACTIONS].sort()).toEqual(
       [
         'blocked', 'concern', 'danger', 'error', 'grumble', 'lens', 'life', 'long-wait', 'lost', 'notifications', 'offline', 'poke',
-        'privacy', 'search', 'shrug', 'success', 'thinking', 'welcome',
+        'privacy', 'search', 'seasons', 'shrug', 'success', 'thinking', 'welcome',
       ],
     )
     expect(HINTS).toEqual(['search'])

@@ -7,11 +7,12 @@ namespace Dskripchenko\LaravelAdminMascot\Facades;
 use Dskripchenko\LaravelAdminMascot\Help\HintRegistry;
 use Dskripchenko\LaravelAdminMascot\Help\SourceRegistry;
 use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
+use Dskripchenko\LaravelAdminMascot\Pack\RendererRegistry;
 use Illuminate\Support\Facades\Facade;
 
 /**
- * The entry point for a project's code: Mascot::menu()->add(...), Mascot::hints()->add(...) and
- * Mascot::sources()->add(...).
+ * The entry point for a project's code: Mascot::menu()->add(...), Mascot::hints()->add(...),
+ * Mascot::sources()->add(...) and, for an adapter package, Mascot::renderers()->add(...).
  */
 final class Mascot extends Facade
 {
@@ -39,6 +40,15 @@ final class Mascot extends Facade
     public static function sources(): SourceRegistry
     {
         return app(SourceRegistry::class);
+    }
+
+    /**
+     * The renderers that adapter packages bring, besides the built-in SVG one. An adapter registers its renderer in
+     * the `boot()` of its service provider; the packs of that renderer are loaded only while it is there.
+     */
+    public static function renderers(): RendererRegistry
+    {
+        return app(RendererRegistry::class);
     }
 
     protected static function getFacadeAccessor(): string

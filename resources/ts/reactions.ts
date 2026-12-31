@@ -22,6 +22,7 @@ export const REACTIONS = [
   'life',
   'grumble',
   'poke',
+  'seasons',
 ] as const
 
 export type ReactionId = (typeof REACTIONS)[number]

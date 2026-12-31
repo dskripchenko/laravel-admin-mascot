@@ -10,6 +10,10 @@
  * Since 1.1 the runtime also sets the modifier "life" (the character may live
  * in its idle time), the delays --life-a and --life-b (seconds) and, for a
  * short pose, data-move="yawn|stretch|squint|huff|nod" (see mascot.json, "moves").
+ *
+ * Since 1.6 the runtime sets data-season="new-year|valentines-day|defenders-day|womens-day|programmers-day|halloween"
+ * in the window of a season (see mascot.json, "seasons"). Every look is a group of its own that stays hidden otherwise.
+ * Their motion runs a few times and stops, like the breathing: a movement that never stops costs a frame every time.
  */
 
 svg {
@@ -196,6 +200,33 @@ svg[data-state="offline"] .eye { transform: scaleY(0.5); animation: none; }
 svg[data-state="offline"] .iris { transform: translate(0, 1.6px); }
 svg[data-state="offline"] .halo { opacity: 0.8; stroke-dasharray: 3 9; }
 
+/* Seasonal looks (R-19): the colours are the holiday's own and the same in both themes. */
+.season { opacity: 0; transition: opacity 0.2s; }
+svg[data-season="new-year"] .s-new-year,
+svg[data-season="valentines-day"] .s-valentines-day,
+svg[data-season="defenders-day"] .s-defenders-day,
+svg[data-season="womens-day"] .s-womens-day,
+svg[data-season="programmers-day"] .s-programmers-day,
+svg[data-season="halloween"] .s-halloween { opacity: 1; }
+
+.hat { fill: #dc2626; }
+.fur { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; }
+.pom { fill: #fff; transform-box: fill-box; transform-origin: center; }
+.blush { fill: #fb7185; opacity: 0.55; }
+.heart { fill: #f43f5e; transform-box: fill-box; transform-origin: center; }
+svg[data-season="valentines-day"] .heart { animation: ball-pulse 1.2s ease-in-out 3; }
+.cap { fill: #4d7c0f; stroke: #365314; stroke-width: 1.2; stroke-linejoin: round; }
+.star { fill: #ef4444; }
+.stem { fill: none; stroke: #16a34a; stroke-width: 2.2; stroke-linecap: round; }
+.leaf { fill: #16a34a; }
+.puff { fill: #facc15; }
+.code { fill: none; stroke: var(--mascot-accent); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.bat { fill: #7c3aed; }
+.wing { fill: #8b5cf6; transform-box: fill-box; }
+.wing-l { transform-origin: 100% 60%; }
+.wing-r { transform-origin: 0 60%; }
+svg[data-season="halloween"] .wing { animation: ball-flap 0.5s ease-in-out 4; }
+
 /* disguise: glasses, over any state */
 svg[data-modifiers~="disguise"] .glasses { opacity: 1; }
 
@@ -227,6 +258,7 @@ svg[data-move="squint"] .grump { animation: ball-grump 0.9s ease-in-out 1; }
 svg[data-move="huff"] .squash { animation: ball-huff 0.9s ease-out 1; }
 svg[data-move="huff"] .grump { animation: ball-grump 0.9s ease-in-out 1; }
 svg[data-move="nod"] .wiggle { animation: ball-nod 0.9s ease-in-out 1; }
+svg[data-move="nod"] .pom { animation: ball-pom 0.9s ease-in-out 1; }
 
 @keyframes ball-breathe {
   0%, 100% { transform: scale(1, 1); }
@@ -309,6 +341,19 @@ svg[data-move="nod"] .wiggle { animation: ball-nod 0.9s ease-in-out 1; }
 @keyframes ball-huff {
   0%, 100% { transform: scale(1, 1); }
   35% { transform: scale(1.05, 0.93); }
+}
+@keyframes ball-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+@keyframes ball-flap {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.55); }
+}
+@keyframes ball-pom {
+  0%, 100% { transform: translate(0, 0); }
+  40% { transform: translate(-1.6px, 1.6px); }
+  70% { transform: translate(1px, 0); }
 }
 @keyframes ball-nod {
   0%, 50%, 100% { transform: translateY(0); }

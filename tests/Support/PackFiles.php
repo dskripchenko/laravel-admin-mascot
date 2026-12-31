@@ -37,8 +37,9 @@ final class PackFiles
 
     /**
      * @param  array<string, mixed>  $manifest  Replaces the keys of the valid manifest; a null value removes the key.
+     * @param  array<string, string>  $extra  More files of the pack, by name: the files of an adapter's renderer.
      */
-    public static function make(array $manifest = [], ?string $svg = null, ?string $css = null, ?string $parent = null): string
+    public static function make(array $manifest = [], ?string $svg = null, ?string $css = null, ?string $parent = null, array $extra = []): string
     {
         $directory = ($parent ?? self::temp()).'/'.($manifest['id'] ?? 'tiny');
         mkdir($directory, 0777, true);
@@ -48,6 +49,9 @@ final class PackFiles
         file_put_contents($directory.'/mascot.json', json_encode($merged, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
         file_put_contents($directory.'/tiny.svg', $svg ?? self::SVG);
         file_put_contents($directory.'/tiny.css', $css ?? self::CSS);
+        foreach ($extra as $name => $content) {
+            file_put_contents($directory.'/'.$name, $content);
+        }
 
         return $directory;
     }

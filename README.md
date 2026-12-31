@@ -31,8 +31,12 @@ the API controllers of plugins, a search that a plugin can open and the timing o
 - **Character** - small movements at rest (a glance, a sway, a stretch) and short remarks in calm moments: while you
   wait, on waking, on clicks. Three profiles, `plain`, `calm` and `lively`, with a ceiling set by the administrator.
   `lively` is the default, and `plain` keeps the quiet of 1.0.
+- **Seasonal looks** - six looks of the built-in Ball near a holiday (New Year, Programmer's Day, Halloween, 8 March,
+  23 February, 14 February) and a congratulation on the day itself. Only `lively` shows them, and the reaction
+  `seasons` switches them off ([Concepts](docs/en/concepts.md#seasonal-looks-and-holiday-remarks)).
 - **Your own character** - a pack of one SVG and one CSS file, checked on the server and in the browser, with
-  `php artisan mascot:validate` ([Your own character](docs/en/packs.md)).
+  `php artisan mascot:validate`. Another renderer, such as Lottie, comes with an adapter package
+  ([Your own character](docs/en/packs.md)).
 - **Where you want it** - drag the mascot to any of the four corners. The choice is yours alone and follows you to
   another browser.
 - **Quiet by default** - no sound, never takes focus, speaks rarely and never twice in a row. Pause, quiet mode and
@@ -57,7 +61,7 @@ the API controllers of plugins, a search that a plugin can open and the timing o
   decoration, not a protection.
 - **Accessible** - follows `prefers-reduced-motion`, can be paused, decorative for screen readers, hidden on narrow
   screens and in print.
-- **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 32 KB runtime is fetched only for a
+- **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 35 KB runtime is fetched only for a
   person who is to see the mascot. CSS and Web Animations, no WASM, no inline scripts.
 - **Per panel** - a panel of its own gets its own settings ([Configuration](docs/en/configuration.md#panels)).
 - **Localised** - the interface in English, Russian, German and Chinese, the remarks of the character in English and
@@ -65,7 +69,6 @@ the API controllers of plugins, a search that a plugin can open and the timing o
 
 ## Planned
 
-- **1.6** - a replaceable renderer (adapters for Lottie and, later, Rive come as separate packages), seasonal looks and small surprises on holidays.
 - **1.7** - personal notes with reminders.
 - **Later** - a preview of a pack on the settings page. It needs a core field that shows a drawing.
 

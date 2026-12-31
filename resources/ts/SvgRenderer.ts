@@ -1,5 +1,7 @@
 import type { Modifiers, MoveId, PlayState } from './Director'
 import { resolveState, variablesFor, type LoadedPack } from './pack'
+import type { Renderer } from './Renderer'
+import type { SeasonId } from './seasons'
 
 /** No pose lasts longer than this, whatever the manifest says (docs/internal/mascot-pack.md, section 4). */
 const MAX_MOVE_MS = 2000
@@ -11,8 +13,8 @@ const MOVE_SLACK_MS = 150
  * moved in: no innerHTML, no script can run. Everything the pack's CSS needs
  * is put on the root <svg> as attributes and custom properties.
  */
-export class SvgRenderer {
-  readonly capabilities = { look: true } as const
+export class SvgRenderer implements Renderer {
+  readonly capabilities = { look: true, moves: true, seasons: true, variables: true } as const
   private svg: SVGSVGElement | null = null
   private pack: LoadedPack | null = null
   private current: PlayState | null = null
@@ -90,6 +92,13 @@ export class SvgRenderer {
     if (this.svg === null || this.pack?.manifest.look === undefined) return
     this.svg.style.setProperty('--look-x', x.toFixed(2))
     this.svg.style.setProperty('--look-y', y.toFixed(2))
+  }
+
+  /** The look of a season, as `data-season` on the root; the pack's CSS draws it. */
+  setSeason(id: SeasonId | null): void {
+    if (this.svg === null) return
+    if (id === null) this.svg.removeAttribute('data-season')
+    else this.svg.setAttribute('data-season', id)
   }
 
   destroy(): void {

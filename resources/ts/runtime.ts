@@ -9,7 +9,7 @@
  */
 import { sendQuestion, type AskResult } from './ask'
 import type { AskView } from './askCard'
-import { parseConfig, type Corner, type MascotConfig } from './config'
+import { parseConfig, type Corner, type MascotConfig, type PackRef } from './config'
 import type { BusEventName, PluginContext } from './contract'
 import {
   concernLevel,
@@ -41,7 +41,11 @@ import { ballPack, fetchPack, type LoadedPack } from './pack'
 import { Phrases } from './phrases'
 import { PrefsModel, type PrefsView, type ServerState } from './prefs'
 import { PrefsApi } from './prefsApi'
+import type { Renderer } from './Renderer'
+import { loadRenderer, unsupportedField } from './rendererLoader'
+import { seasonOn, type SeasonId, type SeasonNow } from './seasons'
 import { loadPrefs, loadWelcomeAt, saveWelcomeAt } from './storage'
+import { SvgRenderer } from './SvgRenderer'
 import { liftAboveAll, type StackBox } from './toastLift'
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
@@ -79,10 +83,12 @@ const LISTENED: ReadonlySet<BusEventName> = new Set<BusEventName>([
   'status:change',
 ])
 
-/** Where the runtime gets a pack from; a test puts its own. */
+/** Where the runtime gets a pack, the module of a renderer and the date from; a test puts its own. */
 export interface RuntimeOptions {
   random?: () => number
   loadPack?: (url: string) => Promise<LoadedPack>
+  loadRenderer?: (module: string) => Promise<Renderer>
+  today?: () => Date
 }
 
 export interface RuntimeHost {
@@ -141,13 +147,21 @@ class Mascot {
   #crashed = false
   /** The pack in the element, or the one about to be: the built-in one until another has come. */
   #pack: LoadedPack = ballPack
+  /** What draws it: the built-in SVG renderer, or the one an adapter package gave (PCK-13). Never reused after the element is gone. */
+  #renderer: Renderer = new SvgRenderer()
   /** Whether the first pack has come and the mascot has started. */
   #running = false
-  /** The address of the pack asked for; `undefined` before the first look at the config. A failed address is not asked again. */
-  #packUrl: string | null | undefined = undefined
+  /** The pack and the module asked for, as one key; `undefined` before the first look at the config. A failed one is not asked again. */
+  #packKey: string | undefined = undefined
   /** Counts the choices of a pack, so that an answer that comes late for an earlier choice is dropped. */
   #packChoice = 0
   readonly #loadPack: (url: string) => Promise<LoadedPack>
+  readonly #loadRenderer: (module: string) => Promise<Renderer>
+  readonly #date: () => Date
+  /** The season of the person's own calendar day, or null. Read at the start, on a new page and when the tab comes back, never by a timer (PRF-04). */
+  #today: SeasonNow | null = null
+  /** The look the element was last told about, so that a renderer is spoken to when it changes and not on every page. */
+  #lookShown: SeasonId | null = null
   readonly #random: () => number
   /** Whether a change of the quiet mode that arrives now is one the person has just made on this page. */
   #announceQuiet = true
@@ -166,6 +180,9 @@ class Mascot {
     this.#config = config
     this.#random = random
     this.#loadPack = options.loadPack ?? ((url) => fetchPack(url))
+    this.#loadRenderer = options.loadRenderer ?? ((module) => loadRenderer(module))
+    this.#date = options.today ?? (() => new Date())
+    this.#today = seasonOn(this.#date())
     this.#phrases = new Phrases(config.phrases, () => ctx.locale, random)
     this.#prefs = new PrefsModel({
       api: apiOf(config, ctx),
@@ -219,7 +236,10 @@ class Mascot {
 
     this.#listen(window, 'online', () => this.#feed({ type: 'online', online: true }))
     this.#listen(window, 'offline', () => this.#feed({ type: 'online', online: false }))
-    this.#listen(document, 'visibilitychange', () => this.#syncPaused())
+    this.#listen(document, 'visibilitychange', () => {
+      this.#syncPaused()
+      if (!document.hidden) this.#readCalendar()
+    })
 
     const motion = window.matchMedia(REDUCED_MOTION)
     const onMotion = this.#guard(() => this.#feed({ type: 'modifier', name: 'reduced', on: motion.matches }))
@@ -291,6 +311,7 @@ class Mascot {
       element.setItems(this.#menuItems())
       element.setPoke(this.#counts())
       element.hidden = !this.#visibleOnThisPage()
+      this.#showSeason()
     }
     // The thresholds and the reactions that are off belong to the new config; the next input uses them.
     this.#feed({ type: 'tick' })
@@ -337,32 +358,59 @@ class Mascot {
    * no, the answer is not a pack) the built-in one is drawn instead and the console says why.
    */
   #choosePack(): void {
-    const url = this.#config.pack.url
-    if (url === this.#packUrl) return
-    this.#packUrl = url
+    const ref = this.#config.pack
+    const key = ref.url === null ? '' : `${ref.url}|${ref.renderer?.id ?? ''}|${ref.renderer?.module ?? ''}`
+    if (key === this.#packKey) return
+    this.#packKey = key
     const choice = ++this.#packChoice
 
-    if (url === null) {
-      this.#adopt(ballPack)
+    if (ref.url === null) {
+      this.#adopt(ballPack, new SvgRenderer())
       return
     }
-    this.#loadPack(url).then(
-      this.#guard((pack: LoadedPack) => {
-        if (choice === this.#packChoice) this.#adopt(pack)
+    this.#fetchCharacter(ref.url, ref.renderer).then(
+      this.#guard(({ pack, renderer }) => {
+        if (choice === this.#packChoice) this.#adopt(pack, renderer)
       }),
       this.#guard((error: unknown) => {
         if (choice !== this.#packChoice) return
-        this.#ctx.warn(`The pack ${this.#config.pack.id} was not loaded, the built-in one is shown: ${error instanceof Error ? error.message : String(error)}`)
-        this.#adopt(ballPack)
+        this.#fallBack(`The pack ${ref.id} was not loaded, the built-in one is shown: ${error instanceof Error ? error.message : String(error)}`)
       }),
     )
   }
 
+  /**
+   * The pack and what draws it. The module of an adapter's renderer comes from the page's config and is fetched with
+   * the pack, not after it; it is fetched only for a pack that needs it, and only from a path of this site (SAF-03).
+   */
+  async #fetchCharacter(url: string, adapter: PackRef['renderer']): Promise<{ pack: LoadedPack; renderer: Renderer }> {
+    const module = adapter?.module ?? null
+    const [pack, made] = await Promise.all([
+      this.#loadPack(url),
+      module === null ? Promise.resolve(null) : this.#loadRenderer(module),
+    ])
+    if (pack.manifest.renderer === 'svg') return { pack, renderer: new SvgRenderer() }
+    if (adapter === null || adapter.id !== pack.manifest.renderer) {
+      throw new Error(`the pack needs the renderer ${pack.manifest.renderer}, which the page did not name`)
+    }
+    if (made === null) throw new Error(`the module of the renderer ${adapter.id} is not a path of this site`)
+    const missing = unsupportedField(pack, made)
+    if (missing !== null) throw new Error(`the renderer ${adapter.id} does not support ${missing}`)
+    return { pack, renderer: made }
+  }
+
+  /** The built-in character stands in for one that cannot be drawn; the console says why, once. */
+  #fallBack(reason: string): void {
+    this.#ctx.warn(reason)
+    this.#adopt(ballPack, new SvgRenderer())
+  }
+
   /** The first pack starts the mascot; a later one takes the place of the character that is drawn. */
-  #adopt(pack: LoadedPack): void {
+  #adopt(pack: LoadedPack, renderer: Renderer): void {
     if (this.#stopped) return
     this.#hide()
     this.#pack = pack
+    this.#renderer = renderer
     this.#phrases.setPack(pack.manifest.phrases ?? {})
     if (!this.#running) {
       this.#running = true
@@ -390,8 +438,9 @@ class Mascot {
     // Added hidden when the login page is not to show it, so nothing flashes.
     element.hidden = !this.#visibleOnThisPage()
     document.body.append(element)
-    element.mount({
+    const options = {
       pack: this.#pack,
+      renderer: this.#renderer,
       corner: this.#prefs.corner,
       size: this.#config.size,
       prefs: this.#elementPrefs(),
@@ -411,13 +460,64 @@ class Mascot {
         search: this.#phrases.get('menu.search'),
         support: this.#phrases.get('menu.support'),
       },
-    })
+    }
+    try {
+      element.mount(options)
+    } catch (error) {
+      // The renderer of an adapter could not draw its pack: the built-in character is drawn instead, and the panel is not taken down.
+      if (this.#pack.manifest.renderer === 'svg') throw error
+      try {
+        element.destroy()
+      } catch {
+        // A renderer that failed to mount may fail to leave as well; the element is gone from the page in any case.
+        element.remove()
+      }
+      this.#ctx.warn(`The renderer of the pack ${this.#pack.manifest.id} failed, the built-in one is shown: ${error instanceof Error ? error.message : String(error)}`)
+      this.#pack = ballPack
+      this.#renderer = new SvgRenderer()
+      this.#phrases.setPack(ballPack.manifest.phrases ?? {})
+      this.#show()
+      return
+    }
     this.#element = element
+    this.#lookShown = null
     element.setLifeOffsets(this.#random() * LIFE_SPREAD_S, this.#random() * LIFE_SPREAD_S)
     element.setPoke(this.#counts())
     element.setDraggable(this.#prefs.canMove)
     element.render(this.#director.state, this.#director.modifiers)
     element.setConcern(shownConcern(this.#director))
+    this.#showSeason()
+  }
+
+  /** Reads the calendar again and shows what it says. */
+  #readCalendar(): void {
+    this.#today = seasonOn(this.#date())
+    this.#showSeason()
+  }
+
+  #showSeason(): void {
+    const look = this.#look()
+    if (this.#element === null || look === this.#lookShown) return
+    this.#lookShown = look
+    this.#element.setSeason(look)
+  }
+
+  /**
+   * R-19: the look of the season of today. The profile is the one the person chose, not the one the language lowers it
+   * to: a look has no words, and it shows in every language. A tool is not asked for what it did not claim, and a pack
+   * is not asked for a season it does not draw.
+   */
+  #look(): SeasonId | null {
+    const today = this.#today
+    if (today === null || this.#config.director.profile !== 'lively' || this.#config.director.disabled.includes('seasons')) return null
+    if (this.#renderer.capabilities.seasons !== true || !(this.#pack.manifest.seasons ?? []).includes(today.id)) return null
+    return today.id
+  }
+
+  /** The season the festive remarks may be about (R-28): the one shown, in a language that has the remarks written. */
+  #festive(): SeasonNow | null {
+    const today = this.#today
+    return today !== null && this.#look() === today.id && this.#phrases.native(`season.${today.id}.poke`) ? today : null
   }
 
   /** Puts the character in the corner in force and lets it be taken from there only where the person may move it. */
@@ -439,6 +539,8 @@ class Mascot {
 
   #feed(input: DirectorInput): void {
     if (this.#stopped) return
+    // A new page is a moment to look at the date again: the greeting of the day of a holiday needs today's.
+    if (input.type === 'event' && input.name === 'page:enter') this.#today = seasonOn(this.#date())
     const before = this.#director
     const result = reduce(before, input, Date.now(), this.#directorConfig())
     this.#director = result.state
@@ -454,6 +556,7 @@ class Mascot {
         // A card belongs to the screen it was asked on; the next screen has its own hint, or none.
         this.#closeHelp()
         this.#element.setCapabilities(this.#capabilities())
+        this.#showSeason()
       }
       if (input.type === 'event' && input.name === 'auth:change') {
         // What the previous person was shown does not outlive the sign-out.
@@ -570,7 +673,7 @@ class Mascot {
     const name = (this.#ctx.user?.name ?? '').trim().split(/\s+/)[0] ?? ''
     const text = this.#phrases.get(effect.phrase, { name, key: searchKey() }, this.#profile() !== 'plain')
     // The remarks of the character are decoration: a screen reader does not read them (ACC-03).
-    this.#element?.say(text, undefined, effect.phrase.startsWith('grumble.'))
+    this.#element?.say(text, undefined, effect.phrase.startsWith('grumble.') || effect.phrase.startsWith('season.'))
   }
 
   /**
@@ -583,7 +686,7 @@ class Mascot {
   }
 
   #directorConfig(): DirectorConfig {
-    return { ...this.#config.director, profile: this.#profile() }
+    return { ...this.#config.director, profile: this.#profile(), season: this.#festive() }
   }
 
   /** Whether the series of clicks on the character is counted: only where it can be answered. */

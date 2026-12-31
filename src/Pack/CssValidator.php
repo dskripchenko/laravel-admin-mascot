@@ -35,7 +35,7 @@ final class CssValidator
         'cubic-bezier', 'steps', 'linear',
     ];
 
-    private const ATTRIBUTES = ['data-state', 'data-modifiers', 'data-move'];
+    private const ATTRIBUTES = ['data-state', 'data-modifiers', 'data-move', 'data-season'];
 
     private const PSEUDO = ['first-child', 'last-child', 'only-child', 'first-of-type', 'last-of-type'];
 

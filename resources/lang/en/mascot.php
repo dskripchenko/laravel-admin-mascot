@@ -63,6 +63,33 @@ return [
             'Understood. Silence.',
         ],
     ],
+    // Holiday remarks (R-28): the greeting on the day itself and the replies to a series of clicks inside the season.
+    'season' => [
+        'new-year' => [
+            'greeting' => ['Happy New Year.', 'New year, same ball. Happy holidays.'],
+            'poke' => ['Careful, the pompom.', 'Happy holidays to you too.'],
+        ],
+        'valentines-day' => [
+            'greeting' => ['Happy Valentine’s Day.', 'Be kind to someone today.'],
+            'poke' => ['Aw, thank you.', 'I am blushing. Honest.'],
+        ],
+        'defenders-day' => [
+            'greeting' => ['Happy Defender of the Fatherland Day.', 'Congratulations on February 23.'],
+            'poke' => ['Cap on. Reporting for duty.', 'At ease. It is only a click.'],
+        ],
+        'womens-day' => [
+            'greeting' => ['Happy International Women’s Day.', 'Congratulations on March 8.'],
+            'poke' => ['Mimosa for you.', 'Spring is coming. Almost.'],
+        ],
+        'programmers-day' => [
+            'greeting' => ['Happy Programmer’s Day.', 'It is day 256. Happy Programmer’s Day.'],
+            'poke' => ['A click is not a commit.', 'No bugs today. Probably.'],
+        ],
+        'halloween' => [
+            'greeting' => ['Happy Halloween.', 'Boo. Just kidding, happy Halloween.'],
+            'poke' => ['Boo. Did I scare you?', 'The bat is shy. Do not poke it.'],
+        ],
+    ],
     'menu' => [
         'open' => 'Mascot menu',
         'pause' => 'Pause animation',

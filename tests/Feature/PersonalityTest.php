@@ -159,6 +159,16 @@ describe('the personal API', function (): void {
             ->assertJsonPath('payload.prefs.disabled_reactions', ['life', 'grumble', 'poke']);
     });
 
+    it('takes the switch of the seasonal looks as one more reaction, in the order of the list (SCN-138)', function (): void {
+        $me = $this->actingAsAdmin(permissions: [Permissions::VIEW]);
+
+        $this->putJson(CHARACTER_UPDATE, ['disabled_reactions' => ['seasons', 'poke']])
+            ->assertOk()
+            ->assertJsonPath('payload.prefs.disabled_reactions', ['poke', 'seasons']);
+
+        expect(MascotPreference::existing($me, 'admin')?->disabled_reactions)->toBe(['poke', 'seasons']);
+    });
+
     it('goes back to the administrator\'s character on a reset', function (): void {
         $me = $this->actingAsAdmin(permissions: [Permissions::VIEW]);
         characterSettings(['personality' => 'calm']);
@@ -181,6 +191,16 @@ describe('the Mascot screen', function (): void {
         expect($response->json('payload.state.personality'))->toBe('calm')
             ->and($encoded)->toContain('Calm: idle life')->toContain('Plain: as before')
             ->and($encoded)->not->toContain('Lively: also remarks');
+    });
+
+    it('offers the switch of the seasonal looks next to the other reactions, and saves it (SCN-138)', function (): void {
+        $me = $this->actingAsAdmin(permissions: [Permissions::VIEW]);
+
+        $encoded = json_encode($this->getJson(CHARACTER_SCREEN.'/state')->assertOk()->json(), JSON_THROW_ON_ERROR);
+        saveCharacterScreen(characterForm(['disabled_reactions' => ['seasons']]))->assertOk();
+
+        expect($encoded)->toContain('Seasonal looks and holiday remarks')
+            ->and(MascotPreference::existing($me, 'admin')?->disabled_reactions)->toBe(['seasons']);
     });
 
     it('saves the character the person chose', function (): void {
