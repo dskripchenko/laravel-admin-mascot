@@ -103,6 +103,7 @@ export function parseConfig(raw: unknown, base: string = location.href): MascotC
       sleepMs: positive(thresholds['sleep_ms'], DEFAULT_CONFIG.sleepMs),
       disabled: onlyKnown(REACTIONS, source['disabled_reactions']),
       signalPhrases: source['signal_phrases'] === true,
+      lens: source['lens'] === true,
       profile: personality,
     },
   }

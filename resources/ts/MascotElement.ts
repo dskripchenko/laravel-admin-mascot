@@ -1,3 +1,4 @@
+import { buildAsk, type AskAction, type AskForm, type AskSpec, type AskView } from './askCard'
 import { baseCss } from './baseCss'
 import type { Corner, Size } from './config'
 import { PRIORITY, type MascotState, type Modifiers, type MoveId, type PlayState } from './Director'
@@ -21,7 +22,7 @@ const RING_PAD_PX = 4
 /** The character points only from a state of this priority or a lower one: a danger or an error is not put aside for a hint. */
 const POINT_FROM_PRIORITY = 8
 /** The items that close the menu when they are picked: they open something else, or take the character away. */
-const CLOSING: ReadonlySet<MenuAction> = new Set<MenuAction>(['hide', 'dnd-hour', 'dnd-day', 'hint', 'search', 'support'])
+const CLOSING: ReadonlySet<MenuAction> = new Set<MenuAction>(['hide', 'dnd-hour', 'dnd-day', 'hint', 'ask', 'search', 'support'])
 
 /** The press on the character that may become a drag. */
 interface Press {
@@ -49,7 +50,7 @@ function nearestCorner(x: number, y: number): Corner {
   return right ? 'top-right' : 'top-left'
 }
 
-export type MenuAction = 'pause' | 'quiet' | 'dnd-hour' | 'dnd-day' | 'hide' | 'show' | 'hint' | 'search' | 'support'
+export type MenuAction = 'pause' | 'quiet' | 'dnd-hour' | 'dnd-day' | 'hide' | 'show' | 'hint' | 'ask' | 'search' | 'support'
 
 export interface MascotLabels {
   open: string
@@ -61,6 +62,7 @@ export interface MascotLabels {
   hide: string
   show: string
   hint: string
+  ask: string
   search: string
   support: string
 }
@@ -73,6 +75,8 @@ export interface Capabilities {
   settingsHref: string | null
   /** The screen has a hint for this person. */
   hint?: boolean
+  /** The person may ask the language model a question. */
+  ask?: boolean
   /** The panel's search can be opened. */
   search?: boolean
   /** The label of the item that leads to the support, or null when the project has none. */
@@ -86,6 +90,8 @@ export interface Capabilities {
 export interface CardSpec {
   title: string
   text?: string
+  /** The question to the language model: a field, a button, and a place the answer is shown in (`showAsk`). */
+  ask?: AskSpec
   /** "More": the page that tells the rest. */
   link?: { href: string; label: string; external: boolean }
   /** The window of the consent: what can go along, listed before the person chooses, and the two ways on. */
@@ -181,6 +187,8 @@ export class MascotElement extends HTMLElement {
   #dndDay: HTMLButtonElement | null = null
   #settings: HTMLAnchorElement | null = null
   #hint: HTMLButtonElement | null = null
+  #ask: HTMLButtonElement | null = null
+  #askForm: AskForm | null = null
   #search: HTMLButtonElement | null = null
   #support: HTMLButtonElement | null = null
   #helpDivider: HTMLElement | null = null
@@ -249,6 +257,7 @@ export class MascotElement extends HTMLElement {
     menu.addEventListener('keydown', this.#safe((event: KeyboardEvent) => this.#onMenuKey(event)))
 
     const hint = this.#item(options.labels.hint, 'mascot-menu-hint', 'menuitem', 'hint')
+    const ask = this.#item(options.labels.ask, 'mascot-menu-ask', 'menuitem', 'ask')
     const search = this.#item(options.labels.search, 'mascot-menu-search', 'menuitem', 'search')
     const support = this.#item(options.labels.support, 'mascot-menu-support', 'menuitem', 'support')
     const helpDivider = document.createElement('div')
@@ -267,7 +276,7 @@ export class MascotElement extends HTMLElement {
     // The link leaves the page, so the menu only needs to close; the focus goes with the new page.
     settings.addEventListener('click', this.#safe(() => this.closeMenu()))
     const hide = this.#item(options.labels.hide, 'mascot-menu-hide', 'menuitem', 'hide')
-    menu.append(hint, search, support, helpDivider, pause, quiet, dndHour, dndDay, settings, hide)
+    menu.append(hint, ask, search, support, helpDivider, pause, quiet, dndHour, dndDay, settings, hide)
 
     const restore = document.createElement('button')
     restore.type = 'button'
@@ -300,6 +309,7 @@ export class MascotElement extends HTMLElement {
     this.#dndDay = dndDay
     this.#settings = settings
     this.#hint = hint
+    this.#ask = ask
     this.#search = search
     this.#support = support
     this.#helpDivider = helpDivider
@@ -362,13 +372,14 @@ export class MascotElement extends HTMLElement {
       else this.#settings.href = href
     }
     if (this.#hint !== null) this.#hint.hidden = capabilities.hint !== true
+    if (this.#ask !== null) this.#ask.hidden = capabilities.ask !== true
     if (this.#search !== null) this.#search.hidden = capabilities.search !== true
     const label = capabilities.support ?? null
     if (this.#support !== null) {
       this.#support.hidden = label === null
       if (label !== null) this.#support.textContent = label
     }
-    if (this.#helpDivider !== null) this.#helpDivider.hidden = capabilities.hint !== true && capabilities.search !== true && label === null
+    if (this.#helpDivider !== null) this.#helpDivider.hidden = capabilities.hint !== true && capabilities.ask !== true && capabilities.search !== true && label === null
   }
 
   /** Moves the character up by this many pixels, away from what stands over its place (toasts, the bar of unsaved changes). */
@@ -509,6 +520,21 @@ export class MascotElement extends HTMLElement {
 
     const actions = document.createElement('div')
     actions.className = 'card-actions'
+    let form: AskForm | null = null
+    if (spec.ask !== undefined) {
+      card.setAttribute('data-ask', '')
+      form = buildAsk(spec.ask, {
+        link: (href, label, testId, external) => this.#cardLink(href, label, testId, external, false),
+        safe: (fn) => this.#safe(fn),
+        // The card goes first: an action may open a card of its own, which this one must not take away.
+        action: (id: AskAction) => {
+          this.closeCard()
+          this.onAction?.(id)
+        },
+      })
+      card.append(...form.nodes)
+      actions.append(form.send)
+    }
     if (spec.link !== undefined) {
       actions.append(this.#cardLink(spec.link.href, spec.link.label, 'mascot-card-link', spec.link.external, false))
     }
@@ -541,7 +567,15 @@ export class MascotElement extends HTMLElement {
 
     root.append(card)
     this.#card = card
-    card.focus()
+    this.#askForm = form
+    // The field takes the focus in a card of a question, so that the person can type at once.
+    if (form === null) card.focus()
+    else form.focus()
+  }
+
+  /** What the card of a question shows: the wait, the answer or the failure. Nothing when no such card is open. */
+  showAsk(view: AskView): void {
+    this.#askForm?.show(view)
   }
 
   /** Takes the card and its ring away; `restoreFocus` gives the focus back to the character's button. */
@@ -549,6 +583,7 @@ export class MascotElement extends HTMLElement {
     const card = this.#card
     if (card === null) return
     this.#card = null
+    this.#askForm = null
     card.remove()
     this.setRing(null)
     if (restoreFocus) this.#trigger?.focus()

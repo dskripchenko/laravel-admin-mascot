@@ -17,12 +17,32 @@ final class FakeWikiPageHelp
     /** @var array<string, array{title: string, text: string, url: string, allow?: Closure(Authenticatable): bool}> */
     public static array $pages = [];
 
+    /** @var list<array{title: string, text: string, url: string}> What passages() finds for any question. */
+    public static array $passages = [];
+
+    /** @var list<array{question: string, limit: int, user: int|string|null}> */
+    public static array $asked = [];
+
     public static bool $fails = false;
 
     public static function reset(): void
     {
         self::$pages = [];
+        self::$passages = [];
+        self::$asked = [];
         self::$fails = false;
+    }
+
+    /**
+     * @return list<array{title: string, text: string, url: string}>
+     */
+    public function passages(string $question, ?Authenticatable $user, int $limit = 5): array
+    {
+        self::guard();
+        $id = $user?->getAuthIdentifier();
+        self::$asked[] = ['question' => $question, 'limit' => $limit, 'user' => is_int($id) || is_string($id) ? $id : null];
+
+        return $user === null ? [] : array_slice(self::$passages, 0, $limit);
     }
 
     /**

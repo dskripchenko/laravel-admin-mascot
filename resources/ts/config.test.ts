@@ -204,6 +204,7 @@ describe('parseConfig, the character', () => {
       api: '/api/admin/mascot_help',
       keys: ['r/clients'],
       search: true,
+      ask: false,
       support: { type: 'link', target: 'https://support.example.test/new', labels: { en: 'Support' } },
       version: '1.86.0',
     })

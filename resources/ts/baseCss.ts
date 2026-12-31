@@ -64,6 +64,9 @@ export const baseCss = `
 .item:focus-visible,
 .card-link:focus-visible,
 .card-close:focus-visible,
+.card-ask-send:focus-visible,
+.card-ask-action:focus-visible,
+.card-ask-input:focus-visible,
 .restore:focus-visible {
   outline: 2px solid var(--uid-color-focus-ring, var(--uid-color-primary, #0d9488));
   outline-offset: 2px;
@@ -174,7 +177,9 @@ export const baseCss = `
   margin-top: 4px;
 }
 .card-link,
-.card-close {
+.card-close,
+.card-ask-send,
+.card-ask-action {
   all: unset;
   box-sizing: border-box;
   display: inline-block;
@@ -184,13 +189,48 @@ export const baseCss = `
   cursor: pointer;
 }
 .card-link:hover,
-.card-close:hover { background: var(--uid-color-surface-hover, rgb(0 0 0 / 0.05)); }
-.card-link[data-primary] {
+.card-close:hover,
+.card-ask-action:hover { background: var(--uid-color-surface-hover, rgb(0 0 0 / 0.05)); }
+.card-link[data-primary],
+.card-ask-send {
   border-color: transparent;
   background: var(--uid-color-primary, #0d9488);
   color: var(--uid-color-primary-contrast, #fff);
 }
-.card-link[data-primary]:hover { background: var(--uid-color-primary, #0d9488); opacity: 0.9; }
+.card-link[data-primary]:hover,
+.card-ask-send:hover { background: var(--uid-color-primary, #0d9488); opacity: 0.9; }
+.card-ask-send:disabled { opacity: 0.5; cursor: default; }
+
+/* The card of a question (ADR-008): a field, a note on the privacy and the place of the answer. */
+.card[data-ask] { width: min(320px, calc(100vw - 32px)); }
+.card-ask-label { font-weight: 500; }
+.card-ask-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--uid-color-border, #e4e4e7);
+  border-radius: var(--uid-radius-md, 6px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.card-ask-privacy,
+.card-ask-note,
+.card-ask-sources-label { font-size: 0.9em; }
+.card-ask-answer { display: flex; flex-direction: column; gap: 6px; }
+.card-ask-answer:empty { display: none; }
+.card-ask-text { white-space: pre-line; color: var(--uid-color-text-primary, #18181b); }
+.card-ask-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.card-ask-sources a { color: var(--uid-color-primary, #0d9488); }
 
 /* R-18: the ring around the place a hint points at. It lives in a layer of its own and takes no clicks. */
 .point-ring {

@@ -27,7 +27,7 @@ it('gives a guest nothing, so that the page of the sign-in does not tell which s
     $response = $this->getJson('/api/admin/system/bootstrap')->assertOk();
 
     expect($response->json('payload.extensions.mascot.help'))->toBe([
-        'api' => null, 'keys' => [], 'search' => false, 'support' => null, 'version' => null,
+        'api' => null, 'keys' => [], 'search' => false, 'ask' => false, 'support' => null, 'version' => null,
     ])->and($response->getContent())->not->toContain('r\/clients')->and($response->getContent())->not->toContain('support@example.test');
 });
 
@@ -45,6 +45,7 @@ it('tells a person where to ask for a card and which screens have one', function
     expect($help['api'])->toBe('/api/admin/mascot_help')
         ->and($help['keys'])->toBe(['r/clients', 'r/orders'])
         ->and($help['search'])->toBeTrue()
+        ->and($help['ask'])->toBeFalse()
         ->and($help['support'])->toBeNull()
         ->and($help['version'])->toBeNull();
 });

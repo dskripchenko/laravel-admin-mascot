@@ -7,9 +7,15 @@ namespace Dskripchenko\LaravelAdminMascot;
 use Dskripchenko\LaravelAdmin\Plugin\Concerns\RegistersAdminPlugin;
 use Dskripchenko\LaravelAdmin\Plugin\ProvidesFrontend;
 use Dskripchenko\LaravelAdminMascot\Console\ValidatePackCommand;
+use Dskripchenko\LaravelAdminMascot\Help\Asker;
+use Dskripchenko\LaravelAdminMascot\Help\AskLimits;
 use Dskripchenko\LaravelAdminMascot\Help\HintRegistry;
 use Dskripchenko\LaravelAdminMascot\Help\HintResolver;
+use Dskripchenko\LaravelAdminMascot\Help\LlmBridge;
+use Dskripchenko\LaravelAdminMascot\Help\ScreenSource;
+use Dskripchenko\LaravelAdminMascot\Help\SourceRegistry;
 use Dskripchenko\LaravelAdminMascot\Help\WikiHints;
+use Dskripchenko\LaravelAdminMascot\Help\WikiSource;
 use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
 use Dskripchenko\LaravelAdminMascot\Pack\CssValidator;
 use Dskripchenko\LaravelAdminMascot\Pack\ManifestValidator;
@@ -25,8 +31,8 @@ use Illuminate\Support\ServiceProvider;
  * The package's service provider.
  *
  * - merges config/admin-mascot.php
- * - binds the registries of the project's menu items and screen hints (the Mascot
- *   facade), the settings of a panel, the writer of personal settings and the finder and
+ * - binds the registries of the project's menu items, screen hints and documentation sources (the Mascot
+ *   facade), the question to the language model and its limits, the settings of a panel, the writer of personal settings and the finder and
  *   checker of packs
  * - adds the command `mascot:validate`
  * - loads the phrases under the `admin-mascot` namespace and the JSON
@@ -47,6 +53,12 @@ final class MascotServiceProvider extends ServiceProvider
         $this->app->singleton(HintRegistry::class);
         $this->app->singleton(WikiHints::class);
         $this->app->singleton(HintResolver::class);
+        $this->app->singleton(ScreenSource::class);
+        $this->app->singleton(WikiSource::class);
+        $this->app->singleton(SourceRegistry::class);
+        $this->app->singleton(LlmBridge::class);
+        $this->app->singleton(Asker::class);
+        $this->app->singleton(AskLimits::class);
         $this->app->singleton(MascotConfig::class);
         $this->app->singleton(Preferences::class);
         $this->app->singleton(PackValidator::class, static fn (): PackValidator => new PackValidator(

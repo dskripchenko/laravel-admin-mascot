@@ -32,6 +32,10 @@
         "illuminate/database": "^11.0 || ^12.0 || ^13.0",
         "illuminate/support": "^11.0 || ^12.0 || ^13.0"
     },
+    "suggest": {
+        "dskripchenko/laravel-admin-wiki": "Pages of the wiki as the help of screens, and the documentation the answers of the language model are made from (0.3.0 or later for the answers)",
+        "dskripchenko/laravel-llm": "The language model behind the item \"Ask a question\" (the option admin-mascot.help.ask); the scenario \"mascot.help\" can have a route of its own"
+    },
     "autoload": {
         "psr-4": {
             "Dskripchenko\\LaravelAdminMascot\\": "src/"
@@ -67,6 +71,7 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require-dev": {
+        "dskripchenko/laravel-llm": "^0.3",
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.18",
         "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",

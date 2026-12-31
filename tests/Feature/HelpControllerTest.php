@@ -24,8 +24,9 @@ it('hands the panel the controller of the cards of the help', function (): void 
     $controllers = (new MascotPlugin)->apiControllers();
 
     expect(array_keys($controllers))->toBe(['mascot_prefs', 'mascot_help'])
-        ->and(array_keys($controllers['mascot_help']['actions']))->toBe(['hint'])
-        ->and($controllers['mascot_help']['actions']['hint']['method'])->toBe(['get']);
+        ->and(array_keys($controllers['mascot_help']['actions']))->toBe(['hint', 'ask'])
+        ->and($controllers['mascot_help']['actions']['hint']['method'])->toBe(['get'])
+        ->and($controllers['mascot_help']['actions']['ask']['method'])->toBe(['post']);
     expect(AdminApi::getPreparedMethods()['controllers'])->toHaveKey('mascot_help');
 });
 

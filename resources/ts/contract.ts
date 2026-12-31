@@ -22,12 +22,24 @@ export type IndicatorStatus = 'ok' | 'warning' | 'error' | 'unknown'
 
 export type RequestErrorKind = 'network' | 'unauthenticated' | 'forbidden' | 'notFound' | 'validation' | 'server'
 
+/**
+ * What the server's `Server-Timing` header said about a request (core 1.87), in milliseconds. Numbers only: never a
+ * name of a metric, a description or an address (ADR-004, ADR-008). `total` is the time of the server's own work;
+ * the other parts are there when the server measured them.
+ */
+export interface RequestTiming {
+  total: number
+  db?: number
+  dbCount?: number
+  http?: number
+}
+
 type Empty = Record<string, never>
 
 export interface BusEvents {
   'page:enter': { kind: PageKind }
   'request:start': { id: number; background: boolean }
-  'request:end': { id: number; ms: number; ok: boolean; error?: RequestErrorKind }
+  'request:end': { id: number; ms: number; ok: boolean; error?: RequestErrorKind; timing?: RequestTiming }
   toast: { level: 'success' | 'error' | 'warning' | 'info' }
   'confirm:open': { destructive: boolean; origin: 'dialog' | 'action' }
   'confirm:close': { accepted: boolean }

@@ -30,7 +30,11 @@ const ALLOWED_FIELDS = new Set([
   'added',
   'key',
   'status',
+  'timing',
 ])
+
+/** The numbers of the server's `Server-Timing` header that a `request:end` may carry (core 1.87, EXT-15). */
+const TIMING_FIELDS = ['total', 'db', 'dbCount', 'http']
 
 function busEvents(): Map<string, string[]> {
   const body = /export interface BusEvents \{([\s\S]*?)\n\}/.exec(contractSource)?.[1] ?? ''
@@ -51,6 +55,14 @@ describe('the events of the panel', () => {
     const events = busEvents()
     expect(events.size).toBeGreaterThanOrEqual(15)
     expect(events.get('field:focus')).toEqual(['sensitive', 'kind'])
+  })
+
+  it('carry a timing of four numbers and no name of a metric, description or address', () => {
+    const body = /export interface RequestTiming \{([\s\S]*?)\n\}/.exec(contractSource)?.[1] ?? ''
+    const fields = [...body.matchAll(/^\s*(\w+)\??: (\w+)$/gm)]
+    expect(fields.map((field) => field[1])).toEqual(TIMING_FIELDS)
+    expect(fields.every((field) => field[2] === 'number')).toBe(true)
+    expect(busEvents().get('request:end')).toContain('timing')
   })
 
   it('carry no field that could hold a value, a query, a record or a message', () => {
