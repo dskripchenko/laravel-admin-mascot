@@ -323,7 +323,7 @@ pebble.css:116: the rule @import is not allowed, only @keyframes
 
 ## 其他渲染器
 
-从 1.6 起，`renderer` 字段可以填 `svg` 以外的渲染器。主软件包不自带，也不需要：适配器是独立的 Composer 软件包，有自己的仓库和版本。它在服务器上注册一个渲染器，并为浏览器带来一个 JavaScript 模块。Lottie 的适配器作为独立软件包提供，即 `dskripchenko/laravel-admin-mascot-lottie`。
+从 1.6 起，`renderer` 字段可以填 `svg` 以外的渲染器。主软件包不自带，也不需要：适配器是独立的 Composer 软件包，有自己的仓库和版本。它在服务器上注册一个渲染器，并为浏览器带来一个 JavaScript 模块。Lottie 的适配器是独立软件包 [`dskripchenko/laravel-admin-mascot-lottie`](https://github.com/dskripchenko/laravel-admin-mascot-lottie)（版本 0.1.0）：运行 `composer require dskripchenko/laravel-admin-mascot-lottie`，再运行 `php artisan admin:publish`。Lottie 角色包由一个清单和一个文件（Lottie 场景）组成，适配器会检查其中是否有表达式和来自外部的文件。
 
 所有角色包不论由谁绘制都共有这些字段：`schema`、`id`、`name`、`version`、`author`、`license`、`size`、`anchor`、`states`、`fallbacks` 和 `phrases`。它们的检查方式与 `svg` 相同。其余由渲染器决定：
 

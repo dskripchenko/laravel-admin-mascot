@@ -384,8 +384,10 @@ pebble.css:116: the rule @import is not allowed, only @keyframes
 
 С версии 1.6 поле `renderer` может называть не только `svg`. Основной пакет не содержит других рендереров и не требует
 их: адаптер это отдельный пакет Composer со своим репозиторием и своими версиями. Он регистрирует рендерер на сервере и
-приносит браузеру модуль JavaScript. Адаптер для Lottie выходит отдельным пакетом,
-`dskripchenko/laravel-admin-mascot-lottie`.
+приносит браузеру модуль JavaScript. Адаптер для Lottie это отдельный пакет,
+[`dskripchenko/laravel-admin-mascot-lottie`](https://github.com/dskripchenko/laravel-admin-mascot-lottie) (выпуск 0.1.0): `composer require dskripchenko/laravel-admin-mascot-lottie`, затем
+`php artisan admin:publish`. Пак на Lottie состоит из манифеста и одного файла, сцены Lottie, которую адаптер проверяет
+на выражения и на файлы извне.
 
 Что общее у всех паков, чем бы их ни рисовали: `schema`, `id`, `name`, `version`, `author`, `license`, `size`,
 `anchor`, `states`, `fallbacks` и `phrases`. Они проверяются так же, как у `svg`. Остальное решает рендерер:

@@ -383,8 +383,10 @@ built-in "Ball" is shown and a warning goes to the browser console.
 
 Since 1.6 the field `renderer` may name a renderer other than `svg`. The main package ships none and needs none: an
 adapter is a separate Composer package with its own repository and its own versions. It registers a renderer on the
-server and brings a JavaScript module for the browser. The adapter for Lottie comes as its own package,
-`dskripchenko/laravel-admin-mascot-lottie`.
+server and brings a JavaScript module for the browser. The adapter for Lottie is its own package,
+[`dskripchenko/laravel-admin-mascot-lottie`](https://github.com/dskripchenko/laravel-admin-mascot-lottie) (release 0.1.0): `composer require dskripchenko/laravel-admin-mascot-lottie`, then
+`php artisan admin:publish`. A Lottie pack holds a manifest and one file, a Lottie scene, which the adapter checks for
+expressions and for files from outside.
 
 What every pack has in common, whatever draws it: `schema`, `id`, `name`, `version`, `author`, `license`, `size`,
 `anchor`, `states`, `fallbacks` and `phrases`. They are checked as for `svg`. The renderer decides the rest:
