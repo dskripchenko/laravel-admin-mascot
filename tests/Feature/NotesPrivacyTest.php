@@ -37,7 +37,8 @@ it('writes the text of a note nowhere but into the encrypted column', function (
 
 it('does not put the text into the application log, not even when a request fails', function (): void {
     $handler = new TestHandler;
-    Log::extend('probe', static fn (): Logger => new Logger('probe', [$handler]));
+    // Laravel 11 and 12 bind the creator to the log manager, which a static closure refuses.
+    Log::extend('probe', fn (): Logger => new Logger('probe', [$handler]));
     config(['logging.default' => 'probe', 'logging.channels.probe' => ['driver' => 'probe']]);
     noteTaker();
 
