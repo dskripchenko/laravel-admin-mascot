@@ -22,6 +22,20 @@ export type PhraseId =
   | 'menu.settings'
   | 'menu.hide'
   | 'menu.show'
+  | 'menu.hint'
+  | 'menu.search'
+  | 'menu.support'
+  | 'help.more'
+  | 'help.close'
+  | 'help.none'
+  | 'help.support-title'
+  | 'help.support-text'
+  | 'help.screen'
+  | 'help.language'
+  | 'help.version'
+  | 'help.attach'
+  | 'help.plain'
+  | 'help.subject'
 
 /** A phrase is one text, or a list of variants the mascot picks from. */
 export type PhraseText = string | readonly string[]
@@ -53,6 +67,20 @@ const BUILT_IN: Record<PhraseId, PhraseText> = {
   'menu.settings': 'Settings',
   'menu.hide': 'Hide',
   'menu.show': 'Show the mascot',
+  'menu.hint': 'Hint for this screen',
+  'menu.search': 'Search',
+  'menu.support': 'Contact support',
+  'help.more': 'More',
+  'help.close': 'Close',
+  'help.none': 'There is no hint for this screen',
+  'help.support-title': 'Contact support',
+  'help.support-text': 'These details can go with your message:',
+  'help.screen': 'Screen',
+  'help.language': 'Language',
+  'help.version': 'Panel version',
+  'help.attach': 'Attach and continue',
+  'help.plain': 'Without details',
+  'help.subject': 'Question about the admin panel',
 }
 
 /**

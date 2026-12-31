@@ -5,3 +5,6 @@ parameters:
     level: max
     paths:
         - src
+    scanFiles:
+        # The service of laravel-admin-wiki that the mascot uses when the wiki is installed (the wiki is not a dependency).
+        - phpstan-stubs/PageHelp.php

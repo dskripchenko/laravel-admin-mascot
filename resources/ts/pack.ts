@@ -1,7 +1,7 @@
 import ballCss from '../packs/ball/ball.css?raw'
 import ballSvg from '../packs/ball/ball.svg?raw'
 import ballManifest from '../packs/ball/mascot.json'
-import type { MascotState, Modifiers, MoveId } from './Director'
+import type { MascotState, Modifiers, MoveId, PlayState } from './Director'
 import { parseBooks, type PhraseBook } from './phrases'
 
 export interface PackManifest {
@@ -67,10 +67,10 @@ export const ballPack: LoadedPack = {
  * neither it nor anything in its chain is implemented: the character then
  * stays as it is. The pack's own chain for a state comes before the default.
  */
-export function resolveState(state: MascotState, manifest: PackManifest): MascotState | null {
+export function resolveState(state: PlayState, manifest: PackManifest): PlayState | null {
   const draws = (name: string): boolean => manifest.states[name as MascotState] !== undefined
   if (draws(state)) return state
-  for (const candidate of manifest.fallbacks?.[state] ?? DEFAULT_CHAINS[state] ?? ['idle']) {
+  for (const candidate of manifest.fallbacks?.[state as MascotState] ?? DEFAULT_CHAINS[state] ?? ['idle']) {
     if (draws(candidate)) return candidate as MascotState
   }
   return null
@@ -96,12 +96,12 @@ function theme(value: unknown): Record<string, string> | undefined {
   return entries.length === 0 ? undefined : Object.fromEntries(entries)
 }
 
-/** What a pack may say in its own voice: the remarks of the character, not the labels of the menu (the server refuses those too). */
+/** What a pack may say in its own voice: the remarks of the character, not the labels of the menu and the cards of the help (the server refuses those too). */
 function ownPhrases(raw: unknown): Record<string, PhraseBook> {
   return Object.fromEntries(
     Object.entries(parseBooks(raw)).map(([locale, book]) => [
       locale,
-      Object.fromEntries(Object.entries(book).filter(([id]) => !id.startsWith('menu.'))) as PhraseBook,
+      Object.fromEntries(Object.entries(book).filter(([id]) => !id.startsWith('menu.') && !id.startsWith('help.'))) as PhraseBook,
     ]),
   )
 }

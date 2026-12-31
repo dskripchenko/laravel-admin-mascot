@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: zh
 translated_from: en/packs.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # 自定义角色
@@ -246,7 +246,7 @@ svg[data-move="huff"] .squash { animation: huff 0.9s ease-out 1; }
 | **SVG** | `svg`（带 `viewBox`）、`g`、`defs`、`symbol`、`use`（只能是 `href="#id"`，且不能指向内部还有 `use` 的元素）、`path`、`circle`、`ellipse`、`rect`、`line`、`polyline`、`polygon`、`linearGradient`、`radialGradient`、`stop`、`clipPath`、`mask`、`title` 和 `desc`（短文本）。几何和呈现属性、`id`、`class`。`fill`、`stroke` 和 `stop-color` 可取颜色、`none`、`currentColor`、`url(#id)` 或 `var(--name)` | `script`、`style`、`foreignObject`、`image`、`a`、`animate*`、`set`、所有滤镜（`filter`、`fe*`）、任何其他元素和文本、属性 `on*` 和 `style`、外部 `href`、DOCTYPE 或实体、命名空间中的编辑器元数据（Inkscape、Sketch：SVGO 会去掉它们） |
 | **CSS** | 按角色包的 SVG 元素、类、id 以及属性 `data-state`、`data-modifiers` 和 `data-move` 编写的选择器，可配合 `:not()`、`:is()`、`:where()`、`:nth-child()`、`:first-child` 等。属性 `transform`、`transform-origin`、`transform-box`、`opacity`、`fill*`、`stroke*`、`stop-color`、`stop-opacity`、`visibility`、`animation*`、`transition*` 以及自定义属性。`@keyframes`。指向 SVG 内部渐变或蒙版的 `url(#id)`。`var()`、`calc()`、`min()`、`max()`、`clamp()`、变换和颜色函数、`cubic-bezier()`、`steps()` | `@import`、`@font-face`、`@media` 以及除 `@keyframes` 之外的所有 at 规则、不是片段的 `url()`、`filter`、`backdrop-filter`、`position`、`content`、`background` 和任何不在清单中的属性、`!important`、反斜杠转义、嵌套规则 |
 
-还有两条规则。类名 `bubble`、`menu`、`item`、`root`、`restore`、`trigger`、`character` 和 `separator` 属于吉祥物自己的气泡和菜单，它们与图形共用同一个 shadow root，所以角色包不能使用这些名称。`!important` 被排除，因为它会覆盖吉祥物的暂停规则和减少动态效果的规则。
+还有两条规则。类名 `bubble`、`menu`、`item`、`root`、`restore`、`trigger`、`character`、`separator`、`badge`、`card`、`point-ring` 以及所有以 `card-` 开头的名称，属于吉祥物自己的气泡、菜单和卡片，它们与图形共用同一个 shadow root，所以角色包不能使用这些名称。`!important` 被排除，因为它会覆盖吉祥物的暂停规则和减少动态效果的规则。
 
 滤镜被排除，是因为绘制成本和攻击面。
 
@@ -292,7 +292,7 @@ pebble.css:116: the rule @import is not allowed, only @keyframes
 
 ## 台词
 
-清单中的 `phrases` 按语言替换内置台词，让角色用自己的声音说话。键是台词的 id：`welcome`（文本可用 `:name`）、`long-wait`、`error`、`danger`、`hint.search`（可用 `:key`）、`notification`、`concern`（这两条仅在管理员打开 `signal_phrases` 时才会说）、`grumble.wait`、`grumble.wait-long`、`grumble.relief`、`grumble.wake`、`grumble.poke.1`、`grumble.poke.2`、`grumble.poke.3` 和 `grumble.quiet`。值可以是一段文本，或最多 8 个变体的列表，每个 1 到 160 个字符，吉祥物随机选一个，并且不重复上一个。菜单中的文字不能替换。对于角色包没有提供台词的语言，使用该语言的内置台词。台词按文本显示，绝不当作 HTML。
+清单中的 `phrases` 按语言替换内置台词，让角色用自己的声音说话。键是台词的 id：`welcome`（文本可用 `:name`）、`long-wait`、`error`、`danger`、`hint.search`（可用 `:key`）、`notification`、`concern`（这两条仅在管理员打开 `signal_phrases` 时才会说）、`grumble.wait`、`grumble.wait-long`、`grumble.relief`、`grumble.wake`、`grumble.poke.1`、`grumble.poke.2`、`grumble.poke.3` 和 `grumble.quiet`。值可以是一段文本，或最多 8 个变体的列表，每个 1 到 160 个字符，吉祥物随机选一个，并且不重复上一个。菜单和帮助卡片中的文字不能替换。对于角色包没有提供台词的语言，使用该语言的内置台词。台词按文本显示，绝不当作 HTML。
 
 ## 许可证与版本
 

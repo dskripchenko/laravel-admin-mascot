@@ -364,7 +364,7 @@ final class CssValidator
                 continue;
             }
             if (preg_match('/\G\.([a-zA-Z_][a-zA-Z0-9_-]*)/', $selector, $m, 0, $i) === 1) {
-                if (in_array($m[1], SvgSanitizer::RESERVED_CLASSES, true)) {
+                if (SvgSanitizer::isReservedClass($m[1])) {
                     $errors[] = 'the class '.$m[1].' is used by the mascot\'s own interface, choose another name';
                 }
                 $i += strlen($m[0]);

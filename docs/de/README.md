@@ -19,8 +19,8 @@ php artisan admin:publish
 ```
 
 Geben Sie dann die Berechtigung `admin.mascot.view` den Rollen, die das Maskottchen sehen sollen. Das Paket braucht
-`dskripchenko/laravel-admin` ^1.85, das Release mit der Frontend-Erweiterungs-API, API-Controllern für Plugins und einer funktionierenden Seite für
-Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
+`dskripchenko/laravel-admin` ^1.86, das Release mit der Frontend-Erweiterungs-API, API-Controllern für Plugins, einer funktionierenden Seite für
+Einstellungsgruppen und einer Suche, die ein Plugin öffnen kann. Mehr dazu: [Erste Schritte](getting-started.md).
 
 ## Was es tut
 
@@ -39,6 +39,9 @@ Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
   Pause, Ruhemodus und „Nicht stören“, Administratoren haben eine Richtlinie.
 - **Ihre Einträge in seinem Menü.** Ein Projekt fügt dem Menü des Maskottchens in PHP Links und Aktionen hinzu, mit
   Berechtigungen ([Projekteinträge im Menü](project-menu.md)).
+- **Hilfe auf Anfrage.** Ein Hinweis zur Seite, auf der die Person gerade ist, die Suche des Panels und ein Weg zu Ihrem
+  Support, nur wenn die Person danach fragt. Hinweise werden in PHP geschrieben oder stammen aus Seiten von
+  [`laravel-admin-wiki`](https://github.com/dskripchenko/laravel-admin-wiki) ([Hilfe](help.md)).
 - **Einstellungen auf drei Ebenen.** Die Konfigurationsdatei, die Einstellungsseite des Panels für Administratoren und
   ein Screen „Mascot“ für jede Person. Die persönlichen Einstellungen liegen auf dem Server und folgen der Person in
   einen anderen Browser.
@@ -47,14 +50,13 @@ Einstellungsgruppen. Mehr dazu: [Erste Schritte](getting-started.md).
   Schutz.
 - **Barrierefrei.** Beachtet `prefers-reduced-motion`, lässt sich anhalten, ist für Screenreader dekorativ und auf
   schmalen Bildschirmen und beim Drucken ausgeblendet.
-- **Leicht.** Ein Loader von 1,5 KB (gzip) entscheidet, ob der Rest gebraucht wird. Die Runtime von 20 KB wird nur für
+- **Leicht.** Ein Loader von 1,5 KB (gzip) entscheidet, ob der Rest gebraucht wird. Die Runtime von 28 KB wird nur für
   eine Person geladen, die das Maskottchen sehen soll. CSS und Web Animations, kein WASM, keine Inline-Skripte.
 - **Pro Panel.** Ein eigenes Panel bekommt eigene Einstellungen ([Konfiguration](configuration.md#panels)).
-- **Lokalisiert.** Englisch und Russisch.
+- **Lokalisiert.** Die Oberfläche auf Englisch, Russisch, Deutsch und Chinesisch, die Bemerkungen der Figur auf Englisch und Russisch.
 
 ## Geplant
 
-- **1.4.** Hinweise für Screens, Suche in der Dokumentation, ein Link zu Ihrem Support.
 - **1.5.** Antworten eines Sprachmodells über `laravel-llm`, nur auf eine ausdrückliche Frage.
 - **1.6.** Adapter für Rive und Lottie, saisonale Looks.
 - **Später.** Eine Vorschau eines Packs auf der Einstellungsseite. Sie braucht ein Feld im Kern, das eine Zeichnung zeigt.
@@ -67,6 +69,7 @@ Die eingebaute Figur „Ball“ (`ball`) ist in 1.0 Teil des Bundles. Siehe die 
 - [Konzepte](concepts.md)
 - [Konfiguration](configuration.md)
 - [Projekteinträge im Menü](project-menu.md)
+- [Hilfe](help.md)
 - [Eine eigene Figur](packs.md)
 - [Datenschutz und Sicherheit](privacy.md)
 - [Roadmap](roadmap.md)
@@ -96,7 +99,7 @@ veraltet, schlägt die CI fehl.
 
 ## Anforderungen
 
-PHP 8.2 bis 8.5, Laravel 11, 12 oder 13 und `dskripchenko/laravel-admin` ^1.85.
+PHP 8.2 bis 8.5, Laravel 11, 12 oder 13 und `dskripchenko/laravel-admin` ^1.86.
 
 ## Sicherheit
 

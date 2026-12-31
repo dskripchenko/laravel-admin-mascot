@@ -182,7 +182,7 @@ describe('the menu', function (): void {
         Mascot::menu()->add(MascotItem::make('report', 'Report a problem'));
 
         expect(menuOfPerson()['items'])->toBe([
-            ['id' => 'report', 'label' => ['en' => 'Report a problem', 'ru' => 'Report a problem'], 'kind' => 'event'],
+            ['id' => 'report', 'label' => ['en' => 'Report a problem', 'ru' => 'Report a problem', 'de' => 'Report a problem', 'zh' => 'Report a problem'], 'kind' => 'event'],
         ]);
     });
 });

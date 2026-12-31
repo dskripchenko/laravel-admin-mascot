@@ -12,8 +12,8 @@ function k(e) {
   return () => clearTimeout(t);
 }
 function q(e, t) {
-  let s = u(e.config), c = null, l = null, i = null, r = null, a = null, h = !1, f = !1, p = !1;
-  const g = matchMedia(N), R = () => e.session.authenticated ? s : { ...s, api: null, screen: null, menu: null, hidden_until: null, paused: !1, seen: [] }, d = () => {
+  let s = u(e.config), c = null, l = null, i = null, r = null, a = null, m = !1, f = !1, p = !1;
+  const g = matchMedia(N), R = () => e.session.authenticated ? s : { ...s, api: null, screen: null, menu: null, help: null, hidden_until: null, paused: !1, seen: [] }, d = () => {
     l?.stop(), l = null;
   }, A = {
     crashed() {
@@ -34,9 +34,9 @@ function q(e, t) {
   function o() {
     if (p || f) return;
     r !== null && clearTimeout(r), r = null;
-    const n = R(), m = typeof n.hidden_until == "number" ? n.hidden_until : 0, w = h;
-    if (h = !1, !(n.enabled === !0 && g.matches && (e.session.authenticated || n.show_on_login === !0))) return d();
-    const T = m - Date.now();
+    const n = R(), h = typeof n.hidden_until == "number" ? n.hidden_until : 0, w = m;
+    if (m = !1, !(n.enabled === !0 && g.matches && (e.session.authenticated || n.show_on_login === !0))) return d();
+    const T = h - Date.now();
     if (T > 0) {
       d(), r = setTimeout(o, Math.min(T, 2147483647));
       return;
@@ -53,13 +53,13 @@ function q(e, t) {
     const n = s.api;
     if (!(typeof n != "string" || !S.test(n) || !e.session.authenticated))
       try {
-        const m = await fetch(`${n}/show`, {
+        const h = await fetch(`${n}/show`, {
           credentials: "same-origin",
           headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest", "X-Admin-Locale": e.locale }
         });
-        if (!m.ok || p) return;
-        const w = u(u(u(await m.json()).payload).prefs);
-        s = { ...s, ...w }, h = !0, o();
+        if (!h.ok || p) return;
+        const w = u(u(u(await h.json()).payload).prefs);
+        s = { ...s, ...w }, m = !0, o();
       } catch {
       }
   }, M = () => {

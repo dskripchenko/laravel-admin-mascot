@@ -32,7 +32,8 @@ looks at the screen or from software that records it. Treat the screen with the 
 
 ## What leaves the browser
 
-Nothing except the requests to the own API of the package (`mascot_prefs`, the personal settings). There is no
+Nothing except the requests to the own API of the package: `mascot_prefs` (the personal settings) and, when a person
+chooses "Hint for this screen", `mascot_help` (the card of a hint, with the key of the screen). There is no
 telemetry, no request to a third party and no analysis of what people do.
 
 ## What is stored
@@ -86,12 +87,27 @@ through the panel.
   without cookies. It makes no request to a third party.
 - **A pack does not see the page.** It is drawn inside a shadow root and receives the name of the state, nothing else.
 
-## Help and language models (later versions)
 
-These arrive in later releases. The rules below are the design they are built to.
+## Help
 
-- **Support** (1.4): a link, an e-mail address or a webhook that you set. The context (the route, the version of the
-  panel, the language) is attached only with the consent of the person and is shown before it is sent.
+- **The key of the screen.** "Hint for this screen" sends the key of the page, such as `r/clients`, to the own API of
+  the package, and only when the person chooses the item. The key comes from the address without the id of a record and
+  without the query string. The page carries the list of the keys that have a card, never a text.
+- **Access.** The card is built on the server on every request, and the rule of the hint (the permission, the closure,
+  the space and the restrictions of a wiki page) is checked then. A card that is missing and a card the person may not
+  see get the same answer, 404.
+- **Text only.** The text of a card is set as text, never as HTML. Its link is a path of the site or an `http(s)`
+  address, and the element it points at is named by its `data-testid` and nothing else.
+- **Search.** It opens the command palette of the panel. The mascot does not see the query and does not receive the
+  results.
+- **Support.** A link or a mail address that you set. Nothing goes through a server of the package. A window shows the
+  screen, the language and the version of the panel before they are put into the address, and only the choice "Attach
+  and continue" puts them there. See [Help](help.md).
+
+## Language models (later versions)
+
+This arrives in a later release. The rules below are the design it is built to.
+
 - **Language model** (1.5): answers through `laravel-llm`, only on an explicit question and based on the
   documentation. Records the person may not see do not get into the request. A cloud provider is not used until an
   administrator allows it.

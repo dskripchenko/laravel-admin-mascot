@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: de
 translated_from: en/configuration.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # Konfiguration
@@ -49,7 +49,9 @@ alles, was den Server braucht. Die Einträge, die Ihr Projekt dem Menü hinzugef
 | `throttle` | `'60,1'` | Das Anfragelimit der eigenen API des Maskottchens, `Versuche,Minuten`, getrennt vom Limit des Panels gezählt (das allgemeine Limit des Panels zählt diese Aufrufe ebenfalls) |
 | `panels` | `[]` | Die obigen Schlüssel für ein Panel, nach seiner ID: `'panels' => ['client' => ['enabled' => false]]` |
 | `menu.max_items` | `6` | Wie viele Projekteinträge das Menü zeigt, von 0 (keine) bis 12. Die Einträge werden im Code hinzugefügt, siehe [Projekteinträge im Menü](project-menu.md) |
-| `locales` | `['en', 'ru']` | Die Sprachen der Phrasen, die an den Browser gesendet werden |
+| `help.search` | `true` | Der Menüeintrag „Suche“, der die Befehlspalette des Panels öffnet. Siehe [Hilfe](help.md#suche) |
+| `help.support` | nicht gesetzt | Der Menüeintrag „Support kontaktieren“: `type` (`link` oder `mail`), `target` und `label`. Nicht gesetzt, kein Eintrag. Siehe [Hilfe](help.md#support-kontaktieren) |
+| `locales` | `['en', 'ru', 'de', 'zh']` | Die Sprachen der Phrasen, die an den Browser gesendet werden |
 
 Umgebungsvariablen werden nur innerhalb der Konfigurationsdatei gelesen. Ein Wert außerhalb seines Bereichs wird in den
 Bereich zurückgeholt.
@@ -196,8 +198,8 @@ Die Aktionen brauchen `admin.mascot.view` und das Limit `throttle`. Sind die Ein
 und `reset` mit 403 (`prefs_locked`), und das Skript ruft sie nicht auf. Im schreibgeschützten Demo-Modus antworten sie
 mit 403 (`demo_readonly`).
 
-Die Adressen der ersten Releases, `/{api path}/mascot/me/prefs` mit denselben drei Verben, bleiben für ein Minor-Release
-als Aliase erhalten und gelten als veraltet. Sie antworten wie bisher.
+Die Adressen der ersten Releases, `/{api path}/mascot/me/prefs`, wurden in 1.4 entfernt: Nutzen Sie die drei oben. Die Karte
+der Hilfe liefert der Controller `mascot_help` auf dieselbe Weise, siehe [Hilfe](help.md#die-api-dahinter).
 
 ## Berechtigungen
 
@@ -266,6 +268,7 @@ Nonce mit `'strict-dynamic'`). Die Stile der Figur liegen in ihrem Shadow Root u
 
 ## Siehe auch
 
+- [Hilfe](help.md)
 - [Erste Schritte](getting-started.md)
 - [Konzepte](concepts.md)
 - [Datenschutz und Sicherheit](privacy.md)

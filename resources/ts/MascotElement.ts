@@ -1,6 +1,7 @@
 import { baseCss } from './baseCss'
 import type { Corner, Size } from './config'
-import type { MascotState, Modifiers, MoveId } from './Director'
+import { PRIORITY, type MascotState, type Modifiers, type MoveId, type PlayState } from './Director'
+import type { Box } from './help'
 import type { MenuItemSpec } from './menuItems'
 import { SvgRenderer } from './SvgRenderer'
 import type { LoadedPack } from './pack'
@@ -15,6 +16,12 @@ const POKE_CLICKS = 3
 const DRAG_THRESHOLD_PX = 6
 /** How long the character glides into its corner after a drop; the stylesheet holds the same number. */
 const SETTLE_MS = 200
+/** The ring stands this far outside the element it points at. */
+const RING_PAD_PX = 4
+/** The character points only from a state of this priority or a lower one: a danger or an error is not put aside for a hint. */
+const POINT_FROM_PRIORITY = 8
+/** The items that close the menu when they are picked: they open something else, or take the character away. */
+const CLOSING: ReadonlySet<MenuAction> = new Set<MenuAction>(['hide', 'dnd-hour', 'dnd-day', 'hint', 'search', 'support'])
 
 /** The press on the character that may become a drag. */
 interface Press {
@@ -42,7 +49,7 @@ function nearestCorner(x: number, y: number): Corner {
   return right ? 'top-right' : 'top-left'
 }
 
-export type MenuAction = 'pause' | 'quiet' | 'dnd-hour' | 'dnd-day' | 'hide' | 'show'
+export type MenuAction = 'pause' | 'quiet' | 'dnd-hour' | 'dnd-day' | 'hide' | 'show' | 'hint' | 'search' | 'support'
 
 export interface MascotLabels {
   open: string
@@ -53,6 +60,9 @@ export interface MascotLabels {
   settings: string
   hide: string
   show: string
+  hint: string
+  search: string
+  support: string
 }
 
 /** What the menu may offer this person: some items make no sense for a guest or on a locked panel. */
@@ -61,6 +71,32 @@ export interface Capabilities {
   dnd: boolean
   /** The address of the person's own "Mascot" screen, or null when there is none to open. */
   settingsHref: string | null
+  /** The screen has a hint for this person. */
+  hint?: boolean
+  /** The panel's search can be opened. */
+  search?: boolean
+  /** The label of the item that leads to the support, or null when the project has none. */
+  support?: string | null
+}
+
+/**
+ * A card of the help: a hint with a link, or the window in which the person chooses what goes to the support. It is
+ * not a modal window: the page behind it keeps working. Every text is set as text.
+ */
+export interface CardSpec {
+  title: string
+  text?: string
+  /** "More": the page that tells the rest. */
+  link?: { href: string; label: string; external: boolean }
+  /** The window of the consent: what can go along, listed before the person chooses, and the two ways on. */
+  consent?: {
+    text: string
+    details: ReadonlyArray<{ label: string; value: string }>
+    attach: { href: string; label: string }
+    plain: { href: string; label: string }
+    external: boolean
+  }
+  closeLabel: string
 }
 
 export interface MountOptions {
@@ -113,6 +149,9 @@ export class MascotElement extends HTMLElement {
   /** Called once for a series of three clicks on the character; only while the series is counted (setPoke). */
   onPoke: (() => void) | null = null
 
+  /** Called when the card of the help is gone, whatever closed it. */
+  onCardClose: (() => void) | null = null
+
   readonly #renderer = new SvgRenderer()
   #root: HTMLElement | null = null
   #trigger: HTMLButtonElement | null = null
@@ -141,6 +180,14 @@ export class MascotElement extends HTMLElement {
   #dndHour: HTMLButtonElement | null = null
   #dndDay: HTMLButtonElement | null = null
   #settings: HTMLAnchorElement | null = null
+  #hint: HTMLButtonElement | null = null
+  #search: HTMLButtonElement | null = null
+  #support: HTMLButtonElement | null = null
+  #helpDivider: HTMLElement | null = null
+  #card: HTMLElement | null = null
+  #ring: HTMLElement | null = null
+  #state: MascotState = 'idle'
+  #pointing = false
   #bubbleTimer: ReturnType<typeof setTimeout> | null = null
   #outside: ((event: PointerEvent) => void) | null = null
 
@@ -201,6 +248,13 @@ export class MascotElement extends HTMLElement {
     menu.hidden = true
     menu.addEventListener('keydown', this.#safe((event: KeyboardEvent) => this.#onMenuKey(event)))
 
+    const hint = this.#item(options.labels.hint, 'mascot-menu-hint', 'menuitem', 'hint')
+    const search = this.#item(options.labels.search, 'mascot-menu-search', 'menuitem', 'search')
+    const support = this.#item(options.labels.support, 'mascot-menu-support', 'menuitem', 'support')
+    const helpDivider = document.createElement('div')
+    helpDivider.className = 'separator'
+    helpDivider.setAttribute('role', 'separator')
+    helpDivider.setAttribute('data-testid', 'mascot-menu-separator-help')
     const pause = this.#item(options.labels.pause, 'mascot-menu-pause', 'menuitemcheckbox', 'pause')
     const quiet = this.#item(options.labels.quiet, 'mascot-menu-quiet', 'menuitemcheckbox', 'quiet')
     const dndHour = this.#item(options.labels.dndHour, 'mascot-menu-dnd-hour', 'menuitem', 'dnd-hour')
@@ -213,7 +267,7 @@ export class MascotElement extends HTMLElement {
     // The link leaves the page, so the menu only needs to close; the focus goes with the new page.
     settings.addEventListener('click', this.#safe(() => this.closeMenu()))
     const hide = this.#item(options.labels.hide, 'mascot-menu-hide', 'menuitem', 'hide')
-    menu.append(pause, quiet, dndHour, dndDay, settings, hide)
+    menu.append(hint, search, support, helpDivider, pause, quiet, dndHour, dndDay, settings, hide)
 
     const restore = document.createElement('button')
     restore.type = 'button'
@@ -245,6 +299,10 @@ export class MascotElement extends HTMLElement {
     this.#dndHour = dndHour
     this.#dndDay = dndDay
     this.#settings = settings
+    this.#hint = hint
+    this.#search = search
+    this.#support = support
+    this.#helpDivider = helpDivider
 
     this.#renderer.mount(character, options.pack)
     this.setPrefs(options.prefs)
@@ -256,11 +314,18 @@ export class MascotElement extends HTMLElement {
   }
 
   render(state: MascotState, modifiers: Modifiers): void {
-    this.setAttribute('data-state', state)
+    this.#state = state
     const names = (Object.keys(modifiers) as Array<keyof Modifiers>).filter((name) => modifiers[name]).sort()
     this.setAttribute('data-modifiers', names.join(' '))
-    this.#renderer.play(state)
+    this.#paint()
     this.#renderer.setModifiers(modifiers)
+  }
+
+  /** What is drawn: the Director's state, or the pointing while a ring stands and nothing more urgent is going on. */
+  #paint(): void {
+    const shown: PlayState = this.#pointing && PRIORITY[this.#state] >= POINT_FROM_PRIORITY ? 'point-at' : this.#state
+    this.setAttribute('data-state', shown)
+    this.#renderer.play(shown)
   }
 
   /** The worst status behind the `concern` modifier, for the colour of the badge; null takes it away. */
@@ -296,6 +361,14 @@ export class MascotElement extends HTMLElement {
       if (href === null) this.#settings.removeAttribute('href')
       else this.#settings.href = href
     }
+    if (this.#hint !== null) this.#hint.hidden = capabilities.hint !== true
+    if (this.#search !== null) this.#search.hidden = capabilities.search !== true
+    const label = capabilities.support ?? null
+    if (this.#support !== null) {
+      this.#support.hidden = label === null
+      if (label !== null) this.#support.textContent = label
+    }
+    if (this.#helpDivider !== null) this.#helpDivider.hidden = capabilities.hint !== true && capabilities.search !== true && label === null
   }
 
   /** Moves the character up by this many pixels, away from what stands over its place (toasts, the bar of unsaved changes). */
@@ -367,6 +440,7 @@ export class MascotElement extends HTMLElement {
     if (this.#restore !== null) this.#restore.hidden = !prefs.hidden
     if (prefs.hidden) {
       this.closeMenu()
+      this.closeCard()
       this.#clearBubble()
     }
   }
@@ -378,6 +452,8 @@ export class MascotElement extends HTMLElement {
    */
   say(text: string, ttlMs = 4500, decorative = false): void {
     if (this.#bubble === null || this.#notice === null || this.#chatter === null || this.hasAttribute('data-hidden')) return
+    // A person who is reading a card is not interrupted by a remark standing over it.
+    if (this.#card !== null) return
     if (this.#bubbleTimer !== null) clearTimeout(this.#bubbleTimer)
     this.#notice.textContent = decorative ? '' : text
     this.#chatter.textContent = decorative ? text : ''
@@ -395,6 +471,152 @@ export class MascotElement extends HTMLElement {
     if (restoreFocus) this.#trigger?.focus()
   }
 
+  /**
+   * Shows a card over the character's corner and takes the focus into it. Not a modal window: the page behind keeps
+   * working, Esc closes the card and gives the focus back to the character's button.
+   */
+  showCard(spec: CardSpec): void {
+    const root = this.#root
+    if (root === null || this.hasAttribute('data-hidden')) return
+    this.closeCard()
+    this.closeMenu()
+    this.#clearBubble()
+
+    const card = document.createElement('div')
+    card.className = 'card'
+    card.tabIndex = -1
+    card.setAttribute('role', 'dialog')
+    card.setAttribute('aria-modal', 'false')
+    card.setAttribute('aria-labelledby', 'mascot-card-title')
+    card.setAttribute('data-testid', 'mascot-card')
+    card.addEventListener(
+      'keydown',
+      this.#safe((event: KeyboardEvent) => {
+        if (event.key !== 'Escape') return
+        event.preventDefault()
+        this.closeCard(true)
+      }),
+    )
+
+    const title = document.createElement('div')
+    title.id = 'mascot-card-title'
+    title.className = 'card-title'
+    title.setAttribute('data-testid', 'mascot-card-title')
+    title.textContent = spec.title
+    card.append(title)
+
+    if (spec.text !== undefined && spec.text !== '') card.append(this.#cardText(spec.text, 'mascot-card-text'))
+
+    const actions = document.createElement('div')
+    actions.className = 'card-actions'
+    if (spec.link !== undefined) {
+      actions.append(this.#cardLink(spec.link.href, spec.link.label, 'mascot-card-link', spec.link.external, false))
+    }
+    if (spec.consent !== undefined) {
+      const consent = spec.consent
+      card.append(this.#cardText(consent.text, 'mascot-support-text'))
+      const details = document.createElement('ul')
+      details.className = 'card-details'
+      details.setAttribute('data-testid', 'mascot-support-details')
+      for (const detail of consent.details) {
+        const line = document.createElement('li')
+        line.textContent = `${detail.label}: ${detail.value}`
+        details.append(line)
+      }
+      card.append(details)
+      actions.append(
+        this.#cardLink(consent.attach.href, consent.attach.label, 'mascot-support-attach', consent.external, true),
+        this.#cardLink(consent.plain.href, consent.plain.label, 'mascot-support-plain', consent.external, false),
+      )
+    }
+
+    const close = document.createElement('button')
+    close.type = 'button'
+    close.className = 'card-close'
+    close.setAttribute('data-testid', 'mascot-card-close')
+    close.textContent = spec.closeLabel
+    close.addEventListener('click', this.#safe(() => this.closeCard(true)))
+    actions.append(close)
+    card.append(actions)
+
+    root.append(card)
+    this.#card = card
+    card.focus()
+  }
+
+  /** Takes the card and its ring away; `restoreFocus` gives the focus back to the character's button. */
+  closeCard(restoreFocus = false): void {
+    const card = this.#card
+    if (card === null) return
+    this.#card = null
+    card.remove()
+    this.setRing(null)
+    if (restoreFocus) this.#trigger?.focus()
+    this.onCardClose?.()
+  }
+
+  /**
+   * A ring around a place of the page, drawn in a layer of its own that takes no clicks, and the character points
+   * while it stands. It belongs to the card: with no card there is no ring. The box is the element's, in the window's
+   * coordinates; null takes the ring away.
+   */
+  setRing(box: Box | null): void {
+    if (box === null || this.#card === null) {
+      this.#ring?.remove()
+      this.#ring = null
+      this.#point(false)
+      return
+    }
+    let ring = this.#ring
+    if (ring === null) {
+      ring = document.createElement('div')
+      ring.className = 'point-ring'
+      ring.setAttribute('aria-hidden', 'true')
+      ring.setAttribute('data-testid', 'mascot-point-ring')
+      this.shadowRoot?.append(ring)
+      this.#ring = ring
+    }
+    // CSSOM, not a style attribute: a strict Content-Security-Policy allows it.
+    ring.style.setProperty('left', `${box.left - RING_PAD_PX}px`)
+    ring.style.setProperty('top', `${box.top - RING_PAD_PX}px`)
+    ring.style.setProperty('width', `${box.width + RING_PAD_PX * 2}px`)
+    ring.style.setProperty('height', `${box.height + RING_PAD_PX * 2}px`)
+    this.#point(true)
+  }
+
+  #point(on: boolean): void {
+    if (this.#pointing === on) return
+    this.#pointing = on
+    this.#paint()
+  }
+
+  #cardText(text: string, testId: string): HTMLElement {
+    const paragraph = document.createElement('p')
+    paragraph.className = 'card-text'
+    paragraph.setAttribute('data-testid', testId)
+    paragraph.textContent = text
+    return paragraph
+  }
+
+  /** A link that looks like a button; the address was checked by whoever built the card. */
+  #cardLink(href: string, label: string, testId: string, external: boolean, primary: boolean): HTMLAnchorElement {
+    const link = document.createElement('a')
+    link.className = 'card-link'
+    link.href = href
+    link.textContent = label
+    link.setAttribute('data-testid', testId)
+    if (primary) link.setAttribute('data-primary', '')
+    if (external) {
+      link.target = '_blank'
+      link.rel = 'noopener noreferrer'
+    }
+    // The card goes after the click is through: a link taken out of the page in its own handler may not be followed.
+    // An address of the panel leaves the page, so the focus only comes back when the page stays.
+    const stays = external || href.startsWith('mailto:')
+    link.addEventListener('click', this.#safe(() => setTimeout(() => this.closeCard(stays), 0)))
+    return link
+  }
+
   /** Whoever takes the element out of the page, the press and the glide end with it. */
   disconnectedCallback(): void {
     this.#abandonPress()
@@ -403,6 +625,7 @@ export class MascotElement extends HTMLElement {
   destroy(): void {
     this.#abandonPress()
     this.closeMenu()
+    this.closeCard()
     this.#clearBubble()
     this.#renderer.destroy()
     this.remove()
@@ -430,7 +653,7 @@ export class MascotElement extends HTMLElement {
       'click',
       this.#safe(() => {
         this.onAction?.(action)
-        if (action === 'hide' || action === 'dnd-hour' || action === 'dnd-day') this.closeMenu()
+        if (CLOSING.has(action)) this.closeMenu()
       }),
     )
     return item

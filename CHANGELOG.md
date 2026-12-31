@@ -6,12 +6,81 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+Help on request. The mascot answers "what is this screen?" and "where do I write if it does not work?", and only when a
+person asks. It needs `dskripchenko/laravel-admin` ^1.86 (it was ^1.85), PHP 8.2 to 8.5 and Laravel 11, 12 or 13. It
+adds no migration. The new config key `help` has defaults, so an existing `config/admin-mascot.php` keeps working.
+
+### Added
+
+- Three items in the menu of the mascot, below the items of your project: "Hint for this screen", "Search" and
+  "Contact support". Each one is there only when it has something to do (a hint the person may see, a panel that can
+  open its search, a support that is set). See [Help](docs/en/help.md).
+- Hints of a screen (`HLP-01`). A project registers them in code with
+  `Mascot::hints()->add(MascotHint::make($key, $title, $text)->url()->point()->permission()->visible())`. The key comes
+  from the address of the page (`dashboard`, `r/{slug}`, `screens/{key}`, `settings/{slug}`). The page carries only the
+  keys that have a card for this person, at most 200, and no texts: the text is asked for through the new controller
+  `mascot_help` of the panel's API (`GET /{api path}/mascot_help/hint?key=`), which is in `/api/doc` and passes
+  `api:lint`. A key without a card and a key the person may not see get the same 404. A wrong hint is refused when it is
+  registered.
+- The card of a hint. It is not a modal window: the page behind it stays usable. It has `role="dialog"` and
+  `aria-modal="false"`, takes the focus when it opens, and Esc closes it and returns the focus to the mascot. It closes
+  when the person moves to another page or signs out.
+- The ring that points at an element (`point()`, R-18). It marks the element with the given `data-testid` in a layer of
+  its own, hidden from screen readers and taking no clicks, and does not pulse with `prefers-reduced-motion: reduce`. A
+  pack with the state `point-at` also shows the character pointing; the built-in `ball` stays in `idle`. When the
+  element is not on the page, the card is shown without a ring and nothing is reported.
+- Hints from `laravel-admin-wiki` 0.2 (`HLP-07`): a page of the wiki that names its screen in `help_key` is the card for
+  it, and the wiki checks the access of the person. A page of the wiki wins over a hint of the code. The wiki is not
+  required: without it, or when its migration has not run, the hints of the code work alone.
+- "Search" opens the command palette of the panel through `ctx.search.open()` of the core 1.86 (`HLP-02`). The results
+  are those of the search providers of the panel, among them the wiki. The mascot never sees what the person types. The
+  item is not there on a core that has no `ctx.search`. The config key `help.search` (default `true`) removes it.
+- "Contact support" (`HLP-03`): the config key `help.support` with `type` (`link` or `mail`), `target` and `label`. A
+  window lists what can go with the message (the screen, the language, the version of the panel), and the person chooses
+  "Attach and continue" or "Without details". The browser builds the link or the mail itself: nothing goes to a server of
+  the package, and there is no webhook. A wrong setting leaves the item out and writes one line to the log.
+- The menu, the cards, the window of the support and the screen "Mascot" in German and Chinese (`I18-02`). The remarks
+  of the character (the profile `lively`) are not translated into these two languages yet; they wait for native
+  speakers to read them (`CHR-09`), and `lively` works like `calm` there.
+- `Mascot::hints()` on the facade, `Help\MascotHint`, `Help\HintRegistry`, `Help\HintResolver`, `Help\HelpConfig`,
+  `Http\HelpController`, `Help\WikiHints`, `Support\SafeUrl` and `Support\LocalizedText`.
+- The page [Help](docs/en/help.md) in English, Russian, German and Chinese, new entries in the glossary, the privacy
+  page and the configuration page, and the scenarios SCN-91 to SCN-106.
+
 ### Changed
 
+- The package needs `dskripchenko/laravel-admin` ^1.86 (it was ^1.85) for `ctx.search.open()`.
+- The default of `locales` is now `['en', 'ru', 'de', 'zh']`. A published `config/admin-mascot.php` keeps its own list.
+- The card and the ring are drawn in the same shadow root as the character, so the class names `badge`, `card`,
+  `card-*` and `point-ring` join the list of names a pack may not use. The check of a pack refuses a pack that names
+  them in the SVG or selects them in the CSS, and says which class. The words of the menu and of the cards (`menu.*`,
+  `help.*`) are not replaced by a pack.
 - The guide for the authors of companion packages (`project-menu.md`, "Items from another package") builds the address of
   the item from `config('admin.path')` instead of a fixed `/admin/...`, and says why: a panel mounted at the root has an
   empty prefix, and `//r/...` is refused by `MascotItem::url()`.
 
+### Removed
+
+- `GET`, `PUT` and `DELETE /{api path}/mascot/me/prefs`, the aliases that `1.3` deprecated, and `Http\RunPanelApiMiddleware`
+  that served them. Use `GET /{api path}/mascot_prefs/show`, `PUT .../mascot_prefs/update` and
+  `DELETE .../mascot_prefs/reset`, which the script of the package already calls.
+
+### Upgrade notes
+
+- Run `composer update dskripchenko/laravel-admin dskripchenko/laravel-admin-mascot`. The core must be 1.86 or newer.
+- A project that called the old `mascot/me/prefs` addresses from its own code moves to the `mascot_prefs` ones.
+- A project with a published `config/admin-mascot.php` adds `'de', 'zh'` to `locales` to get the German and Chinese
+  texts. Without them the panel in those languages shows the English ones.
+- A project with its own pack checks it with `php artisan mascot:validate {path}`: a pack that uses `badge`, `card`,
+  `card-*` or `point-ring` as a class is refused until it renames them.
+- To use the wiki as a source of hints, update `dskripchenko/laravel-admin-wiki` to 0.2 and run `php artisan migrate`
+  once for the column `help_key`.
+
+### Not in this release
+
+- Answers of a language model (`HLP-04`): planned for 1.5.
+- A webhook for the support: it waits for a field where the person can write.
+- The preview of a pack on the settings page: the core has no field that shows a drawing.
 ## [1.3.0] - 2026-12-31
 
 The companions. The mascot reacts to the notifications of the panel and to the mood of the system, its personal settings

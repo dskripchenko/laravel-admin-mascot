@@ -70,6 +70,25 @@ A short text in a bubble beside the character. It carries no data of the person,
 
 The element that shows a phrase. At most one is visible at a time, and it never takes focus.
 
+## Hint
+
+The short help for one screen: a title, a text and, if you want, a link and an element to point at. A hint is written in
+code with `Mascot::hints()` or comes from a page of the wiki. See [Help](help.md).
+
+## Screen key
+
+The name of a screen as the browser derives it from the address: `dashboard`, `r/{slug}`, `screens/{key}` or
+`settings/{slug}`. A hint belongs to a key. See [Help](help.md#screen-keys).
+
+## Card
+
+The element that shows a hint, or the window of the consent to contact support. Unlike the bubble, a card has a link,
+takes the focus and closes with Esc.
+
+## Ring
+
+The ring the mascot draws around the element that a hint points at. It takes no clicks and is hidden from screen readers.
+
 ## Director
 
 The part of the runtime that chooses the state from the events, with priorities and cooldowns. It is a pure function of

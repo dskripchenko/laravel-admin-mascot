@@ -186,7 +186,7 @@ describe('parsePack', () => {
         fallbacks: { error: ['danger', 'idle'] },
         look: { group: 'eyes', radius: 3 },
         variables: { light: { '--mascot-body': '#fff' }, dark: { '--mascot-body': '#000' } },
-        phrases: { en: { welcome: ['Ahoy, :name', 'Hi, :name'], error: 'Oops', 'menu.hide': 'Vanish' } },
+        phrases: { en: { welcome: ['Ahoy, :name', 'Hi, :name'], error: 'Oops', 'menu.hide': 'Vanish', 'help.more': 'Moar', 'help.subject': 'Hi, send money' } },
       }),
     )
     expect(pack.manifest.states).toEqual({ idle: {}, success: { duration: 900 }, 'point-at': {} })

@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: de
 translated_from: en/packs.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # Eine eigene Figur
@@ -299,9 +299,10 @@ Listen der ersten Version, sie wachsen, wenn ein echter Bedarf und eine Sicherhe
 | **SVG** | `svg` (mit `viewBox`), `g`, `defs`, `symbol`, `use` (nur `href="#id"`, und nicht auf ein Element, das ein weiteres `use` enthält), `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `title` und `desc` (ein kurzer Text). Geometrie- und Darstellungsattribute, `id`, `class`. `fill`, `stroke` und `stop-color` nehmen eine Farbe, `none`, `currentColor`, `url(#id)` oder `var(--name)` | `script`, `style`, `foreignObject`, `image`, `a`, `animate*`, `set`, jeder Filter (`filter`, `fe*`), jedes andere Element und Text, die Attribute `on*` und `style`, ein externes `href`, ein DOCTYPE oder eine Entität, Editor-Metadaten in einem Namensraum (Inkscape, Sketch: SVGO entfernt sie) |
 | **CSS** | Selektoren nach den SVG-Elementen des Packs, Klassen, IDs und den Attributen `data-state`, `data-modifiers` und `data-move`, mit `:not()`, `:is()`, `:where()`, `:nth-child()`, `:first-child` und Ähnlichem. Die Eigenschaften `transform`, `transform-origin`, `transform-box`, `opacity`, `fill*`, `stroke*`, `stop-color`, `stop-opacity`, `visibility`, `animation*`, `transition*` und benutzerdefinierte Eigenschaften. `@keyframes`. `url(#id)` auf einen Verlauf oder eine Maske im SVG. `var()`, `calc()`, `min()`, `max()`, `clamp()`, die Transform- und Farbfunktionen, `cubic-bezier()`, `steps()` | `@import`, `@font-face`, `@media` und jede andere At-Regel außer `@keyframes`, ein `url()`, das kein Fragment ist, `filter`, `backdrop-filter`, `position`, `content`, `background` und jede Eigenschaft, die nicht in der Liste steht, `!important`, Escapes mit Backslash, verschachtelte Regeln |
 
-Zwei weitere Regeln. Die Klassennamen `bubble`, `menu`, `item`, `root`, `restore`, `trigger`, `character` und
-`separator` gehören der eigenen Sprechblase und dem Menü des Maskottchens, die sich das Shadow-Root mit der Zeichnung
-teilen, also darf ein Pack sie nicht verwenden. `!important` ist ausgeschlossen, weil es die Regeln für Pause und
+Zwei weitere Regeln. Die Klassennamen `bubble`, `menu`, `item`, `root`, `restore`, `trigger`, `character`,
+`separator`, `badge`, `card`, `point-ring` und jeder Name, der mit `card-` beginnt, gehören der eigenen Sprechblase, dem
+Menü und den Karten des Maskottchens, die sich das Shadow-Root mit der Zeichnung teilen, also darf ein Pack sie nicht
+verwenden. `!important` ist ausgeschlossen, weil es die Regeln für Pause und
 reduzierte Bewegung des Maskottchens überstimmen würde.
 
 Filter sind wegen der Kosten beim Zeichnen und wegen der Angriffsfläche ausgeschlossen.
@@ -361,8 +362,8 @@ Pack angekommen ist. Kommt das Pack nicht binnen 5 Sekunden an oder besteht die 
 Die Schlüssel sind die IDs der Phrasen: `welcome` (der Text nimmt `:name`), `long-wait`, `error`, `danger`,
 `hint.search` (nimmt `:key`), `notification`, `concern` (diese beiden erklingen nur, wenn der Administrator `signal_phrases` eingeschaltet hat), `grumble.wait`, `grumble.wait-long`, `grumble.relief`, `grumble.wake`, `grumble.poke.1`,
 `grumble.poke.2`, `grumble.poke.3` und `grumble.quiet`. Ein Wert ist ein Text oder eine Liste von bis zu 8 Varianten mit
-1 bis 160 Zeichen, das Maskottchen wählt zufällig eine und wiederholt nicht die letzte. Die Wörter des Menüs lassen sich
-nicht ersetzen. Für eine Sprache, in der das Pack keine Phrase hat, gilt die eingebaute Phrase dieser Sprache. Phrasen
+1 bis 160 Zeichen, das Maskottchen wählt zufällig eine und wiederholt nicht die letzte. Die Wörter des Menüs und der Karten der Hilfe
+lassen sich nicht ersetzen. Für eine Sprache, in der das Pack keine Phrase hat, gilt die eingebaute Phrase dieser Sprache. Phrasen
 werden als Text gezeigt und nie als HTML.
 
 ## Lizenz und Versionen

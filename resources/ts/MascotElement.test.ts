@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Corner } from './config'
-import { defineMascotElement, type MascotElement, type MountOptions } from './MascotElement'
+import { defineMascotElement, type CardSpec, type MascotElement, type MountOptions } from './MascotElement'
 import type { MenuItemSpec } from './menuItems'
 import { ballPack } from './pack'
 
@@ -13,6 +13,9 @@ const LABELS = {
   settings: 'Settings',
   hide: 'Hide',
   show: 'Show',
+  hint: 'Hint for this screen',
+  search: 'Search',
+  support: 'Contact support',
 }
 
 const docs: MenuItemSpec = { id: 'docs', label: 'Documentation', kind: 'link', href: '/docs', newTab: false }
@@ -729,5 +732,369 @@ describe('dragging the character to a corner', () => {
     pointer(trigger, 'pointerup', 100, 100)
 
     expect(moved).toEqual(['top-left'])
+  })
+})
+
+describe('the items of the help in the menu', () => {
+  const all = { quiet: true, dnd: false, settingsHref: null, hint: true, search: true, support: 'Write to us' }
+
+  it('offers none of them until the runtime says the person has them', () => {
+    const element = mounted([])
+    expect(orderOf(element)).not.toContain('mascot-menu-hint')
+    expect(orderOf(element)).not.toContain('mascot-menu-search')
+    expect(orderOf(element)).not.toContain('mascot-menu-support')
+    expect(byId(element, 'mascot-menu-separator-help').hidden).toBe(true)
+  })
+
+  it('puts the three of them above the settings of the mascot, set apart by a divider', () => {
+    const element = mounted([])
+    element.setCapabilities(all)
+    expect(orderOf(element).slice(0, 5)).toEqual([
+      'mascot-menu-hint',
+      'mascot-menu-search',
+      'mascot-menu-support',
+      'mascot-menu-separator-help',
+      'mascot-menu-pause',
+    ])
+    expect(byId(element, 'mascot-menu-support').textContent).toBe('Write to us')
+    expect(byId(element, 'mascot-menu-hint').textContent).toBe('Hint for this screen')
+    expect(byId(element, 'mascot-menu-hint').getAttribute('role')).toBe('menuitem')
+  })
+
+  it('shows each of them on its own, and the divider only while one of them is there', () => {
+    const element = mounted([])
+    element.setCapabilities({ ...all, hint: false, support: null })
+    expect(orderOf(element).slice(0, 3)).toEqual(['mascot-menu-search', 'mascot-menu-separator-help', 'mascot-menu-pause'])
+    element.setCapabilities({ ...all, hint: false, search: false, support: null })
+    expect(byId(element, 'mascot-menu-separator-help').hidden).toBe(true)
+  })
+
+  it.each([
+    ['mascot-menu-hint', 'hint'],
+    ['mascot-menu-search', 'search'],
+    ['mascot-menu-support', 'support'],
+  ])('reports %s as the action %s and closes the menu', (testId, action) => {
+    const element = mounted([])
+    element.setCapabilities(all)
+    const seen: string[] = []
+    element.onAction = (picked) => seen.push(picked)
+    openMenu(element)
+    expect(menuOf(element).hidden).toBe(false)
+
+    byId(element, testId).click()
+
+    expect(seen).toEqual([action])
+    expect(menuOf(element).hidden).toBe(true)
+  })
+
+  it('is reached with the arrow keys like the other items, and not when it is hidden', () => {
+    const element = mounted([])
+    element.setCapabilities({ ...all, search: false })
+    openMenu(element)
+    expect(element.shadowRoot?.activeElement?.getAttribute('data-testid')).toBe('mascot-menu-hint')
+    press(element, 'ArrowDown')
+    expect(element.shadowRoot?.activeElement?.getAttribute('data-testid')).toBe('mascot-menu-support')
+  })
+})
+
+describe('the card of the help', () => {
+  const hint: CardSpec = {
+    title: 'Clients',
+    text: 'Where the clients are kept.',
+    link: { href: '/docs/clients', label: 'More', external: false },
+    closeLabel: 'Close',
+  }
+  const consent: CardSpec = {
+    title: 'Contact support',
+    consent: {
+      text: 'These details can go with your message:',
+      details: [
+        { label: 'Screen', value: 'r/clients' },
+        { label: 'Language', value: 'en' },
+      ],
+      attach: { href: 'mailto:support@example.test?subject=Q&body=B', label: 'Attach and continue' },
+      plain: { href: 'mailto:support@example.test?subject=Q', label: 'Without details' },
+      external: false,
+    },
+    closeLabel: 'Close',
+  }
+  const cardOf = (element: MascotElement): HTMLElement | null => element.shadowRoot?.querySelector('[data-testid="mascot-card"]') as HTMLElement | null
+  const focused = (element: MascotElement): string | null => element.shadowRoot?.activeElement?.getAttribute('data-testid') ?? null
+
+  it('is a dialog that is not modal, named by its title, with the focus inside', () => {
+    const element = mounted([])
+    element.showCard(hint)
+
+    const card = cardOf(element) as HTMLElement
+    expect(card.getAttribute('role')).toBe('dialog')
+    expect(card.getAttribute('aria-modal')).toBe('false')
+    const label = element.shadowRoot?.getElementById(card.getAttribute('aria-labelledby') ?? '')
+    expect(label?.textContent).toBe('Clients')
+    expect(element.shadowRoot?.activeElement).toBe(card)
+    expect(byId(element, 'mascot-card-text').textContent).toBe('Where the clients are kept.')
+  })
+
+  it('shows the title and the text as text: markup in them is not run', () => {
+    const element = mounted([])
+    element.showCard({ ...hint, title: '<img src=x onerror=alert(1)>', text: '<b>bold</b><script>boom()</script>' })
+
+    const card = cardOf(element) as HTMLElement
+    expect(card.querySelector('img, b, script')).toBeNull()
+    expect(byId(element, 'mascot-card-title').textContent).toBe('<img src=x onerror=alert(1)>')
+    expect(byId(element, 'mascot-card-text').textContent).toBe('<b>bold</b><script>boom()</script>')
+  })
+
+  it('leads "More" to a page of the panel in the same tab and to another site in a new one', () => {
+    const element = mounted([])
+    element.showCard(hint)
+    const same = byId(element, 'mascot-card-link') as HTMLAnchorElement
+    expect(same.getAttribute('href')).toBe('/docs/clients')
+    expect(same.textContent).toBe('More')
+    expect(same.target).toBe('')
+
+    element.showCard({ ...hint, link: { href: 'https://docs.example.test/a', label: 'More', external: true } })
+    const other = byId(element, 'mascot-card-link') as HTMLAnchorElement
+    expect(other.target).toBe('_blank')
+    expect(other.rel).toBe('noopener noreferrer')
+  })
+
+  it('has no link without an address and no text without one', () => {
+    const element = mounted([])
+    element.showCard({ title: 'Hint for this screen', closeLabel: 'Close' })
+    expect(byId(element, 'mascot-card-link')).toBeNull()
+    expect(byId(element, 'mascot-card-text')).toBeNull()
+  })
+
+  it('is one at a time: a new card takes the place of the old one', () => {
+    const element = mounted([])
+    element.showCard(hint)
+    element.showCard(consent)
+    expect(element.shadowRoot?.querySelectorAll('[data-testid="mascot-card"]')).toHaveLength(1)
+    expect(byId(element, 'mascot-card-title').textContent).toBe('Contact support')
+  })
+
+  it('closes on Esc and gives the focus back to the button of the character', () => {
+    const element = mounted([])
+    const closed = vi.fn()
+    element.onCardClose = closed
+    element.showCard(hint)
+
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    cardOf(element)?.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(true)
+    expect(cardOf(element)).toBeNull()
+    expect(focused(element)).toBe('mascot-menu-button')
+    expect(closed).toHaveBeenCalledTimes(1)
+  })
+
+  it('ignores the other keys', () => {
+    const element = mounted([])
+    element.showCard(hint)
+    cardOf(element)?.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }))
+    expect(cardOf(element)).not.toBeNull()
+  })
+
+  it('closes with its own button', () => {
+    const element = mounted([])
+    element.showCard(hint)
+    byId(element, 'mascot-card-close').click()
+    expect(cardOf(element)).toBeNull()
+    expect(focused(element)).toBe('mascot-menu-button')
+  })
+
+  it('shuts the menu when it opens, and says nothing over itself', () => {
+    const element = mounted([])
+    openMenu(element)
+    element.showCard(hint)
+    expect(menuOf(element).hidden).toBe(true)
+
+    element.say('Something happened')
+    expect(byId(element, 'mascot-bubble').hasAttribute('data-visible')).toBe(false)
+  })
+
+  it('goes when the person hides the character, and with the element', () => {
+    const element = mounted([])
+    element.showCard(hint)
+    element.setPrefs({ quiet: false, paused: false, hidden: true })
+    expect(cardOf(element)).toBeNull()
+
+    const other = mounted([])
+    other.showCard(hint)
+    other.destroy()
+    expect(other.isConnected).toBe(false)
+  })
+
+  it('does not appear on a character that is hidden', () => {
+    const element = mounted([])
+    element.setPrefs({ quiet: false, paused: false, hidden: true })
+    element.showCard(hint)
+    expect(cardOf(element)).toBeNull()
+  })
+
+  it('goes after the click on its link is through, so that the link is followed', () => {
+    vi.useFakeTimers()
+    try {
+      const element = mounted([])
+      element.showCard(hint)
+      byId(element, 'mascot-card-link').addEventListener('click', (event) => event.preventDefault())
+      byId(element, 'mascot-card-link').click()
+      expect(cardOf(element)).not.toBeNull()
+      vi.runAllTimers()
+      expect(cardOf(element)).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  describe('as the window of the consent', () => {
+    it('lists what can go along before it asks, and leads to the two addresses', () => {
+      const element = mounted([])
+      element.showCard(consent)
+
+      expect(byId(element, 'mascot-support-text').textContent).toBe('These details can go with your message:')
+      const lines = Array.from(byId(element, 'mascot-support-details').querySelectorAll('li')).map((line) => line.textContent)
+      expect(lines).toEqual(['Screen: r/clients', 'Language: en'])
+      expect(byId(element, 'mascot-support-attach').getAttribute('href')).toBe('mailto:support@example.test?subject=Q&body=B')
+      expect(byId(element, 'mascot-support-attach').textContent).toBe('Attach and continue')
+      expect(byId(element, 'mascot-support-plain').getAttribute('href')).toBe('mailto:support@example.test?subject=Q')
+      expect(byId(element, 'mascot-support-plain').textContent).toBe('Without details')
+      expect(byId(element, 'mascot-card-close')).not.toBeNull()
+    })
+
+    it('opens a link in a new tab and a mail in the mail client', () => {
+      const element = mounted([])
+      element.showCard({
+        ...consent,
+        consent: {
+          ...(consent.consent as NonNullable<CardSpec['consent']>),
+          attach: { href: 'https://support.example.test/new?screen=r%2Fclients', label: 'Attach and continue' },
+          plain: { href: 'https://support.example.test/new?screen=', label: 'Without details' },
+          external: true,
+        },
+      })
+      for (const id of ['mascot-support-attach', 'mascot-support-plain']) {
+        const link = byId(element, id) as HTMLAnchorElement
+        expect(link.target).toBe('_blank')
+        expect(link.rel).toBe('noopener noreferrer')
+      }
+
+      const mail = mounted([])
+      mail.showCard(consent)
+      expect((byId(mail, 'mascot-support-plain') as HTMLAnchorElement).target).toBe('')
+    })
+
+    it('sets the listed values as text', () => {
+      const element = mounted([])
+      element.showCard({
+        ...consent,
+        consent: { ...(consent.consent as NonNullable<CardSpec['consent']>), details: [{ label: 'Screen', value: '<img src=x onerror=alert(1)>' }] },
+      })
+      expect(byId(element, 'mascot-support-details').querySelector('img')).toBeNull()
+      expect(byId(element, 'mascot-support-details').textContent).toBe('Screen: <img src=x onerror=alert(1)>')
+    })
+  })
+})
+
+describe('the ring around the place a hint points at (R-18)', () => {
+  const card: CardSpec = { title: 'Search', text: 'Here.', closeLabel: 'Close' }
+  const box = { left: 100, top: 40, width: 200, height: 32 }
+  const ringOf = (element: MascotElement): HTMLElement | null => element.shadowRoot?.querySelector('[data-testid="mascot-point-ring"]') as HTMLElement | null
+
+  it('stands around the element, in a layer that takes no clicks and tells nothing to a screen reader', () => {
+    const element = mounted([])
+    element.showCard(card)
+    element.setRing(box)
+
+    const ring = ringOf(element) as HTMLElement
+    expect(ring.getAttribute('aria-hidden')).toBe('true')
+    expect(ring.classList.contains('point-ring')).toBe(true)
+    expect(ring.style.getPropertyValue('left')).toBe('96px')
+    expect(ring.style.getPropertyValue('top')).toBe('36px')
+    expect(ring.style.getPropertyValue('width')).toBe('208px')
+    expect(ring.style.getPropertyValue('height')).toBe('40px')
+    expect(ring.parentNode).toBe(element.shadowRoot)
+    expect(ring.getAttribute('tabindex')).toBeNull()
+  })
+
+  it('has css that lets the clicks through, and holds still for a person who wants no motion', () => {
+    const element = mounted([])
+    const css = Array.from(element.shadowRoot?.adoptedStyleSheets ?? [])
+      .flatMap((sheet) => Array.from(sheet.cssRules).map((rule) => rule.cssText))
+      .join('\n') + Array.from(element.shadowRoot?.querySelectorAll('style') ?? []).map((node) => node.textContent).join('\n')
+    expect(css).toMatch(/\.point-ring[^}]*pointer-events:\s*none/)
+    expect(css).toMatch(/data-modifiers~="reduced"\]\)\s*\.point-ring[^}]*animation:\s*none/)
+    expect(css).toMatch(/prefers-reduced-motion[^]*\.point-ring[^}]*animation:\s*none/)
+  })
+
+  it('moves with the element and goes when told so', () => {
+    const element = mounted([])
+    element.showCard(card)
+    element.setRing(box)
+    element.setRing({ ...box, top: 10 })
+    expect(element.shadowRoot?.querySelectorAll('[data-testid="mascot-point-ring"]')).toHaveLength(1)
+    expect(ringOf(element)?.style.getPropertyValue('top')).toBe('6px')
+
+    element.setRing(null)
+    expect(ringOf(element)).toBeNull()
+    expect(element.getAttribute('data-state')).toBe('idle')
+  })
+
+  it('belongs to the card: with no card there is no ring, and with the card gone it goes', () => {
+    const element = mounted([])
+    element.setRing(box)
+    expect(ringOf(element)).toBeNull()
+
+    element.showCard(card)
+    element.setRing(box)
+    expect(ringOf(element)).not.toBeNull()
+    element.closeCard()
+    expect(ringOf(element)).toBeNull()
+  })
+
+  it('goes with Esc, and with it the pointing', () => {
+    const element = mounted([])
+    element.showCard(card)
+    element.setRing(box)
+    expect(element.getAttribute('data-state')).toBe('point-at')
+
+    element.shadowRoot?.querySelector('.card')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(ringOf(element)).toBeNull()
+    expect(element.getAttribute('data-state')).toBe('idle')
+  })
+
+  it('makes the character point while the ring stands: the drawing of the pack, or the idle one the built-in pack falls back to', () => {
+    const element = mounted([])
+    element.showCard(card)
+    element.setRing(box)
+    expect(element.getAttribute('data-state')).toBe('point-at')
+    expect(element.shadowRoot?.querySelector('svg')?.getAttribute('data-state')).toBe('idle')
+
+    document.body.replaceChildren()
+    const withPoint = document.createElement('admin-mascot') as MascotElement
+    document.body.append(withPoint)
+    const manifest = { ...ballPack.manifest, states: { ...ballPack.manifest.states, 'point-at': {} } }
+    withPoint.mount({ ...options([]), pack: { ...ballPack, manifest } })
+    withPoint.showCard(card)
+    withPoint.setRing(box)
+    expect(withPoint.shadowRoot?.querySelector('svg')?.getAttribute('data-state')).toBe('point-at')
+  })
+
+  it('does not take the place of something more urgent, and comes back to the Director\'s state', () => {
+    const element = mounted([])
+    const modifiers = { disguise: false, dark: false, reduced: false, paused: false, life: false, concern: false }
+    element.showCard(card)
+    element.setRing(box)
+
+    element.render('danger', modifiers)
+    expect(element.getAttribute('data-state')).toBe('danger')
+
+    element.render('success', modifiers)
+    expect(element.getAttribute('data-state')).toBe('point-at')
+
+    element.render('sleep', modifiers)
+    expect(element.getAttribute('data-state')).toBe('point-at')
+    element.closeCard()
+    expect(element.getAttribute('data-state')).toBe('sleep')
   })
 })

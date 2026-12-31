@@ -26,6 +26,20 @@ describe('Phrases', () => {
     expect(phrases.get('danger')).toBe('Check once more before you confirm')
   })
 
+  it('speaks the labels of the help in the language of the panel, and in English where a book has none', () => {
+    const phrases = new Phrases({ de: { 'help.close': 'Schließen', 'menu.hint': 'Hinweis zu diesem Bildschirm' } }, () => 'de')
+    expect(phrases.get('help.close')).toBe('Schließen')
+    expect(phrases.get('menu.hint')).toBe('Hinweis zu diesem Bildschirm')
+    expect(phrases.get('help.attach')).toBe('Attach and continue')
+    expect(phrases.get('help.support-text')).toBe('These details can go with your message:')
+  })
+
+  it('does not take the labels of the help for a remark of the character', () => {
+    const phrases = new Phrases({ de: { 'help.close': 'Schließen' } }, () => 'de')
+    expect(phrases.native('grumble.wait')).toBe(false)
+    expect(phrases.native('help.close')).toBe(true)
+  })
+
   it('fills :name and leaves unknown placeholders alone', () => {
     const phrases = new Phrases({ en: { welcome: 'Hi :name, see :other' } }, () => 'en')
     expect(phrases.get('welcome', { name: 'Ada' })).toBe('Hi Ada, see :other')

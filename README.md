@@ -19,8 +19,8 @@ php artisan admin:publish
 ```
 
 Then give the permission `admin.mascot.view` to the roles that should see the mascot. The package needs
-`dskripchenko/laravel-admin` ^1.85, the release with the frontend extension API, a working page for settings groups
-and the API controllers of plugins. Details:
+`dskripchenko/laravel-admin` ^1.86, the release with the frontend extension API, a working page for settings groups,
+the API controllers of plugins and a search that a plugin can open. Details:
 [Getting started](docs/en/getting-started.md).
 
 ## What it does
@@ -39,20 +39,23 @@ and the API controllers of plugins. Details:
   "do not disturb" for every person, and a policy for administrators.
 - **Your items in its menu** - a project adds links and actions to the menu of the mascot in PHP, with permissions
   ([Project items in the menu](docs/en/project-menu.md)).
+- **Help on request** - a hint for the screen the person is on, the search of the panel and a way to your support,
+  only when the person asks. Hints are written in PHP or come from pages of
+  [`laravel-admin-wiki`](https://github.com/dskripchenko/laravel-admin-wiki) ([Help](docs/en/help.md)).
 - **Settings on three levels** - the config file, the settings page of the panel for administrators, and a "Mascot"
   screen for each person. The personal settings are stored on the server and follow the person to another browser.
 - **Private by design** - it receives event types only, never typed text, queries, records or messages. No telemetry,
   no request to a third party. The closed eyes at a password field are a decoration, not a protection.
 - **Accessible** - follows `prefers-reduced-motion`, can be paused, decorative for screen readers, hidden on narrow
   screens and in print.
-- **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 20 KB runtime is fetched only for a
+- **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 28 KB runtime is fetched only for a
   person who is to see the mascot. CSS and Web Animations, no WASM, no inline scripts.
 - **Per panel** - a panel of its own gets its own settings ([Configuration](docs/en/configuration.md#panels)).
-- **Localised** - English and Russian.
+- **Localised** - the interface in English, Russian, German and Chinese, the remarks of the character in English and
+  Russian.
 
 ## Planned
 
-- **1.4** - hints for screens, search in the documentation, a link to your support.
 - **1.5** - answers of a language model through `laravel-llm`, on an explicit question only.
 - **1.6** - adapters for Rive and Lottie, seasonal looks.
 - **Later** - a preview of a pack on the settings page. It needs a core field that shows a drawing.
@@ -65,6 +68,7 @@ The built-in character, "Ball", is part of the bundle in 1.0. See the [roadmap](
 - [Concepts](docs/en/concepts.md)
 - [Configuration](docs/en/configuration.md)
 - [Project items in the menu](docs/en/project-menu.md)
+- [Help](docs/en/help.md)
 - [Your own character](docs/en/packs.md)
 - [Privacy and security](docs/en/privacy.md)
 - [Roadmap](docs/en/roadmap.md)
@@ -94,7 +98,7 @@ when they are out of date.
 
 ## Requirements
 
-PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.85.
+PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.86.
 
 ## Security
 

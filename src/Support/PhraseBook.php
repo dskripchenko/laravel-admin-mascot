@@ -35,7 +35,8 @@ final class PhraseBook
     }
 
     /**
-     * The phrases a pack may replace: the voice of the character. The labels of the menu stay the panel's own.
+     * The phrases a pack may replace: the voice of the character. The labels of the menu and of the cards of the help
+     * stay the panel's own.
      *
      * @return list<string>
      */
@@ -48,7 +49,7 @@ final class PhraseBook
 
         return array_values(array_filter(
             array_keys(self::flatten($group)),
-            static fn (string $id): bool => ! str_starts_with($id, 'menu.'),
+            static fn (string $id): bool => ! str_starts_with($id, 'menu.') && ! str_starts_with($id, 'help.'),
         ));
     }
 

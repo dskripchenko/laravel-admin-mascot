@@ -62,6 +62,8 @@ export const baseCss = `
 .trigger { user-select: none; -webkit-user-select: none; }
 .trigger:focus-visible,
 .item:focus-visible,
+.card-link:focus-visible,
+.card-close:focus-visible,
 .restore:focus-visible {
   outline: 2px solid var(--uid-color-focus-ring, var(--uid-color-primary, #0d9488));
   outline-offset: 2px;
@@ -71,7 +73,8 @@ export const baseCss = `
 .character svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 .bubble,
-.menu {
+.menu,
+.card {
   position: absolute;
   box-sizing: border-box;
   background: var(--uid-color-surface-raised, #fff);
@@ -81,13 +84,17 @@ export const baseCss = `
   box-shadow: var(--uid-shadow-md, 0 4px 12px rgb(0 0 0 / 0.08));
 }
 :host([data-corner^="bottom"]) .bubble,
-:host([data-corner^="bottom"]) .menu { bottom: calc(100% + 8px); }
+:host([data-corner^="bottom"]) .menu,
+:host([data-corner^="bottom"]) .card { bottom: calc(100% + 8px); }
 :host([data-corner^="top"]) .bubble,
-:host([data-corner^="top"]) .menu { top: calc(100% + 8px); }
+:host([data-corner^="top"]) .menu,
+:host([data-corner^="top"]) .card { top: calc(100% + 8px); }
 :host([data-corner$="right"]) .bubble,
-:host([data-corner$="right"]) .menu { right: 0; }
+:host([data-corner$="right"]) .menu,
+:host([data-corner$="right"]) .card { right: 0; }
 :host([data-corner$="left"]) .bubble,
-:host([data-corner$="left"]) .menu { left: 0; }
+:host([data-corner$="left"]) .menu,
+:host([data-corner$="left"]) .card { left: 0; }
 
 .bubble {
   width: max-content;
@@ -133,6 +140,74 @@ export const baseCss = `
   background: var(--uid-color-primary, #0d9488);
 }
 
+/* The card of the help: a hint with a link, or the window of the consent for the support. Not modal. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: max-content;
+  min-width: 220px;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 12px 14px;
+  pointer-events: auto;
+}
+.card:focus { outline: none; }
+.card-title { font-weight: 600; }
+.card-text {
+  margin: 0;
+  color: var(--uid-color-text-secondary, #52525b);
+  overflow-wrap: anywhere;
+}
+.card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.card-link,
+.card-close {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-block;
+  padding: 5px 10px;
+  border: 1px solid var(--uid-color-border, #e4e4e7);
+  border-radius: var(--uid-radius-md, 6px);
+  cursor: pointer;
+}
+.card-link:hover,
+.card-close:hover { background: var(--uid-color-surface-hover, rgb(0 0 0 / 0.05)); }
+.card-link[data-primary] {
+  border-color: transparent;
+  background: var(--uid-color-primary, #0d9488);
+  color: var(--uid-color-primary-contrast, #fff);
+}
+.card-link[data-primary]:hover { background: var(--uid-color-primary, #0d9488); opacity: 0.9; }
+
+/* R-18: the ring around the place a hint points at. It lives in a layer of its own and takes no clicks. */
+.point-ring {
+  position: fixed;
+  box-sizing: border-box;
+  border: 2px solid var(--uid-color-primary, #0d9488);
+  border-radius: var(--uid-radius-md, 6px);
+  box-shadow: 0 0 0 3px rgb(13 148 136 / 0.25);
+  pointer-events: none;
+  animation: mascot-ring 1.6s ease-in-out infinite;
+}
+@keyframes mascot-ring {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+:host([data-modifiers~="reduced"]) .point-ring { animation: none; }
+
 /* R-21: the mood of the system. The colour follows the worst status of the indicators of the top bar. */
 .badge {
   display: none;
@@ -177,5 +252,6 @@ svg[data-modifiers~="paused"] * { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .root, .root[data-settling], .bubble { transition: none; }
+  .point-ring { animation: none; }
 }
 `

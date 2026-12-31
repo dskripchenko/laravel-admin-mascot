@@ -33,9 +33,9 @@ This table is the honest state, not a plan:
 
 | Section | en | ru | de | zh |
 | :--- | :-: | :-: | :-: | :-: |
-| getting-started, concepts, configuration, project-menu, privacy, roadmap, glossary | ✅ stable | ✅ stable | ✅ stable | ✅ stable |
+| getting-started, concepts, configuration, project-menu, help, privacy, roadmap, glossary | ✅ stable | ✅ stable | ✅ stable | ✅ stable |
 | packs | ✅ stable | ✅ stable | ✅ stable | ✅ stable |
 
-All four languages cover the same pages, file for file, as the panel itself does. The documentation is in four languages,
-but the interface of the mascot speaks English and Russian. German and Chinese phrases arrive in 1.4, see the
-[roadmap](en/roadmap.md).
+All four languages cover the same pages, file for file, as the panel itself does. Since 1.4 the interface of the mascot
+(the menu, the cards and the screen) speaks the same four languages. The remarks of the character are in English and
+Russian only: the German and Chinese ones wait for a check by native speakers, see the [roadmap](en/roadmap.md).

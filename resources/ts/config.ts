@@ -1,5 +1,6 @@
 import type { DirectorConfig, Profile } from './Director'
 import { DEFAULT_CONFIG, PROFILES } from './Director'
+import { parseHelp, type HelpConfig } from './help'
 import { parseMenu, sitePath, type ParsedMenu } from './menuItems'
 import { parseBooks, type PhraseBook } from './phrases'
 import { HINTS, onlyKnown, REACTIONS, type HintId } from './reactions'
@@ -39,6 +40,8 @@ export interface MascotConfig {
   phrases: Record<string, PhraseBook>
   /** The project's own items for the menu, already checked. */
   menu: ParsedMenu
+  /** The hints of the screens, the search and the support, already checked; nothing for a guest. */
+  help: HelpConfig
   director: DirectorConfig
 }
 
@@ -92,6 +95,7 @@ export function parseConfig(raw: unknown, base: string = location.href): MascotC
     pack,
     phrases: parseBooks(source['phrases']),
     menu: parseMenu(source['menu'], base),
+    help: parseHelp(source['help'], base),
     director: {
       ...DEFAULT_CONFIG,
       thinkingMs: positive(thresholds['thinking_ms'], DEFAULT_CONFIG.thinkingMs),
