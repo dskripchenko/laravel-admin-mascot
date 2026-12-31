@@ -91,7 +91,12 @@ it('has no empty phrase', function (string $locale): void {
 })->with(['en', 'ru', 'de', 'zh']);
 
 it('puts nothing of the person in a phrase, apart from the name in the greeting and the key in the search hint', function (): void {
-    $allowed = ['welcome' => ['name'], 'hint.search' => ['key']];
+    // The remark about speed carries numbers and nothing else: the time, the number of queries.
+    $allowed = [
+        'welcome' => ['name'], 'hint.search' => ['key'],
+        'lens.line' => ['parts', 'server', 'total'], 'lens.short' => ['server', 'total'], 'lens.db' => ['time'],
+        'lens.db-count' => ['count', 'time'], 'lens.http' => ['time'], 'lens.seconds' => ['n'], 'lens.millis' => ['n'],
+    ];
 
     foreach (['en', 'ru', 'de', 'zh'] as $locale) {
         foreach (variantsOf($locale) as $key => $texts) {
@@ -107,7 +112,9 @@ it('keeps the phrases short and calm, in every variant', function (string $local
         foreach ($texts as $text) {
             // The name or the shortcut takes its place later: count the longest it may be.
             $shown = str_replace([':name', ':key'], ['Aleksandr', 'Ctrl+K'], $text);
-            expect(mb_strlen($shown))->toBeLessThanOrEqual(60, "{$locale}: {$key}: {$text}");
+            // The card of a question and the remark about speed explain more than a remark of the character does.
+            $long = str_starts_with($key, 'ask.') || str_starts_with($key, 'lens.');
+            expect(mb_strlen($shown))->toBeLessThanOrEqual($long ? 140 : 60, "{$locale}: {$key}: {$text}");
             expect($text)->not->toContain('!!', "{$locale}: {$key}: {$text}");
             // A remark is a line, not a paragraph: two short sentences at most (the catalogue has a few of those).
             expect(preg_match_all('/[.?!]\s+\p{Lu}/u', $text))->toBeLessThanOrEqual(1, "{$locale}: {$key}: {$text}");
@@ -120,7 +127,7 @@ it('gives the phrases with variants at least the number of variants the characte
     $single = ['error', 'danger', 'hint.search', 'notification', 'concern'];
 
     foreach (variantsOf($locale) as $key => $texts) {
-        if (str_starts_with($key, 'menu.') || str_starts_with($key, 'help.') || in_array($key, $single, true)) {
+        if (str_starts_with($key, 'menu.') || str_starts_with($key, 'help.') || str_starts_with($key, 'ask.') || str_starts_with($key, 'lens.') || in_array($key, $single, true)) {
             expect($texts)->toHaveCount(1, "{$locale}: {$key}");
         } else {
             expect(count($texts))->toBeGreaterThanOrEqual(in_array($key, $few, true) ? 2 : 3, "{$locale}: {$key}");

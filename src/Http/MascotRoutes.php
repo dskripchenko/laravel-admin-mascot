@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Route;
  * The card of the help of a screen is the controller `mascot_help`:
  *
  *     GET    /{panel api path}/mascot_help/hint?key=r/clients
+ *     POST   /{panel api path}/mascot_help/ask   (a question to the language model, see HelpController::ask())
  *
  * And one route that is not the API's, because it is open to guests:
  *

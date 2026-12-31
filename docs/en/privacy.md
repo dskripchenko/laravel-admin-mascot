@@ -33,8 +33,8 @@ looks at the screen or from software that records it. Treat the screen with the 
 ## What leaves the browser
 
 Nothing except the requests to the own API of the package: `mascot_prefs` (the personal settings) and, when a person
-chooses "Hint for this screen", `mascot_help` (the card of a hint, with the key of the screen). There is no
-telemetry, no request to a third party and no analysis of what people do.
+chooses "Hint for this screen", `mascot_help` (the card of a hint, with the key of the screen, and, since 1.5, the
+question a person sends). There is no telemetry, no request to a third party and no analysis of what people do.
 
 ## What is stored
 
@@ -104,13 +104,36 @@ through the panel.
   screen, the language and the version of the panel before they are put into the address, and only the choice "Attach
   and continue" puts them there. See [Help](help.md).
 
-## Language models (later versions)
+## Questions to a language model (1.5)
 
-This arrives in a later release. The rules below are the design it is built to.
+It is off until you switch it on (`help.ask`), and only people with `admin.mascot.ask` can use it. The setup is in
+[Help](help.md#ask-a-question).
 
-- **Language model** (1.5): answers through `laravel-llm`, only on an explicit question and based on the
-  documentation. Records the person may not see do not get into the request. A cloud provider is not used until an
-  administrator allows it.
+- **What is sent.** Only on an explicit question: the instruction of the package, the question the person typed,
+  excerpts of the documentation that the sources of the mascot gave for this person, the key of the screen and the
+  language. Never the data of records, the values of fields, the query string, or the name, the mail, the id or the
+  permissions of the person. The question and the excerpts are marked as untrusted data, and the model has no tools.
+- **Where it goes.** To the model that `laravel-llm` routes the scenario `mascot.help` to. The cloud is closed by
+  `laravel-llm` until its administrator enables a cloud provider. When one is enabled, the questions and the excerpts go
+  to that cloud.
+- **What is kept.** The mascot keeps nothing. The question lives in the field of the card until it is sent, and the
+  answer is shown and dropped. Neither goes to the event bus, `localStorage`, an attribute of the page or a table of the
+  package. `laravel-llm` keeps the bodies of its calls for 30 days (none with `LLM_LOG_BODIES=false`), so the question
+  and the answer are in its log.
+- **Access.** Each source checks what the person may read, on every question, and the excerpts are not kept. A switched
+  off `help.ask`, a person without `admin.mascot.ask` and a missing `laravel-llm` all get the same 404.
+- **The answer.** Text only, cut to 2000 characters. The links come from the sources, not from the model. A model can
+  still be wrong, so the card tells the person to check the answer against the source.
+- **Failures.** One answer, "Cannot answer right now.", whatever the cause. The cause is reported to the log of the
+  application without the question.
+
+## Remarks about speed (1.5)
+
+The lens reads numbers that the server already sent in the header `Server-Timing`: the time of the request, the time of
+the database, the count of queries and the time of outgoing calls. The core passes them in `request:end` as four numbers
+(`total`, `db`, `dbCount` and `http`), never an address, the name of a metric or the text of a query, and the mascot
+says only those numbers. It sends nothing and stores nothing. See
+[Concepts](concepts.md#remarks-about-speed-the-lens).
 
 ## Report a vulnerability
 

@@ -25,6 +25,7 @@ export type PhraseId =
   | 'menu.hint'
   | 'menu.search'
   | 'menu.support'
+  | 'menu.ask'
   | 'help.more'
   | 'help.close'
   | 'help.none'
@@ -36,6 +37,24 @@ export type PhraseId =
   | 'help.attach'
   | 'help.plain'
   | 'help.subject'
+  | 'ask.title'
+  | 'ask.label'
+  | 'ask.placeholder'
+  | 'ask.send'
+  | 'ask.sending'
+  | 'ask.privacy'
+  | 'ask.note'
+  | 'ask.sources'
+  | 'ask.none'
+  | 'ask.unavailable'
+  | 'ask.limit'
+  | 'lens.line'
+  | 'lens.short'
+  | 'lens.db'
+  | 'lens.db-count'
+  | 'lens.http'
+  | 'lens.seconds'
+  | 'lens.millis'
 
 /** A phrase is one text, or a list of variants the mascot picks from. */
 export type PhraseText = string | readonly string[]
@@ -70,6 +89,7 @@ const BUILT_IN: Record<PhraseId, PhraseText> = {
   'menu.hint': 'Hint for this screen',
   'menu.search': 'Search',
   'menu.support': 'Contact support',
+  'menu.ask': 'Ask a question',
   'help.more': 'More',
   'help.close': 'Close',
   'help.none': 'There is no hint for this screen',
@@ -81,6 +101,24 @@ const BUILT_IN: Record<PhraseId, PhraseText> = {
   'help.attach': 'Attach and continue',
   'help.plain': 'Without details',
   'help.subject': 'Question about the admin panel',
+  'ask.title': 'Ask a question',
+  'ask.label': 'Your question',
+  'ask.placeholder': 'For example: how do I add a client?',
+  'ask.send': 'Send',
+  'ask.sending': 'Looking for an answer...',
+  'ask.privacy': 'Your question and excerpts of the documentation go to the language model of this panel. Do not type personal data.',
+  'ask.note': 'A model wrote this answer. Check it against the source.',
+  'ask.sources': 'Sources',
+  'ask.none': 'The documentation has no answer to this.',
+  'ask.unavailable': 'Cannot answer right now.',
+  'ask.limit': 'Too many questions, try again later.',
+  'lens.line': 'It took :total. The server answered in :server: :parts',
+  'lens.short': 'It took :total, the server answered in :server',
+  'lens.db': 'database :time',
+  'lens.db-count': 'database :time, queries: :count',
+  'lens.http': 'outgoing calls :time',
+  'lens.seconds': ':n s',
+  'lens.millis': ':n ms',
 }
 
 /**

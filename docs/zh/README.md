@@ -16,7 +16,7 @@ php artisan migrate
 php artisan admin:publish
 ```
 
-然后把权限 `admin.mascot.view` 授予应当看到吉祥物的角色。软件包需要 `dskripchenko/laravel-admin` ^1.86，这个版本带有前端扩展 API、可用的设置组页面、插件的 API 控制器，以及插件可以打开的搜索。详情：[快速开始](getting-started.md)。
+然后把权限 `admin.mascot.view` 授予应当看到吉祥物的角色。软件包需要 `dskripchenko/laravel-admin` ^1.87，这个版本带有前端扩展 API、可用的设置组页面、插件的 API 控制器、插件可以打开的搜索，以及透镜读取的请求耗时。详情：[快速开始](getting-started.md)。
 
 ## 它能做什么
 
@@ -30,13 +30,13 @@ php artisan admin:publish
 - **三个层级的设置。** 配置文件、供管理员使用的面板设置页面，以及供每个人使用的“Mascot”Screen。个人设置存放在服务器上，会跟着这个人到另一个浏览器。
 - **隐私是内在设计。** 它只接收事件类型，从不接收输入的文本、查询、记录或消息。没有遥测，不向第三方发请求。密码字段处闭上的眼睛只是装饰，不是保护。
 - **无障碍。** 遵循 `prefers-reduced-motion`，可以暂停，对屏幕阅读器是装饰性的，在窄屏幕和打印时隐藏。
-- **轻量。** 1.5 KB（gzip）的加载器决定是否需要其余部分；28 KB 的运行时只会为应当看到吉祥物的人获取。CSS 和 Web Animations，没有 WASM，没有内联脚本。
+- **轻量。** 1.5 KB（gzip）的加载器决定是否需要其余部分；32 KB 的运行时只会为应当看到吉祥物的人获取。CSS 和 Web Animations，没有 WASM，没有内联脚本。
 - **按面板。** 独立的面板有自己的设置（[配置](configuration.md#面板)）。
 - **本地化。** 界面支持英文、俄文、德文和中文，角色的嘀咕为英文和俄文。
 
 ## 计划中
 
-- **1.5。** 通过 `laravel-llm` 提供语言模型的回答，只针对明确的提问。
+- **1.5（开发中）。** 通过 `laravel-llm` 提供语言模型的回答，只针对明确的提问，依据您的文档；以及关于慢请求的台词。
 - **1.6。** Rive 和 Lottie 的适配器、季节性外观。
 - **之后。** 设置页上的角色包预览。它需要核心提供一个能显示图形的字段。
 
@@ -77,7 +77,7 @@ npm run build && npm run check:size                                       # 重�
 
 ## 要求
 
-PHP 8.2 至 8.5，Laravel 11、12 或 13，以及 `dskripchenko/laravel-admin` ^1.86。
+PHP 8.2 至 8.5，Laravel 11、12 或 13，以及 `dskripchenko/laravel-admin` ^1.87。
 
 ## 安全
 

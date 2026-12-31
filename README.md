@@ -19,8 +19,8 @@ php artisan admin:publish
 ```
 
 Then give the permission `admin.mascot.view` to the roles that should see the mascot. The package needs
-`dskripchenko/laravel-admin` ^1.86, the release with the frontend extension API, a working page for settings groups,
-the API controllers of plugins and a search that a plugin can open. Details:
+`dskripchenko/laravel-admin` ^1.87, the release with the frontend extension API, a working page for settings groups,
+the API controllers of plugins, a search that a plugin can open and the timing of requests that the speed lens reads. Details:
 [Getting started](docs/en/getting-started.md).
 
 ## What it does
@@ -48,7 +48,7 @@ the API controllers of plugins and a search that a plugin can open. Details:
   no request to a third party. The closed eyes at a password field are a decoration, not a protection.
 - **Accessible** - follows `prefers-reduced-motion`, can be paused, decorative for screen readers, hidden on narrow
   screens and in print.
-- **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 28 KB runtime is fetched only for a
+- **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 32 KB runtime is fetched only for a
   person who is to see the mascot. CSS and Web Animations, no WASM, no inline scripts.
 - **Per panel** - a panel of its own gets its own settings ([Configuration](docs/en/configuration.md#panels)).
 - **Localised** - the interface in English, Russian, German and Chinese, the remarks of the character in English and
@@ -56,7 +56,8 @@ the API controllers of plugins and a search that a plugin can open. Details:
 
 ## Planned
 
-- **1.5** - answers of a language model through `laravel-llm`, on an explicit question only.
+- **1.5** (in development) - answers of a language model through `laravel-llm`, on an explicit question only and from
+  your documentation, and remarks about slow requests.
 - **1.6** - adapters for Rive and Lottie, seasonal looks.
 - **Later** - a preview of a pack on the settings page. It needs a core field that shows a drawing.
 
@@ -98,7 +99,7 @@ when they are out of date.
 
 ## Requirements
 
-PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.86.
+PHP 8.2 to 8.5, Laravel 11, 12 or 13, and `dskripchenko/laravel-admin` ^1.87.
 
 ## Security
 

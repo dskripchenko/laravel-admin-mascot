@@ -75,5 +75,10 @@
     "The drawing of the character. Packs come from the folders listed in the config and from installed packages.": "角色的外观。角色包来自配置中列出的文件夹和已安装的软件包。",
     "The chosen pack \":id\" is not available, the built-in one is shown.": "所选角色包“:id”不可用，已显示内置角色包。",
     "Left out, because they failed the check (run \"php artisan mascot:validate <folder>\" for the full list): :list": "未列出，因为未通过检查（完整列表请运行“php artisan mascot:validate <文件夹>”）：:list",
-    "Not found": "未找到"
+    "Not found": "未找到",
+    "Mascot: ask a question about the documentation": "吉祥物：就文档提问",
+    "Mascot: hear remarks about slow requests": "吉祥物：听取慢请求的提示",
+    "Remarks about slow requests": "慢请求提示",
+    "The mascot says how long a slow request took and, when the server reports it (Server-Timing, for example from laravel-telemetry), where the time went. Only people with the permission to hear remarks about slow requests get them.": "吉祥物会说出慢请求用了多长时间；如果服务器提供了信息（Server-Timing，例如来自 laravel-telemetry），还会说明时间花在哪里。只有拥有相应权限的人才能听到。",
+    "Too many questions, try again later": "问题太多，请稍后再试"
 }

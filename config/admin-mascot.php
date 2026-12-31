@@ -58,6 +58,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Remarks about slow requests
+    |--------------------------------------------------------------------------
+    | lens: the mascot says how long a request took (3 seconds or more) and, when the server tells it in the
+    | Server-Timing header, where the time went. Off by default. It is said only to people who have the permission
+    | "admin.mascot.lens" and have not switched the reaction "lens" off, and the administrator's settings page can
+    | change it.
+    */
+    'lens' => false,
+
+    /*
+    |--------------------------------------------------------------------------
     | The character's look: packs
     |--------------------------------------------------------------------------
     | pack: the id of the pack the panel draws; "ball" is the one that ships with
@@ -138,9 +149,23 @@ return [
     |   label:  the text of the item: a translation key, a plain text or a map of language to text. Empty: "Contact support".
     |
     |   'support' => ['type' => 'mail', 'target' => 'support@example.com'],
+    |
+    | ask: the item "Ask" puts a question to a language model through dskripchenko/laravel-llm, which is a suggested
+    | package: install it and give the scenario "mascot.help" a route (without one the route of the purpose "chat"
+    | works). The model answers from excerpts that the sources of documentation give for this person (the hint of the
+    | screen, the pages of laravel-admin-wiki 0.3.0 and later, what you add with Mascot::sources()) and from nothing
+    | else; with no excerpt it is not asked. Off by default and read from this file only. It needs the permission
+    | "admin.mascot.ask". The question and the excerpts go to the model of your panel, which may be a cloud one if the
+    | administrator of laravel-llm has enabled it, and laravel-llm keeps the bodies of its calls in its log (30 days,
+    | or not at all with LLM_LOG_BODIES=false).
+    | ask_per_minute, ask_per_day: the questions one person may ask. A value that is not a whole number above zero is
+    | the default (5 and 50).
     */
     'help' => [
         'search' => true,
+        'ask' => false,
+        'ask_per_minute' => 5,
+        'ask_per_day' => 50,
         'support' => [
             'type' => null,
             'target' => null,

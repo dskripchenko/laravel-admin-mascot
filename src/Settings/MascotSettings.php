@@ -101,6 +101,11 @@ class MascotSettings extends SettingsResource
                 ->help('No bubbles with phrases. The character still reacts.')
                 ->default($d['quiet'])
                 ->rules(['boolean']),
+            Switcher::make('lens')
+                ->title('Remarks about slow requests')
+                ->help('The mascot says how long a slow request took and, when the server reports it (Server-Timing, for example from laravel-telemetry), where the time went. Only people with the permission to hear remarks about slow requests get them.')
+                ->default($d['lens'])
+                ->rules(['boolean']),
             Switcher::make('lock_user_prefs')
                 ->title('Forbid personal settings')
                 ->help('People cannot change the mascot for themselves. Pause and Hide still work, in their own browser only.')

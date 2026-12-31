@@ -7,6 +7,8 @@
  * what it decides is drawn. An error anywhere in here takes the mascot down
  * for the rest of the session and leaves the panel alone (BHV-04).
  */
+import { sendQuestion, type AskResult } from './ask'
+import type { AskView } from './askCard'
 import { parseConfig, type Corner, type MascotConfig } from './config'
 import type { BusEventName, PluginContext } from './contract'
 import {
@@ -32,6 +34,7 @@ import {
   type SupportContext,
   type SupportLabels,
 } from './help'
+import { lensLine } from './lens'
 import { defineMascotElement, type Capabilities, type MascotElement, type MenuAction } from './MascotElement'
 import { resolveItems, safeUrl, SELECT_EVENT, type MenuItemSpec } from './menuItems'
 import { ballPack, fetchPack, type LoadedPack } from './pack'
@@ -52,6 +55,8 @@ const BAR_LOOKUP_MS = 120
 const HOUR_MS = 60 * 60 * 1000
 /** The idle moves of every person start at their own point inside this many seconds. */
 const LIFE_SPREAD_S = 60
+/** The remark of the lens is long: it stays in the bubble longer than the short ones. */
+const LENS_BUBBLE_MS = 7000
 
 /** The events the Director reads; anything else the panel sends is ignored here. */
 const LISTENED: ReadonlySet<BusEventName> = new Set<BusEventName>([
@@ -151,6 +156,8 @@ class Mascot {
   /** Takes the listeners of the ring off; null while no ring stands. */
   #unring: (() => void) | null = null
   #ringFrame = 0
+  /** The question to the model that is in flight; null when none is. The person's text is never kept here, only passed on. */
+  #askController: AbortController | null = null
 
   constructor(ctx: PluginContext, config: MascotConfig, host: RuntimeHost, options: RuntimeOptions = {}) {
     const random = options.random ?? Math.random
@@ -239,6 +246,7 @@ class Mascot {
     this.#offBus = null
     this.#helpToken++
     this.#endRing()
+    this.#endAsk()
     this.#toastWatch?.disconnect()
     this.#toastWatch = null
     this.#toastList = null
@@ -373,7 +381,11 @@ class Mascot {
     element.onSelect = this.#guard((id: string) => this.#onSelect(id))
     element.onError = (error) => this.crash(error)
     element.onPoke = this.#guard(() => this.#feed({ type: 'poke' }))
-    element.onCardClose = this.#guard(() => this.#endRing())
+    element.onCardClose = this.#guard(() => {
+      this.#endRing()
+      // The answer to a question that is no longer asked for has nowhere to go.
+      this.#endAsk()
+    })
     element.onMove = this.#guard((corner: Corner) => this.#prefs.setCorner(corner))
     // Added hidden when the login page is not to show it, so nothing flashes.
     element.hidden = !this.#visibleOnThisPage()
@@ -395,6 +407,7 @@ class Mascot {
         hide: this.#phrases.get('menu.hide'),
         show: this.#phrases.get('menu.show'),
         hint: this.#phrases.get('menu.hint'),
+        ask: this.#phrases.get('menu.ask'),
         search: this.#phrases.get('menu.search'),
         support: this.#phrases.get('menu.support'),
       },
@@ -549,6 +562,11 @@ class Mascot {
       this.#element?.move(effect.move)
       return
     }
+    if (effect.type === 'lens') {
+      // An aside of the character, not news: a screen reader does not read it (ACC-03).
+      this.#element?.say(lensLine(this.#phrases, this.#ctx.locale, effect.ms, effect.timing), LENS_BUBBLE_MS, true)
+      return
+    }
     const name = (this.#ctx.user?.name ?? '').trim().split(/\s+/)[0] ?? ''
     const text = this.#phrases.get(effect.phrase, { name, key: searchKey() }, this.#profile() !== 'plain')
     // The remarks of the character are decoration: a screen reader does not read them (ACC-03).
@@ -590,6 +608,7 @@ class Mascot {
       dnd: personal,
       settingsHref: href,
       hint: this.#hasHint(),
+      ask: signedIn && help.ask && help.api !== null,
       // The core before 1.86 has no `ctx.search`: there is nothing to open, so the item is not offered.
       search: signedIn && help.search && this.#ctx.search !== undefined,
       support: signedIn && help.support !== null ? supportLabel(help.support, this.#ctx.locale, this.#phrases.get('menu.support')) : null,
@@ -701,6 +720,75 @@ class Mascot {
     })
   }
 
+  /** The card of a question: a field to type in. Nothing is asked until the person sends it. */
+  #showAsk(): void {
+    const help = this.#config.help
+    if (!this.#director.authenticated || !help.ask || help.api === null) return
+    this.#element?.showCard({
+      title: this.#phrases.get('ask.title'),
+      ask: {
+        label: this.#phrases.get('ask.label'),
+        placeholder: this.#phrases.get('ask.placeholder'),
+        send: this.#phrases.get('ask.send'),
+        privacy: this.#phrases.get('ask.privacy'),
+        onSend: (question) => this.#sendQuestion(question),
+      },
+      closeLabel: this.#phrases.get('help.close'),
+    })
+  }
+
+  /**
+   * One question at a time. The Director is told that the mascot is waiting, so that the character thinks with the
+   * person and the lens keeps quiet about the mascot's own request. The text is passed to the call and kept nowhere.
+   */
+  #sendQuestion(question: string): void {
+    const api = this.#config.help.api
+    if (api === null || this.#askController !== null || !this.#director.authenticated || !this.#config.help.ask) return
+    const controller = new AbortController()
+    this.#askController = controller
+    this.#feed({ type: 'asking', on: true })
+    this.#element?.showAsk({ kind: 'busy', text: this.#phrases.get('ask.sending') })
+    void sendQuestion(api, question, this.#screenKey(), this.#ctx.locale, controller.signal).then(
+      this.#guard((result: AskResult) => {
+        // A card that was closed, or a page that was left, has taken the question back already.
+        if (this.#askController !== controller) return
+        this.#askController = null
+        this.#feed({ type: 'asking', on: false })
+        this.#element?.showAsk(this.#askView(result))
+      }),
+    )
+  }
+
+  #askView(result: AskResult): AskView {
+    if (result.kind === 'answer') {
+      return {
+        kind: 'answer',
+        text: result.answer,
+        note: this.#phrases.get('ask.note'),
+        sourcesLabel: this.#phrases.get('ask.sources'),
+        sources: result.sources,
+      }
+    }
+    const capabilities = this.#capabilities()
+    const actions: Array<{ id: 'search' | 'support'; label: string }> = []
+    // A way on for a person with no answer, only the ones the menu offers too; a limit is told as it is.
+    if (result.kind !== 'limit') {
+      if (capabilities.search === true) actions.push({ id: 'search', label: this.#phrases.get('menu.search') })
+      if (capabilities.support != null) actions.push({ id: 'support', label: capabilities.support })
+    }
+    const text = result.kind === 'none' ? 'ask.none' : result.kind === 'limit' ? 'ask.limit' : 'ask.unavailable'
+    return { kind: 'failure', text: this.#phrases.get(text), actions }
+  }
+
+  /** Takes the question back: nothing waits for its answer any more. */
+  #endAsk(): void {
+    const controller = this.#askController
+    if (controller === null) return
+    this.#askController = null
+    controller.abort()
+    this.#feed({ type: 'asking', on: false })
+  }
+
   /** The panel's own search opens; what is typed there is not known to the mascot (ADR-004). */
   #openSearch(): void {
     if (this.#director.authenticated && this.#config.help.search) this.#ctx.search?.open()
@@ -723,6 +811,7 @@ class Mascot {
     else if (action === 'hide') this.#prefs.setHidden(true)
     else if (action === 'show') this.#comeBack()
     else if (action === 'hint') this.#showHint()
+    else if (action === 'ask') this.#showAsk()
     else if (action === 'search') this.#openSearch()
     else if (action === 'support') this.#showSupport()
     else this.#suspend(action === 'dnd-hour' ? Date.now() + HOUR_MS : endOfToday())

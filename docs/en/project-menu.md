@@ -82,9 +82,9 @@ The menu hides only the entry. The page behind a link has to check the permissio
 - `->order(10)`: lower numbers come first. The default is `0`, and items with the same number keep the order of
   registration.
 - Your items come first, then a divider, then the items of the [help](help.md) that apply (Hint for this screen,
-  Search, Contact support), then a divider, then the built-in ones: Pause, Quiet mode, Do not disturb (an hour, until the
-  end of the day), Settings, Hide. Without your items there is no first divider, and without items of the help there is
-  no second one. The items of the help do not count against `menu.max_items`.
+  Ask a question, Search, Contact support), then a divider, then the built-in ones: Pause, Quiet mode, Do not disturb
+  (an hour, until the end of the day), Settings, Hide. Without your items there is no first divider, and without items
+  of the help there is no second one. The items of the help do not count against `menu.max_items`.
 - A person sees at most `menu.max_items` of your items (6 by default, up to 12, and `0` switches them off). The rest are
   dropped, and the console of the browser says how many. See [Configuration](configuration.md).
 - When the administrator forbids personal settings (`lock_user_prefs`), your items stay.
@@ -176,7 +176,7 @@ next person does not see the items of the previous one.
 | --- | --- |
 | `mascot-menu-item-<id>` | An item of your project: a link or a button |
 | `mascot-menu-separator` | The divider below your items |
-| `mascot-menu-hint`, `mascot-menu-search`, `mascot-menu-support` | The items of the [help](help.md) |
+| `mascot-menu-hint`, `mascot-menu-ask`, `mascot-menu-search`, `mascot-menu-support` | The items of the [help](help.md) |
 | `mascot-menu-separator-help` | The divider below the items of the help |
 
 The built-in items have the ids `mascot-menu-pause`, `mascot-menu-quiet`, `mascot-menu-dnd-hour`,

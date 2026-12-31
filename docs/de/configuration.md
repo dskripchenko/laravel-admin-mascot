@@ -39,6 +39,7 @@ alles, was den Server braucht. Die Einträge, die Ihr Projekt dem Menü hinzugef
 | `personality` | `lively` | Der Charakter, den die Leute bekommen, solange sie keinen eigenen wählen: `plain`, `calm` oder `lively`, siehe [Charakter](#charakter) |
 | `personality_max` | `lively` | Der lebendigste Charakter, den jemand wählen darf. Ein höheres `personality` oder eine höhere persönliche Wahl wird auf ihn gesenkt |
 | `signal_phrases` | `false` | Phrasen zu den Signalen anderer Pakete: „New notification“ bei einer Benachrichtigung der Stufe `warning` und eine Phrase, wenn ein Indikator der oberen Leiste auf `error` springt. Standardmäßig aus: das Bild reagiert, das Maskottchen schweigt. Ruhemodus und die Reaktionen `notifications` und `concern` schalten die Phrasen ebenfalls ab. Nur in der Konfiguration einstellbar, nicht auf der Einstellungsseite |
+| `lens` | `false` | Bemerkungen zu langsamen Anfragen: wie lange eine Anfrage gedauert hat und wo der Server die Zeit verbracht hat (3 s oder länger). Braucht den Kern 1.87 und das Recht `admin.mascot.lens`. Auch auf der Einstellungsseite. Siehe [Konzepte](concepts.md#bemerkungen-zur-geschwindigkeit-die-linse) |
 | `pack` | `ball` | Die ID des Packs, das die Figur zeichnet. `ball` gehört zum Paket. Ein Pack, das nicht gefunden wird oder die Prüfungen nicht besteht, wird durch `ball` ersetzt. Siehe [Eine eigene Figur](packs.md) |
 | `packs` | `[]` | Ordner mit eigenen Packs: ein Pfad zu einem Pack (dem Ordner mit `mascot.json`) oder zu einem Ordner voller Packs. Ein relativer Pfad beginnt bei `base_path()`. Packs in Composer-Paketen werden über `extra.admin-mascot.packs` gefunden. Nicht pro Panel einstellbar |
 | `thresholds.thinking_ms` | `1200` | So lange läuft eine Anfrage, bevor das Maskottchen nachdenkt (100 bis 60000) |
@@ -50,6 +51,9 @@ alles, was den Server braucht. Die Einträge, die Ihr Projekt dem Menü hinzugef
 | `panels` | `[]` | Die obigen Schlüssel für ein Panel, nach seiner ID: `'panels' => ['client' => ['enabled' => false]]` |
 | `menu.max_items` | `6` | Wie viele Projekteinträge das Menü zeigt, von 0 (keine) bis 12. Die Einträge werden im Code hinzugefügt, siehe [Projekteinträge im Menü](project-menu.md) |
 | `help.search` | `true` | Der Menüeintrag „Suche“, der die Befehlspalette des Panels öffnet. Siehe [Hilfe](help.md#suche) |
+| `help.ask` | `false` | Der Menüeintrag „Frage stellen“: eine Frage an ein Sprachmodell über `laravel-llm`, beantwortet aus Ihrer Dokumentation. Wird nur aus der Konfigurationsdatei gelesen. Braucht das Recht `admin.mascot.ask`. Siehe [Hilfe](help.md#frage-stellen) |
+| `help.ask_per_minute` | `5` | Wie viele Fragen eine Person pro Minute stellen darf. Ein Wert, der keine ganze Zahl über null ist, wird durch den Standard ersetzt |
+| `help.ask_per_day` | `50` | Wie viele Fragen eine Person pro Tag stellen darf. Dieselbe Regel |
 | `help.support` | nicht gesetzt | Der Menüeintrag „Support kontaktieren“: `type` (`link` oder `mail`), `target` und `label`. Nicht gesetzt, kein Eintrag. Siehe [Hilfe](help.md#support-kontaktieren) |
 | `locales` | `['en', 'ru', 'de', 'zh']` | Die Sprachen der Phrasen, die an den Browser gesendet werden |
 
@@ -58,16 +62,17 @@ Bereich zurückgeholt.
 
 ## Abschaltbare Reaktionen
 
-`blocked`, `concern`, `danger`, `error`, `grumble`, `life`, `long-wait`, `lost`, `notifications`, `offline`, `poke`,
+`blocked`, `concern`, `danger`, `error`, `grumble`, `lens`, `life`, `long-wait`, `lost`, `notifications`, `offline`, `poke`,
 `privacy`, `search`, `shrug`, `success`, `thinking` und `welcome`. Die Liste ist die Konstante `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. Eine
 abgeschaltete Reaktion verändert die Figur nicht und sagt nichts. Ein Administrator schaltet sie für alle ab, eine
-Person für sich selbst. Drei davon gehören zum Charakter:
+Person für sich selbst. Vier davon betreffen die Figur selbst und ihre Bemerkungen:
 
 | Reaktion | Was sie abschaltet |
 | --- | --- |
 | `life` | Das Leben im Ruhezustand (Umsehen, Wiegen, Strecken, Schütteln) sowie das Gähnen und das Strecken der Posen |
 | `grumble` | Die Bemerkungen beim Warten, beim Aufwachen und beim Einschalten des Ruhemodus |
 | `poke` | Die Antworten auf Klicks auf die Figur |
+| `lens` | Die Bemerkungen zu langsamen Anfragen (1.5) |
 
 Zwei weitere antworten auf die Signale anderer Pakete, sie brauchen den Kern 1.85:
 
@@ -127,6 +132,7 @@ Ein Administrator legt fest:
 - das Pack, das die Figur zeichnet („Character pack“);
 - den Charakter und die Obergrenze für die persönliche Wahl;
 - „Ruhemodus für alle“;
+- „Hinweise zu langsamen Anfragen“ (die Linse, standardmäßig aus);
 - „Persönliche Einstellungen verbieten“;
 - die drei Schwellenwerte;
 - die abgeschalteten Reaktionen.
@@ -206,6 +212,8 @@ der Hilfe liefert der Controller `mascot_help` auf dieselbe Weise, siehe [Hilfe]
 | Schlüssel | Erlaubt |
 | --- | --- |
 | `admin.mascot.view` | Sieht das Maskottchen und speichert persönliche Einstellungen |
+| `admin.mascot.ask` | Stellt einem Sprachmodell eine Frage, wenn `help.ask` an ist (1.5). Wird von `admin.*.view` nicht abgedeckt |
+| `admin.mascot.lens` | Hört die Bemerkungen zu langsamen Anfragen, wenn der Administrator sie eingeschaltet hat (1.5). Wird von `admin.*.view` nicht abgedeckt |
 | `admin.mascot.settings.view` | Öffnet die Einstellungsseite des Panels |
 | `admin.mascot.settings.update` | Ändert die Einstellungen des Panels |
 

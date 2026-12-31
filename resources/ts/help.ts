@@ -36,12 +36,14 @@ export interface HelpConfig {
   keys: readonly string[]
   /** Whether the menu offers the search of the panel. */
   search: boolean
+  /** Whether the menu offers the question to the language model (ADR-008): the server says yes only to a person who may ask. */
+  ask: boolean
   support: SupportConfig | null
   /** The version of the panel, shown in the window of the consent. */
   version: string | null
 }
 
-export const NO_HELP: HelpConfig = { api: null, keys: [], search: false, support: null, version: null }
+export const NO_HELP: HelpConfig = { api: null, keys: [], search: false, ask: false, support: null, version: null }
 
 function record(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
@@ -76,6 +78,7 @@ export function parseHelp(raw: unknown, base: string): HelpConfig {
     api: sitePath(source['api'], base),
     keys,
     search: source['search'] === true,
+    ask: source['ask'] === true,
     support: parseSupport(source['support'], base),
     version: typeof version === 'string' && VERSION.test(version) ? version : null,
   }
@@ -115,7 +118,7 @@ export interface HintCard {
   point: string | null
 }
 
-function clip(text: string, max: number): string {
+export function clip(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}\u2026` : text
 }
 

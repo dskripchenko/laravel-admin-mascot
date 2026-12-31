@@ -16,7 +16,7 @@ use Throwable;
 
 /**
  * What the browser learns about the help: where to ask for a card, which screens have one, whether the menu offers
- * the search and where "Contact support" leads. Nothing of it is for a guest, since the page of the sign-in carries
+ * the search and the question to the language model, and where "Contact support" leads. Nothing of it is for a guest, since the page of the sign-in carries
  * it in its source.
  *
  * "Contact support" is a link or a mail address of the project (`admin-mascot.help.support`). The browser builds
@@ -27,16 +27,19 @@ final class HelpConfig
     /** An ASCII address: no query, no list, nothing a mail client could read as another header. */
     private const MAIL_PATTERN = '/^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?\.[A-Za-z]{2,}$/D';
 
-    public function __construct(private readonly HintResolver $hints) {}
+    public function __construct(
+        private readonly HintResolver $hints,
+        private readonly Asker $asker,
+    ) {}
 
     /**
      * @param  list<string>  $locales
-     * @return array{api: string|null, keys: list<string>, search: bool, support: array{type: string, target: string, label: array<string, string>}|null, version: string|null}
+     * @return array{api: string|null, keys: list<string>, search: bool, ask: bool, support: array{type: string, target: string, label: array<string, string>}|null, version: string|null}
      */
     public function forBrowser(?Request $request, ?Authenticatable $user, string $apiPath, array $locales): array
     {
         if ($user === null) {
-            return ['api' => null, 'keys' => [], 'search' => false, 'support' => null, 'version' => null];
+            return ['api' => null, 'keys' => [], 'search' => false, 'ask' => false, 'support' => null, 'version' => null];
         }
 
         $support = $this->support($locales);
@@ -45,6 +48,8 @@ final class HelpConfig
             'api' => MascotRoutes::helpPath($apiPath),
             'keys' => $this->hints->keys($request, $user),
             'search' => config('admin-mascot.help.search', true) === true,
+            // Only with the switch, the right and laravel-llm together: the browser has no item without it, and the server answers 404.
+            'ask' => $this->asker->allows($user),
             'support' => $support,
             // Shown in the window of the consent, so it is sent only when there is a support to send it to.
             'version' => $support !== null ? $this->panelVersion() : null,

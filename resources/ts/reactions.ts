@@ -18,6 +18,7 @@ export const REACTIONS = [
   'offline',
   'notifications',
   'concern',
+  'lens',
   'life',
   'grumble',
   'poke',

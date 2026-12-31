@@ -19,8 +19,8 @@ php artisan admin:publish
 ```
 
 Geben Sie dann die Berechtigung `admin.mascot.view` den Rollen, die das Maskottchen sehen sollen. Das Paket braucht
-`dskripchenko/laravel-admin` ^1.86, das Release mit der Frontend-Erweiterungs-API, API-Controllern für Plugins, einer funktionierenden Seite für
-Einstellungsgruppen und einer Suche, die ein Plugin öffnen kann. Mehr dazu: [Erste Schritte](getting-started.md).
+`dskripchenko/laravel-admin` ^1.87, das Release mit der Frontend-Erweiterungs-API, API-Controllern für Plugins, einer funktionierenden Seite für
+Einstellungsgruppen, einer Suche, die ein Plugin öffnen kann, und der Zeit der Anfragen, die die Linse liest. Mehr dazu: [Erste Schritte](getting-started.md).
 
 ## Was es tut
 
@@ -50,14 +50,15 @@ Einstellungsgruppen und einer Suche, die ein Plugin öffnen kann. Mehr dazu: [Er
   Schutz.
 - **Barrierefrei.** Beachtet `prefers-reduced-motion`, lässt sich anhalten, ist für Screenreader dekorativ und auf
   schmalen Bildschirmen und beim Drucken ausgeblendet.
-- **Leicht.** Ein Loader von 1,5 KB (gzip) entscheidet, ob der Rest gebraucht wird. Die Runtime von 28 KB wird nur für
+- **Leicht.** Ein Loader von 1,5 KB (gzip) entscheidet, ob der Rest gebraucht wird. Die Runtime von 32 KB wird nur für
   eine Person geladen, die das Maskottchen sehen soll. CSS und Web Animations, kein WASM, keine Inline-Skripte.
 - **Pro Panel.** Ein eigenes Panel bekommt eigene Einstellungen ([Konfiguration](configuration.md#panels)).
 - **Lokalisiert.** Die Oberfläche auf Englisch, Russisch, Deutsch und Chinesisch, die Bemerkungen der Figur auf Englisch und Russisch.
 
 ## Geplant
 
-- **1.5.** Antworten eines Sprachmodells über `laravel-llm`, nur auf eine ausdrückliche Frage.
+- **1.5 (in Entwicklung).** Antworten eines Sprachmodells über `laravel-llm`, nur auf eine ausdrückliche Frage und aus Ihrer
+  Dokumentation, und Bemerkungen zu langsamen Anfragen.
 - **1.6.** Adapter für Rive und Lottie, saisonale Looks.
 - **Später.** Eine Vorschau eines Packs auf der Einstellungsseite. Sie braucht ein Feld im Kern, das eine Zeichnung zeigt.
 
@@ -99,7 +100,7 @@ veraltet, schlägt die CI fehl.
 
 ## Anforderungen
 
-PHP 8.2 bis 8.5, Laravel 11, 12 oder 13 und `dskripchenko/laravel-admin` ^1.86.
+PHP 8.2 bis 8.5, Laravel 11, 12 oder 13 und `dskripchenko/laravel-admin` ^1.87.
 
 ## Sicherheit
 

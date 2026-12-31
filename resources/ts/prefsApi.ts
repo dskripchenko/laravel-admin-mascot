@@ -31,7 +31,7 @@ function cookie(name: string): string | null {
 }
 
 /** The token as the panel's client finds it: the cookie, which is always current, then the page's meta tag. */
-function csrf(): Record<string, string> {
+export function csrf(): Record<string, string> {
   const fromCookie = cookie('XSRF-TOKEN')
   if (fromCookie !== null) {
     try {

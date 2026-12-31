@@ -43,6 +43,7 @@ describe('parseHelp', () => {
       api: '/api/admin/mascot_help',
       keys: ['dashboard', 'r/clients'],
       search: true,
+      ask: false,
       support: { type: 'mail', target: 'support@example.test', labels: { en: 'Write to us', ru: 'Написать нам' } },
       version: 'v1.86.0',
     })
@@ -64,6 +65,11 @@ describe('parseHelp', () => {
     ])
     expect(parseHelp({ keys: many }, BASE).keys).toHaveLength(200)
     expect(parseHelp({ keys: 'r/clients' }, BASE).keys).toEqual([])
+  })
+
+  it('takes ask only as a real boolean', () => {
+    expect(parseHelp({ ask: true }, BASE).ask).toBe(true)
+    for (const value of ['true', 1, 'yes', null, [], {}]) expect(parseHelp({ ask: value }, BASE).ask).toBe(false)
   })
 
   it('takes search only as a real boolean', () => {
