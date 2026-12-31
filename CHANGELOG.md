@@ -6,7 +6,7 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.3.0] - 2026-12-30
+## [1.3.0] - 2026-12-31
 
 The companions. The mascot reacts to the notifications of the panel and to the mood of the system, its personal settings
 moved to the API of the panel, and there is a guide for the authors of companion packages. It needs
