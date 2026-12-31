@@ -74,7 +74,6 @@ the API controllers of plugins, a search that a plugin can open and the timing o
 
 ## Planned
 
-- **1.7** - personal notes with reminders.
 - **Later** - a preview of a pack on the settings page. It needs a core field that shows a drawing.
 
 The built-in character, "Ball", is part of the bundle in 1.0. See the [roadmap](docs/en/roadmap.md).

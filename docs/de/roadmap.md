@@ -22,7 +22,7 @@ Minor-Releases.
 | 1.4 | Hilfe: ein Hinweis zur Seite, die Suche des Panels, ein Link oder eine E-Mail-Adresse Ihres Supports, Zeigen auf Elemente. Deutsche und chinesische Oberfläche. Braucht den Kern 1.86 | veröffentlicht |
 | 1.5 | Antworten eines Sprachmodells über `laravel-llm`, auf eine ausdrückliche Frage und aus Ihrer Dokumentation und dem Wiki, und Bemerkungen zu langsamen Anfragen (die Linse). Braucht den Kern 1.87 | veröffentlicht |
 | 1.6 | Austauschbarer Renderer (der Adapter für Lottie ist ein eigenes Paket und als 0.1.0 veröffentlicht, Rive später), saisonale Looks der eingebauten Figur und kleine Überraschungen zu Feiertagen | veröffentlicht |
-| 1.7 | Persönliche Notizen mit Erinnerungen, nur für den Autor sichtbar | geplant |
+| 1.7 | Persönliche Notizen mit Erinnerungen, nur für den Autor sichtbar | veröffentlicht |
 
 Die Vorschau eines Packs auf der Einstellungsseite war für 1.2 geplant und hat noch kein Release: Sie braucht ein Feld im Kern, das eine Zeichnung zeigt.
 
