@@ -34,7 +34,8 @@ looks at the screen or from software that records it. Treat the screen with the 
 
 Nothing except the requests to the own API of the package: `mascot_prefs` (the personal settings) and, when a person
 chooses "Hint for this screen", `mascot_help` (the card of a hint, with the key of the screen, and, since 1.5, the
-question a person sends). There is no telemetry, no request to a third party and no analysis of what people do.
+question a person sends) and, since 1.7, `mascot_notes` (the notes a person writes and the times of their reminders).
+There is no telemetry, no request to a third party and no analysis of what people do.
 
 ## What is stored
 
@@ -42,6 +43,9 @@ question a person sends). There is no telemetry, no request to a third party and
   pause, the time of "do not disturb", the corner, the size, the character profile (the column `personality`), the
   reactions that are switched off and the one-time hints that were already shown. Nothing about what the person did.
 - **Global settings** in `admin_settings`, in the group `mascot`.
+- **Personal notes (1.7)** in the table `admin_mascot_notes`, for each person and panel: the text of the note, encrypted
+  with the key of the application, the time of the reminder and whether it was handed over. See
+  [Personal notes](#personal-notes-17).
 - **The storage of the browser** (two keys, see [Configuration](configuration.md#what-the-browser-stores)): the time of
   the last greeting, so that the mascot does not greet again within eight hours, and the choices the server could not
   keep. Nothing about what the person did.
@@ -148,6 +152,32 @@ reads nothing that a person types and nothing of the content of the page: the fe
 and on clicks on the mascot itself. It stores nothing new, so there are no counters, no achievements and no record of
 what a person saw. The reaction `seasons` switches both off. See
 [Concepts](concepts.md#seasonal-looks-and-holiday-remarks).
+
+## Personal notes (1.7)
+
+The notes are the second place, after the question to a language model, where a person types text into the card of the
+mascot itself. The reactions of the mascot still read nothing of the panel: what a person writes in a note is typed into
+the card of the mascot and nowhere else. See [Personal notes](notes.md).
+
+- **Who sees it.** Only the author, and only in the panel the note was written in. There is no screen for an
+  administrator, no export and no permission to read the notes of others. The note of another person and a note that does
+  not exist get the same answer, 404.
+- **Where the text lives.** In the field of the card, in the body of the requests to `mascot_notes` and of their answers,
+  and in the table `admin_mascot_notes`, encrypted with the key of the application (`APP_KEY`). It is not in the events
+  of the mascot, `localStorage`, `sessionStorage`, a cookie, an attribute of the page, the config of the page (which holds
+  only the address of the API and whether a reminder waits), the log or the audit of the application, a request to a
+  language model or the search of the panel.
+- **What is not encrypted.** The owner, the time of a reminder and whether it was handed over, because the server picks
+  reminders by time. The title of a note reaches the browser with its reminder, and the reminders that were missed are
+  told only as a number.
+- **The key.** A changed `APP_KEY` without `APP_PREVIOUS_KEYS` makes the notes unreadable, and they are lost.
+- **Your logs.** The package writes no text. A proxy, an APM or a log shipper of your project may record the bodies of
+  requests: exclude `mascot_notes` from them.
+- **Passwords.** The card asks people not to keep passwords. The encryption protects a dump of the database, not a
+  person who has access to the application.
+- **Reminders.** One timer in the browser while the panel is open, no periodic task, no mail, no push and no request to a
+  third party.
+- **The demo** only reads: writing answers 403.
 
 ## Report a vulnerability
 

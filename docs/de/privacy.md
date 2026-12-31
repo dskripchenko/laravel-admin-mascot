@@ -37,7 +37,8 @@ Sorgfalt wie vorher.
 ## Was den Browser verlässt
 
 Nichts außer den Anfragen an die eigene API des Pakets: `mascot_prefs` (die persönlichen Einstellungen) und, wenn eine
-Person „Hinweis zu dieser Seite“ wählt, `mascot_help` (die Karte eines Hinweises, mit dem Schlüssel der Seite und, seit 1.5, die Frage, die eine Person sendet). Es gibt keine
+Person „Hinweis zu dieser Seite“ wählt, `mascot_help` (die Karte eines Hinweises, mit dem Schlüssel der Seite und, seit 1.5, die Frage, die eine Person sendet) und, seit 1.7, `mascot_notes` (die Notizen, die eine Person schreibt, und die
+Zeiten ihrer Erinnerungen). Es gibt keine
 Telemetrie, keine Anfrage an Dritte und keine Auswertung dessen, was Personen tun.
 
 ## Was gespeichert wird
@@ -47,6 +48,9 @@ Telemetrie, keine Anfrage an Dritte und keine Auswertung dessen, was Personen tu
   abgeschalteten Reaktionen und die einmaligen Hinweise, die bereits gezeigt wurden. Nichts darüber, was die Person
   getan hat.
 - **Globale Einstellungen** in `admin_settings`, in der Gruppe `mascot`.
+- **Persönliche Notizen (1.7)** in der Tabelle `admin_mascot_notes`, für jede Person und jedes Panel: der Text der Notiz,
+  mit dem Schlüssel der Anwendung verschlüsselt, die Zeit der Erinnerung und ob sie übergeben wurde. Siehe
+  [Persönliche Notizen](#persönliche-notizen-17).
 - **Der Speicher des Browsers** (zwei Schlüssel, siehe [Konfiguration](configuration.md#was-der-browser-speichert)): die
   Zeit der letzten Begrüßung, damit das Maskottchen nicht innerhalb von acht Stunden erneut begrüßt, und die
   Entscheidungen, die der Server nicht speichern konnte. Nichts darüber, was die Person getan hat.
@@ -159,6 +163,34 @@ nirgendwohin. Es liest nichts, was eine Person eintippt, und nichts vom Inhalt d
 hängen nur vom Datum und von Klicks auf das Maskottchen selbst ab. Es speichert nichts Neues, es gibt also keine
 Zähler, keine Erfolge und keine Aufzeichnung dessen, was eine Person gesehen hat. Die Reaktion `seasons` schaltet beides
 ab. Siehe [Konzepte](concepts.md#saisonale-looks-und-bemerkungen-an-feiertagen).
+
+## Persönliche Notizen (1.7)
+
+Die Notizen sind nach der Frage an ein Sprachmodell der zweite Ort, an dem eine Person Text in die Karte des
+Maskottchens selbst tippt. Die Reaktionen des Maskottchens lesen weiterhin nichts aus dem Panel: Was eine Person in eine
+Notiz schreibt, wird in die Karte des Maskottchens getippt und nirgendwo sonst. Siehe
+[Persönliche Notizen](notes.md).
+
+- **Wer sie sieht.** Nur die Autorin oder der Autor, und nur in dem Panel, in dem die Notiz geschrieben wurde. Es gibt
+  keinen Bildschirm für Administratoren, keinen Export und kein Recht, die Notizen anderer zu lesen. Die Notiz einer
+  anderen Person und eine nicht vorhandene Notiz bekommen dieselbe Antwort, 404.
+- **Wo der Text liegt.** Im Feld der Karte, im Rumpf der Anfragen an `mascot_notes` und ihrer Antworten und in der
+  Tabelle `admin_mascot_notes`, verschlüsselt mit dem Schlüssel der Anwendung (`APP_KEY`). Er steht nicht in den
+  Ereignissen des Maskottchens, in `localStorage`, `sessionStorage`, einem Cookie, einem Attribut der Seite, der
+  Konfiguration der Seite (sie enthält nur die Adresse der API und ob eine Erinnerung wartet), dem Protokoll oder dem
+  Audit der Anwendung, einer Anfrage an ein Sprachmodell oder der Suche des Panels.
+- **Was nicht verschlüsselt ist.** Der Besitzer, die Zeit einer Erinnerung und ob sie übergeben wurde, weil der Server
+  Erinnerungen nach der Zeit auswählt. Der Titel einer Notiz erreicht den Browser mit ihrer Erinnerung, und verpasste
+  Erinnerungen werden nur als Zahl genannt.
+- **Der Schlüssel.** Ein geänderter `APP_KEY` ohne `APP_PREVIOUS_KEYS` macht die Notizen unlesbar, und sie gehen
+  verloren.
+- **Ihre Protokolle.** Das Paket schreibt keinen Text. Ein Proxy, ein APM oder ein Log-Versender Ihres Projekts kann die
+  Rümpfe von Anfragen aufzeichnen: Schließen Sie `mascot_notes` davon aus.
+- **Passwörter.** Die Karte bittet darum, keine Passwörter zu speichern. Die Verschlüsselung schützt einen Dump der
+  Datenbank, nicht eine Person mit Zugriff auf die Anwendung.
+- **Erinnerungen.** Ein Timer im Browser, solange das Panel geöffnet ist, keine periodische Aufgabe, keine Mail, kein
+  Push und keine Anfrage an Dritte.
+- **Die Demo** liest nur: Schreiben antwortet 403.
 
 ## Eine Schwachstelle melden
 

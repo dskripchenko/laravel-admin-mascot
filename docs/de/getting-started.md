@@ -32,12 +32,13 @@ php artisan admin:publish
 ```
 
 Der Service Provider registriert sich selbst und fügt das Plugin dem Panel hinzu. `migrate` legt die Tabelle der
-persönlichen Einstellungen an (`admin_mascot_preferences`). `admin:publish` kopiert zwei Dateien, `mascot.js` und
+persönlichen Einstellungen (`admin_mascot_preferences`) und die der Notizen (`admin_mascot_notes`) an. `admin:publish`
+kopiert drei Dateien, `mascot.js`, `mascot-notes.js` und
 `mascot-runtime.js`, nach `public/vendor/admin-mascot`, neben das Bundle des Panels. Einen eigenen Frontend-Build
 brauchen Sie nicht: Das Maskottchen funktioniert mit dem vorgebauten Bundle des Panels und auch mit einem eigenen
 Build.
 
-Führen Sie `php artisan admin:publish` nach jedem Update des Pakets erneut aus, damit beide Dateien gemeinsam ersetzt
+Führen Sie `php artisan admin:publish` nach jedem Update des Pakets erneut aus, damit alle drei Dateien gemeinsam ersetzt
 werden.
 
 Um die Standardwerte zu ändern, veröffentlichen Sie die Konfiguration:
@@ -73,6 +74,8 @@ Wer `admin.mascot.view` nicht hat, bekommt kein Maskottchen, keinen Menüeintrag
   Aufwachen, bei Klicks). Das ist das Standardprofil `lively`, siehe [Konzepte](concepts.md#charakter). Sonst nichts.
 - Ein Eintrag „Mascot“ in der Seitennavigation: die persönlichen Einstellungen
   ([Konfiguration](configuration.md#persönliche-einstellungen)).
+- Ein Menüeintrag „Notizen“ (1.7): kurze Notizen, die nur ihre Autorin oder ihr Autor lesen kann, mit Erinnerungen, die
+  kommen, solange das Panel geöffnet ist ([Persönliche Notizen](notes.md)).
 
 ## Ausschalten
 
@@ -92,5 +95,6 @@ Wer `admin.mascot.view` nicht hat, bekommt kein Maskottchen, keinen Menüeintrag
 - [Konfiguration](configuration.md): die Ebenen der Einstellungen, die Schlüssel, die Berechtigungen, mehrere Panels
 - [Projekteinträge im Menü](project-menu.md): eigene Links und Aktionen im Menü des Maskottchens
 - [Hilfe](help.md): Hinweise für Seiten, die Suche und der Weg zu Ihrem Support
+- [Persönliche Notizen](notes.md): Notizen mit Erinnerungen, der Schlüssel der Anwendung und Ihre Protokolle
 - [Datenschutz und Sicherheit](privacy.md): was das Maskottchen sehen kann und was nicht
 - [Eine eigene Figur](packs.md): ein Pack aus SVG- und CSS-Dateien und wie man es prüft

@@ -40,6 +40,7 @@ alles, was den Server braucht. Die Einträge, die Ihr Projekt dem Menü hinzugef
 | `personality_max` | `lively` | Der lebendigste Charakter, den jemand wählen darf. Ein höheres `personality` oder eine höhere persönliche Wahl wird auf ihn gesenkt |
 | `signal_phrases` | `false` | Phrasen zu den Signalen anderer Pakete: „New notification“ bei einer Benachrichtigung der Stufe `warning` und eine Phrase, wenn ein Indikator der oberen Leiste auf `error` springt. Standardmäßig aus: das Bild reagiert, das Maskottchen schweigt. Ruhemodus und die Reaktionen `notifications` und `concern` schalten die Phrasen ebenfalls ab. Nur in der Konfiguration einstellbar, nicht auf der Einstellungsseite |
 | `lens` | `false` | Bemerkungen zu langsamen Anfragen: wie lange eine Anfrage gedauert hat und wo der Server die Zeit verbracht hat (3 s oder länger). Braucht den Kern 1.87 und das Recht `admin.mascot.lens`. Auch auf der Einstellungsseite. Siehe [Konzepte](concepts.md#bemerkungen-zur-geschwindigkeit-die-linse) |
+| `notes` | `true` | Der Menüeintrag „Notizen“: kurze persönliche Notizen mit Erinnerungen (1.7). Wird nur aus der Konfigurationsdatei gelesen, auch je Panel. Braucht die Tabelle, die `php artisan migrate` anlegt. Auch die Reaktion `notes` lässt sich von einer Person oder vom Administrator ausschalten. Siehe [Persönliche Notizen](notes.md) |
 | `pack` | `ball` | Die ID des Packs, das die Figur zeichnet. `ball` gehört zum Paket. Ein Pack, das nicht gefunden wird oder die Prüfungen nicht besteht, wird durch `ball` ersetzt. Siehe [Eine eigene Figur](packs.md) |
 | `packs` | `[]` | Ordner mit eigenen Packs: ein Pfad zu einem Pack (dem Ordner mit `mascot.json`) oder zu einem Ordner voller Packs. Ein relativer Pfad beginnt bei `base_path()`. Packs in Composer-Paketen werden über `extra.admin-mascot.packs` gefunden. Nicht pro Panel einstellbar |
 | `thresholds.thinking_ms` | `1200` | So lange läuft eine Anfrage, bevor das Maskottchen nachdenkt (100 bis 60000) |
@@ -62,7 +63,7 @@ Bereich zurückgeholt.
 
 ## Abschaltbare Reaktionen
 
-`blocked`, `concern`, `danger`, `error`, `grumble`, `lens`, `life`, `long-wait`, `lost`, `notifications`, `offline`, `poke`,
+`blocked`, `concern`, `danger`, `error`, `grumble`, `lens`, `life`, `long-wait`, `lost`, `notes`, `notifications`, `offline`, `poke`,
 `privacy`, `search`, `seasons`, `shrug`, `success`, `thinking` und `welcome`. Die Liste ist die Konstante `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. Eine
 abgeschaltete Reaktion verändert die Figur nicht und sagt nichts. Ein Administrator schaltet sie für alle ab, eine
 Person für sich selbst. Fünf davon betreffen die Figur selbst und ihre Bemerkungen:
@@ -81,6 +82,12 @@ Zwei weitere antworten auf die Signale anderer Pakete, sie brauchen den Kern 1.8
 | --- | --- |
 | `notifications` | Die Reaktion auf eine neue Benachrichtigung: `success` und `error` nach ihrer Stufe und die Phrase für `warning` |
 | `concern` | Das Abzeichen an der Figur, solange ein Indikator der oberen Leiste auf `warning` oder `error` steht, und die Phrase dazu |
+
+Eine weitere ist keine Reaktion auf etwas, das das Maskottchen sieht. Sie schaltet eine Funktion ab:
+
+| Reaktion | Was sie abschaltet |
+| --- | --- |
+| `notes` | Die persönlichen Notizen und ihre Erinnerungen (1.7): kein Menüeintrag, keine Timer, und die API antwortet 404. Die Notizen bleiben in der Tabelle. Siehe [Persönliche Notizen](notes.md#ausschalten) |
 
 ## Charakter
 

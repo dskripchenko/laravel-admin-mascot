@@ -26,9 +26,9 @@ php artisan migrate
 php artisan admin:publish
 ```
 
-服务提供者会自动注册，并把插件添加到面板。`migrate` 会创建个人设置表（`admin_mascot_preferences`）。`admin:publish` 会把 `mascot.js` 和 `mascot-runtime.js` 两个文件复制到 `public/vendor/admin-mascot`，与面板的 bundle 放在一起。您不需要自己构建前端：吉祥物既可以配合面板预构建的 bundle 使用，也可以配合自定义构建使用。
+服务提供者会自动注册，并把插件添加到面板。`migrate` 会创建个人设置表（`admin_mascot_preferences`）和笔记表（`admin_mascot_notes`）。`admin:publish` 会把 `mascot.js`、`mascot-runtime.js` 和 `mascot-notes.js` 三个文件复制到 `public/vendor/admin-mascot`，与面板的 bundle 放在一起。您不需要自己构建前端：吉祥物既可以配合面板预构建的 bundle 使用，也可以配合自定义构建使用。
 
-每次更新软件包后，请再次运行 `php artisan admin:publish`，让这两个文件一起被替换。
+每次更新软件包后，请再次运行 `php artisan admin:publish`，让这三个文件一起被替换。
 
 如需修改默认值，请发布配置文件：
 
@@ -52,6 +52,7 @@ php artisan vendor:publish --tag=admin-mascot-config
 - 对[概念](concepts.md#它会对什么做出反应)中列出的事件做出反应。
 - 空闲时的小动作，以及偶尔在平静时刻（等待时、唤醒时、点击时）说出的一句简短嘀咕。这是默认配置档 `lively`，参见[概念](concepts.md#性格)。除此之外不会有别的。
 - 侧边导航中的“Mascot”项：个人设置（[配置](configuration.md#个人设置)）。
+- 菜单项“笔记”（1.7）：只有作者本人能读的简短笔记，面板打开期间会按时提醒（[个人笔记](notes.md)）。
 
 ## 关闭它
 
@@ -65,5 +66,6 @@ php artisan vendor:publish --tag=admin-mascot-config
 - [配置](configuration.md)：设置的各个层级、配置键、权限、多个面板
 - [项目菜单项](project-menu.md)：向吉祥物的菜单添加自己的链接和动作
 - [帮助](help.md)：页面提示、搜索，以及通往您的支持渠道的入口
+- [个人笔记](notes.md)：带提醒的笔记、应用密钥和您的日志
 - [隐私与安全](privacy.md)：吉祥物能看到什么，不能看到什么
 - [自定义角色](packs.md)：由 SVG 和 CSS 文件组成的角色包，以及如何检查它

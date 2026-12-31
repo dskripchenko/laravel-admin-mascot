@@ -36,6 +36,7 @@ project added to the menu stay.
 | `personality_max` | `lively` | The liveliest character anyone may choose. A higher `personality` or a higher personal choice is lowered to it |
 | `signal_phrases` | `false` | Lines about the signals of other packages: "New notification" for a notification of the level `warning`, and a line when an indicator of the top bar turns to `error`. Off by default: the picture reacts and the mascot stays quiet. Quiet mode and the reactions `notifications` and `concern` switch the lines off too. Set in the config only, not on the settings page |
 | `lens` | `false` | Remarks about slow requests: how long a request took and where the server spent the time (3 s or more). Needs the core 1.87 and the permission `admin.mascot.lens`. Also on the settings page. See [Concepts](concepts.md#remarks-about-speed-the-lens) |
+| `notes` | `true` | The menu item "Notes": short personal notes with reminders (1.7). Read from the config file only, also per panel. Needs the table made by `php artisan migrate`. A person or an administrator can also switch the reaction `notes` off. See [Personal notes](notes.md) |
 | `pack` | `ball` | The id of the pack that draws the character. `ball` ships with the package. A pack that is not found, or fails the checks, is replaced by `ball`. See [Your own character](packs.md) |
 | `packs` | `[]` | Folders with packs of your own: a path to one pack (the folder with `mascot.json`) or to a folder of packs. A relative path starts at `base_path()`. Packs in Composer packages are found by `extra.admin-mascot.packs`. Not set per panel |
 | `thresholds.thinking_ms` | `1200` | A request runs this long before the mascot starts to think (100 to 60000) |
@@ -57,7 +58,7 @@ Environment variables are read only inside the config file. A value out of its r
 
 ## Reactions that can be switched off
 
-`blocked`, `concern`, `danger`, `error`, `grumble`, `lens`, `life`, `long-wait`, `lost`, `notifications`,
+`blocked`, `concern`, `danger`, `error`, `grumble`, `lens`, `life`, `long-wait`, `lost`, `notes`, `notifications`,
 `offline`, `poke`, `privacy`, `search`, `seasons`, `shrug`, `success`, `thinking` and `welcome`. The list is the constant
 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. A switched-off reaction does not change the character and says
 nothing. An administrator switches them off for everyone, and a person for themselves. Five of them are about the
@@ -77,6 +78,12 @@ Two more answer the signals of other packages, which need the core 1.85:
 | --- | --- |
 | `notifications` | The reaction to a new notification: `success` and `error` by its level, and the line for `warning` |
 | `concern` | The badge on the character while an indicator of the top bar is in `warning` or `error`, and the line about it |
+
+One more is not a reaction to anything the mascot sees. It switches a feature off:
+
+| Reaction | What it switches off |
+| --- | --- |
+| `notes` | The personal notes and their reminders (1.7): no menu item, no timers, and the API answers 404. The notes stay in the table. See [Personal notes](notes.md#switch-it-off) |
 
 ## Character
 

@@ -29,11 +29,12 @@ php artisan admin:publish
 ```
 
 The service provider registers itself and adds the plugin to the panel. `migrate` creates the table of personal
-settings (`admin_mascot_preferences`). `admin:publish` copies two files, `mascot.js` and `mascot-runtime.js`, to
+settings (`admin_mascot_preferences`) and the table of the notes (`admin_mascot_notes`). `admin:publish` copies three
+files, `mascot.js`, `mascot-runtime.js` and `mascot-notes.js`, to
 `public/vendor/admin-mascot`, next to the bundle of the panel. You do not need your own frontend build: the mascot
 works with the prebuilt bundle of the panel and with a custom build too.
 
-Run `php artisan admin:publish` again after every update of the package, so that both files are replaced together.
+Run `php artisan admin:publish` again after every update of the package, so that all three files are replaced together.
 
 To change the defaults, publish the config:
 
@@ -64,6 +65,8 @@ A person without `admin.mascot.view` gets no mascot, no menu entry and no script
 - Small movements at rest and, now and then, a short remark in a calm moment (while you wait, on waking, on clicks).
   That is the default profile `lively`, see [Concepts](concepts.md#character). Nothing else.
 - A "Mascot" item in the side navigation: the personal settings ([Configuration](configuration.md#personal-settings)).
+- A menu item "Notes" (1.7): short notes that only their author can read, with reminders that come while the panel is
+  open ([Personal notes](notes.md)).
 
 ## Turn it off
 
@@ -80,5 +83,6 @@ A person without `admin.mascot.view` gets no mascot, no menu entry and no script
 - [Configuration](configuration.md): the levels of settings, the keys, the permissions, several panels
 - [Project items in the menu](project-menu.md): add your own links and actions to the menu of the mascot
 - [Help](help.md): hints for screens, the search and the way to your support
+- [Personal notes](notes.md): notes with reminders, the key of the application and your logs
 - [Privacy and security](privacy.md): what the mascot can and cannot see
 - [Your own character](packs.md): a pack of SVG and CSS files, and how to check it

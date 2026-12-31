@@ -53,17 +53,21 @@ the API controllers of plugins, a search that a plugin can open and the timing o
 - **Remarks about speed** - after a slow request the mascot can say how long it took and where the server spent the
   time. Off by default, heard only by people with the permission `admin.mascot.lens`
   ([Concepts](docs/en/concepts.md#remarks-about-speed-the-lens)).
+- **Personal notes** - a menu item "Notes": short notes that only their author can read, encrypted with the key of the
+  application, with an optional reminder that comes while the panel is open. On by default for everyone who sees the
+  mascot, and a person or an administrator can switch it off ([Personal notes](docs/en/notes.md)).
 - **Settings on three levels** - the config file, the settings page of the panel for administrators, and a "Mascot"
   screen for each person. The personal settings are stored on the server and follow the person to another browser.
 - **Private by design** - the reactions receive event types only, never typed text, queries, records or messages. No
-  telemetry, no request to a third party of its own. The one exception is a question that a person sends from the card
+  telemetry, no request to a third party of its own. The exception is a question that a person sends from the card
   "Ask a question": it goes to the model that `laravel-llm` routes to
-  ([Privacy](docs/en/privacy.md#questions-to-a-language-model-15)). The closed eyes at a password field are a
+  ([Privacy](docs/en/privacy.md#questions-to-a-language-model-15)). The text of a note goes only to the server of the
+  panel ([Privacy](docs/en/privacy.md#personal-notes-17)). The closed eyes at a password field are a
   decoration, not a protection.
 - **Accessible** - follows `prefers-reduced-motion`, can be paused, decorative for screen readers, hidden on narrow
   screens and in print.
-- **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 35 KB runtime is fetched only for a
-  person who is to see the mascot. CSS and Web Animations, no WASM, no inline scripts.
+- **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 37 KB runtime is fetched only for a
+  person who is to see the mascot, and the 5 KB module of the notes only when a person opens them or a reminder waits. CSS and Web Animations, no WASM, no inline scripts.
 - **Per panel** - a panel of its own gets its own settings ([Configuration](docs/en/configuration.md#panels)).
 - **Localised** - the interface in English, Russian, German and Chinese, the remarks of the character in English and
   Russian.
@@ -82,6 +86,7 @@ The built-in character, "Ball", is part of the bundle in 1.0. See the [roadmap](
 - [Configuration](docs/en/configuration.md)
 - [Project items in the menu](docs/en/project-menu.md)
 - [Help](docs/en/help.md)
+- [Personal notes](docs/en/notes.md)
 - [Your own character](docs/en/packs.md)
 - [Privacy and security](docs/en/privacy.md)
 - [Roadmap](docs/en/roadmap.md)

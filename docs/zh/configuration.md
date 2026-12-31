@@ -32,6 +32,7 @@ translated_at: 2026-12-31
 | `personality_max` | `lively` | 任何人可以选择的最活泼的配置档。更高的 `personality` 或更高的个人选择会被降低到它 |
 | `signal_phrases` | `false` | 关于其他包信号的台词：等级为 `warning` 的通知到来时说 “New notification”，顶部栏的指示器变为 `error` 时说一句台词。默认关闭：画面有反应，吉祥物不说话。安静模式以及 `notifications`、`concern` 这两个反应也会关闭这些台词。只能在配置文件中设置，设置页面上没有 |
 | `lens` | `false` | 关于慢请求的台词：请求用了多长时间，以及服务器把时间花在哪里（3 秒或更久）。需要核心 1.87 和权限 `admin.mascot.lens`。设置页面上也有。参见[概念](concepts.md#速度提示透镜) |
+| `notes` | `true` | 菜单项“笔记”：带提醒的简短个人笔记（1.7）。只从配置文件读取，也可按面板设置。需要 `php artisan migrate` 创建的表。用户或管理员也可以关闭反应 `notes`。参见[个人笔记](notes.md) |
 | `pack` | `ball` | 绘制角色的角色包的 id。`ball` 随软件包提供。找不到或未通过检查的角色包会被 `ball` 取代。参见[自定义角色](packs.md) |
 | `packs` | `[]` | 存放您自己的角色包的文件夹：指向一个角色包（含有 `mascot.json` 的文件夹）或一个装有多个角色包的文件夹的路径。相对路径从 `base_path()` 开始。Composer 软件包中的角色包通过 `extra.admin-mascot.packs` 找到。不能按面板单独设置 |
 | `thresholds.thinking_ms` | `1200` | 请求持续这么久之后，吉祥物开始思考（100 至 60000） |
@@ -53,7 +54,7 @@ translated_at: 2026-12-31
 
 ## 可以关闭的反应
 
-`blocked`、`concern`、`danger`、`error`、`grumble`、`lens`、`life`、`long-wait`、`lost`、`notifications`、`offline`、`poke`、`privacy`、`search`、`seasons`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。其中五个与角色本身及其台词有关：
+`blocked`、`concern`、`danger`、`error`、`grumble`、`lens`、`life`、`long-wait`、`lost`、`notes`、`notifications`、`offline`、`poke`、`privacy`、`search`、`seasons`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。其中五个与角色本身及其台词有关：
 
 | 反应 | 关闭的是什么 |
 | --- | --- |
@@ -69,6 +70,12 @@ translated_at: 2026-12-31
 | --- | --- |
 | `notifications` | 对新通知的反应：按其等级给出 `success` 或 `error`，以及 `warning` 的台词 |
 | `concern` | 顶部栏的指示器处于 `warning` 或 `error` 时角色身上的徽标，以及相关的台词 |
+
+还有一个不是对吉祥物所见之物的反应，它关闭的是一项功能：
+
+| 反应 | 它关闭什么 |
+| --- | --- |
+| `notes` | 个人笔记及其提醒（1.7）：没有菜单项和定时器，API 返回 404。笔记仍留在表中。参见[个人笔记](notes.md#如何关闭) |
 
 ## 性格
 
