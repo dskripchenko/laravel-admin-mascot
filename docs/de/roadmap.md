@@ -21,7 +21,7 @@ Minor-Releases.
 | 1.3 | Signale der Begleitpakete: Reaktionen auf Benachrichtigungen des Panels und auf die Stimmung des Systems, die persönlichen Einstellungen auf der API des Panels, die Anleitung für die Autoren von Begleitpaketen. Braucht den Kern 1.85 | veröffentlicht |
 | 1.4 | Hilfe: ein Hinweis zur Seite, die Suche des Panels, ein Link oder eine E-Mail-Adresse Ihres Supports, Zeigen auf Elemente. Deutsche und chinesische Oberfläche. Braucht den Kern 1.86 | veröffentlicht |
 | 1.5 | Antworten eines Sprachmodells über `laravel-llm`, auf eine ausdrückliche Frage und aus Ihrer Dokumentation und dem Wiki, und Bemerkungen zu langsamen Anfragen (die Linse). Braucht den Kern 1.87 | veröffentlicht |
-| 1.6 | Austauschbarer Renderer (der Adapter für Lottie kommt als eigenes Paket, Rive später), saisonale Looks der eingebauten Figur und kleine Überraschungen zu Feiertagen | geplant |
+| 1.6 | Austauschbarer Renderer (der Adapter für Lottie kommt als eigenes Paket, Rive später), saisonale Looks der eingebauten Figur und kleine Überraschungen zu Feiertagen | veröffentlicht |
 | 1.7 | Persönliche Notizen mit Erinnerungen, nur für den Autor sichtbar | geplant |
 
 Die Vorschau eines Packs auf der Einstellungsseite war für 1.2 geplant und hat noch kein Release: Sie braucht ein Feld im Kern, das eine Zeichnung zeigt.
