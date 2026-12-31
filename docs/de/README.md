@@ -65,7 +65,8 @@ Einstellungsgruppen, einer Suche, die ein Plugin öffnen kann, und der Zeit der 
 
 ## Geplant
 
-- **1.6.** Adapter für Rive und Lottie, saisonale Looks.
+- **1.6.** Austauschbarer Renderer (Adapter für Lottie und später Rive als eigene Pakete), saisonale Looks und kleine Überraschungen zu Feiertagen.
+- **1.7.** Persönliche Notizen mit Erinnerungen.
 - **Später.** Eine Vorschau eines Packs auf der Einstellungsseite. Sie braucht ein Feld im Kern, das eine Zeichnung zeigt.
 
 Die eingebaute Figur „Ball“ (`ball`) ist in 1.0 Teil des Bundles. Siehe die [Roadmap](roadmap.md).
