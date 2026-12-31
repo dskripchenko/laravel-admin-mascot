@@ -15,6 +15,7 @@
 | Глобальные настройки | Страница настроек ядра `MascotSettings`: группа `mascot` в `admin_settings` (у панели с подклассом своя группа) |
 | Личные настройки | Собственная таблица `admin_mascot_preferences` (вопрос O-02 закрыт). Экран плагина «Маскот» и меню маскота |
 | API | Конверт ядра `{ success, payload }`. Права и ограничение частоты на сервере. Контроллер `mascot_prefs` в API панели (`/{api path}/mascot_prefs/show`, `update`, `reset`) |
+| Заметки (с 1.7) | Личные заметки с напоминаниями: своя таблица `admin_mascot_notes`, текст шифруется ключом приложения, контроллер `mascot_notes`, один таймер в браузере и закрепление напоминания на сервере, код отдельным ленивым файлом `mascot-notes.js` ([ADR-010](../adr/ADR-010-notes.md), раздел 12) |
 | Права | `admin.mascot.view`, `admin.mascot.settings.view`, `admin.mascot.settings.update` |
 | PHP и Laravel | PHP ^8.2, Laravel 11, 12, 13, `dskripchenko/laravel-admin` ^1.84, с 1.3 ^1.85, с 1.4 ^1.86 |
 | База данных | PostgreSQL. SQLite не используется (`STACK-03`) |
@@ -283,3 +284,26 @@ sequenceDiagram
 ## 11. Что проверено, что нет
 
 Что проверено чтением кода ядра, перечислено в [core-extension.md](core-extension.md), раздел 1. Результаты проверки на стенде записаны в [prototype-p1.md](prototype-p1.md).
+
+## 12. Заметки (1.7)
+
+Решение: [ADR-010](../adr/ADR-010-notes.md), требования `NTE-01` до `NTE-14` и `SAF-13`, сценарии SCN-144 до SCN-163.
+
+```
+браузер                                  сервер панели
+  меню «Заметки» (рантайм)  ──┐
+  notes.pending в конфиге   ──┴─> import('mascot-notes.js')   (отдельный файл, лениво)
+                                      │  kit: api, язык, fetch с CSRF, слой напоминаний, canNotify()
+                                      ├─ GET  mascot_notes/index   ─> все заметки человека (текст расшифрован), строки интерфейса
+                                      ├─ GET  mascot_notes/due     ─> { now, reminders: [{ id, at }] } без текстов
+                                      ├─ POST mascot_notes/store, PUT update, DELETE destroy
+                                      ├─ POST mascot_notes/claim   ─> UPDATE ... WHERE reminded_at IS NULL (атомарно, один победитель)
+                                      └─ POST mascot_notes/snooze  ─> новое remind_at, reminded_at = null
+  один setTimeout на ближайшее время; сводка пропущенных; напоминание в своём слое теневого корня
+```
+
+- **PHP.** Таблица `admin_mascot_notes` (`Models/MascotNote`, текст в `encrypted` cast), правило текста `Notes\NoteText`, служба `Notes\NoteBook` (список, запись, закрепление, отсрочка, проверка лимита и времени), контроллер `Http/NotesController` (`MascotRoutes::NOTES_KEY` = `mascot_notes`, middleware как у `mascot_help`). Включение: ключ `notes` (файл, `panels.{id}.notes`) и реакция `notes` в `disabled_reactions` человека и администратора; если выключено или нет таблицы, `config.notes` равен `null`, запросы отвечают 404.
+- **Рантайм.** Пункт меню `notes`, загрузчик модуля, «набор» (`kit`) и слой напоминаний в теневом корне, вопрос «можно ли сейчас» (`canNotify()`) к Режиссёру (безопасные состояния `CHR-06`). Всё остальное в модуле.
+- **Модуль `mascot-notes.js`.** `resources/ts/notes/*`, собирается отдельным проходом (`vite.notes.config.ts`), без импортов значений из рантайма (общего чанка нет). Карточка (список, фильтр, форма), таймер ближайшего напоминания, сверка при `visibilitychange` и `focus`, поправка часов по `due`, три кнопки отсрочки (время считает браузер), сводка пропущенных.
+- **Границы доверия.** Текст идёт только между полем карточки, телом запроса и ответом; в конфиг страницы входят адрес и `pending`. Права: `admin.mascot.view`, владелец строки проверяется в каждом запросе, чужой идентификатор это 404. Текст не попадает в события, журналы, аудит и запросы к модели.
+- **Бюджеты.** Рантайм остаётся в `PRF-03` (запас около 4,7 КБ), загрузчик не меняется, модуль заметок до 10 КБ gzip, `scripts/check-size.mjs` проверяет три файла и состав `public/`.
