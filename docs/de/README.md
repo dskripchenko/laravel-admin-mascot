@@ -42,12 +42,20 @@ Einstellungsgruppen, einer Suche, die ein Plugin öffnen kann, und der Zeit der 
 - **Hilfe auf Anfrage.** Ein Hinweis zur Seite, auf der die Person gerade ist, die Suche des Panels und ein Weg zu Ihrem
   Support, nur wenn die Person danach fragt. Hinweise werden in PHP geschrieben oder stammen aus Seiten von
   [`laravel-admin-wiki`](https://github.com/dskripchenko/laravel-admin-wiki) ([Hilfe](help.md)).
+- **Antworten eines Sprachmodells.** Eine Person tippt eine Frage und erhält eine kurze Antwort aus Ihrer Dokumentation
+  und dem Wiki, mit Links zu den Quellen. Aus, bis Sie es einschalten. Es braucht `laravel-llm` und die Berechtigung
+  `admin.mascot.ask` und hat Grenzen pro Minute und pro Tag ([Hilfe](help.md#frage-stellen)).
+- **Bemerkungen zur Geschwindigkeit.** Nach einer langsamen Anfrage kann das Maskottchen sagen, wie lange sie dauerte
+  und wo der Server die Zeit verbracht hat. Standardmäßig aus, zu hören nur für Personen mit der Berechtigung
+  `admin.mascot.lens` ([Konzepte](concepts.md#bemerkungen-zur-geschwindigkeit-die-linse)).
 - **Einstellungen auf drei Ebenen.** Die Konfigurationsdatei, die Einstellungsseite des Panels für Administratoren und
   ein Screen „Mascot“ für jede Person. Die persönlichen Einstellungen liegen auf dem Server und folgen der Person in
   einen anderen Browser.
-- **Datenschutz von Grund auf.** Es erhält nur Ereignistypen, nie getippten Text, Suchanfragen, Datensätze oder
-  Nachrichten. Keine Telemetrie, keine Anfrage an Dritte. Die geschlossenen Augen am Passwortfeld sind Dekoration, kein
-  Schutz.
+- **Datenschutz von Grund auf.** Die Reaktionen erhalten nur Ereignistypen, nie getippten Text, Suchanfragen,
+  Datensätze oder Nachrichten. Keine Telemetrie, keine eigene Anfrage an Dritte. Die einzige Ausnahme ist eine Frage,
+  die eine Person in der Karte „Frage stellen“ abschickt: Sie geht an das Modell, zu dem `laravel-llm` sie leitet
+  ([Datenschutz](privacy.md#fragen-an-ein-sprachmodell-15)). Die geschlossenen Augen am Passwortfeld sind Dekoration,
+  kein Schutz.
 - **Barrierefrei.** Beachtet `prefers-reduced-motion`, lässt sich anhalten, ist für Screenreader dekorativ und auf
   schmalen Bildschirmen und beim Drucken ausgeblendet.
 - **Leicht.** Ein Loader von 1,5 KB (gzip) entscheidet, ob der Rest gebraucht wird. Die Runtime von 32 KB wird nur für
@@ -57,8 +65,6 @@ Einstellungsgruppen, einer Suche, die ein Plugin öffnen kann, und der Zeit der 
 
 ## Geplant
 
-- **1.5 (in Entwicklung).** Antworten eines Sprachmodells über `laravel-llm`, nur auf eine ausdrückliche Frage und aus Ihrer
-  Dokumentation, und Bemerkungen zu langsamen Anfragen.
 - **1.6.** Adapter für Rive und Lottie, saisonale Looks.
 - **Später.** Eine Vorschau eines Packs auf der Einstellungsseite. Sie braucht ein Feld im Kern, das eine Zeichnung zeigt.
 

@@ -20,7 +20,7 @@ Minor-Releases.
 | 1.2 | Eine eigene Figur: das Pack-Format v1, die Bereinigung von SVG und CSS, `php artisan mascot:validate`, Packs aus Composer-Paketen, die Anleitung für Autoren, Ziehen und Einrasten an den Ecken | veröffentlicht |
 | 1.3 | Signale der Begleitpakete: Reaktionen auf Benachrichtigungen des Panels und auf die Stimmung des Systems, die persönlichen Einstellungen auf der API des Panels, die Anleitung für die Autoren von Begleitpaketen. Braucht den Kern 1.85 | veröffentlicht |
 | 1.4 | Hilfe: ein Hinweis zur Seite, die Suche des Panels, ein Link oder eine E-Mail-Adresse Ihres Supports, Zeigen auf Elemente. Deutsche und chinesische Oberfläche. Braucht den Kern 1.86 | veröffentlicht |
-| 1.5 | Antworten eines Sprachmodells über `laravel-llm`, auf eine ausdrückliche Frage und aus Ihrer Dokumentation und dem Wiki, und Bemerkungen zu langsamen Anfragen (die Linse). Braucht den Kern 1.87 | in Entwicklung |
+| 1.5 | Antworten eines Sprachmodells über `laravel-llm`, auf eine ausdrückliche Frage und aus Ihrer Dokumentation und dem Wiki, und Bemerkungen zu langsamen Anfragen (die Linse). Braucht den Kern 1.87 | veröffentlicht |
 | 1.6 | Optionale Adapter für Rive und Lottie, saisonale Looks | geplant |
 
 Die Vorschau eines Packs auf der Einstellungsseite war für 1.2 geplant und hat noch kein Release: Sie braucht ein Feld im Kern, das eine Zeichnung zeigt.
