@@ -53,18 +53,24 @@ Einstellungsgruppen, einer Suche, die ein Plugin öffnen kann, und der Zeit der 
 - **Bemerkungen zur Geschwindigkeit.** Nach einer langsamen Anfrage kann das Maskottchen sagen, wie lange sie dauerte
   und wo der Server die Zeit verbracht hat. Standardmäßig aus, zu hören nur für Personen mit der Berechtigung
   `admin.mascot.lens` ([Konzepte](concepts.md#bemerkungen-zur-geschwindigkeit-die-linse)).
+- **Persönliche Notizen.** Ein Menüeintrag „Notizen“: kurze Notizen, die nur ihre Autorin oder ihr Autor lesen kann,
+  mit dem Schlüssel der Anwendung verschlüsselt, mit einer optionalen Erinnerung, die kommt, solange das Panel geöffnet
+  ist. Standardmäßig für alle an, die das Maskottchen sehen, und eine Person oder der Administrator kann sie ausschalten
+  ([Persönliche Notizen](notes.md)).
 - **Einstellungen auf drei Ebenen.** Die Konfigurationsdatei, die Einstellungsseite des Panels für Administratoren und
   ein Screen „Mascot“ für jede Person. Die persönlichen Einstellungen liegen auf dem Server und folgen der Person in
   einen anderen Browser.
 - **Datenschutz von Grund auf.** Die Reaktionen erhalten nur Ereignistypen, nie getippten Text, Suchanfragen,
-  Datensätze oder Nachrichten. Keine Telemetrie, keine eigene Anfrage an Dritte. Die einzige Ausnahme ist eine Frage,
+  Datensätze oder Nachrichten. Keine Telemetrie, keine eigene Anfrage an Dritte. Die Ausnahme ist eine Frage,
   die eine Person in der Karte „Frage stellen“ abschickt: Sie geht an das Modell, zu dem `laravel-llm` sie leitet
-  ([Datenschutz](privacy.md#fragen-an-ein-sprachmodell-15)). Die geschlossenen Augen am Passwortfeld sind Dekoration,
+  ([Datenschutz](privacy.md#fragen-an-ein-sprachmodell-15)). Der Text einer Notiz geht nur an den Server des Panels
+  ([Datenschutz](privacy.md#persönliche-notizen-17)). Die geschlossenen Augen am Passwortfeld sind Dekoration,
   kein Schutz.
 - **Barrierefrei.** Beachtet `prefers-reduced-motion`, lässt sich anhalten, ist für Screenreader dekorativ und auf
   schmalen Bildschirmen und beim Drucken ausgeblendet.
-- **Leicht.** Ein Loader von 1,5 KB (gzip) entscheidet, ob der Rest gebraucht wird. Die Runtime von 35 KB wird nur für
-  eine Person geladen, die das Maskottchen sehen soll. CSS und Web Animations, kein WASM, keine Inline-Skripte.
+- **Leicht.** Ein Loader von 1,5 KB (gzip) entscheidet, ob der Rest gebraucht wird. Die Runtime von 37 KB wird nur für
+  eine Person geladen, die das Maskottchen sehen soll, und das Notizen-Modul von 5 KB nur, wenn eine Person die Notizen
+  öffnet oder eine Erinnerung wartet. CSS und Web Animations, kein WASM, keine Inline-Skripte.
 - **Pro Panel.** Ein eigenes Panel bekommt eigene Einstellungen ([Konfiguration](configuration.md#panels)).
 - **Lokalisiert.** Die Oberfläche auf Englisch, Russisch, Deutsch und Chinesisch, die Bemerkungen der Figur auf Englisch und Russisch.
 
@@ -82,6 +88,7 @@ Die eingebaute Figur „Ball“ (`ball`) ist in 1.0 Teil des Bundles. Siehe die 
 - [Konfiguration](configuration.md)
 - [Projekteinträge im Menü](project-menu.md)
 - [Hilfe](help.md)
+- [Persönliche Notizen](notes.md)
 - [Eine eigene Figur](packs.md)
 - [Datenschutz und Sicherheit](privacy.md)
 - [Roadmap](roadmap.md)

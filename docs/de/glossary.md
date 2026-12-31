@@ -128,6 +128,14 @@ Die Version des Formats von `mascot.json`. Heute `1`. Das Format ist in [Eine ei
 
 Der Look, den der eingebaute Ball und manche Packs in der Nähe eines Feiertags tragen (seit 1.6). Solange die Saison läuft, setzt das Maskottchen `data-season` auf die Zeichnung, und das CSS des Packs zeichnet den Look. Siehe [Konzepte](concepts.md#saisonale-looks-und-bemerkungen-an-feiertagen).
 
+## Notiz
+
+Ein kurzer persönlicher Text einer Person, mit einer optionalen Erinnerung (seit 1.7). Nur ihre Autorin oder ihr Autor liest sie, und ihr Text ist in der Tabelle `admin_mascot_notes` verschlüsselt. Siehe [Persönliche Notizen](notes.md).
+
+## Erinnerung
+
+Der Moment, in dem das Maskottchen eine Person auf eine Notiz hinweist. Sie kommt einmal und nur, solange das Panel geöffnet ist, und die Person kann sie verschieben. Siehe [Persönliche Notizen](notes.md#erinnerungen).
+
 ## Siehe auch
 
 - [Konzepte](concepts.md)

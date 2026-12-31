@@ -6,6 +6,66 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+Personal notes with reminders (release 1.7). A person writes short notes that only they can read and can ask the mascot
+to remind them at a chosen time, while the panel is open. The release needs no change of the core (it stays at
+`dskripchenko/laravel-admin` ^1.87) and **adds a migration**: run `php artisan migrate` and `php artisan admin:publish`
+after the update. A config file that is already published keeps working, because the new key `notes` has a default.
+
+### Added
+
+- The menu item "Notes" and its card (`NTE-01`, `NTE-02`): the list with a filter, a form for one note, "Delete" with a
+  second confirmation. The first line is the title (not empty, at most 60 characters), the whole note has at most 300
+  characters, and a person keeps at most 20 notes per panel. The text is counted as the server counts it.
+- A reminder for a note (`NTE-05` to `NTE-08`): a time in the clock of the browser, in the future and within 366
+  days, stored in UTC. While the panel is open the browser keeps one timer for the nearest reminder, no periodic task.
+  When it fires the browser asks the server to hand the reminder over, the server does it once (a second tab, a reload
+  or a retry get nothing), and the card of the reminder appears in a layer of its own over the notes card. It takes no
+  focus, is announced as a status and offers "In 10 minutes", "In an hour", "Until tomorrow" (9:00 by the clock of the
+  person), "Open the note" and "Close". It waits for a safe moment of the character and for a visible tab, and quiet
+  mode, the profile and the pause do not hold it back. Reminders that came due while the panel was shut are one line,
+  "Reminders missed: N", with no title and no text. When a card of a reminder that held the focus goes away, the focus
+  returns to the notes card or to the mascot, so Escape keeps working.
+- The table `admin_mascot_notes` (a new migration, the earlier ones do not change) and the model `MascotNote`. The text
+  is encrypted with the key of the application (the `encrypted` cast), and the owner, the panel, the time of the
+  reminder and the time it was handed over are open, because the server picks reminders by time. A note that cannot be
+  read (another `APP_KEY`) does not break the list: it comes as unreadable and can be deleted.
+- The API controller `mascot_notes` (`index`, `due`, `store`, `update`, `destroy`, `claim`, `snooze`), behind
+  `admin.mascot.view` and the limit `throttle`, in `/api/doc`. Identifiers and text travel in the body, never in the
+  address. Switched-off notes, a person who may not use them and a missing table are all the same 404, a note of
+  another person and a missing note are the same 404, and a request without a person is 401. Mistakes of the person
+  answer 422 with the keys `note_title_empty`, `note_title_long`, `note_too_long`, `notes_limit`, `remind_in_past` and
+  `remind_too_far`. In the read-only demo mode the notes can be read and every write answers 403 `demo_readonly`.
+- The config key `notes` (default `true`), also as `panels.<id>.notes`, read from the config file only, and the reaction
+  `notes` in `Reactions::ALL`, the "Mascot" screen and the settings page, so that a person can switch the notes off for
+  themselves and an administrator for everyone. Switched off, there is no menu item and no timer, the API answers 404
+  and what was written stays in the table.
+- The third file of the frontend, `public/mascot-notes.js` (`NTE-10`), built by its own pass (`vite.notes.config.ts`)
+  so that it shares no chunk with the runtime. The runtime fetches it only when the person chooses "Notes", or at the
+  start of a page when a reminder waits (`notes.pending` in the config of the page), and hands it a small kit of calls
+  instead of letting it import from the runtime. If the file is missing (the files were not published again), the
+  mascot says "Notes are not available right now" when the person chooses the item, and the rest of it works. The loader still has no value import.
+- The words of the card and of the reminders in English, Russian, German and Chinese (`resources/lang/*/notes.php`),
+  sent with the answers of the notes API in the language of the request, and `menu.notes` and `menu.notes-unavailable`.
+- Docs: [Personal notes](docs/en/notes.md) with the privacy section, the key of the application and your logs,
+  [Privacy](docs/en/privacy.md#personal-notes-17), [Configuration](docs/en/configuration.md) and
+  [Getting started](docs/en/getting-started.md), in English, Russian, German and Chinese.
+
+### Changed
+
+- `php artisan admin:publish` now copies three files: `mascot.js`, `mascot-runtime.js` and `mascot-notes.js`.
+  `scripts/check-size.mjs` checks the list of files of `public/` and gives the notes module a limit of 10 KB gzip.
+- The runtime is 37881 bytes gzip (it was 36225) and the loader 1533 bytes. The notes module is 5473 bytes. The limits
+  stay at 40 KB, 2 KB and 10 KB.
+
+### Notes for the upgrade
+
+- Run `php artisan migrate` (the table of the notes) and `php artisan admin:publish` (the third file).
+- **Do not change `APP_KEY` without `APP_PREVIOUS_KEYS`**: the notes are encrypted with it, and a changed key makes them
+  unreadable and lost.
+- Exclude the requests to `mascot_notes` from any log of the bodies of requests (a proxy, an APM, a log shipper). The
+  package itself writes the text nowhere.
+- Reminders come only while the panel is open in a visible tab, and the card of the notes asks people not to keep
+  passwords there.
 ## [1.6.0] - 2027-01-01
 
 A replaceable renderer, seasonal looks and small surprises on holidays (release 1.6). The main package ships no other

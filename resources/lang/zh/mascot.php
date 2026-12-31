@@ -34,6 +34,8 @@ return [
         'ask' => '提问',
         'search' => '搜索',
         'support' => '联系支持',
+        'notes' => '笔记',
+        'notes-unavailable' => '笔记暂时无法使用',
     ],
     'help' => [
         'more' => '了解更多',

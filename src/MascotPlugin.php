@@ -20,7 +20,9 @@ use Dskripchenko\LaravelAdminMascot\Http\HelpController;
 use Dskripchenko\LaravelAdminMascot\Http\MascotController;
 use Dskripchenko\LaravelAdminMascot\Http\MascotRoutes;
 use Dskripchenko\LaravelAdminMascot\Http\MascotThrottle;
+use Dskripchenko\LaravelAdminMascot\Http\NotesController;
 use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
+use Dskripchenko\LaravelAdminMascot\Notes\NoteBook;
 use Dskripchenko\LaravelAdminMascot\Pack\Pack;
 use Dskripchenko\LaravelAdminMascot\Pack\PackRepository;
 use Dskripchenko\LaravelAdminMascot\Pack\RendererRegistry;
@@ -36,8 +38,8 @@ use Illuminate\Support\Facades\Auth;
 /**
  * The mascot as an admin plugin. It hands the panel's shell a script and the
  * script its settings, adds the administrator's settings page, a person's own
- * "Mascot" screen and the API behind it (the controllers `mascot_prefs` and
- * `mascot_help`, which the panel's OpenAPI document lists).
+ * "Mascot" screen and the API behind it (the controllers `mascot_prefs`,
+ * `mascot_help` and `mascot_notes`, which the panel's OpenAPI document lists).
  *
  * One plugin serves one panel. A second panel registers a subclass that
  * overrides name(), settingsClass() and screenClass(), so that its settings,
@@ -127,6 +129,19 @@ class MascotPlugin implements AdminPlugin, ProvidesApi, ProvidesFrontend
                     'ask' => ['method' => ['post']],
                 ],
             ],
+            MascotRoutes::NOTES_KEY => [
+                'controller' => NotesController::class,
+                'middleware' => [AdminAccess::class.':'.Permissions::VIEW, MascotThrottle::class],
+                'actions' => [
+                    'index' => ['method' => ['get']],
+                    'due' => ['method' => ['get']],
+                    'store' => ['method' => ['post']],
+                    'update' => ['method' => ['put']],
+                    'destroy' => ['method' => ['delete']],
+                    'claim' => ['method' => ['post']],
+                    'snooze' => ['method' => ['post']],
+                ],
+            ],
         ];
     }
 
@@ -191,6 +206,8 @@ class MascotPlugin implements AdminPlugin, ProvidesApi, ProvidesFrontend
             'pack' => $this->pack($panel->id, $panel->apiPath),
             'phrases' => $this->phrases(),
             'menu' => $this->menu($request),
+            // The address of the notes and whether a reminder waits; null when the person has no notes (NTE-09).
+            'notes' => app(NoteBook::class)->forBrowser($user, $panel->id, $panel->apiPath, $effective['disabled_reactions']),
             'help' => app(HelpConfig::class)->forBrowser(
                 $request,
                 $user instanceof Authenticatable ? $user : null,

@@ -81,5 +81,15 @@
     "Mascot: hear remarks about slow requests": "吉祥物：听取慢请求的提示",
     "Remarks about slow requests": "慢请求提示",
     "The mascot says how long a slow request took and, when the server reports it (Server-Timing, for example from laravel-telemetry), where the time went. Only people with the permission to hear remarks about slow requests get them.": "吉祥物会说出慢请求用了多长时间；如果服务器提供了信息（Server-Timing，例如来自 laravel-telemetry），还会说明时间花在哪里。只有拥有相应权限的人才能听到。",
-    "Too many questions, try again later": "问题太多，请稍后再试"
+    "Too many questions, try again later": "问题太多，请稍后再试",
+    "The first line of the note is its title and cannot be empty.": "笔记的第一行是标题，不能为空。",
+    "The title (the first line) is longer than :max characters.": "标题（第一行）超过 :max 个字符。",
+    "The note is longer than :max characters.": "笔记超过 :max 个字符。",
+    "The text of the note is not valid.": "笔记内容无效。",
+    "You already have :max notes. Delete one to add another.": "你已经有 :max 条笔记。请先删除一条再添加。",
+    "The reminder time must be in the future.": "提醒时间必须在将来。",
+    "The reminder time is too far ahead.": "提醒时间过于遥远。",
+    "The reminder time is not valid.": "提醒时间无效。",
+    "The request is not valid.": "请求无效。",
+    "Personal notes and their reminders": "个人笔记及其提醒"
 }

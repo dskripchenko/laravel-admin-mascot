@@ -15,6 +15,7 @@ import {
   concernLevel,
   createDirector,
   reduce,
+  UNSAFE,
   type DirectorConfig,
   type DirectorEffect,
   type DirectorInput,
@@ -37,6 +38,8 @@ import {
 import { lensLine } from './lens'
 import { defineMascotElement, type Capabilities, type MascotElement, type MenuAction } from './MascotElement'
 import { resolveItems, safeUrl, SELECT_EVENT, type MenuItemSpec } from './menuItems'
+import { callNotes } from './notesCall'
+import type { NotesHandle, NotesKit, NotesModule } from './notesKit'
 import { ballPack, fetchPack, type LoadedPack } from './pack'
 import { Phrases } from './phrases'
 import { PrefsModel, type PrefsView, type ServerState } from './prefs'
@@ -83,12 +86,19 @@ const LISTENED: ReadonlySet<BusEventName> = new Set<BusEventName>([
   'status:change',
 ])
 
-/** Where the runtime gets a pack, the module of a renderer and the date from; a test puts its own. */
+/** Where the runtime gets a pack, the modules of a renderer and of the notes and the date from; a test puts its own. */
 export interface RuntimeOptions {
   random?: () => number
   loadPack?: (url: string) => Promise<LoadedPack>
   loadRenderer?: (module: string) => Promise<Renderer>
+  loadNotes?: () => Promise<NotesModule>
   today?: () => Date
+}
+
+/** The module of the notes sits next to the runtime and takes its query along, as the runtime does next to the loader. */
+function notesUrl(): string {
+  const self = new URL(import.meta.url)
+  return new URL(`mascot-notes.js${self.search}`, self).href
 }
 
 export interface RuntimeHost {
@@ -157,6 +167,7 @@ class Mascot {
   #packChoice = 0
   readonly #loadPack: (url: string) => Promise<LoadedPack>
   readonly #loadRenderer: (module: string) => Promise<Renderer>
+  readonly #loadNotes: () => Promise<NotesModule>
   readonly #date: () => Date
   /** The season of the person's own calendar day, or null. Read at the start, on a new page and when the tab comes back, never by a timer (PRF-04). */
   #today: SeasonNow | null = null
@@ -172,6 +183,14 @@ class Mascot {
   #ringFrame = 0
   /** The question to the model that is in flight; null when none is. The person's text is never kept here, only passed on. */
   #askController: AbortController | null = null
+  /** The notes module once it has come (NTE-10); null while nobody has needed it. */
+  #notes: NotesHandle | null = null
+  /** The module has been asked for and has not come: whether the card is to open when it does. */
+  #notesAsked: { open: boolean } | null = null
+  /** The styles the module added to the shadow root, so that a character drawn again gets them too. */
+  #notesCss: string[] = []
+  /** Tells the module its card is gone; set while the card of the notes is the open one. */
+  #notesClose: (() => void) | null = null
 
   constructor(ctx: PluginContext, config: MascotConfig, host: RuntimeHost, options: RuntimeOptions = {}) {
     const random = options.random ?? Math.random
@@ -181,6 +200,7 @@ class Mascot {
     this.#random = random
     this.#loadPack = options.loadPack ?? ((url) => fetchPack(url))
     this.#loadRenderer = options.loadRenderer ?? ((module) => loadRenderer(module))
+    this.#loadNotes = options.loadNotes ?? (() => import(/* @vite-ignore */ notesUrl()) as Promise<NotesModule>)
     this.#date = options.today ?? (() => new Date())
     this.#today = seasonOn(this.#date())
     this.#phrases = new Phrases(config.phrases, () => ctx.locale, random)
@@ -257,11 +277,14 @@ class Mascot {
     this.#listen(window, 'keydown', () => this.#activity(), passive)
 
     this.#watchBars()
+    // A reminder waits for this person: the module comes now, so that it can set its timer (NTE-05).
+    if (this.#config.notes?.pending === true) this.#useNotes(false)
   }
 
   stop(): void {
     if (this.#stopped) return
     this.#stopped = true
+    this.#stopNotes()
     this.#offBus?.()
     this.#offBus = null
     this.#helpToken++
@@ -291,6 +314,8 @@ class Mascot {
     if (fresh) this.#dndUntil = 0
     const next = parseConfig(raw)
     this.#config = next
+    if (next.notes === null) this.#stopNotes()
+    else if (next.notes.pending && this.#running) this.#useNotes(false)
     this.#phrases.setBooks(next.phrases)
     this.#choosePack()
     this.#warnDropped()
@@ -433,6 +458,9 @@ class Mascot {
       this.#endRing()
       // The answer to a question that is no longer asked for has nowhere to go.
       this.#endAsk()
+      const close = this.#notesClose
+      this.#notesClose = null
+      close?.()
     })
     element.onMove = this.#guard((corner: Corner) => this.#prefs.setCorner(corner))
     // Added hidden when the login page is not to show it, so nothing flashes.
@@ -446,6 +474,7 @@ class Mascot {
       prefs: this.#elementPrefs(),
       capabilities: this.#capabilities(),
       items: this.#menuItems(),
+      styles: this.#notesCss,
       labels: {
         open: this.#phrases.get('menu.open'),
         pause: this.#phrases.get('menu.pause'),
@@ -459,6 +488,7 @@ class Mascot {
         ask: this.#phrases.get('menu.ask'),
         search: this.#phrases.get('menu.search'),
         support: this.#phrases.get('menu.support'),
+        notes: this.#phrases.get('menu.notes'),
       },
     }
     try {
@@ -547,14 +577,15 @@ class Mascot {
 
     // What the previous person was given must not outlive the sign-out, nor show to the next one before the new config arrives.
     if (input.type === 'event' && input.name === 'auth:change' && !result.state.authenticated) {
-      this.#config = { ...this.#config, menu: { items: [], dropped: 0 }, help: NO_HELP, api: null, screen: null }
+      this.#config = { ...this.#config, menu: { items: [], dropped: 0 }, help: NO_HELP, api: null, screen: null, notes: null }
+      this.#stopNotes()
     }
 
     if (this.#element !== null) {
       if (input.type === 'event' && input.name === 'page:enter') {
         this.#element.hidden = !this.#visibleOnThisPage()
-        // A card belongs to the screen it was asked on; the next screen has its own hint, or none.
-        this.#closeHelp()
+        // A card belongs to the screen it was asked on; the next screen has its own hint, or none. The notes are the person's own.
+        this.#closeHelp(true)
         this.#element.setCapabilities(this.#capabilities())
         this.#showSeason()
       }
@@ -715,6 +746,7 @@ class Mascot {
       // The core before 1.86 has no `ctx.search`: there is nothing to open, so the item is not offered.
       search: signedIn && help.search && this.#ctx.search !== undefined,
       support: signedIn && help.support !== null ? supportLabel(help.support, this.#ctx.locale, this.#phrases.get('menu.support')) : null,
+      notes: signedIn && this.#config.notes !== null,
     }
   }
 
@@ -788,9 +820,81 @@ class Mascot {
     this.#unring = null
   }
 
-  #closeHelp(): void {
+  #closeHelp(keepNotes = false): void {
     this.#helpToken++
-    this.#element?.closeCard()
+    if (!keepNotes || this.#element?.ownCardOpen() !== true) this.#element?.closeCard()
+  }
+
+  /** The module of the notes is fetched when it is first needed: the item is chosen, or a reminder waits (NTE-10). */
+  #useNotes(open: boolean): void {
+    if (this.#stopped || this.#config.notes === null || !this.#director.authenticated) return
+    if (this.#notes !== null) {
+      if (open) this.#notes.open()
+      return
+    }
+    if (this.#notesAsked !== null) {
+      this.#notesAsked.open ||= open
+      return
+    }
+    const asked = { open }
+    this.#notesAsked = asked
+    this.#loadNotes().then(
+      this.#guard((module) => {
+        this.#notesAsked = null
+        // The person may have left, or the notes may have been switched off, while the file was on its way.
+        if (this.#stopped || this.#config.notes === null || !this.#director.authenticated) return
+        if (typeof module.start !== 'function') throw new Error('the module of the notes has no start function')
+        this.#notes = module.start(this.#notesKit())
+        if (asked.open) this.#notes.open()
+      }),
+      this.#guard(() => {
+        // No file (the package was updated and `admin:publish` was not run): the rest of the mascot works on.
+        this.#notesAsked = null
+        if (asked.open) this.#element?.say(this.#phrases.get('menu.notes-unavailable'))
+      }),
+    )
+  }
+
+  #stopNotes(): void {
+    const notes = this.#notes
+    this.#notes = null
+    this.#notesAsked = null
+    notes?.stop()
+  }
+
+  /** What the module may use of the runtime. It gets no event, no state and no value of the panel (SAF-13). */
+  #notesKit(): NotesKit {
+    return {
+      labels: {
+        title: this.#phrases.get('menu.notes'),
+        close: this.#phrases.get('help.close'),
+        unavailable: this.#phrases.get('menu.notes-unavailable'),
+      },
+      locale: () => this.#ctx.locale,
+      call: (method, action, body) => callNotes(this.#config.notes?.api ?? '', this.#ctx.locale, method, action, body),
+      safe: (fn) => this.#guard(fn),
+      styles: (css) => {
+        this.#notesCss.push(css)
+        this.#element?.addStyles(css)
+      },
+      card: (spec) => {
+        const places: HTMLElement[] = []
+        this.#element?.showCard({ title: spec.title, closeLabel: spec.closeLabel, own: true, body: (node) => places.push(node) })
+        const place = places[0] ?? null
+        if (place !== null) this.#notesClose = spec.onClose
+        return place
+      },
+      closeCard: () => {
+        if (this.#notesClose !== null) this.#element?.closeCard()
+      },
+      layer: () => this.#element?.layer() ?? null,
+      refocus: () => this.#element?.focusHome(),
+      canNotify: () => {
+        const director = this.#director
+        // A moment that is safe for the character (CHR-06), and nothing that a reminder would break.
+        return director.authenticated && this.#element?.busy() === false && !UNSAFE.has(director.state) && Date.now() >= director.silentUntil
+      },
+    }
   }
 
   #supportLabels(): SupportLabels {
@@ -917,6 +1021,7 @@ class Mascot {
     else if (action === 'ask') this.#showAsk()
     else if (action === 'search') this.#openSearch()
     else if (action === 'support') this.#showSupport()
+    else if (action === 'notes') this.#useNotes(true)
     else this.#suspend(action === 'dnd-hour' ? Date.now() + HOUR_MS : endOfToday())
   }
 

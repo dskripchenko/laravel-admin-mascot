@@ -68,6 +68,46 @@ function askQuestion(string $question = 'how do refunds work', ?string $screen =
     return test()->postJson(ASK_URL, ['question' => $question] + ($screen === null ? [] : ['key' => $screen]), $headers);
 }
 
+const NOTES_URL = '/api/admin/mascot_notes';
+
+/** Signs in a person who may see the mascot, and so use the notes. Returns the person. */
+function noteTaker(array $permissions = []): Model&Authenticatable
+{
+    return test()->actingAsAdmin(permissions: [Permissions::VIEW, ...$permissions]);
+}
+
+/** What the page tells the browser about the notes: the address and whether a reminder waits, or null. */
+function notesConfig(): mixed
+{
+    return test()->getJson('/api/admin/system/bootstrap')->assertOk()->json('payload.extensions.mascot.notes');
+}
+
+/** The one body every refusal of the notes has, so that nothing tells why. */
+function notesNotFound(): array
+{
+    return ['success' => false, 'payload' => ['errorKey' => 'not_found', 'message' => 'Not found']];
+}
+
+/** Signs in somebody else: the core ties the session to the person who signed in first, so the session starts afresh. */
+function anotherNoteTaker(array $permissions = []): Model&Authenticatable
+{
+    test()->flushSession();
+
+    return noteTaker($permissions);
+}
+
+/** Saves a note through the API. */
+function saveNote(string $text, ?string $remindAt = null): TestResponse
+{
+    return test()->postJson(NOTES_URL.'/store', ['text' => $text] + ($remindAt === null ? [] : ['remind_at' => $remindAt]));
+}
+
+/** A moment for a reminder as the browser sends it: UTC, ISO 8601, counted from now. */
+function noteTime(string $modify = '+1 hour'): string
+{
+    return now()->modify($modify)->utc()->format('Y-m-d\TH:i:s\Z');
+}
+
 /** Whether the browser of the person is told to offer the question. */
 function askIsOffered(): bool
 {

@@ -38,6 +38,8 @@ export type PhraseId =
   | 'menu.search'
   | 'menu.support'
   | 'menu.ask'
+  | 'menu.notes'
+  | 'menu.notes-unavailable'
   | 'help.more'
   | 'help.close'
   | 'help.none'
@@ -114,6 +116,8 @@ const BUILT_IN: Record<PhraseId, PhraseText> = {
   'menu.search': 'Search',
   'menu.support': 'Contact support',
   'menu.ask': 'Ask a question',
+  'menu.notes': 'Notes',
+  'menu.notes-unavailable': 'Notes are not available right now',
   'help.more': 'More',
   'help.close': 'Close',
   'help.none': 'There is no hint for this screen',

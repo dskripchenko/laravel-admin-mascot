@@ -122,6 +122,14 @@ The version of the format of `mascot.json`. Today `1`. The format is described i
 
 The look that the built-in Ball and some packs wear near a holiday (since 1.6). While the season is on, the mascot sets `data-season` on the drawing, and the CSS of the pack draws the look. See [Concepts](concepts.md#seasonal-looks-and-holiday-remarks).
 
+## Note
+
+A short personal text of a person, with an optional reminder (since 1.7). Only its author reads it, and its text is encrypted in the table `admin_mascot_notes`. See [Personal notes](notes.md).
+
+## Reminder
+
+The moment at which the mascot tells a person about a note. It comes once, only while the panel is open, and the person can put it off. See [Personal notes](notes.md#reminders).
+
 ## See also
 
 - [Concepts](concepts.md)

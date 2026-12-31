@@ -34,6 +34,8 @@ return [
         'ask' => 'Frage stellen',
         'search' => 'Suche',
         'support' => 'Support kontaktieren',
+        'notes' => 'Notizen',
+        'notes-unavailable' => 'Notizen sind gerade nicht verfügbar',
     ],
     'help' => [
         'more' => 'Mehr',

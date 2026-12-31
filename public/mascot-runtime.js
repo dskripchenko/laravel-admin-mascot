@@ -1,90 +1,90 @@
-const Fe = "admin-mascot:select", We = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
-function te(i) {
+const Ht = "admin-mascot:select", Wt = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
+function et(i) {
   return typeof i == "object" && i !== null && !Array.isArray(i) ? i : {};
 }
-const He = /[\s\\\x00-\x1f\x7f]/;
-function O(i, e) {
-  if (i === "" || He.test(i) || i.startsWith("//")) return null;
+const Xt = /[\s\\\x00-\x1f\x7f]/;
+function R(i, t) {
+  if (i === "" || Xt.test(i) || i.startsWith("//")) return null;
   try {
-    const t = new URL(i, e);
-    if (t.protocol !== "http:" && t.protocol !== "https:" || i.startsWith("/") && t.origin !== new URL(e).origin) return null;
+    const e = new URL(i, t);
+    if (e.protocol !== "http:" && e.protocol !== "https:" || i.startsWith("/") && e.origin !== new URL(t).origin) return null;
   } catch {
     return null;
   }
   return i.startsWith("/") || /^https?:\/\//i.test(i) ? i : null;
 }
-function V(i, e = location.href) {
-  return typeof i != "string" || !i.startsWith("/") ? null : O(i, e);
+function X(i, t = location.href) {
+  return typeof i != "string" || !i.startsWith("/") ? null : R(i, t);
 }
-function Xe(i, e) {
-  const t = te(i), n = Array.isArray(t.items) ? t.items : [], s = [], a = /* @__PURE__ */ new Set();
+function Yt(i, t) {
+  const e = et(i), n = Array.isArray(e.items) ? e.items : [], s = [], a = /* @__PURE__ */ new Set();
   for (const o of n) {
-    const l = te(o), d = l.id;
-    if (typeof d != "string" || !We.test(d) || a.has(d)) continue;
-    const g = {};
-    for (const [u, f] of Object.entries(te(l.label)))
-      typeof f == "string" && f.trim() !== "" && (g[u] = f);
-    if (Object.keys(g).length !== 0) {
+    const l = et(o), u = l.id;
+    if (typeof u != "string" || !Wt.test(u) || a.has(u)) continue;
+    const p = {};
+    for (const [h, f] of Object.entries(et(l.label)))
+      typeof f == "string" && f.trim() !== "" && (p[h] = f);
+    if (Object.keys(p).length !== 0) {
       if (l.kind === "link") {
-        const u = typeof l.url == "string" ? O(l.url, e) : null;
-        if (u === null) continue;
-        s.push({ id: d, labels: g, kind: "link", url: u, newTab: l.new_tab === !0 });
+        const h = typeof l.url == "string" ? R(l.url, t) : null;
+        if (h === null) continue;
+        s.push({ id: u, labels: p, kind: "link", url: h, newTab: l.new_tab === !0 });
       } else if (l.kind === "event")
-        s.push({ id: d, labels: g, kind: "event", url: null, newTab: !1 });
+        s.push({ id: u, labels: p, kind: "event", url: null, newTab: !1 });
       else
         continue;
-      a.add(d);
+      a.add(u);
     }
   }
-  const r = t.dropped;
+  const r = e.dropped;
   return { items: s, dropped: typeof r == "number" && Number.isInteger(r) && r > 0 ? r : 0 };
 }
-function Te(i, e, t) {
-  const n = e.split(/[-_]/)[0] ?? e;
-  return i[e] ?? i[n] ?? i.en ?? Object.values(i)[0] ?? t;
+function qt(i, t, e) {
+  const n = t.split(/[-_]/)[0] ?? t;
+  return i[t] ?? i[n] ?? i.en ?? Object.values(i)[0] ?? e;
 }
-function Ye(i, e) {
-  return i.map((t) => ({
-    id: t.id,
-    label: Te(t.labels, e, t.id),
-    kind: t.kind,
-    href: t.url,
-    newTab: t.newTab
+function Bt(i, t) {
+  return i.map((e) => ({
+    id: e.id,
+    label: qt(e.labels, t, e.id),
+    kind: e.kind,
+    href: e.url,
+    newTab: e.newTab
   }));
 }
-const Le = /^(?:dashboard|(?:r|screens|settings)\/[A-Za-z0-9][A-Za-z0-9_.-]{0,62})$/, qe = /^[a-z0-9][a-z0-9_.:-]{0,63}$/, Be = /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?\.[A-Za-z]{2,}$/, Ke = /^[A-Za-z0-9._+-]{1,40}$/, Qe = 200, Ve = 80, Ge = 280, Ze = 80, Je = /\{(screen|locale|version)\}/g, et = { api: null, keys: [], search: !1, ask: !1, support: null, version: null };
-function H(i) {
+const Nt = /^(?:dashboard|(?:r|screens|settings)\/[A-Za-z0-9][A-Za-z0-9_.-]{0,62})$/, Ot = /^[a-z0-9][a-z0-9_.:-]{0,63}$/, Kt = /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?\.[A-Za-z]{2,}$/, Qt = /^[A-Za-z0-9._+-]{1,40}$/, Vt = 200, Gt = 80, Zt = 280, Jt = 80, te = /\{(screen|locale|version)\}/g, ee = { api: null, keys: [], search: !1, ask: !1, support: null, version: null };
+function B(i) {
   return typeof i == "object" && i !== null && !Array.isArray(i) ? i : {};
 }
-function tt(i, e) {
-  const t = H(i), n = t.target;
+function se(i, t) {
+  const e = B(i), n = e.target;
   if (typeof n != "string") return null;
-  if (t.type === "link") {
-    if (!/^https?:\/\//i.test(n) || O(n, e) === null) return null;
-  } else if (t.type !== "mail" || !Be.test(n))
+  if (e.type === "link") {
+    if (!/^https?:\/\//i.test(n) || R(n, t) === null) return null;
+  } else if (e.type !== "mail" || !Kt.test(n))
     return null;
   const s = {};
-  for (const [a, r] of Object.entries(H(t.label)))
-    typeof r == "string" && r.trim() !== "" && (s[a] = r.trim().slice(0, Ze));
-  return { type: t.type, target: n, labels: s };
+  for (const [a, r] of Object.entries(B(e.label)))
+    typeof r == "string" && r.trim() !== "" && (s[a] = r.trim().slice(0, Jt));
+  return { type: e.type, target: n, labels: s };
 }
-function st(i, e) {
-  const t = H(i), n = Array.isArray(t.keys) ? [...new Set(t.keys.filter((a) => typeof a == "string" && Le.test(a)))].slice(0, Qe) : [], s = t.version;
+function ne(i, t) {
+  const e = B(i), n = Array.isArray(e.keys) ? [...new Set(e.keys.filter((a) => typeof a == "string" && Nt.test(a)))].slice(0, Vt) : [], s = e.version;
   return {
-    api: V(t.api, e),
+    api: X(e.api, t),
     keys: n,
-    search: t.search === !0,
-    ask: t.ask === !0,
-    support: tt(t.support, e),
-    version: typeof s == "string" && Ke.test(s) ? s : null
+    search: e.search === !0,
+    ask: e.ask === !0,
+    support: se(e.support, t),
+    version: typeof s == "string" && Qt.test(s) ? s : null
   };
 }
-function nt(i, e) {
-  const t = e.replace(/\/+$/, "");
+function ie(i, t) {
+  const e = t.replace(/\/+$/, "");
   let n = i;
-  if (t !== "") {
-    if (n !== t && !n.startsWith(`${t}/`)) return null;
-    n = n.slice(t.length);
+  if (e !== "") {
+    if (n !== e && !n.startsWith(`${e}/`)) return null;
+    n = n.slice(e.length);
   }
   if (n = n.replace(/\/+$/, ""), n === "") return "dashboard";
   const [, s, a, ...r] = n.split("/");
@@ -92,98 +92,98 @@ function nt(i, e) {
   const o = s === "r" ? 2 : s === "screens" || s === "settings" ? 0 : -1;
   if (r.length > o) return null;
   const l = `${s}/${a}`;
-  return Le.test(l) ? l : null;
+  return Nt.test(l) ? l : null;
 }
-function G(i, e) {
-  return i.length > e ? `${i.slice(0, e - 1).trimEnd()}…` : i;
+function Z(i, t) {
+  return i.length > t ? `${i.slice(0, t - 1).trimEnd()}…` : i;
 }
-async function it(i, e, t) {
+async function ae(i, t, e) {
   try {
-    const n = await fetch(`${i}/hint?key=${encodeURIComponent(e)}`, {
+    const n = await fetch(`${i}/hint?key=${encodeURIComponent(t)}`, {
       credentials: "same-origin",
-      headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest", "X-Admin-Locale": t }
+      headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest", "X-Admin-Locale": e }
     });
     if (!n.ok) return null;
-    const s = H(H(await n.json()).payload), a = typeof s.title == "string" ? s.title.trim() : "";
+    const s = B(B(await n.json()).payload), a = typeof s.title == "string" ? s.title.trim() : "";
     if (a === "") return null;
-    const r = typeof s.text == "string" ? s.text.trim() : "", o = typeof s.url == "string" ? O(s.url, location.href) : null, l = typeof s.point == "string" && qe.test(s.point) ? s.point : null;
-    return { title: G(a, Ve), text: G(r, Ge), url: o, point: l };
+    const r = typeof s.text == "string" ? s.text.trim() : "", o = typeof s.url == "string" ? R(s.url, location.href) : null, l = typeof s.point == "string" && Ot.test(s.point) ? s.point : null;
+    return { title: Z(a, Gt), text: Z(r, Zt), url: o, point: l };
   } catch {
     return null;
   }
 }
-function Ne(i) {
+function Rt(i) {
   try {
     return new URL(i, location.href).origin !== location.origin;
   } catch {
     return !0;
   }
 }
-function he(i) {
-  if (!qe.test(i)) return null;
-  for (const e of Array.from(document.querySelectorAll(`[data-testid="${i}"]`))) {
-    const t = e.getBoundingClientRect();
-    if (!(t.width <= 0 || t.height <= 0) && getComputedStyle(e).visibility !== "hidden" && !(t.bottom <= 0 || t.right <= 0 || t.top >= window.innerHeight || t.left >= window.innerWidth))
-      return { left: t.left, top: t.top, width: t.width, height: t.height };
+function ft(i) {
+  if (!Ot.test(i)) return null;
+  for (const t of Array.from(document.querySelectorAll(`[data-testid="${i}"]`))) {
+    const e = t.getBoundingClientRect();
+    if (!(e.width <= 0 || e.height <= 0) && getComputedStyle(t).visibility !== "hidden" && !(e.bottom <= 0 || e.right <= 0 || e.top >= window.innerHeight || e.left >= window.innerWidth))
+      return { left: e.left, top: e.top, width: e.width, height: e.height };
   }
   return null;
 }
-function Oe(i, e) {
-  const t = [];
-  return i.screen !== null && t.push({ label: e.screen, value: i.screen }), t.push({ label: e.language, value: i.locale }), i.version !== null && t.push({ label: e.version, value: i.version }), t;
+function Pt(i, t) {
+  const e = [];
+  return i.screen !== null && e.push({ label: t.screen, value: i.screen }), e.push({ label: t.language, value: i.locale }), i.version !== null && e.push({ label: t.version, value: i.version }), e;
 }
-function at(i, e, t, n = location.href) {
+function re(i, t, e, n = location.href) {
   if (i.type === "mail") {
-    const o = `mailto:${i.target}?subject=${encodeURIComponent(t.subject)}`, l = Oe(e, t).map((d) => `${d.label}: ${d.value}`).join(`\r
+    const o = `mailto:${i.target}?subject=${encodeURIComponent(e.subject)}`, l = Pt(t, e).map((u) => `${u.label}: ${u.value}`).join(`\r
 `);
     return { attach: `${o}&body=${encodeURIComponent(l)}`, plain: o, external: !1 };
   }
-  const s = (o) => i.target.replace(Je, (l, d) => encodeURIComponent(o[d] ?? "")), a = s({ screen: e.screen ?? "", locale: e.locale, version: e.version ?? "" }), r = s({});
-  return O(a, n) === null || O(r, n) === null ? null : { attach: a, plain: r, external: !0 };
+  const s = (o) => i.target.replace(te, (l, u) => encodeURIComponent(o[u] ?? "")), a = s({ screen: t.screen ?? "", locale: t.locale, version: t.version ?? "" }), r = s({});
+  return R(a, n) === null || R(r, n) === null ? null : { attach: a, plain: r, external: !0 };
 }
-function rt(i, e, t) {
-  return Te(i.labels, e, t);
+function oe(i, t, e) {
+  return qt(i.labels, t, e);
 }
-function ot(i) {
-  for (const e of document.cookie.split("; ")) {
-    const t = e.indexOf("=");
-    if (t > 0 && e.slice(0, t) === i) return e.slice(t + 1);
+function le(i) {
+  for (const t of document.cookie.split("; ")) {
+    const e = t.indexOf("=");
+    if (e > 0 && t.slice(0, e) === i) return t.slice(e + 1);
   }
   return null;
 }
-function Pe() {
-  const i = ot("XSRF-TOKEN");
+function ut() {
+  const i = le("XSRF-TOKEN");
   if (i !== null)
     try {
       return { "X-XSRF-TOKEN": decodeURIComponent(i) };
     } catch {
       return {};
     }
-  const e = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content");
-  return e ? { "X-CSRF-TOKEN": e } : {};
+  const t = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content");
+  return t ? { "X-CSRF-TOKEN": t } : {};
 }
-class lt {
-  constructor(e, t) {
-    this.base = e, this.locale = t;
+class ce {
+  constructor(t, e) {
+    this.base = t, this.locale = e;
   }
   base;
   locale;
   get() {
     return this.#s("GET", "show");
   }
-  put(e) {
-    return this.#s("PUT", "update", e);
+  put(t) {
+    return this.#s("PUT", "update", t);
   }
-  async #s(e, t, n) {
+  async #s(t, e, n) {
     try {
-      const s = await fetch(`${this.base}/${t}`, {
-        method: e,
+      const s = await fetch(`${this.base}/${e}`, {
+        method: t,
         credentials: "same-origin",
         headers: {
           Accept: "application/json",
           "X-Requested-With": "XMLHttpRequest",
           "X-Admin-Locale": this.locale(),
-          ...n === void 0 ? {} : { "Content-Type": "application/json", ...Pe() }
+          ...n === void 0 ? {} : { "Content-Type": "application/json", ...ut() }
         },
         ...n === void 0 ? {} : { body: JSON.stringify(n) }
       });
@@ -195,22 +195,22 @@ class lt {
     }
   }
 }
-const fe = 3, ct = 500, dt = 2e3, ut = 120, ht = 6;
-function ce(i) {
+const mt = 3, ue = 500, he = 2e3, de = 120, fe = 6;
+function ct(i) {
   return typeof i == "object" && i !== null && !Array.isArray(i) ? i : {};
 }
-function ft(i) {
+function me(i) {
   if (!Array.isArray(i)) return [];
-  const e = [];
-  for (const t of i) {
-    const n = ce(t), s = typeof n.title == "string" ? n.title.trim() : "";
+  const t = [];
+  for (const e of i) {
+    const n = ct(e), s = typeof n.title == "string" ? n.title.trim() : "";
     if (s === "") continue;
-    const a = typeof n.url == "string" ? O(n.url, location.href) : null;
-    if (e.push({ title: G(s, ut), href: a, external: a !== null && Ne(a) }), e.length >= ht) break;
+    const a = typeof n.url == "string" ? R(n.url, location.href) : null;
+    if (t.push({ title: Z(s, de), href: a, external: a !== null && Rt(a) }), t.length >= fe) break;
   }
-  return e;
+  return t;
 }
-async function mt(i, e, t, n, s) {
+async function pe(i, t, e, n, s) {
   try {
     const a = await fetch(`${i}/ask`, {
       method: "POST",
@@ -221,51 +221,51 @@ async function mt(i, e, t, n, s) {
         "Content-Type": "application/json",
         "X-Requested-With": "XMLHttpRequest",
         "X-Admin-Locale": n,
-        ...Pe()
+        ...ut()
       },
-      body: JSON.stringify(t === null ? { question: e } : { question: e, key: t })
+      body: JSON.stringify(e === null ? { question: t } : { question: t, key: e })
     });
     if (a.status === 429) return { kind: "limit" };
     if (!a.ok) return { kind: "unavailable" };
-    const r = ce(ce(await a.json()).payload), o = typeof r.answer == "string" ? r.answer.trim() : "";
-    return o !== "" ? { kind: "answer", answer: G(o, dt), sources: ft(r.sources) } : r.reason === "no_sources" ? { kind: "none" } : { kind: "unavailable" };
+    const r = ct(ct(await a.json()).payload), o = typeof r.answer == "string" ? r.answer.trim() : "";
+    return o !== "" ? { kind: "answer", answer: Z(o, he), sources: me(r.sources) } : r.reason === "no_sources" ? { kind: "none" } : { kind: "unavailable" };
   } catch {
     return { kind: "unavailable" };
   }
 }
-function Y(i) {
+function Q(i) {
   return typeof i == "number" && Number.isFinite(i) && i >= 0 ? i : null;
 }
-function pt(i) {
+function ge(i) {
   if (typeof i != "object" || i === null || Array.isArray(i)) return null;
-  const e = i, t = Y(e.total);
-  if (t === null) return null;
-  const n = { total: t }, s = Y(e.db);
+  const t = i, e = Q(t.total);
+  if (e === null) return null;
+  const n = { total: e }, s = Q(t.db);
   if (s !== null) {
     n.db = s;
-    const r = Y(e.dbCount);
+    const r = Q(t.dbCount);
     r !== null && Number.isInteger(r) && (n.dbCount = r);
   }
-  const a = Y(e.http);
+  const a = Q(t.http);
   return a !== null && (n.http = a), n;
 }
-function me(i, e) {
-  const t = { minimumFractionDigits: e, maximumFractionDigits: e };
+function pt(i, t) {
+  const e = { minimumFractionDigits: t, maximumFractionDigits: t };
   try {
-    return new Intl.NumberFormat(i, t);
+    return new Intl.NumberFormat(i, e);
   } catch {
-    return new Intl.NumberFormat("en", t);
+    return new Intl.NumberFormat("en", e);
   }
 }
-function gt(i, e, t, n) {
-  const s = me(e, 1), a = me(e, 0), r = (d) => d < 1e3 ? i.get("lens.millis", { n: a.format(d) }) : i.get("lens.seconds", { n: s.format(d / 1e3) }), o = [];
+function ye(i, t, e, n) {
+  const s = pt(t, 1), a = pt(t, 0), r = (u) => u < 1e3 ? i.get("lens.millis", { n: a.format(u) }) : i.get("lens.seconds", { n: s.format(u / 1e3) }), o = [];
   n.db !== void 0 && o.push(
     n.dbCount === void 0 ? i.get("lens.db", { time: r(n.db) }) : i.get("lens.db-count", { time: r(n.db), count: a.format(n.dbCount) })
   ), n.http !== void 0 && n.http > 0 && o.push(i.get("lens.http", { time: r(n.http) }));
-  const l = { total: r(t), server: r(n.total) };
-  return o.length === 0 ? i.get("lens.short", l) : i.get("lens.line", { ...l, parts: o.join(/^zh(?:[-_]|$)/i.test(e) ? "，" : ", ") });
+  const l = { total: r(e), server: r(n.total) };
+  return o.length === 0 ? i.get("lens.short", l) : i.get("lens.line", { ...l, parts: o.join(/^zh(?:[-_]|$)/i.test(t) ? "，" : ", ") });
 }
-const bt = ["plain", "calm", "lively"], j = /* @__PURE__ */ new Set(["privacy", "danger", "offline", "error", "blocked", "lost"]), I = {
+const be = ["plain", "calm", "lively"], j = /* @__PURE__ */ new Set(["privacy", "danger", "offline", "error", "blocked", "lost"]), I = {
   privacy: 1,
   danger: 2,
   offline: 3,
@@ -280,7 +280,7 @@ const bt = ["plain", "calm", "lively"], j = /* @__PURE__ */ new Set(["privacy", 
   welcome: 8,
   idle: 9,
   sleep: 9
-}, yt = {
+}, ke = {
   yawnLeadMs: 1500,
   silenceAfterMs: 1e4,
   waitStepsMs: [3e4, 6e4],
@@ -291,9 +291,9 @@ const bt = ["plain", "calm", "lively"], j = /* @__PURE__ */ new Set(["privacy", 
   pokeQuietMs: 5 * 6e4,
   quietEveryMs: 6e4,
   maxLines: 8
-}, W = {
+}, Y = {
   profile: "plain",
-  character: yt,
+  character: ke,
   thinkingMs: 1200,
   longWaitMs: 8e3,
   sleepMs: 300 * 1e3,
@@ -309,7 +309,7 @@ const bt = ["plain", "calm", "lively"], j = /* @__PURE__ */ new Set(["privacy", 
   lensEveryMs: 6e4,
   season: null
 };
-function kt(i) {
+function ve(i) {
   return {
     state: "idle",
     modifiers: { disguise: !1, dark: !1, reduced: !1, paused: !1, life: !1, concern: !1, ...i.modifiers },
@@ -350,19 +350,19 @@ function kt(i) {
     lensNextAt: 0
   };
 }
-function vt(i) {
-  let e = null;
-  for (const t of i.concern.values()) {
-    if (t === "error") return "error";
-    e = "warning";
+function we(i) {
+  let t = null;
+  for (const e of i.concern.values()) {
+    if (e === "error") return "error";
+    t = "warning";
   }
-  return e;
+  return t;
 }
-const pe = -1;
-function L(i, e) {
-  return i.name === e ? i.payload : null;
+const gt = -1;
+function q(i, t) {
+  return i.name === t ? i.payload : null;
 }
-function wt(i, e, t, n = W) {
+function Ae(i, t, e, n = Y) {
   const s = {
     ...i,
     modifiers: { ...i.modifiers },
@@ -370,150 +370,150 @@ function wt(i, e, t, n = W) {
     cooldownUntil: { ...i.cooldownUntil },
     concern: new Map(i.concern)
   }, a = [];
-  let r = null, o = !1, l = !1, d = !1, g = !1, u = !1, f = null, y = !1;
-  s.moment !== null && t >= s.moment.until && (s.moment = null);
-  const c = (h) => n.disabled.includes(h), M = (h) => s.quiet || t < s.cooldownUntil.speak ? !1 : (s.cooldownUntil.speak = t + n.cooldownMs.speak, a.push({ type: "speak", phrase: h }), !0), S = (h) => s.moment !== null && I[s.moment.kind] < I[h] ? !1 : (s.moment = { kind: h, until: t + n.momentMs[h] }, !0);
-  switch (e.type) {
+  let r = null, o = !1, l = !1, u = !1, p = !1, h = !1, f = null, g = !1;
+  s.moment !== null && e >= s.moment.until && (s.moment = null);
+  const c = (d) => n.disabled.includes(d), y = (d) => s.quiet || e < s.cooldownUntil.speak ? !1 : (s.cooldownUntil.speak = e + n.cooldownMs.speak, a.push({ type: "speak", phrase: d }), !0), w = (d) => s.moment !== null && I[s.moment.kind] < I[d] ? !1 : (s.moment = { kind: d, until: e + n.momentMs[d] }, !0);
+  switch (t.type) {
     case "activity": {
-      const h = t - s.lastActivityAt - n.sleepMs;
-      h >= 0 && (r = h), s.lastActivityAt = t, s.yawned = !1;
+      const d = e - s.lastActivityAt - n.sleepMs;
+      d >= 0 && (r = d), s.lastActivityAt = e, s.yawned = !1;
       break;
     }
     case "hidden":
-      s.hidden = e.on;
+      s.hidden = t.on;
       break;
     case "poke":
       o = !0;
       break;
     case "asking":
-      s.asking = e.on, e.on ? s.requests[pe] = { at: t, background: !1 } : (delete s.requests[pe], Object.keys(s.requests).length === 0 && (s.longWaitSpoken = !1, s.longWaitLine = !1));
+      s.asking = t.on, t.on ? s.requests[gt] = { at: e, background: !1 } : (delete s.requests[gt], Object.keys(s.requests).length === 0 && (s.longWaitSpoken = !1, s.longWaitLine = !1));
       break;
     case "online":
-      s.browserOffline = !e.online, e.online && (s.networkDown = !1);
+      s.browserOffline = !t.online, t.online && (s.networkDown = !1);
       break;
     case "modifier":
-      s.modifiers[e.name] = e.on;
+      s.modifiers[t.name] = t.on;
       break;
     case "quiet":
-      l = e.on && !s.quiet && e.announce === !0, s.quiet = e.on;
+      l = t.on && !s.quiet && t.announce === !0, s.quiet = t.on;
       break;
     case "tick":
       break;
     case "event": {
-      const h = L(e, "page:enter");
-      if (h !== null && (h.kind === "forbidden" && !c("blocked") && S("blocked"), h.kind === "notFound" && !c("lost") && S("lost"), s.authenticated && h.kind !== "login" && !s.hintSeen && !s.hintPlanned && (s.hintPlanned = !0, s.hintAt = t + n.hintDelayMs), s.authenticated && !s.greeted && h.kind !== "login" && (s.greeted = !0, (s.lastWelcomeAt === null || t - s.lastWelcomeAt >= n.welcomeEveryMs) && !c("welcome") && S("welcome")))) {
-        s.lastWelcomeAt = t, a.push({ type: "persist", lastWelcomeAt: t });
-        const X = m();
-        X === null ? M("welcome") : M(X) && !s.modifiers.paused && !s.modifiers.reduced && a.push({ type: "move", move: "nod" });
+      const d = q(t, "page:enter");
+      if (d !== null && (d.kind === "forbidden" && !c("blocked") && w("blocked"), d.kind === "notFound" && !c("lost") && w("lost"), s.authenticated && d.kind !== "login" && !s.hintSeen && !s.hintPlanned && (s.hintPlanned = !0, s.hintAt = e + n.hintDelayMs), s.authenticated && !s.greeted && d.kind !== "login" && (s.greeted = !0, (s.lastWelcomeAt === null || e - s.lastWelcomeAt >= n.welcomeEveryMs) && !c("welcome") && w("welcome")))) {
+        s.lastWelcomeAt = e, a.push({ type: "persist", lastWelcomeAt: e });
+        const K = m();
+        K === null ? y("welcome") : y(K) && !s.modifiers.paused && !s.modifiers.reduced && a.push({ type: "move", move: "nod" });
       }
-      const D = L(e, "request:start");
-      D !== null && (s.requests[D.id] = { at: t, background: D.background });
-      const E = L(e, "request:end");
-      if (E !== null) {
-        const _ = s.requests[E.id];
-        delete s.requests[E.id];
-        const X = s.longWaitLine;
-        if (Object.keys(s.requests).length === 0 && (s.longWaitSpoken = !1, s.longWaitLine = !1), E.ok) {
-          if (s.networkDown = !1, d = _?.background !== !0, _ !== void 0 && !_.background && E.ms >= n.lensMs) {
-            const ee = pt(E.timing);
-            ee !== null && ee.total <= E.ms && (f = { ms: E.ms, timing: ee }, y = X);
+      const z = q(t, "request:start");
+      z !== null && (s.requests[z.id] = { at: e, background: z.background });
+      const C = q(t, "request:end");
+      if (C !== null) {
+        const _ = s.requests[C.id];
+        delete s.requests[C.id];
+        const K = s.longWaitLine;
+        if (Object.keys(s.requests).length === 0 && (s.longWaitSpoken = !1, s.longWaitLine = !1), C.ok) {
+          if (s.networkDown = !1, u = _?.background !== !0, _ !== void 0 && !_.background && C.ms >= n.lensMs) {
+            const tt = ge(C.timing);
+            tt !== null && tt.total <= C.ms && (f = { ms: C.ms, timing: tt }, g = K);
           }
-        } else E.error === "network" ? s.networkDown = !0 : E.error === "server" && _?.background !== !0 && v();
+        } else C.error === "network" ? s.networkDown = !0 : C.error === "server" && _?.background !== !0 && v();
       }
-      const P = L(e, "toast");
-      P?.level === "success" && b(), P?.level === "error" && v();
-      const C = L(e, "notifications:change");
-      C !== null && C.added > 0 && !s.hidden && !c("notifications") && (C.level === "success" && b(), C.level === "error" && v(!1), C.level === "warning" && (g = !0));
-      const w = L(e, "status:change");
-      if (w !== null && typeof w.key == "string") {
-        const _ = s.concern.get(w.key);
-        w.status === "warning" || w.status === "error" ? (s.concern.set(w.key, w.status), w.status === "error" && _ !== "error" && (u = !0)) : s.concern.delete(w.key);
+      const P = q(t, "toast");
+      P?.level === "success" && A(), P?.level === "error" && v();
+      const L = q(t, "notifications:change");
+      L !== null && L.added > 0 && !s.hidden && !c("notifications") && (L.level === "success" && A(), L.level === "error" && v(!1), L.level === "warning" && (p = !0));
+      const E = q(t, "status:change");
+      if (E !== null && typeof E.key == "string") {
+        const _ = s.concern.get(E.key);
+        E.status === "warning" || E.status === "error" ? (s.concern.set(E.key, E.status), E.status === "error" && _ !== "error" && (h = !0)) : s.concern.delete(E.key);
       }
-      L(e, "confirm:open")?.destructive === !0 && !s.danger && !c("danger") && (s.danger = !0, M("danger")), e.name === "confirm:close" && (s.danger = !1), e.name === "reveal:open" && (s.reveal = !0), e.name === "reveal:close" && (s.reveal = !1);
-      const k = L(e, "field:focus");
-      k !== null && (s.field = k.sensitive), e.name === "field:blur" && (s.field = !1), e.name === "search:open" && (s.search = !0), e.name === "search:close" && (s.search = !1), L(e, "search:results")?.empty === !0 && s.search && !c("shrug") && S("shrug");
-      const T = L(e, "auth:change");
+      q(t, "confirm:open")?.destructive === !0 && !s.danger && !c("danger") && (s.danger = !0, y("danger")), t.name === "confirm:close" && (s.danger = !1), t.name === "reveal:open" && (s.reveal = !0), t.name === "reveal:close" && (s.reveal = !1);
+      const k = q(t, "field:focus");
+      k !== null && (s.field = k.sensitive), t.name === "field:blur" && (s.field = !1), t.name === "search:open" && (s.search = !0), t.name === "search:close" && (s.search = !1), q(t, "search:results")?.empty === !0 && s.search && !c("shrug") && w("shrug");
+      const T = q(t, "auth:change");
       T !== null && (s.authenticated = T.authenticated, T.authenticated || (s.greeted = !1, s.concern.clear()), s.modifiers.disguise = T.impersonating || T.rolePreview);
-      const ue = L(e, "theme:change");
-      ue !== null && (s.modifiers.dark = ue.theme === "dark");
+      const dt = q(t, "theme:change");
+      dt !== null && (s.modifiers.dark = dt.theme === "dark");
       break;
     }
   }
   function m() {
-    const h = n.season;
-    return h === null || !h.today || n.profile !== "lively" || c("seasons") || s.hidden || j.has(i.state) || t < s.silentUntil ? null : `season.${h.id}.greeting`;
+    const d = n.season;
+    return d === null || !d.today || n.profile !== "lively" || c("seasons") || s.hidden || j.has(i.state) || e < s.silentUntil ? null : `season.${d.id}.greeting`;
   }
-  function v(h = !0) {
-    c("error") || t < s.cooldownUntil.error || (s.cooldownUntil.error = t + n.cooldownMs.error, S("error") && h && M("error"));
+  function v(d = !0) {
+    c("error") || e < s.cooldownUntil.error || (s.cooldownUntil.error = e + n.cooldownMs.error, w("error") && d && y("error"));
   }
-  function b() {
-    c("success") || t < s.cooldownUntil.success || (s.cooldownUntil.success = t + n.cooldownMs.success, S("success"));
+  function A() {
+    c("success") || e < s.cooldownUntil.success || (s.cooldownUntil.success = e + n.cooldownMs.success, w("success"));
   }
   s.modifiers.concern = s.concern.size > 0 && !c("concern");
-  const J = t - s.lastActivityAt >= n.sleepMs, A = xt(s), q = A === null ? 0 : t - A;
-  let p = J ? "sleep" : "idle";
-  const R = (h) => {
-    I[h] < I[p] && (p = h);
+  const N = e - s.lastActivityAt >= n.sleepMs, D = xe(s), S = D === null ? 0 : e - D;
+  let x = N ? "sleep" : "idle";
+  const b = (d) => {
+    I[d] < I[x] && (x = d);
   };
-  return (s.field || s.reveal) && !c("privacy") && R("privacy"), s.danger && R("danger"), (s.browserOffline || s.networkDown) && !c("offline") && R("offline"), q >= n.longWaitMs && !c("long-wait") ? R("long-wait") : q >= n.thinkingMs && !c("thinking") && R("thinking"), s.search && !c("search") && R("search"), s.moment !== null && I[s.moment.kind] <= I[p] && (p = s.moment.kind), s.state = p, q >= n.longWaitMs && !s.longWaitSpoken && (s.longWaitSpoken = !0, c("long-wait") || (s.longWaitLine = M("long-wait"))), Ue(), $e(), je(), s.hintAt !== null && t >= s.hintAt && (s.hintAt = null, !s.quiet && !c("search") && (p === "idle" || p === "sleep") && (s.hintSeen = !0, s.cooldownUntil.speak = t + n.cooldownMs.speak, a.push({ type: "speak", phrase: "hint.search" }, { type: "seen", hint: "search" }))), { state: s, effects: a, wakeAt: At(s, t, n, A) };
-  function $e() {
-    !n.signalPhrases || s.hidden || j.has(p) || t < s.silentUntil || (g && M("notification"), u && !c("concern") && t >= s.concernLineNextAt && M("concern") && (s.concernLineNextAt = t + n.concernEveryMs));
+  return (s.field || s.reveal) && !c("privacy") && b("privacy"), s.danger && b("danger"), (s.browserOffline || s.networkDown) && !c("offline") && b("offline"), S >= n.longWaitMs && !c("long-wait") ? b("long-wait") : S >= n.thinkingMs && !c("thinking") && b("thinking"), s.search && !c("search") && b("search"), s.moment !== null && I[s.moment.kind] <= I[x] && (x = s.moment.kind), s.state = x, S >= n.longWaitMs && !s.longWaitSpoken && (s.longWaitSpoken = !0, c("long-wait") || (s.longWaitLine = y("long-wait"))), Ft(), jt(), Ut(), s.hintAt !== null && e >= s.hintAt && (s.hintAt = null, !s.quiet && !c("search") && (x === "idle" || x === "sleep") && (s.hintSeen = !0, s.cooldownUntil.speak = e + n.cooldownMs.speak, a.push({ type: "speak", phrase: "hint.search" }, { type: "seen", hint: "search" }))), { state: s, effects: a, wakeAt: Ee(s, e, n, D) };
+  function jt() {
+    !n.signalPhrases || s.hidden || j.has(x) || e < s.silentUntil || (p && y("notification"), h && !c("concern") && e >= s.concernLineNextAt && y("concern") && (s.concernLineNextAt = e + n.concernEveryMs));
   }
-  function je() {
-    f === null || !n.lens || c("lens") || !s.authenticated || s.asking || s.quiet || s.hidden || s.modifiers.paused || j.has(p) || t < s.silentUntil || t < s.lensNextAt || t < s.cooldownUntil.speak && !y || (s.lensNextAt = t + n.lensEveryMs, s.cooldownUntil.speak = t + n.cooldownMs.speak, a.push({ type: "lens", ms: f.ms, timing: f.timing }));
+  function Ut() {
+    f === null || !n.lens || c("lens") || !s.authenticated || s.asking || s.quiet || s.hidden || s.modifiers.paused || j.has(x) || e < s.silentUntil || e < s.lensNextAt || e < s.cooldownUntil.speak && !g || (s.lensNextAt = e + n.lensEveryMs, s.cooldownUntil.speak = e + n.cooldownMs.speak, a.push({ type: "lens", ms: f.ms, timing: f.timing }));
   }
-  function Ue() {
-    const h = n.character, D = j.has(p);
-    (D || j.has(i.state)) && (s.silentUntil = t + h.silenceAfterMs);
-    const E = !D && t >= s.silentUntil && !s.hidden, P = n.profile !== "plain" && E && !s.modifiers.paused && !s.modifiers.reduced, C = n.profile === "lively" && E;
+  function Ft() {
+    const d = n.character, z = j.has(x);
+    (z || j.has(i.state)) && (s.silentUntil = e + d.silenceAfterMs);
+    const C = !z && e >= s.silentUntil && !s.hidden, P = n.profile !== "plain" && C && !s.modifiers.paused && !s.modifiers.reduced, L = n.profile === "lively" && C;
     s.modifiers.life = P && !c("life");
-    const w = (k) => {
+    const E = (k) => {
       P && a.push({ type: "move", move: k });
-    }, z = (k, N, T = !1) => {
-      if (s.lines >= h.maxLines || s.quiet && !T) return !1;
-      if (N) {
-        if (t < s.cooldownUntil.speak) return !1;
-        s.cooldownUntil.speak = t + n.cooldownMs.speak;
+    }, $ = (k, O, T = !1) => {
+      if (s.lines >= d.maxLines || s.quiet && !T) return !1;
+      if (O) {
+        if (e < s.cooldownUntil.speak) return !1;
+        s.cooldownUntil.speak = e + n.cooldownMs.speak;
       }
       return s.lines += 1, a.push({ type: "speak", phrase: k }), !0;
     };
-    if (P && !c("life") && !s.yawned && p === "idle") {
+    if (P && !c("life") && !s.yawned && x === "idle") {
       const k = s.lastActivityAt + n.sleepMs;
-      t >= k - h.yawnLeadMs && t < k && (s.yawned = !0, w("yawn"));
+      e >= k - d.yawnLeadMs && e < k && (s.yawned = !0, E("yawn"));
     }
     if (r !== null) {
-      P && !c("life") && w("stretch");
-      const k = r >= h.wakeAfterMs && t >= s.wakeNextAt;
-      C && !c("grumble") && k && z("grumble.wake", !0) && (s.wakeNextAt = t + h.wakeEveryMs);
+      P && !c("life") && E("stretch");
+      const k = r >= d.wakeAfterMs && e >= s.wakeNextAt;
+      L && !c("grumble") && k && $("grumble.wake", !0) && (s.wakeNextAt = e + d.wakeEveryMs);
     }
-    if (A === null)
-      d && s.waitLines > 0 && C && !c("grumble") && z("grumble.relief", !0), s.waitLines > 0 && (s.waitCooldownUntil = t + h.waitCooldownMs), s.waitStep = 0, s.waitLines = 0;
-    else if (C && !c("grumble")) {
-      const k = (N, T) => {
-        t >= s.waitCooldownUntil && z(N, !0) && (s.waitLines += 1, w(T));
+    if (D === null)
+      u && s.waitLines > 0 && L && !c("grumble") && $("grumble.relief", !0), s.waitLines > 0 && (s.waitCooldownUntil = e + d.waitCooldownMs), s.waitStep = 0, s.waitLines = 0;
+    else if (L && !c("grumble")) {
+      const k = (O, T) => {
+        e >= s.waitCooldownUntil && $(O, !0) && (s.waitLines += 1, E(T));
       };
-      s.waitStep < 2 && q >= h.waitStepsMs[1] ? (s.waitStep = 2, k("grumble.wait-long", "huff")) : s.waitStep < 1 && q >= h.waitStepsMs[0] && (s.waitStep = 1, k("grumble.wait", "squint"));
+      s.waitStep < 2 && S >= d.waitStepsMs[1] ? (s.waitStep = 2, k("grumble.wait-long", "huff")) : s.waitStep < 1 && S >= d.waitStepsMs[0] && (s.waitStep = 1, k("grumble.wait", "squint"));
     }
-    if (o && C && !c("poke") && t >= s.pokeQuietUntil) {
-      const k = s.pokeStep > 0 && t - s.pokeAt <= h.pokeStepMs ? Math.min(3, s.pokeStep + 1) : 1, N = c("seasons") ? null : n.season, T = N === null ? `grumble.poke.${k}` : `season.${N.id}.poke`;
-      z(T, !1) && (s.pokeAt = t, s.pokeStep = k, k === 3 && (s.pokeStep = 0, s.pokeQuietUntil = t + h.pokeQuietMs), w(N === null ? "huff" : "nod"));
+    if (o && L && !c("poke") && e >= s.pokeQuietUntil) {
+      const k = s.pokeStep > 0 && e - s.pokeAt <= d.pokeStepMs ? Math.min(3, s.pokeStep + 1) : 1, O = c("seasons") ? null : n.season, T = O === null ? `grumble.poke.${k}` : `season.${O.id}.poke`;
+      $(T, !1) && (s.pokeAt = e, s.pokeStep = k, k === 3 && (s.pokeStep = 0, s.pokeQuietUntil = e + d.pokeQuietMs), E(O === null ? "huff" : "nod"));
     }
-    l && C && !c("grumble") && t >= s.quietLineNextAt && z("grumble.quiet", !1, !0) && (s.quietLineNextAt = t + h.quietEveryMs, w("nod"));
+    l && L && !c("grumble") && e >= s.quietLineNextAt && $("grumble.quiet", !1, !0) && (s.quietLineNextAt = e + d.quietEveryMs, E("nod"));
   }
 }
-function xt(i) {
-  let e = null;
-  for (const t of Object.values(i.requests))
-    t.background || (e === null || t.at < e) && (e = t.at);
-  return e;
+function xe(i) {
+  let t = null;
+  for (const e of Object.values(i.requests))
+    e.background || (t === null || e.at < t) && (t = e.at);
+  return t;
 }
-function At(i, e, t, n) {
+function Ee(i, t, e, n) {
   const s = [];
-  i.moment !== null && s.push(i.moment.until), n !== null && s.push(n + t.thinkingMs, n + t.longWaitMs), s.push(i.lastActivityAt + t.sleepMs), i.hintAt !== null && s.push(i.hintAt), t.profile !== "plain" && (i.yawned || s.push(i.lastActivityAt + t.sleepMs - t.character.yawnLeadMs), s.push(i.silentUntil)), t.profile === "lively" && n !== null && s.push(n + t.character.waitStepsMs[0], n + t.character.waitStepsMs[1]);
-  const a = s.filter((r) => r > e);
+  i.moment !== null && s.push(i.moment.until), n !== null && s.push(n + e.thinkingMs, n + e.longWaitMs), s.push(i.lastActivityAt + e.sleepMs), i.hintAt !== null && s.push(i.hintAt), e.profile !== "plain" && (i.yawned || s.push(i.lastActivityAt + e.sleepMs - e.character.yawnLeadMs), s.push(i.silentUntil)), e.profile === "lively" && n !== null && s.push(n + e.character.waitStepsMs[0], n + e.character.waitStepsMs[1]);
+  const a = s.filter((r) => r > t);
   return a.length === 0 ? null : Math.min(...a);
 }
-const Et = {
+const Me = {
   welcome: ["Hello, :name", "Welcome back, :name", "Good to see you, :name"],
   "long-wait": ["Still working on it", "One moment more", "Hang on, it is still running"],
   error: "Something went wrong",
@@ -553,6 +553,8 @@ const Et = {
   "menu.search": "Search",
   "menu.support": "Contact support",
   "menu.ask": "Ask a question",
+  "menu.notes": "Notes",
+  "menu.notes-unavailable": "Notes are not available right now",
   "help.more": "More",
   "help.close": "Close",
   "help.none": "There is no hint for this screen",
@@ -583,67 +585,67 @@ const Et = {
   "lens.seconds": ":n s",
   "lens.millis": ":n ms"
 };
-function _e(i) {
-  const e = {};
-  if (typeof i != "object" || i === null || Array.isArray(i)) return e;
-  for (const [t, n] of Object.entries(i)) {
+function _t(i) {
+  const t = {};
+  if (typeof i != "object" || i === null || Array.isArray(i)) return t;
+  for (const [e, n] of Object.entries(i)) {
     const s = typeof n == "object" && n !== null && !Array.isArray(n) ? n : {}, a = Object.entries(s).flatMap(([r, o]) => {
       if (typeof o == "string") return o === "" ? [] : [[r, o]];
       if (!Array.isArray(o)) return [];
-      const l = o.filter((d) => typeof d == "string" && d !== "");
+      const l = o.filter((u) => typeof u == "string" && u !== "");
       return l.length === 0 ? [] : [[r, l]];
     });
-    e[t] = Object.fromEntries(a);
+    t[e] = Object.fromEntries(a);
   }
-  return e;
+  return t;
 }
-function Mt(i) {
+function Se(i) {
   return typeof i == "string" ? [i] : i;
 }
-class St {
-  constructor(e, t, n = Math.random) {
-    this.books = e, this.locale = t, this.random = n;
+class Ce {
+  constructor(t, e, n = Math.random) {
+    this.books = t, this.locale = e, this.random = n;
   }
   books;
   locale;
   random;
   #s = /* @__PURE__ */ new Map();
   /** What the pack in use says in its own voice: in each language it has, it comes before the package's own (I18-04). */
-  #r = {};
+  #o = {};
   /** A newer set of books (the panel read the config again); what was said last is kept. */
-  setBooks(e) {
-    this.books = e;
+  setBooks(t) {
+    this.books = t;
   }
   /** The phrases of the pack now shown; an empty set when the pack has none. */
-  setPack(e) {
-    this.#r = e;
+  setPack(t) {
+    this.#o = t;
   }
   /**
    * Whether the book of the panel's own language has this phrase: the English
    * one that stands in for a missing translation does not count. The remarks of
    * the character show only in a language that has them (CHR-09).
    */
-  native(e) {
-    const t = this.locale(), n = t.split(/[-_]/)[0] ?? t;
-    return [t, n].some((s) => this.#r[s]?.[e] !== void 0 || this.books[s]?.[e] !== void 0);
+  native(t) {
+    const e = this.locale(), n = e.split(/[-_]/)[0] ?? e;
+    return [e, n].some((s) => this.#o[s]?.[t] !== void 0 || this.books[s]?.[t] !== void 0);
   }
   /** `vary` false always gives the first variant: the plain profile speaks as the first release did. */
-  get(e, t = {}, n = !0) {
-    const s = Mt(this.#i(e)), a = n ? this.#e(e, s.length) : 0;
-    return (s[a] ?? s[0] ?? "").replace(/:([a-z]+)/g, (o, l) => t[l] ?? o);
+  get(t, e = {}, n = !0) {
+    const s = Se(this.#i(t)), a = n ? this.#t(t, s.length) : 0;
+    return (s[a] ?? s[0] ?? "").replace(/:([a-z]+)/g, (o, l) => e[l] ?? o);
   }
-  #i(e) {
-    const t = this.locale(), n = t.split(/[-_]/)[0] ?? t, s = (a) => this.#r[a]?.[e] ?? this.books[a]?.[e];
-    return s(t) ?? s(n) ?? s("en") ?? Et[e];
+  #i(t) {
+    const e = this.locale(), n = e.split(/[-_]/)[0] ?? e, s = (a) => this.#o[a]?.[t] ?? this.books[a]?.[t];
+    return s(e) ?? s(n) ?? s("en") ?? Me[t];
   }
-  #e(e, t) {
-    if (t <= 1) return 0;
-    const n = this.#s.get(e), s = n !== void 0 && n < t, a = s ? t - 1 : t;
+  #t(t, e) {
+    if (e <= 1) return 0;
+    const n = this.#s.get(t), s = n !== void 0 && n < e, a = s ? e - 1 : e;
     let r = Math.min(a - 1, Math.max(0, Math.floor(this.random() * a)));
-    return s && r >= n && (r += 1), this.#s.set(e, r), r;
+    return s && r >= n && (r += 1), this.#s.set(t, r), r;
   }
 }
-const Ct = [
+const Le = [
   "welcome",
   "thinking",
   "long-wait",
@@ -662,62 +664,64 @@ const Ct = [
   "life",
   "grumble",
   "poke",
-  "seasons"
-], Tt = ["search"];
-function ge(i, e) {
-  return Array.isArray(e) ? i.filter((t) => e.includes(t)) : [];
+  "seasons",
+  "notes"
+], Te = ["search"];
+function yt(i, t) {
+  return Array.isArray(t) ? i.filter((e) => t.includes(e)) : [];
 }
-const se = "ball", Lt = ["bottom-right", "bottom-left", "top-right", "top-left"], qt = ["s", "m", "l"], Nt = /^[a-z0-9][a-z0-9_-]{0,63}$/, Ot = /^[a-z0-9][a-z0-9-]{1,31}$/, Pt = /^[a-z0-9][a-z0-9-]{0,31}$/;
-function de(i) {
-  return Lt.find((e) => e === i) ?? null;
+const st = "ball", qe = ["bottom-right", "bottom-left", "top-right", "top-left"], Ne = ["s", "m", "l"], Oe = /^[a-z0-9][a-z0-9_-]{0,63}$/, Re = /^[a-z0-9][a-z0-9-]{1,31}$/, Pe = /^[a-z0-9][a-z0-9-]{0,31}$/;
+function ht(i) {
+  return qe.find((t) => t === i) ?? null;
 }
-function B(i) {
+function F(i) {
   return typeof i == "object" && i !== null && !Array.isArray(i) ? i : {};
 }
-function ne(i, e) {
-  return typeof i == "number" && Number.isFinite(i) && i > 0 ? i : e;
+function nt(i, t) {
+  return typeof i == "number" && Number.isFinite(i) && i > 0 ? i : t;
 }
-function Ie(i, e = location.href) {
-  const t = B(i), n = B(t.thresholds), s = B(t.pack), a = typeof s.id == "string" && Ot.test(s.id) ? s.id : se, r = a === se ? null : V(s.url, e), o = B(s.renderer), l = typeof o.id == "string" && Pt.test(o.id) && o.id !== "svg" ? o.id : null, d = r === null ? { id: se, url: null, renderer: null } : { id: a, url: r, renderer: l === null ? null : { id: l, module: V(o.module, e) } }, g = de(t.corner) ?? "bottom-right", u = qt.find((c) => c === t.size) ?? "m", f = bt.find((c) => c === t.personality) ?? "plain", y = typeof t.screen == "string" && Nt.test(t.screen) ? t.screen : null;
+function It(i, t = location.href) {
+  const e = F(i), n = F(e.thresholds), s = F(e.pack), a = typeof s.id == "string" && Re.test(s.id) ? s.id : st, r = a === st ? null : X(s.url, t), o = F(s.renderer), l = typeof o.id == "string" && Pe.test(o.id) && o.id !== "svg" ? o.id : null, u = r === null ? { id: st, url: null, renderer: null } : { id: a, url: r, renderer: l === null ? null : { id: l, module: X(o.module, t) } }, p = ht(e.corner) ?? "bottom-right", h = Ne.find((w) => w === e.size) ?? "m", f = be.find((w) => w === e.personality) ?? "plain", g = typeof e.screen == "string" && Oe.test(e.screen) ? e.screen : null, c = F(e.notes), y = X(c.api, t);
   return {
-    corner: g,
-    size: u,
-    showOnLogin: t.show_on_login === !0,
-    enabled: t.enabled === !0,
-    quiet: t.quiet === !0,
-    quietForced: t.quiet_forced === !0,
+    corner: p,
+    size: h,
+    showOnLogin: e.show_on_login === !0,
+    enabled: e.enabled === !0,
+    quiet: e.quiet === !0,
+    quietForced: e.quiet_forced === !0,
     personality: f,
-    paused: t.paused === !0,
-    locked: t.locked === !0,
-    api: t.locked === !0 ? null : V(t.api, e),
-    screen: y,
-    seen: ge(Tt, t.seen),
-    pack: d,
-    phrases: _e(t.phrases),
-    menu: Xe(t.menu, e),
-    help: st(t.help, e),
+    paused: e.paused === !0,
+    locked: e.locked === !0,
+    api: e.locked === !0 ? null : X(e.api, t),
+    screen: g,
+    seen: yt(Te, e.seen),
+    pack: u,
+    phrases: _t(e.phrases),
+    menu: Yt(e.menu, t),
+    help: ne(e.help, t),
+    notes: y === null ? null : { api: y, pending: c.pending === !0 },
     director: {
-      ...W,
-      thinkingMs: ne(n.thinking_ms, W.thinkingMs),
-      longWaitMs: ne(n.long_wait_ms, W.longWaitMs),
-      sleepMs: ne(n.sleep_ms, W.sleepMs),
-      disabled: ge(Ct, t.disabled_reactions),
-      signalPhrases: t.signal_phrases === !0,
-      lens: t.lens === !0,
+      ...Y,
+      thinkingMs: nt(n.thinking_ms, Y.thinkingMs),
+      longWaitMs: nt(n.long_wait_ms, Y.longWaitMs),
+      sleepMs: nt(n.sleep_ms, Y.sleepMs),
+      disabled: yt(Le, e.disabled_reactions),
+      signalPhrases: e.signal_phrases === !0,
+      lens: e.lens === !0,
       profile: f
     }
   };
 }
-function K(i, e, t = "card-text") {
+function V(i, t, e = "card-text") {
   const n = document.createElement("p");
-  return n.className = t, n.setAttribute("data-testid", e), n.textContent = i, n;
+  return n.className = e, n.setAttribute("data-testid", t), n.textContent = i, n;
 }
-function _t(i, e) {
-  const t = document.createElement("label");
-  t.className = "card-ask-label", t.htmlFor = "mascot-ask-input", t.textContent = i.label;
+function _e(i, t) {
+  const e = document.createElement("label");
+  e.className = "card-ask-label", e.htmlFor = "mascot-ask-input", e.textContent = i.label;
   const n = document.createElement("textarea");
-  n.id = "mascot-ask-input", n.className = "card-ask-input", n.rows = 3, n.maxLength = ct, n.placeholder = i.placeholder, n.setAttribute("data-testid", "mascot-ask-input"), n.setAttribute("aria-describedby", "mascot-ask-privacy");
-  const s = K(i.privacy, "mascot-ask-privacy", "card-text card-ask-privacy");
+  n.id = "mascot-ask-input", n.className = "card-ask-input", n.rows = 3, n.maxLength = ue, n.placeholder = i.placeholder, n.setAttribute("data-testid", "mascot-ask-input"), n.setAttribute("aria-describedby", "mascot-ask-privacy");
+  const s = V(i.privacy, "mascot-ask-privacy", "card-text card-ask-privacy");
   s.id = "mascot-ask-privacy";
   const a = document.createElement("div");
   a.className = "card-ask-answer", a.setAttribute("data-testid", "mascot-ask-answer"), a.setAttribute("aria-live", "polite"), a.setAttribute("aria-busy", "false");
@@ -725,39 +729,39 @@ function _t(i, e) {
   r.type = "button", r.className = "card-ask-send", r.setAttribute("data-testid", "mascot-ask-send"), r.textContent = i.send, r.disabled = !0;
   let o = !1;
   const l = () => {
-    r.disabled = o || n.value.trim().length < fe;
-  }, d = () => {
-    const u = n.value.trim();
-    o || u.length < fe || i.onSend(u);
+    r.disabled = o || n.value.trim().length < mt;
+  }, u = () => {
+    const h = n.value.trim();
+    o || h.length < mt || i.onSend(h);
   };
-  return n.addEventListener("input", e.safe(l)), n.addEventListener(
+  return n.addEventListener("input", t.safe(l)), n.addEventListener(
     "keydown",
-    e.safe((u) => {
-      u.key !== "Enter" || u.shiftKey || u.isComposing || (u.preventDefault(), d());
+    t.safe((h) => {
+      h.key !== "Enter" || h.shiftKey || h.isComposing || (h.preventDefault(), u());
     })
-  ), r.addEventListener("click", e.safe(d)), { nodes: [t, n, s, a], send: r, focus: () => n.focus(), show: (u) => {
-    if (o = u.kind === "busy", a.setAttribute("aria-busy", String(o)), a.replaceChildren(), l(), a.append(K(u.text, "mascot-ask-text", "card-text card-ask-text")), u.kind === "answer" && (a.append(K(u.note, "mascot-ask-note", "card-text card-ask-note")), u.sources.length > 0)) {
-      a.append(K(u.sourcesLabel, "mascot-ask-sources-label", "card-text card-ask-sources-label"));
+  ), r.addEventListener("click", t.safe(u)), { nodes: [e, n, s, a], send: r, focus: () => n.focus(), show: (h) => {
+    if (o = h.kind === "busy", a.setAttribute("aria-busy", String(o)), a.replaceChildren(), l(), a.append(V(h.text, "mascot-ask-text", "card-text card-ask-text")), h.kind === "answer" && (a.append(V(h.note, "mascot-ask-note", "card-text card-ask-note")), h.sources.length > 0)) {
+      a.append(V(h.sourcesLabel, "mascot-ask-sources-label", "card-text card-ask-sources-label"));
       const f = document.createElement("ul");
       f.className = "card-ask-sources";
-      for (const y of u.sources) {
+      for (const g of h.sources) {
         const c = document.createElement("li");
-        c.setAttribute("data-testid", "mascot-ask-source"), y.href === null ? c.textContent = y.title : c.append(e.link(y.href, y.title, "mascot-ask-source-link", y.external)), f.append(c);
+        c.setAttribute("data-testid", "mascot-ask-source"), g.href === null ? c.textContent = g.title : c.append(t.link(g.href, g.title, "mascot-ask-source-link", g.external)), f.append(c);
       }
       a.append(f);
     }
-    if (u.kind === "failure" && u.actions.length > 0) {
+    if (h.kind === "failure" && h.actions.length > 0) {
       const f = document.createElement("div");
       f.className = "card-actions";
-      for (const y of u.actions) {
+      for (const g of h.actions) {
         const c = document.createElement("button");
-        c.type = "button", c.className = "card-ask-action", c.setAttribute("data-testid", `mascot-ask-${y.id}`), c.textContent = y.label, c.addEventListener("click", e.safe(() => e.action(y.id))), f.append(c);
+        c.type = "button", c.className = "card-ask-action", c.setAttribute("data-testid", `mascot-ask-${g.id}`), c.textContent = g.label, c.addEventListener("click", t.safe(() => t.action(g.id))), f.append(c);
       }
       a.append(f);
     }
   } };
 }
-const It = `
+const Ie = `
 :host {
   --mascot-gap: 16px;
   --mascot-size: 72px;
@@ -1044,7 +1048,7 @@ svg[data-modifiers~="paused"] * { animation-play-state: paused !important; }
   .root, .root[data-settling], .bubble { transition: none; }
   .point-ring { animation: none; }
 }
-`, Rt = `/*
+`, De = `/*
  * Ball: the built-in character of laravel-admin-mascot.
  *
  * The pack only dresses the states. What the runtime sets on the root <svg>:
@@ -1406,7 +1410,7 @@ svg[data-move="nod"] .pom { animation: ball-pom 0.9s ease-in-out 1; }
   25% { transform: translateY(4px); }
   75% { transform: translateY(3px); }
 }
-`, Dt = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+`, ze = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
   <defs>
     <clipPath id="ball-clip">
       <circle cx="48" cy="50" r="34"/>
@@ -1502,49 +1506,49 @@ svg[data-move="nod"] .pom { animation: ball-pom 0.9s ease-in-out 1; }
   <path class="mark mark-check" d="M68 24l7 7l13-15"/>
   <path class="mark mark-bang" d="M80 12v15M80 35v.1"/>
 </svg>
-`, zt = 1, $t = "ball", jt = { en: "Ball", ru: "Шарик" }, Ut = "0.2.0", Ft = "Denis Skripchenko", Wt = "MIT", Ht = "svg", Xt = { image: "ball.svg", styles: "ball.css" }, Yt = { width: 96, height: 96 }, Bt = { x: 0.5, y: 0.2 }, Kt = { group: "eyes", radius: 3 }, Qt = { idle: {}, sleep: {}, welcome: { duration: 2500 }, thinking: {}, "long-wait": {}, search: {}, shrug: { duration: 1500 }, success: { duration: 1200 }, error: { duration: 1500 }, danger: {}, privacy: {}, blocked: { duration: 2e3 }, lost: { duration: 2e3 }, offline: {} }, Vt = ["new-year", "valentines-day", "defenders-day", "womens-day", "programmers-day", "halloween"], Gt = { yawn: { duration: 1500 }, stretch: { duration: 1400 }, squint: { duration: 900 }, huff: { duration: 900 }, nod: { duration: 900 } }, Zt = { light: { "--mascot-body": "#18181b", "--mascot-outline": "#18181b", "--mascot-sclera": "#ffffff", "--mascot-pupil": "#18181b", "--mascot-face": "#fafafa", "--mascot-accent": "#0d9488", "--mascot-danger": "#e11d48", "--mascot-warn": "#d97706", "--mascot-muted": "#a1a1aa", "--mascot-ground": "#18181b" }, dark: { "--mascot-body": "#3f3f46", "--mascot-outline": "#71717a", "--mascot-sclera": "#fafafa", "--mascot-pupil": "#18181b", "--mascot-face": "#fafafa", "--mascot-accent": "#2dd4bf", "--mascot-danger": "#fb7185", "--mascot-warn": "#fbbf24", "--mascot-muted": "#71717a", "--mascot-ground": "#000000" } }, Jt = {
-  schema: zt,
-  id: $t,
-  name: jt,
-  version: Ut,
-  author: Ft,
-  license: Wt,
-  renderer: Ht,
-  files: Xt,
-  size: Yt,
-  anchor: Bt,
-  look: Kt,
-  states: Qt,
-  seasons: Vt,
-  moves: Gt,
-  variables: Zt
-}, es = ["new-year", "valentines-day", "defenders-day", "womens-day", "programmers-day", "halloween"], ts = 3, ss = 864e5;
-function U(i, e, t) {
-  return Math.round(Date.UTC(i, e, t) / ss);
+`, $e = 1, je = "ball", Ue = { en: "Ball", ru: "Шарик" }, Fe = "0.2.0", He = "Denis Skripchenko", We = "MIT", Xe = "svg", Ye = { image: "ball.svg", styles: "ball.css" }, Be = { width: 96, height: 96 }, Ke = { x: 0.5, y: 0.2 }, Qe = { group: "eyes", radius: 3 }, Ve = { idle: {}, sleep: {}, welcome: { duration: 2500 }, thinking: {}, "long-wait": {}, search: {}, shrug: { duration: 1500 }, success: { duration: 1200 }, error: { duration: 1500 }, danger: {}, privacy: {}, blocked: { duration: 2e3 }, lost: { duration: 2e3 }, offline: {} }, Ge = ["new-year", "valentines-day", "defenders-day", "womens-day", "programmers-day", "halloween"], Ze = { yawn: { duration: 1500 }, stretch: { duration: 1400 }, squint: { duration: 900 }, huff: { duration: 900 }, nod: { duration: 900 } }, Je = { light: { "--mascot-body": "#18181b", "--mascot-outline": "#18181b", "--mascot-sclera": "#ffffff", "--mascot-pupil": "#18181b", "--mascot-face": "#fafafa", "--mascot-accent": "#0d9488", "--mascot-danger": "#e11d48", "--mascot-warn": "#d97706", "--mascot-muted": "#a1a1aa", "--mascot-ground": "#18181b" }, dark: { "--mascot-body": "#3f3f46", "--mascot-outline": "#71717a", "--mascot-sclera": "#fafafa", "--mascot-pupil": "#18181b", "--mascot-face": "#fafafa", "--mascot-accent": "#2dd4bf", "--mascot-danger": "#fb7185", "--mascot-warn": "#fbbf24", "--mascot-muted": "#71717a", "--mascot-ground": "#000000" } }, ts = {
+  schema: $e,
+  id: je,
+  name: Ue,
+  version: Fe,
+  author: He,
+  license: We,
+  renderer: Xe,
+  files: Ye,
+  size: Be,
+  anchor: Ke,
+  look: Qe,
+  states: Ve,
+  seasons: Ge,
+  moves: Ze,
+  variables: Je
+}, es = ["new-year", "valentines-day", "defenders-day", "womens-day", "programmers-day", "halloween"], ss = 3, ns = 864e5;
+function H(i, t, e) {
+  return Math.round(Date.UTC(i, t, e) / ns);
 }
-function ie(i) {
-  const e = i.getFullYear(), t = i.getMonth(), n = i.getDate();
-  if (t === 11 && n >= 20 || t === 0 && n <= 10)
-    return { id: "new-year", today: t === 11 && n === 31 || t === 0 && n === 1 };
-  if (t === 9 && n >= 24) return { id: "halloween", today: n === 31 };
-  const s = U(e, t, n), a = [
-    ["valentines-day", U(e, 1, 14)],
-    ["defenders-day", U(e, 1, 23)],
-    ["womens-day", U(e, 2, 8)],
-    ["programmers-day", U(e, 0, 1) + 255]
+function it(i) {
+  const t = i.getFullYear(), e = i.getMonth(), n = i.getDate();
+  if (e === 11 && n >= 20 || e === 0 && n <= 10)
+    return { id: "new-year", today: e === 11 && n === 31 || e === 0 && n === 1 };
+  if (e === 9 && n >= 24) return { id: "halloween", today: n === 31 };
+  const s = H(t, e, n), a = [
+    ["valentines-day", H(t, 1, 14)],
+    ["defenders-day", H(t, 1, 23)],
+    ["womens-day", H(t, 2, 8)],
+    ["programmers-day", H(t, 0, 1) + 255]
   ];
   for (const [r, o] of a)
-    if (Math.abs(s - o) <= ts) return { id: r, today: s === o };
+    if (Math.abs(s - o) <= ss) return { id: r, today: s === o };
   return null;
 }
-const be = "svg", ns = {
+const bt = "svg", is = {
   "long-wait": ["thinking", "idle"],
   shrug: ["search", "idle"],
   celebrate: ["success", "idle"],
   blocked: ["error", "idle"],
   offline: ["error", "idle"],
   lost: ["shrug", "search", "idle"]
-}, ae = [
+}, at = [
   "idle",
   "sleep",
   "welcome",
@@ -1561,191 +1565,194 @@ const be = "svg", ns = {
   "lost",
   "offline",
   "point-at"
-], is = ["yawn", "stretch", "squint", "huff", "nod"], as = /^[a-z0-9][a-z0-9-]{1,31}$/, rs = /^[a-z0-9][a-z0-9-]{0,31}$/, os = /^--mascot-[a-z0-9]+(?:-[a-z0-9]+)*$/, ye = 15e4, ls = 1e6, cs = 100, ds = 5e3, F = {
-  manifest: Jt,
-  svg: Dt,
-  css: Rt
+], as = ["yawn", "stretch", "squint", "huff", "nod"], rs = /^[a-z0-9][a-z0-9-]{1,31}$/, os = /^[a-z0-9][a-z0-9-]{0,31}$/, ls = /^--mascot-[a-z0-9]+(?:-[a-z0-9]+)*$/, kt = 15e4, cs = 1e6, us = 100, hs = 5e3, W = {
+  manifest: ts,
+  svg: ze,
+  css: De
 };
-function Re(i, e) {
-  const t = (n) => e.states[n] !== void 0;
-  if (t(i)) return i;
-  for (const n of e.fallbacks?.[i] ?? ns[i] ?? ["idle"])
-    if (t(n)) return n;
+function Dt(i, t) {
+  const e = (n) => t.states[n] !== void 0;
+  if (e(i)) return i;
+  for (const n of t.fallbacks?.[i] ?? is[i] ?? ["idle"])
+    if (e(n)) return n;
   return null;
 }
-function x(i) {
+function M(i) {
   return typeof i == "object" && i !== null && !Array.isArray(i) ? i : {};
 }
-function re(i) {
+function rt(i) {
   return typeof i == "string" ? i : "";
 }
-function ke(i) {
+function vt(i) {
   return typeof i == "number" && Number.isFinite(i) ? i : 0;
 }
-function ve(i) {
-  const e = Object.entries(x(i)).filter(
-    (t) => os.test(t[0]) && typeof t[1] == "string" && t[1].length <= cs && !/url\(/i.test(t[1])
+function wt(i) {
+  const t = Object.entries(M(i)).filter(
+    (e) => ls.test(e[0]) && typeof e[1] == "string" && e[1].length <= us && !/url\(/i.test(e[1])
   );
-  return e.length === 0 ? void 0 : Object.fromEntries(e);
+  return t.length === 0 ? void 0 : Object.fromEntries(t);
 }
-function us(i) {
+function ds(i) {
   return Object.fromEntries(
-    Object.entries(_e(i)).map(([e, t]) => [
-      e,
-      Object.fromEntries(Object.entries(t).filter(([n]) => !n.startsWith("menu.") && !n.startsWith("help.")))
+    Object.entries(_t(i)).map(([t, e]) => [
+      t,
+      Object.fromEntries(Object.entries(e).filter(([n]) => !n.startsWith("menu.") && !n.startsWith("help.")))
     ])
   );
 }
-function hs(i) {
-  const e = new DOMParser().parseFromString(i, "image/svg+xml");
-  if (e.documentElement.localName !== "svg" || e.querySelector("parsererror") !== null)
+function fs(i) {
+  const t = new DOMParser().parseFromString(i, "image/svg+xml");
+  if (t.documentElement.localName !== "svg" || t.querySelector("parsererror") !== null)
     throw new Error("the drawing is not a readable SVG");
-  for (const t of Array.from(e.querySelectorAll("*"))) {
-    if (t.localName === "script" || t.localName === "foreignObject") throw new Error(`the drawing holds <${t.localName}>`);
-    if (Array.from(t.attributes).some((n) => /^on/i.test(n.name))) throw new Error("the drawing holds an event handler");
+  for (const e of Array.from(t.querySelectorAll("*"))) {
+    if (e.localName === "script" || e.localName === "foreignObject") throw new Error(`the drawing holds <${e.localName}>`);
+    if (Array.from(e.attributes).some((n) => /^on/i.test(n.name))) throw new Error("the drawing holds an event handler");
   }
 }
-function fs(i) {
-  const e = x(i), t = x(e.manifest);
-  if (t.schema !== 1) throw new Error("the pack is of a schema this version does not read");
-  const n = t.id;
-  if (typeof n != "string" || !as.test(n)) throw new Error("the pack has no valid id");
-  const s = t.renderer;
-  if (typeof s != "string" || !rs.test(s)) throw new Error("the pack names no valid renderer");
+function ms(i) {
+  const t = M(i), e = M(t.manifest);
+  if (e.schema !== 1) throw new Error("the pack is of a schema this version does not read");
+  const n = e.id;
+  if (typeof n != "string" || !rs.test(n)) throw new Error("the pack has no valid id");
+  const s = e.renderer;
+  if (typeof s != "string" || !os.test(s)) throw new Error("the pack names no valid renderer");
   let a = "", r = "", o;
-  if (s === be) {
-    const m = e.svg, v = e.css;
-    if (typeof m != "string" || typeof v != "string" || m === "" || m.length > ye || v.length > ye)
+  if (s === bt) {
+    const m = t.svg, v = t.css;
+    if (typeof m != "string" || typeof v != "string" || m === "" || m.length > kt || v.length > kt)
       throw new Error("the drawing or the stylesheet is missing or too big");
-    a = m, r = v, hs(a);
-  } else if (o = e.data, typeof o != "object" || o === null || JSON.stringify(o).length > ls)
+    a = m, r = v, fs(a);
+  } else if (o = t.data, typeof o != "object" || o === null || JSON.stringify(o).length > cs)
     throw new Error(`the pack of the renderer ${s} has no data, or too much`);
   const l = {};
-  for (const [m, v] of Object.entries(x(t.states))) {
-    if (!ae.includes(m)) continue;
-    const b = x(v).duration;
-    l[m] = typeof b == "number" && b > 0 ? { duration: b } : {};
+  for (const [m, v] of Object.entries(M(e.states))) {
+    if (!at.includes(m)) continue;
+    const A = M(v).duration;
+    l[m] = typeof A == "number" && A > 0 ? { duration: A } : {};
   }
   if (l.idle === void 0) throw new Error("the pack does not draw the idle state");
-  const d = {};
-  for (const [m, v] of Object.entries(x(t.moves))) {
-    const b = x(v).duration;
-    is.includes(m) && typeof b == "number" && b > 0 && (d[m] = { duration: b });
+  const u = {};
+  for (const [m, v] of Object.entries(M(e.moves))) {
+    const A = M(v).duration;
+    as.includes(m) && typeof A == "number" && A > 0 && (u[m] = { duration: A });
   }
-  const g = {};
-  for (const [m, v] of Object.entries(x(t.fallbacks)))
-    !ae.includes(m) || !Array.isArray(v) || (g[m] = v.filter((b) => typeof b == "string" && ae.includes(b)));
-  const u = x(t.look), f = x(t.files), y = x(t.size), c = x(t.variables), M = Object.entries(x(t.name)).filter((m) => typeof m[1] == "string"), S = Array.isArray(t.seasons) ? es.filter((m) => t.seasons.includes(m)) : [];
+  const p = {};
+  for (const [m, v] of Object.entries(M(e.fallbacks)))
+    !at.includes(m) || !Array.isArray(v) || (p[m] = v.filter((A) => typeof A == "string" && at.includes(A)));
+  const h = M(e.look), f = M(e.files), g = M(e.size), c = M(e.variables), y = Object.entries(M(e.name)).filter((m) => typeof m[1] == "string"), w = Array.isArray(e.seasons) ? es.filter((m) => e.seasons.includes(m)) : [];
   return {
     manifest: {
       schema: 1,
       id: n,
-      name: Object.fromEntries(M),
-      version: re(t.version),
-      author: re(t.author),
-      license: re(t.license),
+      name: Object.fromEntries(y),
+      version: rt(e.version),
+      author: rt(e.author),
+      license: rt(e.license),
       renderer: s,
       files: Object.fromEntries(Object.entries(f).filter((m) => typeof m[1] == "string")),
-      size: { width: ke(y.width), height: ke(y.height) },
-      ...typeof u.group == "string" && typeof u.radius == "number" ? { look: { group: u.group, radius: u.radius } } : {},
+      size: { width: vt(g.width), height: vt(g.height) },
+      ...typeof h.group == "string" && typeof h.radius == "number" ? { look: { group: h.group, radius: h.radius } } : {},
       states: l,
-      ...S.length > 0 ? { seasons: S } : {},
-      moves: d,
-      fallbacks: g,
-      variables: { light: ve(c.light), dark: ve(c.dark) },
-      phrases: us(t.phrases)
+      ...w.length > 0 ? { seasons: w } : {},
+      moves: u,
+      fallbacks: p,
+      variables: { light: wt(c.light), dark: wt(c.dark) },
+      phrases: ds(e.phrases)
     },
     svg: a,
     css: r,
-    ...s === be ? {} : { data: o }
+    ...s === bt ? {} : { data: o }
   };
 }
-async function ms(i, e = fetch, t = ds) {
-  const n = new AbortController(), s = setTimeout(() => n.abort(), t);
+async function ps(i, t = fetch, e = hs) {
+  const n = new AbortController(), s = setTimeout(() => n.abort(), e);
   try {
-    const a = await e(i, { credentials: "omit", headers: { Accept: "application/json" }, signal: n.signal });
+    const a = await t(i, { credentials: "omit", headers: { Accept: "application/json" }, signal: n.signal });
     if (!a.ok) throw new Error(`the server answered ${a.status}`);
-    return fs(x(x(await a.json()).payload));
+    return ms(M(M(await a.json()).payload));
   } finally {
     clearTimeout(s);
   }
 }
-function ps(i, e) {
-  return (e.dark ? i.variables?.dark : i.variables?.light) ?? {};
+function gs(i, t) {
+  return (t.dark ? i.variables?.dark : i.variables?.light) ?? {};
 }
-const gs = 2e3, bs = 150;
-class $ {
+const ys = 2e3, bs = 150;
+class U {
   capabilities = { look: !0, moves: !0, seasons: !0, variables: !0 };
   svg = null;
   pack = null;
   current = null;
   moveTimer = null;
-  mount(e, t) {
-    const n = new DOMParser().parseFromString(t.svg, "image/svg+xml"), s = n.documentElement;
+  mount(t, e) {
+    const n = new DOMParser().parseFromString(e.svg, "image/svg+xml"), s = n.documentElement;
     if (s.localName !== "svg" || n.querySelector("parsererror") !== null)
-      throw new Error(`The pack "${t.manifest.id}" has no readable SVG`);
+      throw new Error(`The pack "${e.manifest.id}" has no readable SVG`);
     const a = document.importNode(s, !0);
-    a.setAttribute("aria-hidden", "true"), a.setAttribute("focusable", "false"), e.replaceChildren(a), a.addEventListener("animationend", () => this.endMove()), this.svg = a, this.pack = t, this.current = null;
+    a.setAttribute("aria-hidden", "true"), a.setAttribute("focusable", "false"), t.replaceChildren(a), a.addEventListener("animationend", () => this.endMove()), this.svg = a, this.pack = e, this.current = null;
   }
   /** Draws a state; one the pack cannot draw is replaced along its chain. */
-  play(e) {
+  play(t) {
     if (this.svg === null || this.pack === null) return;
-    const t = Re(e, this.pack.manifest);
-    t === null || t === this.current || (this.current = t, this.endMove(), this.svg.setAttribute("data-state", t));
+    const e = Dt(t, this.pack.manifest);
+    e === null || e === this.current || (this.current = e, this.endMove(), this.svg.setAttribute("data-state", e));
   }
   /**
    * A short pose of the character, on the root as `data-move`. A pose the pack
    * did not declare is skipped, there is no stand-in for it.
    */
-  move(e) {
-    const t = this.pack?.manifest.moves?.[e]?.duration;
-    this.svg === null || typeof t != "number" || !(t > 0) || (this.endMove(), this.svg.setAttribute("data-move", e), this.moveTimer = setTimeout(() => this.endMove(), Math.min(t, gs) + bs));
+  move(t) {
+    const e = this.pack?.manifest.moves?.[t]?.duration;
+    this.svg === null || typeof e != "number" || !(e > 0) || (this.endMove(), this.svg.setAttribute("data-move", t), this.moveTimer = setTimeout(() => this.endMove(), Math.min(e, ys) + bs));
   }
   endMove() {
     this.moveTimer !== null && clearTimeout(this.moveTimer), this.moveTimer = null, this.svg?.removeAttribute("data-move");
   }
-  setModifiers(e) {
+  setModifiers(t) {
     if (this.svg === null || this.pack === null) return;
-    const t = Object.keys(e).filter((n) => e[n]).sort();
-    this.svg.setAttribute("data-modifiers", t.join(" ")), (e.paused || e.reduced) && this.endMove();
-    for (const [n, s] of Object.entries(ps(this.pack.manifest, e)))
+    const e = Object.keys(t).filter((n) => t[n]).sort();
+    this.svg.setAttribute("data-modifiers", e.join(" ")), (t.paused || t.reduced) && this.endMove();
+    for (const [n, s] of Object.entries(gs(this.pack.manifest, t)))
       this.svg.style.setProperty(n, s);
   }
   /** The offsets, in seconds, that put this person's idle life out of step with everybody else's (the pack uses them as animation delays). */
-  setLifeOffsets(e, t) {
-    this.svg !== null && (this.svg.style.setProperty("--life-a", e.toFixed(1)), this.svg.style.setProperty("--life-b", t.toFixed(1)));
+  setLifeOffsets(t, e) {
+    this.svg !== null && (this.svg.style.setProperty("--life-a", t.toFixed(1)), this.svg.style.setProperty("--life-b", e.toFixed(1)));
   }
   /** The direction of the gaze, -1..1 on both axes. */
-  look(e, t) {
-    this.svg === null || this.pack?.manifest.look === void 0 || (this.svg.style.setProperty("--look-x", e.toFixed(2)), this.svg.style.setProperty("--look-y", t.toFixed(2)));
+  look(t, e) {
+    this.svg === null || this.pack?.manifest.look === void 0 || (this.svg.style.setProperty("--look-x", t.toFixed(2)), this.svg.style.setProperty("--look-y", e.toFixed(2)));
   }
   /** The look of a season, as `data-season` on the root; the pack's CSS draws it. */
-  setSeason(e) {
-    this.svg !== null && (e === null ? this.svg.removeAttribute("data-season") : this.svg.setAttribute("data-season", e));
+  setSeason(t) {
+    this.svg !== null && (t === null ? this.svg.removeAttribute("data-season") : this.svg.setAttribute("data-season", t));
   }
   destroy() {
     this.endMove(), this.svg?.remove(), this.svg = null, this.pack = null, this.current = null;
   }
 }
-const we = "admin-mascot", ys = 1500, ks = 3, vs = 6, ws = 200, Q = 4, xs = 8, As = /* @__PURE__ */ new Set(["hide", "dnd-hour", "dnd-day", "hint", "ask", "search", "support"]);
-function xe(i, e, t) {
-  return Math.min(Math.max(i, e), Math.max(e, t));
+const At = "admin-mascot", ks = 1500, vs = 3, ws = 6, As = 200, G = 4, xs = 8, Es = /* @__PURE__ */ new Set(["hide", "dnd-hour", "dnd-day", "hint", "ask", "search", "support", "notes"]);
+function xt(i, t, e) {
+  return Math.min(Math.max(i, t), Math.max(t, e));
 }
-function Es(i, e) {
-  const t = document.documentElement, n = e >= t.clientHeight / 2, s = i >= t.clientWidth / 2;
+function Ms(i, t) {
+  const e = document.documentElement, n = t >= e.clientHeight / 2, s = i >= e.clientWidth / 2;
   return n ? s ? "bottom-right" : "bottom-left" : s ? "top-right" : "top-left";
 }
-function Ms(i, e) {
+function Et(i, t) {
   if ("adoptedStyleSheets" in i && typeof CSSStyleSheet < "u" && "replaceSync" in CSSStyleSheet.prototype) {
-    i.adoptedStyleSheets = e.map((t) => {
-      const n = new CSSStyleSheet();
-      return n.replaceSync(t), n;
-    });
+    i.adoptedStyleSheets = [
+      ...i.adoptedStyleSheets,
+      ...t.map((e) => {
+        const n = new CSSStyleSheet();
+        return n.replaceSync(e), n;
+      })
+    ];
     return;
   }
-  for (const t of e) {
+  for (const e of t) {
     const n = document.createElement("style");
-    n.textContent = t, i.append(n);
+    n.textContent = e, i.append(n);
   }
 }
 class Ss extends HTMLElement {
@@ -1761,53 +1768,56 @@ class Ss extends HTMLElement {
   onPoke = null;
   /** Called when the card of the help is gone, whatever closed it. */
   onCardClose = null;
-  #s = new $();
-  #r = null;
+  #s = new U();
+  #o = null;
   #i = null;
-  #e = null;
-  #n = "bottom-right";
-  #o = !1;
   #t = null;
+  #n = "bottom-right";
+  #r = !1;
+  #e = null;
   /** The click that ends a drag is not a press of the button, so the menu does not open on it. */
-  #d = !1;
-  #y = null;
+  #u = !1;
+  #w = null;
   /**
    * The character often stands over a link or an image of the page, and the browser then starts its own drag of that
    * link on the first move and cancels the pointer. A press on the character must not hand the pointer over to it.
    */
-  #h = (e) => e.preventDefault();
-  #Y = null;
-  #A = null;
+  #m = (t) => t.preventDefault();
+  #J = null;
+  #M = null;
   /** The two lines of the bubble: one a reader of the screen announces, one it does not (ACC-03). */
-  #C = null;
-  #T = null;
-  #p = [];
-  #L = !1;
-  #u = null;
-  #k = null;
-  #I = null;
-  #f = null;
-  #g = null;
-  #m = null;
-  #q = null;
-  #v = null;
-  #N = null;
-  #U = null;
-  #F = null;
   #O = null;
-  #W = null;
-  #P = null;
-  #E = null;
-  #M = "idle";
-  #R = !1;
-  #w = null;
-  #S = null;
+  #R = null;
+  #g = [];
+  #P = !1;
+  #c = null;
+  #A = null;
+  #j = null;
+  #p = null;
+  #y = null;
+  #f = null;
+  #_ = null;
+  #x = null;
+  #I = null;
+  #U = null;
+  #Y = null;
+  #D = null;
+  #B = null;
+  #K = null;
+  #b = null;
+  #S = !1;
+  #C = null;
+  #z = null;
+  #F = "idle";
+  #H = !1;
+  #k = null;
+  #L = null;
   constructor() {
     super(), this.attachShadow({ mode: "open" });
   }
-  mount(e) {
-    const t = this.shadowRoot;
-    t.replaceChildren(), Ms(t, [It, e.pack.css]), e.renderer !== void 0 && (this.#s = e.renderer), this.#r = e.pack, this.setAttribute("data-testid", "mascot"), this.setCorner(e.corner), this.setAttribute("data-size", e.size), this.setAttribute("data-state", "idle"), this.setAttribute("data-modifiers", "");
+  mount(t) {
+    const e = this.shadowRoot;
+    e.replaceChildren(), "adoptedStyleSheets" in e && (e.adoptedStyleSheets = []), Et(e, [Ie, t.pack.css, ...t.styles ?? []]), t.renderer !== void 0 && (this.#s = t.renderer), this.#o = t.pack, this.setAttribute("data-testid", "mascot"), this.setCorner(t.corner), this.setAttribute("data-size", t.size), this.setAttribute("data-state", "idle"), this.setAttribute("data-modifiers", "");
     const n = document.createElement("div");
     n.className = "root";
     const s = document.createElement("div");
@@ -1817,538 +1827,591 @@ class Ss extends HTMLElement {
     const r = document.createElement("span");
     r.setAttribute("aria-hidden", "true"), r.setAttribute("data-testid", "mascot-bubble-chatter"), s.append(a, r);
     const o = document.createElement("button");
-    o.type = "button", o.className = "trigger", o.setAttribute("data-testid", "mascot-menu-button"), o.setAttribute("aria-haspopup", "menu"), o.setAttribute("aria-expanded", "false"), o.setAttribute("aria-label", e.labels.open), o.addEventListener("click", this.#c((p) => this.#te(p))), o.addEventListener("pointerdown", this.#c((p) => this.#se(p))), o.addEventListener("pointermove", this.#c((p) => this.#K(p))), o.addEventListener("pointerup", this.#c((p) => this.#Z(p, !0))), o.addEventListener("pointercancel", this.#c((p) => this.#Z(p, !1)));
+    o.type = "button", o.className = "trigger", o.setAttribute("data-testid", "mascot-menu-button"), o.setAttribute("aria-haspopup", "menu"), o.setAttribute("aria-expanded", "false"), o.setAttribute("aria-label", t.labels.open), o.addEventListener("click", this.#l((b) => this.#E(b))), o.addEventListener("pointerdown", this.#l((b) => this.#tt(b))), o.addEventListener("pointermove", this.#l((b) => this.#at(b))), o.addEventListener("pointerup", this.#l((b) => this.#Q(b, !0))), o.addEventListener("pointercancel", this.#l((b) => this.#Q(b, !1)));
     const l = document.createElement("div");
     l.className = "character", l.setAttribute("data-testid", "mascot-character"), o.append(l);
-    const d = document.createElement("div");
-    d.className = "menu", d.setAttribute("role", "menu"), d.setAttribute("data-testid", "mascot-menu"), d.hidden = !0, d.addEventListener("keydown", this.#c((p) => this.#G(p)));
-    const g = this.#a(e.labels.hint, "mascot-menu-hint", "menuitem", "hint"), u = this.#a(e.labels.ask, "mascot-menu-ask", "menuitem", "ask"), f = this.#a(e.labels.search, "mascot-menu-search", "menuitem", "search"), y = this.#a(e.labels.support, "mascot-menu-support", "menuitem", "support"), c = document.createElement("div");
-    c.className = "separator", c.setAttribute("role", "separator"), c.setAttribute("data-testid", "mascot-menu-separator-help");
-    const M = this.#a(e.labels.pause, "mascot-menu-pause", "menuitemcheckbox", "pause"), S = this.#a(e.labels.quiet, "mascot-menu-quiet", "menuitemcheckbox", "quiet"), m = this.#a(e.labels.dndHour, "mascot-menu-dnd-hour", "menuitem", "dnd-hour"), v = this.#a(e.labels.dndDay, "mascot-menu-dnd-day", "menuitem", "dnd-day"), b = document.createElement("a");
-    b.className = "item", b.setAttribute("role", "menuitem"), b.setAttribute("data-testid", "mascot-menu-settings"), b.textContent = e.labels.settings, b.addEventListener("click", this.#c(() => this.closeMenu()));
-    const J = this.#a(e.labels.hide, "mascot-menu-hide", "menuitem", "hide");
-    d.append(g, u, f, y, c, M, S, m, v, b, J);
-    const A = document.createElement("button");
-    A.type = "button", A.className = "restore", A.hidden = !0, A.setAttribute("data-testid", "mascot-restore"), A.setAttribute("aria-label", e.labels.show), A.addEventListener("click", this.#c(() => this.onAction?.("show")));
-    const q = document.createElement("span");
-    q.className = "badge", q.setAttribute("aria-hidden", "true"), q.setAttribute("data-testid", "mascot-concern"), n.append(s, o, q, d, A), t.append(n), this.#i = n, this.#e = o, this.#Y = l, this.#A = s, this.#C = a, this.#T = r, this.#u = d, this.#k = A, this.#I = M, this.#f = S, this.#g = m, this.#m = v, this.#q = b, this.#v = g, this.#N = u, this.#F = f, this.#O = y, this.#W = c, this.#s.mount(l, e.pack), this.setPrefs(e.prefs), this.setCapabilities(e.capabilities ?? { quiet: !0, dnd: !1, settingsHref: null }), this.setItems(e.items ?? []), requestAnimationFrame(() => n.setAttribute("data-ready", ""));
+    const u = document.createElement("div");
+    u.className = "menu", u.setAttribute("role", "menu"), u.setAttribute("data-testid", "mascot-menu"), u.hidden = !0, u.addEventListener("keydown", this.#l((b) => this.#st(b)));
+    const p = this.#d(t.labels.hint, "mascot-menu-hint", "menuitem", "hint"), h = this.#d(t.labels.ask, "mascot-menu-ask", "menuitem", "ask"), f = this.#d(t.labels.search, "mascot-menu-search", "menuitem", "search"), g = this.#d(t.labels.support, "mascot-menu-support", "menuitem", "support"), c = this.#d(t.labels.notes, "mascot-menu-notes", "menuitem", "notes"), y = document.createElement("div");
+    y.className = "separator", y.setAttribute("role", "separator"), y.setAttribute("data-testid", "mascot-menu-separator-help");
+    const w = this.#d(t.labels.pause, "mascot-menu-pause", "menuitemcheckbox", "pause"), m = this.#d(t.labels.quiet, "mascot-menu-quiet", "menuitemcheckbox", "quiet"), v = this.#d(t.labels.dndHour, "mascot-menu-dnd-hour", "menuitem", "dnd-hour"), A = this.#d(t.labels.dndDay, "mascot-menu-dnd-day", "menuitem", "dnd-day"), N = document.createElement("a");
+    N.className = "item", N.setAttribute("role", "menuitem"), N.setAttribute("data-testid", "mascot-menu-settings"), N.textContent = t.labels.settings, N.addEventListener("click", this.#l(() => this.closeMenu()));
+    const D = this.#d(t.labels.hide, "mascot-menu-hide", "menuitem", "hide");
+    u.append(p, h, f, g, c, y, w, m, v, A, N, D);
+    const S = document.createElement("button");
+    S.type = "button", S.className = "restore", S.hidden = !0, S.setAttribute("data-testid", "mascot-restore"), S.setAttribute("aria-label", t.labels.show), S.addEventListener("click", this.#l(() => this.onAction?.("show")));
+    const x = document.createElement("span");
+    x.className = "badge", x.setAttribute("aria-hidden", "true"), x.setAttribute("data-testid", "mascot-concern"), n.append(s, o, x, u, S), e.append(n), this.#i = n, this.#t = o, this.#J = l, this.#M = s, this.#O = a, this.#R = r, this.#c = u, this.#A = S, this.#j = w, this.#p = m, this.#y = v, this.#f = A, this.#_ = N, this.#x = p, this.#I = h, this.#Y = f, this.#D = g, this.#B = c, this.#K = y, this.#s.mount(l, t.pack), this.setPrefs(t.prefs), this.setCapabilities(t.capabilities ?? { quiet: !0, dnd: !1, settingsHref: null }), this.setItems(t.items ?? []), requestAnimationFrame(() => n.setAttribute("data-ready", ""));
   }
-  render(e, t) {
-    this.#M = e;
-    const n = Object.keys(t).filter((s) => t[s]).sort();
-    this.setAttribute("data-modifiers", n.join(" ")), this.#D(), this.#s.setModifiers(t);
+  render(t, e) {
+    this.#F = t;
+    const n = Object.keys(e).filter((s) => e[s]).sort();
+    this.setAttribute("data-modifiers", n.join(" ")), this.#$(), this.#s.setModifiers(e);
   }
   /** What is drawn: the Director's state, or the pointing while a ring stands and nothing more urgent is going on. */
-  #D() {
-    const e = this.#R && I[this.#M] >= xs ? "point-at" : this.#M;
-    this.setAttribute("data-state", e);
-    const t = this.#r === null ? e : Re(e, this.#r.manifest);
-    t !== null && this.#s.play(t);
+  #$() {
+    const t = this.#H && I[this.#F] >= xs ? "point-at" : this.#F;
+    this.setAttribute("data-state", t);
+    const e = this.#o === null ? t : Dt(t, this.#o.manifest);
+    e !== null && this.#s.play(e);
   }
   /** The worst status behind the `concern` modifier, for the colour of the badge; null takes it away. */
-  setConcern(e) {
-    e === null ? this.removeAttribute("data-concern") : this.setAttribute("data-concern", e);
+  setConcern(t) {
+    t === null ? this.removeAttribute("data-concern") : this.setAttribute("data-concern", t);
   }
-  setCorner(e) {
-    this.#n = e, this.setAttribute("data-corner", e);
+  setCorner(t) {
+    this.#n = t, this.setAttribute("data-corner", t);
   }
-  setSize(e) {
-    this.setAttribute("data-size", e);
+  setSize(t) {
+    this.setAttribute("data-size", t);
   }
   /** Whether the person may take the character by the pointer and drop it in another corner. */
-  setDraggable(e) {
-    this.#o = e, this.toggleAttribute("data-draggable", e), e || this.#z(!1);
+  setDraggable(t) {
+    this.#r = t, this.toggleAttribute("data-draggable", t), t || this.#V(!1);
   }
   /** Shows the built-in items this person can use and hides the others. */
-  setCapabilities(e) {
-    if (this.#f !== null && (this.#f.hidden = !e.quiet), this.#g !== null && (this.#g.hidden = !e.dnd), this.#m !== null && (this.#m.hidden = !e.dnd), this.#q !== null) {
-      const n = e.settingsHref;
-      this.#q.hidden = n === null, n === null ? this.#q.removeAttribute("href") : this.#q.href = n;
+  setCapabilities(t) {
+    if (this.#p !== null && (this.#p.hidden = !t.quiet), this.#y !== null && (this.#y.hidden = !t.dnd), this.#f !== null && (this.#f.hidden = !t.dnd), this.#_ !== null) {
+      const n = t.settingsHref;
+      this.#_.hidden = n === null, n === null ? this.#_.removeAttribute("href") : this.#_.href = n;
     }
-    this.#v !== null && (this.#v.hidden = e.hint !== !0), this.#N !== null && (this.#N.hidden = e.ask !== !0), this.#F !== null && (this.#F.hidden = e.search !== !0);
-    const t = e.support ?? null;
-    this.#O !== null && (this.#O.hidden = t === null, t !== null && (this.#O.textContent = t)), this.#W !== null && (this.#W.hidden = e.hint !== !0 && e.ask !== !0 && e.search !== !0 && t === null);
+    this.#x !== null && (this.#x.hidden = t.hint !== !0), this.#I !== null && (this.#I.hidden = t.ask !== !0), this.#Y !== null && (this.#Y.hidden = t.search !== !0);
+    const e = t.support ?? null;
+    this.#D !== null && (this.#D.hidden = e === null, e !== null && (this.#D.textContent = e)), this.#B !== null && (this.#B.hidden = t.notes !== !0), this.#K !== null && (this.#K.hidden = t.hint !== !0 && t.ask !== !0 && t.search !== !0 && e === null && t.notes !== !0);
   }
   /** Moves the character up by this many pixels, away from what stands over its place (toasts, the bar of unsaved changes). */
-  setLift(e) {
-    this.style.setProperty("--mascot-lift", `${e}px`);
+  setLift(t) {
+    this.style.setProperty("--mascot-lift", `${t}px`);
   }
   /** The place the character takes with no lift, or null while it is not drawn. */
   naturalBox() {
     if (!(this.getAttribute("data-corner") ?? "").startsWith("bottom")) return null;
-    const e = this.getBoundingClientRect();
-    if (e.width === 0 && e.height === 0) return null;
-    const t = Number.parseFloat(getComputedStyle(this).getPropertyValue("--mascot-gap")) || 16, n = document.documentElement.clientHeight - t;
-    return { left: e.left, right: e.right, top: n - e.height, bottom: n };
+    const t = this.getBoundingClientRect();
+    if (t.width === 0 && t.height === 0) return null;
+    const e = Number.parseFloat(getComputedStyle(this).getPropertyValue("--mascot-gap")) || 16, n = document.documentElement.clientHeight - e;
+    return { left: t.left, right: t.right, top: n - t.height, bottom: n };
   }
   /** The renderer is asked only for what it claimed (PCK-13): the three methods below and `setSeason` do nothing otherwise. */
-  look(e, t) {
-    this.#s.capabilities.look === !0 && this.#s.look?.(e, t);
+  look(t, e) {
+    this.#s.capabilities.look === !0 && this.#s.look?.(t, e);
   }
   /** A short pose of the character; the pack skips one it does not draw. */
-  move(e) {
-    this.#s.capabilities.moves === !0 && this.#s.move?.(e);
+  move(t) {
+    this.#s.capabilities.moves === !0 && this.#s.move?.(t);
   }
   /** Puts this person's idle life out of step with everybody else's. */
-  setLifeOffsets(e, t) {
-    this.#s.capabilities.moves === !0 && this.#s.setLifeOffsets?.(e, t);
+  setLifeOffsets(t, e) {
+    this.#s.capabilities.moves === !0 && this.#s.setLifeOffsets?.(t, e);
   }
   /** The look of a season; null takes it away. Mirrored on the host as `data-season`, for the tests and the page's own CSS. */
-  setSeason(e) {
-    this.#s.capabilities.seasons === !0 && (e === null ? this.removeAttribute("data-season") : this.setAttribute("data-season", e), this.#s.setSeason?.(e));
+  setSeason(t) {
+    this.#s.capabilities.seasons === !0 && (t === null ? this.removeAttribute("data-season") : this.setAttribute("data-season", t), this.#s.setSeason?.(t));
   }
   /**
    * Whether a series of three clicks is counted and told to `onPoke`. With it
    * off a click only opens and closes the menu, as in the first release.
    */
-  setPoke(e) {
-    this.#L = e, e || (this.#p = []);
+  setPoke(t) {
+    this.#P = t, t || (this.#g = []);
   }
   /** The middle of the character on the screen, for the gaze. */
   center() {
-    const e = this.#Y?.getBoundingClientRect();
-    return e === void 0 || e.width === 0 && e.height === 0 ? null : { x: e.left + e.width / 2, y: e.top + e.height / 2 };
+    const t = this.#J?.getBoundingClientRect();
+    return t === void 0 || t.width === 0 && t.height === 0 ? null : { x: t.left + t.width / 2, y: t.top + t.height / 2 };
   }
   /** Replaces the project's items; an empty list takes them and the divider away. */
-  setItems(e) {
-    const t = this.#u;
-    if (t === null) return;
-    for (const s of Array.from(t.querySelectorAll("[data-custom]"))) s.remove();
-    if (e.length === 0) return;
+  setItems(t) {
+    const e = this.#c;
+    if (e === null) return;
+    for (const s of Array.from(e.querySelectorAll("[data-custom]"))) s.remove();
+    if (t.length === 0) return;
     const n = document.createElement("div");
-    n.className = "separator", n.setAttribute("role", "separator"), n.setAttribute("data-custom", ""), n.setAttribute("data-testid", "mascot-menu-separator"), t.prepend(...e.map((s) => this.#x(s)), n);
+    n.className = "separator", n.setAttribute("role", "separator"), n.setAttribute("data-custom", ""), n.setAttribute("data-testid", "mascot-menu-separator"), e.prepend(...t.map((s) => this.#it(s)), n);
   }
-  setPrefs(e) {
-    this.#I?.setAttribute("aria-checked", String(e.paused)), this.#f?.setAttribute("aria-checked", String(e.quiet)), this.toggleAttribute("data-hidden", e.hidden), this.#e !== null && (this.#e.hidden = e.hidden), this.#k !== null && (this.#k.hidden = !e.hidden), e.hidden && (this.closeMenu(), this.closeCard(), this.#l());
+  setPrefs(t) {
+    this.#j?.setAttribute("aria-checked", String(t.paused)), this.#p?.setAttribute("aria-checked", String(t.quiet)), this.toggleAttribute("data-hidden", t.hidden), this.#t !== null && (this.#t.hidden = t.hidden), this.#A !== null && (this.#A.hidden = !t.hidden), t.hidden && (this.closeMenu(), this.closeCard(), this.#N());
   }
   /**
    * One bubble at a time; the text is set as text, never as markup. A
    * `decorative` line (a remark of the character) is not announced by a screen
    * reader, a plain one is.
    */
-  say(e, t = 4500, n = !1) {
-    this.#A === null || this.#C === null || this.#T === null || this.hasAttribute("data-hidden") || this.#P === null && (this.#w !== null && clearTimeout(this.#w), this.#C.textContent = n ? "" : e, this.#T.textContent = n ? e : "", this.#A.toggleAttribute("data-decorative", n), this.#A.setAttribute("data-visible", ""), this.#w = setTimeout(() => this.#l(), t));
+  say(t, e = 4500, n = !1) {
+    this.#M === null || this.#O === null || this.#R === null || this.hasAttribute("data-hidden") || this.#b === null && (this.#k !== null && clearTimeout(this.#k), this.#O.textContent = n ? "" : t, this.#R.textContent = n ? t : "", this.#M.toggleAttribute("data-decorative", n), this.#M.setAttribute("data-visible", ""), this.#k = setTimeout(() => this.#N(), e));
   }
-  closeMenu(e = !1) {
-    this.#u === null || this.#u.hidden || (this.#u.hidden = !0, this.#e?.setAttribute("aria-expanded", "false"), this.#S !== null && document.removeEventListener("pointerdown", this.#S, !0), this.#S = null, e && this.#e?.focus());
+  closeMenu(t = !1) {
+    this.#c === null || this.#c.hidden || (this.#c.hidden = !0, this.#t?.setAttribute("aria-expanded", "false"), this.#L !== null && document.removeEventListener("pointerdown", this.#L, !0), this.#L = null, t && this.#t?.focus());
   }
   /**
    * Shows a card over the character's corner and takes the focus into it. Not a modal window: the page behind keeps
    * working, Esc closes the card and gives the focus back to the character's button.
    */
-  showCard(e) {
-    const t = this.#i;
-    if (t === null || this.hasAttribute("data-hidden")) return;
-    this.closeCard(), this.closeMenu(), this.#l();
+  showCard(t) {
+    const e = this.#i;
+    if (e === null || this.hasAttribute("data-hidden")) return;
+    this.closeCard(), this.closeMenu(), this.#N();
     const n = document.createElement("div");
     n.className = "card", n.tabIndex = -1, n.setAttribute("role", "dialog"), n.setAttribute("aria-modal", "false"), n.setAttribute("aria-labelledby", "mascot-card-title"), n.setAttribute("data-testid", "mascot-card"), n.addEventListener(
       "keydown",
-      this.#c((l) => {
+      this.#l((l) => {
         l.key === "Escape" && (l.preventDefault(), this.closeCard(!0));
       })
     );
     const s = document.createElement("div");
-    s.id = "mascot-card-title", s.className = "card-title", s.setAttribute("data-testid", "mascot-card-title"), s.textContent = e.title, n.append(s), e.text !== void 0 && e.text !== "" && n.append(this.#_(e.text, "mascot-card-text"));
+    if (s.id = "mascot-card-title", s.className = "card-title", s.setAttribute("data-testid", "mascot-card-title"), s.textContent = t.title, n.append(s), t.text !== void 0 && t.text !== "" && n.append(this.#q(t.text, "mascot-card-text")), t.body !== void 0) {
+      const l = document.createElement("div");
+      l.className = "card-body", l.setAttribute("data-testid", "mascot-card-body"), t.body(l), n.append(l);
+    }
+    t.own === !0 && n.setAttribute("data-own", "");
     const a = document.createElement("div");
     a.className = "card-actions";
     let r = null;
-    if (e.ask !== void 0 && (n.setAttribute("data-ask", ""), r = _t(e.ask, {
-      link: (l, d, g, u) => this.#b(l, d, g, u, !1),
-      safe: (l) => this.#c(l),
+    if (t.ask !== void 0 && (n.setAttribute("data-ask", ""), r = _e(t.ask, {
+      link: (l, u, p, h) => this.#v(l, u, p, h, !1),
+      safe: (l) => this.#l(l),
       // The card goes first: an action may open a card of its own, which this one must not take away.
       action: (l) => {
         this.closeCard(), this.onAction?.(l);
       }
-    }), n.append(...r.nodes), a.append(r.send)), e.link !== void 0 && a.append(this.#b(e.link.href, e.link.label, "mascot-card-link", e.link.external, !1)), e.consent !== void 0) {
-      const l = e.consent;
-      n.append(this.#_(l.text, "mascot-support-text"));
-      const d = document.createElement("ul");
-      d.className = "card-details", d.setAttribute("data-testid", "mascot-support-details");
-      for (const g of l.details) {
-        const u = document.createElement("li");
-        u.textContent = `${g.label}: ${g.value}`, d.append(u);
+    }), n.append(...r.nodes), a.append(r.send)), t.link !== void 0 && a.append(this.#v(t.link.href, t.link.label, "mascot-card-link", t.link.external, !1)), t.consent !== void 0) {
+      const l = t.consent;
+      n.append(this.#q(l.text, "mascot-support-text"));
+      const u = document.createElement("ul");
+      u.className = "card-details", u.setAttribute("data-testid", "mascot-support-details");
+      for (const p of l.details) {
+        const h = document.createElement("li");
+        h.textContent = `${p.label}: ${p.value}`, u.append(h);
       }
-      n.append(d), a.append(
-        this.#b(l.attach.href, l.attach.label, "mascot-support-attach", l.external, !0),
-        this.#b(l.plain.href, l.plain.label, "mascot-support-plain", l.external, !1)
+      n.append(u), a.append(
+        this.#v(l.attach.href, l.attach.label, "mascot-support-attach", l.external, !0),
+        this.#v(l.plain.href, l.plain.label, "mascot-support-plain", l.external, !1)
       );
     }
     const o = document.createElement("button");
-    o.type = "button", o.className = "card-close", o.setAttribute("data-testid", "mascot-card-close"), o.textContent = e.closeLabel, o.addEventListener("click", this.#c(() => this.closeCard(!0))), a.append(o), n.append(a), t.append(n), this.#P = n, this.#U = r, r === null ? n.focus() : r.focus();
+    o.type = "button", o.className = "card-close", o.setAttribute("data-testid", "mascot-card-close"), o.textContent = t.closeLabel, o.addEventListener("click", this.#l(() => this.closeCard(!0))), a.append(o), n.append(a), e.append(n), this.#b = n, this.#S = t.own === !0, this.#U = r, r === null ? n.focus() : r.focus();
   }
   /** What the card of a question shows: the wait, the answer or the failure. Nothing when no such card is open. */
-  showAsk(e) {
-    this.#U?.show(e);
+  showAsk(t) {
+    this.#U?.show(t);
+  }
+  /** Whether the open card is a person's own work place (the notes), which a new page does not take away. */
+  ownCardOpen() {
+    return this.#b !== null && this.#S;
+  }
+  /** Whether the mascot is in the middle of something a reminder must not break: the menu, a card of the help, or no character at all. */
+  busy() {
+    return this.hidden || this.hasAttribute("data-hidden") || this.#c !== null && !this.#c.hidden || this.#b !== null && !this.#S;
+  }
+  /** Puts the focus on the open card, or on the character's button when there is none; Escape works from both. */
+  focusHome() {
+    (this.#b ?? this.#t)?.focus();
+  }
+  /** The layer reminders are drawn in: a live region of its own, over the card, that takes no focus (ADR-010, item 15). */
+  layer() {
+    if (this.#i === null) return null;
+    if (this.#C === null) {
+      const t = document.createElement("div");
+      t.className = "reminders", t.setAttribute("role", "status"), t.setAttribute("aria-live", "polite"), t.setAttribute("data-testid", "mascot-reminders"), this.#i.append(t), this.#C = t;
+    }
+    return this.#C;
+  }
+  /** Adds a stylesheet to the shadow root; a later mount does not know it, so the caller passes it in `styles` as well. */
+  addStyles(t) {
+    this.shadowRoot !== null && Et(this.shadowRoot, [t]);
   }
   /** Takes the card and its ring away; `restoreFocus` gives the focus back to the character's button. */
-  closeCard(e = !1) {
-    const t = this.#P;
-    t !== null && (this.#P = null, this.#U = null, t.remove(), this.setRing(null), e && this.#e?.focus(), this.onCardClose?.());
+  closeCard(t = !1) {
+    const e = this.#b;
+    e !== null && (this.#b = null, this.#S = !1, this.#U = null, e.remove(), this.setRing(null), t && this.#t?.focus(), this.onCardClose?.());
   }
   /**
    * A ring around a place of the page, drawn in a layer of its own that takes no clicks, and the character points
    * while it stands. It belongs to the card: with no card there is no ring. The box is the element's, in the window's
    * coordinates; null takes the ring away.
    */
-  setRing(e) {
-    if (e === null || this.#P === null) {
-      this.#E?.remove(), this.#E = null, this.#H(!1);
+  setRing(t) {
+    if (t === null || this.#b === null) {
+      this.#z?.remove(), this.#z = null, this.#T(!1);
       return;
     }
-    let t = this.#E;
-    t === null && (t = document.createElement("div"), t.className = "point-ring", t.setAttribute("aria-hidden", "true"), t.setAttribute("data-testid", "mascot-point-ring"), this.shadowRoot?.append(t), this.#E = t), t.style.setProperty("left", `${e.left - Q}px`), t.style.setProperty("top", `${e.top - Q}px`), t.style.setProperty("width", `${e.width + Q * 2}px`), t.style.setProperty("height", `${e.height + Q * 2}px`), this.#H(!0);
+    let e = this.#z;
+    e === null && (e = document.createElement("div"), e.className = "point-ring", e.setAttribute("aria-hidden", "true"), e.setAttribute("data-testid", "mascot-point-ring"), this.shadowRoot?.append(e), this.#z = e), e.style.setProperty("left", `${t.left - G}px`), e.style.setProperty("top", `${t.top - G}px`), e.style.setProperty("width", `${t.width + G * 2}px`), e.style.setProperty("height", `${t.height + G * 2}px`), this.#T(!0);
   }
-  #H(e) {
-    this.#R !== e && (this.#R = e, this.#D());
+  #T(t) {
+    this.#H !== t && (this.#H = t, this.#$());
   }
-  #_(e, t) {
+  #q(t, e) {
     const n = document.createElement("p");
-    return n.className = "card-text", n.setAttribute("data-testid", t), n.textContent = e, n;
+    return n.className = "card-text", n.setAttribute("data-testid", e), n.textContent = t, n;
   }
   /** A link that looks like a button; the address was checked by whoever built the card. */
-  #b(e, t, n, s, a) {
+  #v(t, e, n, s, a) {
     const r = document.createElement("a");
-    r.className = "card-link", r.href = e, r.textContent = t, r.setAttribute("data-testid", n), a && r.setAttribute("data-primary", ""), s && (r.target = "_blank", r.rel = "noopener noreferrer");
-    const o = s || e.startsWith("mailto:");
-    return r.addEventListener("click", this.#c(() => setTimeout(() => this.closeCard(o), 0))), r;
+    r.className = "card-link", r.href = t, r.textContent = e, r.setAttribute("data-testid", n), a && r.setAttribute("data-primary", ""), s && (r.target = "_blank", r.rel = "noopener noreferrer");
+    const o = s || t.startsWith("mailto:");
+    return r.addEventListener("click", this.#l(() => setTimeout(() => this.closeCard(o), 0))), r;
   }
   /** Whoever takes the element out of the page, the press and the glide end with it. */
   disconnectedCallback() {
-    this.#V();
+    this.#et();
   }
   destroy() {
-    this.#V(), this.closeMenu(), this.closeCard(), this.#l(), this.#s.destroy(), this.remove();
+    this.#et(), this.closeMenu(), this.closeCard(), this.#N(), this.#s.destroy(), this.remove();
   }
-  #c(e) {
-    return (...t) => {
+  #l(t) {
+    return (...e) => {
       try {
-        e(...t);
+        t(...e);
       } catch (n) {
         if (this.onError === null) throw n;
         this.onError(n);
       }
     };
   }
-  #a(e, t, n, s) {
+  #d(t, e, n, s) {
     const a = document.createElement("button");
-    return a.type = "button", a.className = "item", a.setAttribute("role", n), a.setAttribute("data-testid", t), a.textContent = e, a.addEventListener(
+    return a.type = "button", a.className = "item", a.setAttribute("role", n), a.setAttribute("data-testid", e), a.textContent = t, a.addEventListener(
       "click",
-      this.#c(() => {
-        this.onAction?.(s), As.has(s) && this.closeMenu();
+      this.#l(() => {
+        this.onAction?.(s), Es.has(s) && this.closeMenu();
       })
     ), a;
   }
   /** A link when the item has an address, a button that reports its id otherwise. */
-  #x(e) {
-    const t = document.createElement(e.href !== null ? "a" : "button");
-    return t.className = "item", t.setAttribute("role", "menuitem"), t.setAttribute("data-custom", ""), t.setAttribute("data-testid", `mascot-menu-item-${e.id}`), t.textContent = e.label, t instanceof HTMLAnchorElement && e.href !== null ? (t.href = e.href, e.newTab && (t.target = "_blank", t.rel = "noopener noreferrer"), t.addEventListener("click", this.#c(() => this.closeMenu(e.newTab)))) : t instanceof HTMLButtonElement && (t.type = "button", t.addEventListener(
+  #it(t) {
+    const e = document.createElement(t.href !== null ? "a" : "button");
+    return e.className = "item", e.setAttribute("role", "menuitem"), e.setAttribute("data-custom", ""), e.setAttribute("data-testid", `mascot-menu-item-${t.id}`), e.textContent = t.label, e instanceof HTMLAnchorElement && t.href !== null ? (e.href = t.href, t.newTab && (e.target = "_blank", e.rel = "noopener noreferrer"), e.addEventListener("click", this.#l(() => this.closeMenu(t.newTab)))) : e instanceof HTMLButtonElement && (e.type = "button", e.addEventListener(
       "click",
-      this.#c(() => {
-        this.closeMenu(!0), this.onSelect?.(e.id);
+      this.#l(() => {
+        this.closeMenu(!0), this.onSelect?.(t.id);
       })
-    )), t;
+    )), e;
   }
-  #B() {
-    return Array.from(this.#u?.querySelectorAll(".item") ?? []).filter((e) => !e.hidden);
+  #a() {
+    return Array.from(this.#c?.querySelectorAll(".item") ?? []).filter((t) => !t.hidden);
   }
   /**
    * The click on the character opens or closes the menu. The third pointer
    * click of a series ends with the menu shut and answers the series; the
    * keyboard's Enter and Space (a click without a pointer) are never counted.
    */
-  #te(e) {
-    if (this.#d) {
-      this.#d = !1, e.preventDefault();
+  #E(t) {
+    if (this.#u) {
+      this.#u = !1, t.preventDefault();
       return;
     }
-    if (this.#L && e.detail > 0) {
-      const t = Date.now();
-      if (this.#p = [...this.#p.filter((n) => t - n <= ys), t], this.#p.length >= ks) {
-        this.#p = [], this.closeMenu(), this.onPoke?.();
+    if (this.#P && t.detail > 0) {
+      const e = Date.now();
+      if (this.#g = [...this.#g.filter((n) => e - n <= ks), e], this.#g.length >= vs) {
+        this.#g = [], this.closeMenu(), this.onPoke?.();
         return;
       }
     }
-    this.#J();
+    this.#ot();
   }
-  #se(e) {
-    if (!(!this.#o || !e.isPrimary || e.button !== 0 || this.#t !== null)) {
-      this.#t = { pointer: e.pointerId, x: e.clientX, y: e.clientY, dragging: !1, box: null, dx: 0, dy: 0 }, document.addEventListener("dragstart", this.#h, !0);
+  #tt(t) {
+    if (!(!this.#r || !t.isPrimary || t.button !== 0 || this.#e !== null)) {
+      this.#e = { pointer: t.pointerId, x: t.clientX, y: t.clientY, dragging: !1, box: null, dx: 0, dy: 0 }, document.addEventListener("dragstart", this.#m, !0);
       try {
-        this.#e?.setPointerCapture(e.pointerId);
+        this.#t?.setPointerCapture(t.pointerId);
       } catch {
       }
     }
   }
-  #K(e) {
-    const t = this.#t;
-    if (t === null || e.pointerId !== t.pointer) return;
-    const n = e.clientX - t.x, s = e.clientY - t.y;
-    if (!t.dragging) {
-      if (Math.hypot(n, s) < vs) return;
-      this.#Q(t);
+  #at(t) {
+    const e = this.#e;
+    if (e === null || t.pointerId !== e.pointer) return;
+    const n = t.clientX - e.x, s = t.clientY - e.y;
+    if (!e.dragging) {
+      if (Math.hypot(n, s) < ws) return;
+      this.#rt(e);
     }
-    const a = t.box, r = this.#i;
+    const a = e.box, r = this.#i;
     if (a === null || r === null) return;
     const o = document.documentElement;
-    t.dx = xe(n, -a.left, o.clientWidth - a.right), t.dy = xe(s, -a.top, o.clientHeight - a.bottom), r.style.transform = `translate(${t.dx}px, ${t.dy}px)`;
+    e.dx = xt(n, -a.left, o.clientWidth - a.right), e.dy = xt(s, -a.top, o.clientHeight - a.bottom), r.style.transform = `translate(${e.dx}px, ${e.dy}px)`;
   }
-  #Q(e) {
-    e.dragging = !0, e.box = this.getBoundingClientRect(), this.#$(), this.closeMenu(), this.#l(), this.setAttribute("data-dragging", "");
+  #rt(t) {
+    t.dragging = !0, t.box = this.getBoundingClientRect(), this.#W(), this.closeMenu(), this.#N(), this.setAttribute("data-dragging", "");
   }
-  #Z(e, t) {
-    this.#t === null || e.pointerId !== this.#t.pointer || this.#z(t);
+  #Q(t, e) {
+    this.#e === null || t.pointerId !== this.#e.pointer || this.#V(e);
   }
   /** Ends a press. A drag that was dropped goes to the nearest corner, one that was cancelled goes back to where it stood. */
-  #z(e) {
-    const t = this.#t;
-    if (t === null) return;
-    this.#t = null, document.removeEventListener("dragstart", this.#h, !0);
+  #V(t) {
+    const e = this.#e;
+    if (e === null) return;
+    this.#e = null, document.removeEventListener("dragstart", this.#m, !0);
     try {
-      this.#e?.releasePointerCapture(t.pointer);
+      this.#t?.releasePointerCapture(e.pointer);
     } catch {
     }
-    const n = t.box;
-    if (!t.dragging || n === null) return;
-    this.removeAttribute("data-dragging"), this.#d = !0, setTimeout(() => {
-      this.#d = !1;
+    const n = e.box;
+    if (!e.dragging || n === null) return;
+    this.removeAttribute("data-dragging"), this.#u = !0, setTimeout(() => {
+      this.#u = !1;
     }, 0);
-    const s = n.left + t.dx, a = n.top + t.dy, r = e ? Es(s + n.width / 2, a + n.height / 2) : this.#n;
+    const s = n.left + e.dx, a = n.top + e.dy, r = t ? Ms(s + n.width / 2, a + n.height / 2) : this.#n;
     r !== this.#n && (this.setCorner(r), this.onMove?.(r));
     const o = this.getBoundingClientRect();
-    this.#ne(s - o.left, a - o.top);
+    this.#G(s - o.left, a - o.top);
   }
-  #V() {
-    this.#t = null, document.removeEventListener("dragstart", this.#h, !0), this.#$();
+  #et() {
+    this.#e = null, document.removeEventListener("dragstart", this.#m, !0), this.#W();
   }
   /** The character glides from where it was dropped to where its corner is. */
-  #ne(e, t) {
+  #G(t, e) {
     const n = this.#i;
     if (n === null) return;
-    this.#$();
+    this.#W();
     const s = (this.getAttribute("data-modifiers") ?? "").split(" ").includes("reduced");
-    if (e === 0 && t === 0 || s) {
+    if (t === 0 && e === 0 || s) {
       n.style.transform = "";
       return;
     }
-    n.style.transform = `translate(${e}px, ${t}px)`, n.getBoundingClientRect(), n.setAttribute("data-settling", ""), n.style.transform = "", this.#y = setTimeout(() => this.#$(), ws + 50);
+    n.style.transform = `translate(${t}px, ${e}px)`, n.getBoundingClientRect(), n.setAttribute("data-settling", ""), n.style.transform = "", this.#w = setTimeout(() => this.#W(), As + 50);
   }
-  #$() {
-    this.#y !== null && clearTimeout(this.#y), this.#y = null, this.#i?.removeAttribute("data-settling");
+  #W() {
+    this.#w !== null && clearTimeout(this.#w), this.#w = null, this.#i?.removeAttribute("data-settling");
   }
-  #J() {
-    if (this.#u !== null) {
-      if (!this.#u.hidden) {
+  #ot() {
+    if (this.#c !== null) {
+      if (!this.#c.hidden) {
         this.closeMenu();
         return;
       }
-      this.#l(), this.#u.hidden = !1, this.#e?.setAttribute("aria-expanded", "true"), this.#B()[0]?.focus(), this.#S = this.#c((e) => {
-        e.composedPath().includes(this) || this.closeMenu();
-      }), document.addEventListener("pointerdown", this.#S, !0);
+      this.#N(), this.#c.hidden = !1, this.#t?.setAttribute("aria-expanded", "true"), this.#a()[0]?.focus(), this.#L = this.#l((t) => {
+        t.composedPath().includes(this) || this.closeMenu();
+      }), document.addEventListener("pointerdown", this.#L, !0);
     }
   }
-  #G(e) {
-    const t = this.#B(), n = this.shadowRoot?.activeElement, s = t.indexOf(n);
-    e.key === "Escape" ? (e.preventDefault(), this.closeMenu(!0)) : e.key === "ArrowDown" ? (e.preventDefault(), t[(s + 1) % t.length]?.focus()) : e.key === "ArrowUp" ? (e.preventDefault(), t[(s - 1 + t.length) % t.length]?.focus()) : e.key === "Home" ? (e.preventDefault(), t[0]?.focus()) : e.key === "End" ? (e.preventDefault(), t[t.length - 1]?.focus()) : e.key === " " && n instanceof HTMLAnchorElement ? (e.preventDefault(), n.click()) : e.key === "Tab" && this.closeMenu();
+  #st(t) {
+    const e = this.#a(), n = this.shadowRoot?.activeElement, s = e.indexOf(n);
+    t.key === "Escape" ? (t.preventDefault(), this.closeMenu(!0)) : t.key === "ArrowDown" ? (t.preventDefault(), e[(s + 1) % e.length]?.focus()) : t.key === "ArrowUp" ? (t.preventDefault(), e[(s - 1 + e.length) % e.length]?.focus()) : t.key === "Home" ? (t.preventDefault(), e[0]?.focus()) : t.key === "End" ? (t.preventDefault(), e[e.length - 1]?.focus()) : t.key === " " && n instanceof HTMLAnchorElement ? (t.preventDefault(), n.click()) : t.key === "Tab" && this.closeMenu();
   }
-  #l() {
-    this.#w !== null && clearTimeout(this.#w), this.#w = null, this.#A?.removeAttribute("data-visible");
+  #N() {
+    this.#k !== null && clearTimeout(this.#k), this.#k = null, this.#M?.removeAttribute("data-visible");
   }
 }
 function Cs() {
-  customElements.get(we) === void 0 && customElements.define(we, Ss);
+  customElements.get(At) === void 0 && customElements.define(At, Ss);
 }
-const De = "admin-mascot:prefs:v1", ze = "admin-mascot:welcome-at:v1", Ae = { quiet: null, paused: null, hidden: null, corner: null, seen: [] };
-function Z() {
+async function Ls(i, t, e, n, s) {
+  try {
+    const a = await fetch(`${i}/${n}`, {
+      method: e,
+      credentials: "same-origin",
+      headers: {
+        Accept: "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+        "X-Admin-Locale": t,
+        ...s === void 0 ? {} : { "Content-Type": "application/json", ...ut() }
+      },
+      ...s === void 0 ? {} : { body: JSON.stringify(s) }
+    });
+    let r = null;
+    try {
+      r = await a.json();
+    } catch {
+    }
+    const o = typeof r == "object" && r !== null ? r.payload : null;
+    return { status: a.status, payload: typeof o == "object" && o !== null && !Array.isArray(o) ? o : null };
+  } catch {
+    return { status: 0, payload: null };
+  }
+}
+const zt = "admin-mascot:prefs:v1", $t = "admin-mascot:welcome-at:v1", Mt = { quiet: null, paused: null, hidden: null, corner: null, seen: [] };
+function J() {
   try {
     return window.localStorage;
   } catch {
     return null;
   }
 }
-function oe(i) {
+function ot(i) {
   return typeof i == "boolean" ? i : null;
 }
 function Ts() {
   try {
-    const i = JSON.parse(Z()?.getItem(De) ?? "null");
-    if (typeof i != "object" || i === null) return { ...Ae };
-    const e = i;
+    const i = JSON.parse(J()?.getItem(zt) ?? "null");
+    if (typeof i != "object" || i === null) return { ...Mt };
+    const t = i;
     return {
-      quiet: oe(e.quiet),
-      paused: oe(e.paused),
-      hidden: oe(e.hidden),
-      corner: de(e.corner),
-      seen: Array.isArray(e.seen) ? e.seen.filter((t) => typeof t == "string") : []
+      quiet: ot(t.quiet),
+      paused: ot(t.paused),
+      hidden: ot(t.hidden),
+      corner: ht(t.corner),
+      seen: Array.isArray(t.seen) ? t.seen.filter((e) => typeof e == "string") : []
     };
   } catch {
-    return { ...Ae };
+    return { ...Mt };
   }
 }
-function Ls(i) {
+function qs(i) {
   try {
-    Z()?.setItem(De, JSON.stringify(i));
+    J()?.setItem(zt, JSON.stringify(i));
   } catch {
   }
 }
-function qs() {
+function Ns() {
   try {
-    const i = Number(Z()?.getItem(ze));
+    const i = Number(J()?.getItem($t));
     return Number.isFinite(i) && i > 0 ? i : null;
   } catch {
     return null;
   }
 }
-function Ns(i) {
+function Os(i) {
   try {
-    Z()?.setItem(ze, String(i));
+    J()?.setItem($t, String(i));
   } catch {
   }
 }
-function Os(i, e = !1, t = "bottom-right") {
+function Rs(i, t = !1, e = "bottom-right") {
   return {
     enabled: i.enabled !== !1,
-    quiet: typeof i.quiet == "boolean" ? i.quiet : e,
+    quiet: typeof i.quiet == "boolean" ? i.quiet : t,
     paused: i.paused === !0,
-    corner: de(i.corner) ?? t,
+    corner: ht(i.corner) ?? e,
     seen: Array.isArray(i.seen) ? i.seen.filter((n) => typeof n == "string") : []
   };
 }
 class Ps {
   #s;
-  #r;
-  #i;
-  #e;
-  #n;
   #o;
+  #i;
   #t;
-  #d = Promise.resolve();
-  constructor(e) {
-    this.#s = e.api, this.#r = e.server, this.#i = e.quietForced, this.#e = e.locked, this.#n = { ...e.local, seen: [...e.local.seen] }, this.#o = e.onChange, this.#t = e.save ?? Ls;
+  #n;
+  #r;
+  #e;
+  #u = Promise.resolve();
+  constructor(t) {
+    this.#s = t.api, this.#o = t.server, this.#i = t.quietForced, this.#t = t.locked, this.#n = { ...t.local, seen: [...t.local.seen] }, this.#r = t.onChange, this.#e = t.save ?? qs;
   }
   view() {
     return {
-      quiet: this.#i || (this.canQuiet ? this.#n.quiet ?? this.#r.quiet : this.#r.quiet),
-      paused: this.#n.paused ?? this.#r.paused,
-      hidden: this.#n.hidden ?? !this.#r.enabled
+      quiet: this.#i || (this.canQuiet ? this.#n.quiet ?? this.#o.quiet : this.#o.quiet),
+      paused: this.#n.paused ?? this.#o.paused,
+      hidden: this.#n.hidden ?? !this.#o.enabled
     };
   }
   /** Whether the person may switch phrases off and on: not when the administrator has silenced them or locked the settings. */
   get canQuiet() {
-    return !this.#i && !this.#e;
+    return !this.#i && !this.#t;
   }
   /** The corner in force: the person's own drag while it stands, the server's value otherwise. A locked panel has only the administrator's. */
   get corner() {
-    return this.#e ? this.#r.corner : this.#n.corner ?? this.#r.corner;
+    return this.#t ? this.#o.corner : this.#n.corner ?? this.#o.corner;
   }
   /** Whether the person may move the mascot: not when the administrator has locked the personal settings. */
   get canMove() {
-    return !this.#e;
+    return !this.#t;
   }
   /** Whether the choices can be kept on the server, which is also what the do-not-disturb items need. */
   get remote() {
     return this.#s !== null;
   }
-  isSeen(e) {
-    return this.#r.seen.includes(e) || this.#n.seen.includes(e);
+  isSeen(t) {
+    return this.#o.seen.includes(t) || this.#n.seen.includes(t);
   }
   /**
    * The settings as the server holds them now. `saved` is true right after the person saved them on the screen: a corner
    * chosen there is newer than a drop the server once refused, so the browser lets that one go.
    */
-  reload(e, t = !1) {
-    t && this.#n.corner !== null && e.server.corner !== this.#r.corner && (this.#n.corner = null, this.#t(this.#n)), this.#s = e.api, this.#r = e.server, this.#i = e.quietForced, this.#e = e.locked, this.#o(this.view());
+  reload(t, e = !1) {
+    e && this.#n.corner !== null && t.server.corner !== this.#o.corner && (this.#n.corner = null, this.#e(this.#n)), this.#s = t.api, this.#o = t.server, this.#i = t.quietForced, this.#t = t.locked, this.#r(this.view());
   }
-  toggle(e) {
-    e === "quiet" && !this.canQuiet || this.#y(e, !this.view()[e]);
+  toggle(t) {
+    t === "quiet" && !this.canQuiet || this.#w(t, !this.view()[t]);
   }
-  setHidden(e) {
-    this.#y("hidden", e);
+  setHidden(t) {
+    this.#w("hidden", t);
   }
   /** Where the person dropped the mascot. Like the other choices: shown at once, kept in the browser until the server has it. */
-  setCorner(e) {
-    if (!(!this.canMove || e === this.corner)) {
-      if (this.#n.corner = e, this.#o(this.view()), this.#s === null) {
-        this.#t(this.#n);
+  setCorner(t) {
+    if (!(!this.canMove || t === this.corner)) {
+      if (this.#n.corner = t, this.#r(this.view()), this.#s === null) {
+        this.#e(this.#n);
         return;
       }
-      this.#h({ corner: e }, { key: "corner", value: e });
+      this.#m({ corner: t }, { key: "corner", value: t });
     }
   }
   /** The hint is kept in the browser at once and on the server when it can be reached; once the server holds it, the browser lets go. */
-  markSeen(e) {
-    this.isSeen(e) || (this.#n.seen = [...this.#n.seen, e], this.#t(this.#n), this.#s !== null && this.#h({ seen: [e] }, null));
+  markSeen(t) {
+    this.isSeen(t) || (this.#n.seen = [...this.#n.seen, t], this.#e(this.#n), this.#s !== null && this.#m({ seen: [t] }, null));
   }
   /** Do not disturb, until this moment (epoch milliseconds), or no longer with null. Only the server keeps it. */
-  suspendUntil(e) {
-    return this.#s === null ? Promise.resolve() : this.#h({ dnd_until: e }, null);
+  suspendUntil(t) {
+    return this.#s === null ? Promise.resolve() : this.#m({ dnd_until: t }, null);
   }
   /** Resolves when every write sent so far has been answered. */
   settled() {
-    return this.#d;
+    return this.#u;
   }
-  #y(e, t) {
-    if (this.#n[e] = t, this.#o(this.view()), this.#s === null) {
-      this.#t(this.#n);
+  #w(t, e) {
+    if (this.#n[t] = e, this.#r(this.view()), this.#s === null) {
+      this.#e(this.#n);
       return;
     }
-    const n = e === "hidden" ? { enabled: !t } : { [e]: t };
-    this.#h(n, { key: e, value: t });
+    const n = t === "hidden" ? { enabled: !e } : { [t]: e };
+    this.#m(n, { key: t, value: e });
   }
-  #h(e, t) {
+  #m(t, e) {
     const n = this.#s;
-    return this.#d = this.#d.then(async () => {
-      const s = n === null ? null : await n.put(e);
+    return this.#u = this.#u.then(async () => {
+      const s = n === null ? null : await n.put(t);
       if (s === null) {
-        this.#t(this.#n);
+        this.#e(this.#n);
         return;
       }
-      this.#r = Os(s, this.#r.quiet, this.#r.corner), t !== null && this.#n[t.key] === t.value && (this.#n[t.key] = null, this.#t(this.#n));
-      const a = this.#n.seen.filter((r) => !this.#r.seen.includes(r));
-      a.length !== this.#n.seen.length && (this.#n.seen = a, this.#t(this.#n)), this.#o(this.view());
-    }), this.#d;
+      this.#o = Rs(s, this.#o.quiet, this.#o.corner), e !== null && this.#n[e.key] === e.value && (this.#n[e.key] = null, this.#e(this.#n));
+      const a = this.#n.seen.filter((r) => !this.#o.seen.includes(r));
+      a.length !== this.#n.seen.length && (this.#n.seen = a, this.#e(this.#n)), this.#r(this.view());
+    }), this.#u;
   }
 }
 const _s = 5e3, Is = (i) => import(
   /* @vite-ignore */
   i
-), Rs = [
+), Ds = [
   ["look", (i) => i.manifest.look !== void 0],
   ["moves", (i) => Object.keys(i.manifest.moves ?? {}).length > 0],
   ["seasons", (i) => (i.manifest.seasons ?? []).length > 0],
   ["variables", (i) => Object.keys(i.manifest.variables?.light ?? {}).length + Object.keys(i.manifest.variables?.dark ?? {}).length > 0]
 ];
-function Ds(i) {
+function zs(i) {
   if (typeof i != "object" || i === null) return !1;
-  const e = i;
-  return typeof e.mount == "function" && typeof e.play == "function" && typeof e.setModifiers == "function" && typeof e.destroy == "function" && typeof e.capabilities == "object" && e.capabilities !== null;
+  const t = i;
+  return typeof t.mount == "function" && typeof t.play == "function" && typeof t.setModifiers == "function" && typeof t.destroy == "function" && typeof t.capabilities == "object" && t.capabilities !== null;
 }
-async function zs(i, e = _s, t = Is) {
+async function $s(i, t = _s, e = Is) {
   let n;
   const s = new Promise((a, r) => {
-    n = setTimeout(() => r(new Error("the module of the renderer did not arrive in time")), e);
+    n = setTimeout(() => r(new Error("the module of the renderer did not arrive in time")), t);
   });
   try {
-    const r = (await Promise.race([t(i), s]))?.default;
+    const r = (await Promise.race([e(i), s]))?.default;
     if (typeof r != "function") throw new Error("the module of the renderer has no default function");
     const o = r();
-    if (!Ds(o)) throw new Error("the module of the renderer did not give a renderer");
+    if (!zs(o)) throw new Error("the module of the renderer did not give a renderer");
     return o;
   } finally {
     clearTimeout(n);
   }
 }
-function $s(i, e) {
-  for (const [t, n] of Rs)
-    if (n(i) && e.capabilities[t] !== !0) return t;
+function js(i, t) {
+  for (const [e, n] of Ds)
+    if (n(i) && t.capabilities[e] !== !0) return e;
   return null;
 }
-function js(i, e, t) {
-  return i.height <= 0 || i.right <= e.left || i.left >= e.right || i.top + i.height <= e.top ? 0 : Math.max(0, Math.ceil(e.bottom - (i.top - t)));
+function Us(i, t, e) {
+  return i.height <= 0 || i.right <= t.left || i.left >= t.right || i.top + i.height <= t.top ? 0 : Math.max(0, Math.ceil(t.bottom - (i.top - e)));
 }
-function Us(i, e, t) {
-  return i.reduce((n, s) => Math.max(n, js(s, e, t)), 0);
+function Fs(i, t, e) {
+  return i.reduce((n, s) => Math.max(n, Us(s, t, e)), 0);
 }
-const Ee = "(prefers-reduced-motion: reduce)", Fs = 1e3, Ws = ".uid-toast-list", Hs = '[data-testid="screen-savebar"], [data-testid="form-savebar"]', Xs = 8, Ys = 120, Bs = 3600 * 1e3, Me = 60, Ks = 7e3, Qs = /* @__PURE__ */ new Set([
+const St = "(prefers-reduced-motion: reduce)", Hs = 1e3, Ws = ".uid-toast-list", Xs = '[data-testid="screen-savebar"], [data-testid="form-savebar"]', Ys = 8, Bs = 120, Ks = 3600 * 1e3, Ct = 60, Qs = 7e3, Vs = /* @__PURE__ */ new Set([
   "page:enter",
   "request:start",
   "request:end",
@@ -2367,183 +2430,199 @@ const Ee = "(prefers-reduced-motion: reduce)", Fs = 1e3, Ws = ".uid-toast-list",
   "notifications:change",
   "status:change"
 ]);
-function Se(i) {
+function Gs() {
+  const i = new URL(import.meta.url);
+  return new URL(`mascot-notes.js${i.search}`, i).href;
+}
+function Lt(i) {
   return { enabled: i.enabled, quiet: i.quiet, paused: i.paused, corner: i.corner, seen: i.seen };
 }
-function Ce(i, e) {
-  return i.api === null ? null : new lt(i.api, () => e.locale);
+function Tt(i, t) {
+  return i.api === null ? null : new ce(i.api, () => t.locale);
 }
-function Vs() {
-  const i = navigator, e = i.userAgentData?.platform ?? i.platform ?? "";
-  return /mac|iphone|ipad/i.test(e) ? "⌘K" : "Ctrl+K";
+function Zs() {
+  const i = navigator, t = i.userAgentData?.platform ?? i.platform ?? "";
+  return /mac|iphone|ipad/i.test(t) ? "⌘K" : "Ctrl+K";
 }
-class Gs {
+class Js {
   #s;
-  #r;
-  #i;
-  #e;
-  #n;
   #o;
-  #t = null;
-  #d = null;
-  #y = 0;
-  #h = 0;
-  #Y = null;
-  #A = null;
-  #C = [];
-  #T = null;
-  #p = null;
-  #L = null;
+  #i;
+  #t;
+  #n;
+  #r;
+  #e = null;
   #u = null;
-  #k = null;
-  #I = 0;
-  /** The do-not-disturb the person started in this page (epoch milliseconds), 0 when none. A reload leaves it to the loader. */
-  #f = 0;
+  #w = 0;
+  #m = 0;
+  #J = null;
+  #M = null;
+  #O = [];
+  #R = null;
   #g = null;
-  #m = !1;
-  #q = !1;
+  #P = null;
+  #c = null;
+  #A = null;
+  #j = 0;
+  /** The do-not-disturb the person started in this page (epoch milliseconds), 0 when none. A reload leaves it to the loader. */
+  #p = 0;
+  #y = null;
+  #f = !1;
+  #_ = !1;
   /** The pack in the element, or the one about to be: the built-in one until another has come. */
-  #v = F;
+  #x = W;
   /** What draws it: the built-in SVG renderer, or the one an adapter package gave (PCK-13). Never reused after the element is gone. */
-  #N = new $();
+  #I = new U();
   /** Whether the first pack has come and the mascot has started. */
   #U = !1;
   /** The pack and the module asked for, as one key; `undefined` before the first look at the config. A failed one is not asked again. */
-  #F = void 0;
+  #Y = void 0;
   /** Counts the choices of a pack, so that an answer that comes late for an earlier choice is dropped. */
-  #O = 0;
-  #W;
-  #P;
-  #E;
-  /** The season of the person's own calendar day, or null. Read at the start, on a new page and when the tab comes back, never by a timer (PRF-04). */
-  #M = null;
-  /** The look the element was last told about, so that a renderer is spoken to when it changes and not on every page. */
-  #R = null;
-  #w;
-  /** Whether a change of the quiet mode that arrives now is one the person has just made on this page. */
-  #S = !0;
-  /** Counts the asks for a hint, so that an answer that comes after the person went elsewhere is dropped. */
   #D = 0;
+  #B;
+  #K;
+  #b;
+  #S;
+  /** The season of the person's own calendar day, or null. Read at the start, on a new page and when the tab comes back, never by a timer (PRF-04). */
+  #C = null;
+  /** The look the element was last told about, so that a renderer is spoken to when it changes and not on every page. */
+  #z = null;
+  #F;
+  /** Whether a change of the quiet mode that arrives now is one the person has just made on this page. */
+  #H = !0;
+  /** Counts the asks for a hint, so that an answer that comes after the person went elsewhere is dropped. */
+  #k = 0;
   /** Takes the listeners of the ring off; null while no ring stands. */
-  #H = null;
-  #_ = 0;
+  #L = null;
+  #$ = 0;
   /** The question to the model that is in flight; null when none is. The person's text is never kept here, only passed on. */
-  #b = null;
-  constructor(e, t, n, s = {}) {
+  #T = null;
+  /** The notes module once it has come (NTE-10); null while nobody has needed it. */
+  #q = null;
+  /** The module has been asked for and has not come: whether the card is to open when it does. */
+  #v = null;
+  /** The styles the module added to the shadow root, so that a character drawn again gets them too. */
+  #l = [];
+  /** Tells the module its card is gone; set while the card of the notes is the open one. */
+  #d = null;
+  constructor(t, e, n, s = {}) {
     const a = s.random ?? Math.random;
-    this.#s = e, this.#r = n, this.#i = t, this.#w = a, this.#W = s.loadPack ?? ((o) => ms(o)), this.#P = s.loadRenderer ?? ((o) => zs(o)), this.#E = s.today ?? (() => /* @__PURE__ */ new Date()), this.#M = ie(this.#E()), this.#e = new St(t.phrases, () => e.locale, a), this.#n = new Ps({
-      api: Ce(t, e),
-      server: Se(t),
-      quietForced: t.quietForced,
-      locked: t.locked,
+    this.#s = t, this.#o = n, this.#i = e, this.#F = a, this.#B = s.loadPack ?? ((o) => ps(o)), this.#K = s.loadRenderer ?? ((o) => $s(o)), this.#b = s.loadNotes ?? (() => import(
+      /* @vite-ignore */
+      Gs()
+    )), this.#S = s.today ?? (() => /* @__PURE__ */ new Date()), this.#C = it(this.#S()), this.#t = new Ce(e.phrases, () => t.locale, a), this.#n = new Ps({
+      api: Tt(e, t),
+      server: Lt(e),
+      quietForced: e.quietForced,
+      locked: e.locked,
       local: Ts(),
-      onChange: (o) => this.#a(() => this.#Pe(o))()
+      onChange: (o) => this.#a(() => this.#Ut(o))()
     });
     const r = this.#n.view();
-    this.#o = kt({
+    this.#r = ve({
       now: Date.now(),
-      authenticated: e.session.authenticated,
-      lastWelcomeAt: qs(),
+      authenticated: t.session.authenticated,
+      lastWelcomeAt: Ns(),
       quiet: r.quiet,
       browserOffline: typeof navigator < "u" && navigator.onLine === !1,
       hintSeen: this.#n.isSeen("search"),
       hidden: document.hidden,
       modifiers: {
-        dark: e.theme === "dark",
-        disguise: e.session.impersonating || e.session.rolePreview,
-        reduced: window.matchMedia(Ee).matches,
+        dark: t.theme === "dark",
+        disguise: t.session.impersonating || t.session.rolePreview,
+        reduced: window.matchMedia(St).matches,
         paused: r.paused || document.hidden
       }
     });
   }
   start() {
-    this.#me(), this.#B();
+    this.#wt(), this.#tt();
   }
   /**
    * Everything after the first pack is in hand: the character is drawn, the Director is fed and the listeners are
    * on. A pack from the server makes this wait for it, so that the greeting does not go to a character that is not
    * there yet.
    */
-  #c() {
-    this.#Q(), this.#l({ type: "tick" }), this.#A = this.#s.events.onAny(
+  #it() {
+    this.#V(), this.#h({ type: "tick" }), this.#M = this.#s.events.onAny(
       this.#a((s, a) => {
-        Qs.has(s) && this.#l({ type: "event", name: s, payload: a });
+        Vs.has(s) && this.#h({ type: "event", name: s, payload: a });
       })
-    ), this.#s.page !== null && this.#l({ type: "event", name: "page:enter", payload: { kind: this.#s.page } }), this.#x(window, "online", () => this.#l({ type: "online", online: !0 })), this.#x(window, "offline", () => this.#l({ type: "online", online: !1 })), this.#x(document, "visibilitychange", () => {
-      this.#pe(), document.hidden || this.#Z();
+    ), this.#s.page !== null && this.#h({ type: "event", name: "page:enter", payload: { kind: this.#s.page } }), this.#E(window, "online", () => this.#h({ type: "online", online: !0 })), this.#E(window, "offline", () => this.#h({ type: "online", online: !1 })), this.#E(document, "visibilitychange", () => {
+      this.#At(), document.hidden || this.#et();
     });
-    const e = window.matchMedia(Ee), t = this.#a(() => this.#l({ type: "modifier", name: "reduced", on: e.matches }));
-    e.addEventListener("change", t), this.#C.push(() => e.removeEventListener("change", t));
+    const t = window.matchMedia(St), e = this.#a(() => this.#h({ type: "modifier", name: "reduced", on: t.matches }));
+    t.addEventListener("change", e), this.#O.push(() => t.removeEventListener("change", e));
     const n = { passive: !0, capture: !0 };
-    this.#x(window, "pointermove", (s) => {
-      this.#ce(), this.#_e(s);
-    }, n), this.#x(window, "pointerdown", () => this.#ce(), n), this.#x(window, "keydown", () => this.#ce(), n), this.#be();
+    this.#E(window, "pointermove", (s) => {
+      this.#gt(), this.#Ft(s);
+    }, n), this.#E(window, "pointerdown", () => this.#gt(), n), this.#E(window, "keydown", () => this.#gt(), n), this.#Et(), this.#i.notes?.pending === !0 && this.#dt(!1);
   }
   stop() {
-    if (!this.#m) {
-      this.#m = !0, this.#A?.(), this.#A = null, this.#D++, this.#re(), this.#fe(), this.#p?.disconnect(), this.#p = null, this.#T = null, this.#u?.disconnect(), this.#u = null, this.#L = null, this.#k !== null && clearTimeout(this.#k), this.#k = null, cancelAnimationFrame(this.#I), this.#g !== null && clearTimeout(this.#g), this.#g = null, this.#d !== null && clearTimeout(this.#d), this.#d = null, cancelAnimationFrame(this.#h);
-      for (const e of this.#C.splice(0)) e();
-      this.#J();
+    if (!this.#f) {
+      this.#f = !0, this.#ft(), this.#M?.(), this.#M = null, this.#k++, this.#ht(), this.#vt(), this.#g?.disconnect(), this.#g = null, this.#R = null, this.#c?.disconnect(), this.#c = null, this.#P = null, this.#A !== null && clearTimeout(this.#A), this.#A = null, cancelAnimationFrame(this.#j), this.#y !== null && clearTimeout(this.#y), this.#y = null, this.#u !== null && clearTimeout(this.#u), this.#u = null, cancelAnimationFrame(this.#m);
+      for (const t of this.#O.splice(0)) t();
+      this.#N();
     }
   }
   /** What the person gets in the panel's life after the first config: a newer config of the same person. */
-  apply(e, t = !1) {
-    if (this.#m) return;
-    t && (this.#f = 0);
-    const n = Ie(e);
-    this.#i = n, this.#e.setBooks(n.phrases), this.#B(), this.#me(), this.#S = t;
+  apply(t, e = !1) {
+    if (this.#f) return;
+    e && (this.#p = 0);
+    const n = It(t);
+    this.#i = n, n.notes === null ? this.#ft() : n.notes.pending && this.#U && this.#dt(!1), this.#t.setBooks(n.phrases), this.#tt(), this.#wt(), this.#H = e;
     try {
-      this.#n.reload({ api: Ce(n, this.#s), server: Se(n), quietForced: n.quietForced, locked: n.locked }, t);
+      this.#n.reload({ api: Tt(n, this.#s), server: Lt(n), quietForced: n.quietForced, locked: n.locked }, e);
     } finally {
-      this.#S = !0;
+      this.#H = !0;
     }
-    const s = this.#t;
-    s !== null && (this.#$(s), s.setSize(n.size), s.setCapabilities(this.#X()), s.setItems(this.#ae()), s.setPoke(this.#de()), s.hidden = !this.#G(), this.#z()), this.#l({ type: "tick" });
+    const s = this.#e;
+    s !== null && (this.#st(s), s.setSize(n.size), s.setCapabilities(this.#Z()), s.setItems(this.#ut()), s.setPoke(this.#yt()), s.hidden = !this.#lt(), this.#G()), this.#h({ type: "tick" });
   }
-  crash(e) {
-    if (this.#q) return;
-    this.#q = !0;
+  crash(t) {
+    if (this.#_) return;
+    this.#_ = !0;
     try {
       this.stop();
     } catch {
     }
-    const t = e instanceof Error ? e.message : String(e);
-    this.#s.warn(`The mascot stopped after an error: ${t}`), this.#r.crashed();
+    const e = t instanceof Error ? t.message : String(t);
+    this.#s.warn(`The mascot stopped after an error: ${e}`), this.#o.crashed();
   }
   /** Every callback the runtime hands out goes through here, so that one failure ends the mascot and not the page. */
-  #a(e) {
-    return (...t) => {
+  #a(t) {
+    return (...e) => {
       try {
-        e(...t);
+        t(...e);
       } catch (n) {
         this.crash(n);
       }
     };
   }
-  #x(e, t, n, s) {
+  #E(t, e, n, s) {
     const a = this.#a(n);
-    e.addEventListener(t, a, s), this.#C.push(() => e.removeEventListener(t, a, s));
+    t.addEventListener(e, a, s), this.#O.push(() => t.removeEventListener(e, a, s));
   }
   /**
    * Puts the pack the config names in place. The built-in character is there at once, as it always was. Any other
    * comes from the server: until it has, the character is not drawn, and when it cannot be had (the server says
    * no, the answer is not a pack) the built-in one is drawn instead and the console says why.
    */
-  #B() {
-    const e = this.#i.pack, t = e.url === null ? "" : `${e.url}|${e.renderer?.id ?? ""}|${e.renderer?.module ?? ""}`;
-    if (t === this.#F) return;
-    this.#F = t;
-    const n = ++this.#O;
-    if (e.url === null) {
-      this.#K(F, new $());
+  #tt() {
+    const t = this.#i.pack, e = t.url === null ? "" : `${t.url}|${t.renderer?.id ?? ""}|${t.renderer?.module ?? ""}`;
+    if (e === this.#Y) return;
+    this.#Y = e;
+    const n = ++this.#D;
+    if (t.url === null) {
+      this.#Q(W, new U());
       return;
     }
-    this.#te(e.url, e.renderer).then(
+    this.#at(t.url, t.renderer).then(
       this.#a(({ pack: s, renderer: a }) => {
-        n === this.#O && this.#K(s, a);
+        n === this.#D && this.#Q(s, a);
       }),
       this.#a((s) => {
-        n === this.#O && this.#se(`The pack ${e.id} was not loaded, the built-in one is shown: ${s instanceof Error ? s.message : String(s)}`);
+        n === this.#D && this.#rt(`The pack ${t.id} was not loaded, the built-in one is shown: ${s instanceof Error ? s.message : String(s)}`);
       })
     );
   }
@@ -2551,421 +2630,485 @@ class Gs {
    * The pack and what draws it. The module of an adapter's renderer comes from the page's config and is fetched with
    * the pack, not after it; it is fetched only for a pack that needs it, and only from a path of this site (SAF-03).
    */
-  async #te(e, t) {
-    const n = t?.module ?? null, [s, a] = await Promise.all([
-      this.#W(e),
-      n === null ? Promise.resolve(null) : this.#P(n)
+  async #at(t, e) {
+    const n = e?.module ?? null, [s, a] = await Promise.all([
+      this.#B(t),
+      n === null ? Promise.resolve(null) : this.#K(n)
     ]);
-    if (s.manifest.renderer === "svg") return { pack: s, renderer: new $() };
-    if (t === null || t.id !== s.manifest.renderer)
+    if (s.manifest.renderer === "svg") return { pack: s, renderer: new U() };
+    if (e === null || e.id !== s.manifest.renderer)
       throw new Error(`the pack needs the renderer ${s.manifest.renderer}, which the page did not name`);
-    if (a === null) throw new Error(`the module of the renderer ${t.id} is not a path of this site`);
-    const r = $s(s, a);
-    if (r !== null) throw new Error(`the renderer ${t.id} does not support ${r}`);
+    if (a === null) throw new Error(`the module of the renderer ${e.id} is not a path of this site`);
+    const r = js(s, a);
+    if (r !== null) throw new Error(`the renderer ${e.id} does not support ${r}`);
     return { pack: s, renderer: a };
   }
   /** The built-in character stands in for one that cannot be drawn; the console says why, once. */
-  #se(e) {
-    this.#s.warn(e), this.#K(F, new $());
+  #rt(t) {
+    this.#s.warn(t), this.#Q(W, new U());
   }
   /** The first pack starts the mascot; a later one takes the place of the character that is drawn. */
-  #K(e, t) {
-    if (!this.#m) {
-      if (this.#J(), this.#v = e, this.#N = t, this.#e.setPack(e.manifest.phrases ?? {}), !this.#U) {
-        this.#U = !0, this.#c();
+  #Q(t, e) {
+    if (!this.#f) {
+      if (this.#N(), this.#x = t, this.#I = e, this.#t.setPack(t.manifest.phrases ?? {}), !this.#U) {
+        this.#U = !0, this.#it();
         return;
       }
-      this.#Q(), this.#j();
+      this.#V(), this.#X();
     }
   }
-  #Q() {
-    if (this.#t !== null || this.#m) return;
+  #V() {
+    if (this.#e !== null || this.#f) return;
     Cs();
-    const e = document.createElement("admin-mascot");
-    e.onAction = this.#a((n) => this.#qe(n)), e.onSelect = this.#a((n) => this.#Le(n)), e.onError = (n) => this.crash(n), e.onPoke = this.#a(() => this.#l({ type: "poke" })), e.onCardClose = this.#a(() => {
-      this.#re(), this.#fe();
-    }), e.onMove = this.#a((n) => this.#n.setCorner(n)), e.hidden = !this.#G(), document.body.append(e);
-    const t = {
-      pack: this.#v,
-      renderer: this.#N,
+    const t = document.createElement("admin-mascot");
+    t.onAction = this.#a((n) => this.#zt(n)), t.onSelect = this.#a((n) => this.#Dt(n)), t.onError = (n) => this.crash(n), t.onPoke = this.#a(() => this.#h({ type: "poke" })), t.onCardClose = this.#a(() => {
+      this.#ht(), this.#vt();
+      const n = this.#d;
+      this.#d = null, n?.();
+    }), t.onMove = this.#a((n) => this.#n.setCorner(n)), t.hidden = !this.#lt(), document.body.append(t);
+    const e = {
+      pack: this.#x,
+      renderer: this.#I,
       corner: this.#n.corner,
       size: this.#i.size,
-      prefs: this.#le(),
-      capabilities: this.#X(),
-      items: this.#ae(),
+      prefs: this.#pt(),
+      capabilities: this.#Z(),
+      items: this.#ut(),
+      styles: this.#l,
       labels: {
-        open: this.#e.get("menu.open"),
-        pause: this.#e.get("menu.pause"),
-        quiet: this.#e.get("menu.quiet"),
-        dndHour: this.#e.get("menu.dnd-hour"),
-        dndDay: this.#e.get("menu.dnd-day"),
-        settings: this.#e.get("menu.settings"),
-        hide: this.#e.get("menu.hide"),
-        show: this.#e.get("menu.show"),
-        hint: this.#e.get("menu.hint"),
-        ask: this.#e.get("menu.ask"),
-        search: this.#e.get("menu.search"),
-        support: this.#e.get("menu.support")
+        open: this.#t.get("menu.open"),
+        pause: this.#t.get("menu.pause"),
+        quiet: this.#t.get("menu.quiet"),
+        dndHour: this.#t.get("menu.dnd-hour"),
+        dndDay: this.#t.get("menu.dnd-day"),
+        settings: this.#t.get("menu.settings"),
+        hide: this.#t.get("menu.hide"),
+        show: this.#t.get("menu.show"),
+        hint: this.#t.get("menu.hint"),
+        ask: this.#t.get("menu.ask"),
+        search: this.#t.get("menu.search"),
+        support: this.#t.get("menu.support"),
+        notes: this.#t.get("menu.notes")
       }
     };
     try {
-      e.mount(t);
+      t.mount(e);
     } catch (n) {
-      if (this.#v.manifest.renderer === "svg") throw n;
+      if (this.#x.manifest.renderer === "svg") throw n;
       try {
-        e.destroy();
+        t.destroy();
       } catch {
-        e.remove();
+        t.remove();
       }
-      this.#s.warn(`The renderer of the pack ${this.#v.manifest.id} failed, the built-in one is shown: ${n instanceof Error ? n.message : String(n)}`), this.#v = F, this.#N = new $(), this.#e.setPack(F.manifest.phrases ?? {}), this.#Q();
+      this.#s.warn(`The renderer of the pack ${this.#x.manifest.id} failed, the built-in one is shown: ${n instanceof Error ? n.message : String(n)}`), this.#x = W, this.#I = new U(), this.#t.setPack(W.manifest.phrases ?? {}), this.#V();
       return;
     }
-    this.#t = e, this.#R = null, e.setLifeOffsets(this.#w() * Me, this.#w() * Me), e.setPoke(this.#de()), e.setDraggable(this.#n.canMove), e.render(this.#o.state, this.#o.modifiers), e.setConcern(le(this.#o)), this.#z();
+    this.#e = t, this.#z = null, t.setLifeOffsets(this.#F() * Ct, this.#F() * Ct), t.setPoke(this.#yt()), t.setDraggable(this.#n.canMove), t.render(this.#r.state, this.#r.modifiers), t.setConcern(lt(this.#r)), this.#G();
   }
   /** Reads the calendar again and shows what it says. */
-  #Z() {
-    this.#M = ie(this.#E()), this.#z();
+  #et() {
+    this.#C = it(this.#S()), this.#G();
   }
-  #z() {
-    const e = this.#V();
-    this.#t === null || e === this.#R || (this.#R = e, this.#t.setSeason(e));
+  #G() {
+    const t = this.#W();
+    this.#e === null || t === this.#z || (this.#z = t, this.#e.setSeason(t));
   }
   /**
    * R-19: the look of the season of today. The profile is the one the person chose, not the one the language lowers it
    * to: a look has no words, and it shows in every language. A tool is not asked for what it did not claim, and a pack
    * is not asked for a season it does not draw.
    */
-  #V() {
-    const e = this.#M;
-    return e === null || this.#i.director.profile !== "lively" || this.#i.director.disabled.includes("seasons") || this.#N.capabilities.seasons !== !0 || !(this.#v.manifest.seasons ?? []).includes(e.id) ? null : e.id;
+  #W() {
+    const t = this.#C;
+    return t === null || this.#i.director.profile !== "lively" || this.#i.director.disabled.includes("seasons") || this.#I.capabilities.seasons !== !0 || !(this.#x.manifest.seasons ?? []).includes(t.id) ? null : t.id;
   }
   /** The season the festive remarks may be about (R-28): the one shown, in a language that has the remarks written. */
-  #ne() {
-    const e = this.#M;
-    return e !== null && this.#V() === e.id && this.#e.native(`season.${e.id}.poke`) ? e : null;
+  #ot() {
+    const t = this.#C;
+    return t !== null && this.#W() === t.id && this.#t.native(`season.${t.id}.poke`) ? t : null;
   }
   /** Puts the character in the corner in force and lets it be taken from there only where the person may move it. */
-  #$(e) {
-    e.setCorner(this.#n.corner), e.setDraggable(this.#n.canMove), this.#j();
+  #st(t) {
+    t.setCorner(this.#n.corner), t.setDraggable(this.#n.canMove), this.#X();
   }
-  #J() {
-    this.#t?.destroy(), this.#t = null;
+  #N() {
+    this.#e?.destroy(), this.#e = null;
   }
-  #G() {
+  #lt() {
     return this.#i.showOnLogin || this.#s.page !== null && this.#s.page !== "login";
   }
-  #l(e) {
-    if (this.#m) return;
-    e.type === "event" && e.name === "page:enter" && (this.#M = ie(this.#E()));
-    const t = this.#o, n = wt(t, e, Date.now(), this.#ke());
-    if (this.#o = n.state, e.type === "event" && e.name === "auth:change" && !n.state.authenticated && (this.#i = { ...this.#i, menu: { items: [], dropped: 0 }, help: et, api: null, screen: null }), this.#t !== null) {
-      e.type === "event" && e.name === "page:enter" && (this.#t.hidden = !this.#G(), this.#he(), this.#t.setCapabilities(this.#X()), this.#z()), e.type === "event" && e.name === "auth:change" && (this.#he(), this.#t.setItems(this.#ae()), this.#t.setCapabilities(this.#X())), (n.state.state !== t.state || !Js(n.state, t)) && this.#t.render(n.state.state, n.state.modifiers);
-      const s = le(n.state);
-      s !== le(t) && this.#t.setConcern(s);
+  #h(t) {
+    if (this.#f) return;
+    t.type === "event" && t.name === "page:enter" && (this.#C = it(this.#S()));
+    const e = this.#r, n = Ae(e, t, Date.now(), this.#St());
+    if (this.#r = n.state, t.type === "event" && t.name === "auth:change" && !n.state.authenticated && (this.#i = { ...this.#i, menu: { items: [], dropped: 0 }, help: ee, api: null, screen: null, notes: null }, this.#ft()), this.#e !== null) {
+      t.type === "event" && t.name === "page:enter" && (this.#e.hidden = !this.#lt(), this.#kt(!0), this.#e.setCapabilities(this.#Z()), this.#G()), t.type === "event" && t.name === "auth:change" && (this.#kt(), this.#e.setItems(this.#ut()), this.#e.setCapabilities(this.#Z())), (n.state.state !== e.state || !en(n.state, e)) && this.#e.render(n.state.state, n.state.modifiers);
+      const s = lt(n.state);
+      s !== lt(e) && this.#e.setConcern(s);
     }
-    e.type === "event" && e.name === "toast" && this.#ge();
-    for (const s of n.effects) this.#ye(s);
-    this.#d !== null && clearTimeout(this.#d), this.#d = null, n.wakeAt !== null && (this.#d = setTimeout(
-      this.#a(() => this.#l({ type: "tick" })),
+    t.type === "event" && t.name === "toast" && this.#xt();
+    for (const s of n.effects) this.#Mt(s);
+    this.#u !== null && clearTimeout(this.#u), this.#u = null, n.wakeAt !== null && (this.#u = setTimeout(
+      this.#a(() => this.#h({ type: "tick" })),
       Math.max(0, n.wakeAt - Date.now()) + 5
     ));
   }
   /** The stack is the kit's; it is looked up when a toast appears and followed while it grows. */
-  #ge() {
+  #xt() {
     if (typeof ResizeObserver > "u") return;
-    const e = document.querySelector(Ws);
-    e === null || e === this.#T || (this.#p?.disconnect(), this.#T = e, this.#p = new ResizeObserver(this.#a(() => this.#j())), this.#p.observe(e), this.#j());
+    const t = document.querySelector(Ws);
+    t === null || t === this.#R || (this.#g?.disconnect(), this.#R = t, this.#g = new ResizeObserver(this.#a(() => this.#X())), this.#g.observe(t), this.#X());
   }
   /**
    * The bar of unsaved changes comes and goes with the person's edits, which
    * the bus does not report: the page is looked at again after a burst of
    * changes, and the bar is followed while it stands (its size, the scroll).
    */
-  #be() {
+  #Et() {
     if (typeof MutationObserver > "u") return;
-    const e = this.#a(() => {
-      this.#k = null;
-      const a = document.querySelector(Hs);
-      a !== this.#L && (this.#u?.disconnect(), this.#u = null, this.#L = a, a !== null && typeof ResizeObserver < "u" && (this.#u = new ResizeObserver(this.#a(() => this.#j())), this.#u.observe(a))), this.#j();
-    }), t = () => {
-      this.#k === null && (this.#k = setTimeout(e, Ys));
-    }, n = new MutationObserver(this.#a(t));
-    n.observe(document.body, { childList: !0, subtree: !0 }), this.#C.push(() => n.disconnect());
+    const t = this.#a(() => {
+      this.#A = null;
+      const a = document.querySelector(Xs);
+      a !== this.#P && (this.#c?.disconnect(), this.#c = null, this.#P = a, a !== null && typeof ResizeObserver < "u" && (this.#c = new ResizeObserver(this.#a(() => this.#X())), this.#c.observe(a))), this.#X();
+    }), e = () => {
+      this.#A === null && (this.#A = setTimeout(t, Bs));
+    }, n = new MutationObserver(this.#a(e));
+    n.observe(document.body, { childList: !0, subtree: !0 }), this.#O.push(() => n.disconnect());
     const s = () => {
-      this.#L === null || this.#I !== 0 || (this.#I = requestAnimationFrame(this.#a(() => {
-        this.#I = 0, this.#j();
+      this.#P === null || this.#j !== 0 || (this.#j = requestAnimationFrame(this.#a(() => {
+        this.#j = 0, this.#X();
       })));
     };
-    this.#x(window, "scroll", s, { passive: !0, capture: !0 }), this.#x(window, "resize", s, { passive: !0 }), t();
+    this.#E(window, "scroll", s, { passive: !0, capture: !0 }), this.#E(window, "resize", s, { passive: !0 }), e();
   }
   /** Puts the character above whatever stands over its place: the toast stack, the bar of unsaved changes. */
-  #j() {
-    const e = this.#t;
-    if (e === null) return;
-    const t = e.naturalBox(), n = [];
-    for (const s of [this.#T, this.#L]) {
+  #X() {
+    const t = this.#e;
+    if (t === null) return;
+    const e = t.naturalBox(), n = [];
+    for (const s of [this.#R, this.#P]) {
       if (s === null || !s.isConnected) continue;
       const a = s.getBoundingClientRect();
       n.push({ left: a.left, right: a.right, top: a.top, height: a.height });
     }
-    e.setLift(t === null ? 0 : Us(n, t, Xs));
+    t.setLift(e === null ? 0 : Fs(n, e, Ys));
   }
-  #ye(e) {
-    if (e.type === "persist") {
-      Ns(e.lastWelcomeAt);
+  #Mt(t) {
+    if (t.type === "persist") {
+      Os(t.lastWelcomeAt);
       return;
     }
-    if (e.type === "seen") {
-      this.#n.markSeen(e.hint);
+    if (t.type === "seen") {
+      this.#n.markSeen(t.hint);
       return;
     }
-    if (e.type === "move") {
-      this.#t?.move(e.move);
+    if (t.type === "move") {
+      this.#e?.move(t.move);
       return;
     }
-    if (e.type === "lens") {
-      this.#t?.say(gt(this.#e, this.#s.locale, e.ms, e.timing), Ks, !0);
+    if (t.type === "lens") {
+      this.#e?.say(ye(this.#t, this.#s.locale, t.ms, t.timing), Qs, !0);
       return;
     }
-    const t = (this.#s.user?.name ?? "").trim().split(/\s+/)[0] ?? "", n = this.#e.get(e.phrase, { name: t, key: Vs() }, this.#ie() !== "plain");
-    this.#t?.say(n, void 0, e.phrase.startsWith("grumble.") || e.phrase.startsWith("season."));
+    const e = (this.#s.user?.name ?? "").trim().split(/\s+/)[0] ?? "", n = this.#t.get(t.phrase, { name: e, key: Zs() }, this.#ct() !== "plain");
+    this.#e?.say(n, void 0, t.phrase.startsWith("grumble.") || t.phrase.startsWith("season."));
   }
   /**
    * The profile in force. The remarks exist in the languages the package has
    * them in; in any other the lively profile is the calm one (CHR-09).
    */
-  #ie() {
-    const e = this.#i.director.profile;
-    return e === "lively" && !this.#e.native("grumble.wait") ? "calm" : e;
+  #ct() {
+    const t = this.#i.director.profile;
+    return t === "lively" && !this.#t.native("grumble.wait") ? "calm" : t;
   }
-  #ke() {
-    return { ...this.#i.director, profile: this.#ie(), season: this.#ne() };
+  #St() {
+    return { ...this.#i.director, profile: this.#ct(), season: this.#ot() };
   }
   /** Whether the series of clicks on the character is counted: only where it can be answered. */
-  #de() {
-    return this.#ie() === "lively" && !this.#i.director.disabled.includes("poke");
+  #yt() {
+    return this.#ct() === "lively" && !this.#i.director.disabled.includes("poke");
   }
   /** The project's items, only for a signed-in person: the server sends none to a guest, and a sign-out takes them away. */
-  #ae() {
-    return this.#o.authenticated ? Ye(this.#i.menu.items, this.#s.locale) : [];
+  #ut() {
+    return this.#r.authenticated ? Bt(this.#i.menu.items, this.#s.locale) : [];
   }
   /** The settings and the do-not-disturb items need the server and a person; the quiet item needs the administrator's leave (not silenced, not locked). */
-  #X() {
-    const e = this.#o.authenticated && this.#n.remote, t = this.#i.screen, n = e && t !== null ? O(`${this.#s.base}/screens/${t}`, location.href) : null, s = this.#i.help, a = this.#o.authenticated;
+  #Z() {
+    const t = this.#r.authenticated && this.#n.remote, e = this.#i.screen, n = t && e !== null ? R(`${this.#s.base}/screens/${e}`, location.href) : null, s = this.#i.help, a = this.#r.authenticated;
     return {
       quiet: this.#n.canQuiet,
-      dnd: e,
+      dnd: t,
       settingsHref: n,
-      hint: this.#ue(),
+      hint: this.#bt(),
       ask: a && s.ask && s.api !== null,
       // The core before 1.86 has no `ctx.search`: there is nothing to open, so the item is not offered.
       search: a && s.search && this.#s.search !== void 0,
-      support: a && s.support !== null ? rt(s.support, this.#s.locale, this.#e.get("menu.support")) : null
+      support: a && s.support !== null ? oe(s.support, this.#s.locale, this.#t.get("menu.support")) : null,
+      notes: a && this.#i.notes !== null
     };
   }
   /** The key of the screen the person is on, from the address of the page. */
-  #ee() {
-    return nt(location.pathname, this.#s.base);
+  #nt() {
+    return ie(location.pathname, this.#s.base);
   }
-  #ue() {
-    const e = this.#ee();
-    return this.#o.authenticated && this.#i.help.api !== null && e !== null && this.#i.help.keys.includes(e);
+  #bt() {
+    const t = this.#nt();
+    return this.#r.authenticated && this.#i.help.api !== null && t !== null && this.#i.help.keys.includes(t);
   }
   /** The text of a hint is asked for only now, by the person's choice: the wiki changes between loads and the server checks the access each time. */
-  #ve() {
-    const e = this.#i.help.api, t = this.#ee();
-    if (e === null || t === null || !this.#ue()) return;
-    const n = ++this.#D;
-    it(e, t, this.#s.locale).then(
+  #Ct() {
+    const t = this.#i.help.api, e = this.#nt();
+    if (t === null || e === null || !this.#bt()) return;
+    const n = ++this.#k;
+    ae(t, e, this.#s.locale).then(
       this.#a((s) => {
-        n === this.#D && !this.#m && this.#we(s);
+        n === this.#k && !this.#f && this.#Lt(s);
       })
     );
   }
   /** A hint that cannot be had (gone, closed, the network) is told as no hint: the card never says which. */
-  #we(e) {
-    const t = this.#t;
-    if (t === null) return;
-    const n = e?.url ?? null;
-    t.showCard({
-      title: e?.title ?? this.#e.get("menu.hint"),
-      text: e?.text ?? this.#e.get("help.none"),
-      ...n === null ? {} : { link: { href: n, label: this.#e.get("help.more"), external: Ne(n) } },
-      closeLabel: this.#e.get("help.close")
+  #Lt(t) {
+    const e = this.#e;
+    if (e === null) return;
+    const n = t?.url ?? null;
+    e.showCard({
+      title: t?.title ?? this.#t.get("menu.hint"),
+      text: t?.text ?? this.#t.get("help.none"),
+      ...n === null ? {} : { link: { href: n, label: this.#t.get("help.more"), external: Rt(n) } },
+      closeLabel: this.#t.get("help.close")
     });
-    const s = e?.point ?? null;
-    s !== null && this.#xe(s);
+    const s = t?.point ?? null;
+    s !== null && this.#Tt(s);
   }
   /** The ring follows the element while the card is open: it goes when the element is out of sight and comes back with it. */
-  #xe(e) {
-    this.#re();
-    const t = he(e);
-    if (t === null) return;
-    this.#t?.setRing(t);
+  #Tt(t) {
+    this.#ht();
+    const e = ft(t);
+    if (e === null) return;
+    this.#e?.setRing(e);
     const n = this.#a(() => {
-      this.#_ === 0 && (this.#_ = requestAnimationFrame(
+      this.#$ === 0 && (this.#$ = requestAnimationFrame(
         this.#a(() => {
-          this.#_ = 0, this.#t?.setRing(he(e));
+          this.#$ = 0, this.#e?.setRing(ft(t));
         })
       ));
     }), s = { passive: !0, capture: !0 };
-    window.addEventListener("scroll", n, s), window.addEventListener("resize", n, s), this.#H = () => {
-      window.removeEventListener("scroll", n, s), window.removeEventListener("resize", n, s), cancelAnimationFrame(this.#_), this.#_ = 0;
+    window.addEventListener("scroll", n, s), window.addEventListener("resize", n, s), this.#L = () => {
+      window.removeEventListener("scroll", n, s), window.removeEventListener("resize", n, s), cancelAnimationFrame(this.#$), this.#$ = 0;
     };
   }
-  #re() {
-    this.#H?.(), this.#H = null;
+  #ht() {
+    this.#L?.(), this.#L = null;
   }
-  #he() {
-    this.#D++, this.#t?.closeCard();
+  #kt(t = !1) {
+    this.#k++, (!t || this.#e?.ownCardOpen() !== !0) && this.#e?.closeCard();
   }
-  #Ae() {
+  /** The module of the notes is fetched when it is first needed: the item is chosen, or a reminder waits (NTE-10). */
+  #dt(t) {
+    if (this.#f || this.#i.notes === null || !this.#r.authenticated) return;
+    if (this.#q !== null) {
+      t && this.#q.open();
+      return;
+    }
+    if (this.#v !== null) {
+      this.#v.open ||= t;
+      return;
+    }
+    const e = { open: t };
+    this.#v = e, this.#b().then(
+      this.#a((n) => {
+        if (this.#v = null, !(this.#f || this.#i.notes === null || !this.#r.authenticated)) {
+          if (typeof n.start != "function") throw new Error("the module of the notes has no start function");
+          this.#q = n.start(this.#qt()), e.open && this.#q.open();
+        }
+      }),
+      this.#a(() => {
+        this.#v = null, e.open && this.#e?.say(this.#t.get("menu.notes-unavailable"));
+      })
+    );
+  }
+  #ft() {
+    const t = this.#q;
+    this.#q = null, this.#v = null, t?.stop();
+  }
+  /** What the module may use of the runtime. It gets no event, no state and no value of the panel (SAF-13). */
+  #qt() {
     return {
-      screen: this.#e.get("help.screen"),
-      language: this.#e.get("help.language"),
-      version: this.#e.get("help.version"),
-      subject: this.#e.get("help.subject")
+      labels: {
+        title: this.#t.get("menu.notes"),
+        close: this.#t.get("help.close"),
+        unavailable: this.#t.get("menu.notes-unavailable")
+      },
+      locale: () => this.#s.locale,
+      call: (t, e, n) => Ls(this.#i.notes?.api ?? "", this.#s.locale, t, e, n),
+      safe: (t) => this.#a(t),
+      styles: (t) => {
+        this.#l.push(t), this.#e?.addStyles(t);
+      },
+      card: (t) => {
+        const e = [];
+        this.#e?.showCard({ title: t.title, closeLabel: t.closeLabel, own: !0, body: (s) => e.push(s) });
+        const n = e[0] ?? null;
+        return n !== null && (this.#d = t.onClose), n;
+      },
+      closeCard: () => {
+        this.#d !== null && this.#e?.closeCard();
+      },
+      layer: () => this.#e?.layer() ?? null,
+      refocus: () => this.#e?.focusHome(),
+      canNotify: () => {
+        const t = this.#r;
+        return t.authenticated && this.#e?.busy() === !1 && !j.has(t.state) && Date.now() >= t.silentUntil;
+      }
+    };
+  }
+  #Nt() {
+    return {
+      screen: this.#t.get("help.screen"),
+      language: this.#t.get("help.language"),
+      version: this.#t.get("help.version"),
+      subject: this.#t.get("help.subject")
     };
   }
   /** The window of the consent: it lists what can go along before the person chooses, and nothing goes to a server of the package. */
-  #Ee() {
-    const e = this.#i.help.support;
-    if (e === null || !this.#o.authenticated) return;
-    const t = this.#Ae(), n = { screen: this.#ee(), locale: this.#s.locale, version: this.#i.help.version }, s = at(e, n, t);
-    s !== null && this.#t?.showCard({
-      title: this.#e.get("help.support-title"),
+  #Ot() {
+    const t = this.#i.help.support;
+    if (t === null || !this.#r.authenticated) return;
+    const e = this.#Nt(), n = { screen: this.#nt(), locale: this.#s.locale, version: this.#i.help.version }, s = re(t, n, e);
+    s !== null && this.#e?.showCard({
+      title: this.#t.get("help.support-title"),
       consent: {
-        text: this.#e.get("help.support-text"),
-        details: Oe(n, t),
-        attach: { href: s.attach, label: this.#e.get("help.attach") },
-        plain: { href: s.plain, label: this.#e.get("help.plain") },
+        text: this.#t.get("help.support-text"),
+        details: Pt(n, e),
+        attach: { href: s.attach, label: this.#t.get("help.attach") },
+        plain: { href: s.plain, label: this.#t.get("help.plain") },
         external: s.external
       },
-      closeLabel: this.#e.get("help.close")
+      closeLabel: this.#t.get("help.close")
     });
   }
   /** The card of a question: a field to type in. Nothing is asked until the person sends it. */
-  #Me() {
-    const e = this.#i.help;
-    !this.#o.authenticated || !e.ask || e.api === null || this.#t?.showCard({
-      title: this.#e.get("ask.title"),
+  #Rt() {
+    const t = this.#i.help;
+    !this.#r.authenticated || !t.ask || t.api === null || this.#e?.showCard({
+      title: this.#t.get("ask.title"),
       ask: {
-        label: this.#e.get("ask.label"),
-        placeholder: this.#e.get("ask.placeholder"),
-        send: this.#e.get("ask.send"),
-        privacy: this.#e.get("ask.privacy"),
-        onSend: (t) => this.#Se(t)
+        label: this.#t.get("ask.label"),
+        placeholder: this.#t.get("ask.placeholder"),
+        send: this.#t.get("ask.send"),
+        privacy: this.#t.get("ask.privacy"),
+        onSend: (e) => this.#Pt(e)
       },
-      closeLabel: this.#e.get("help.close")
+      closeLabel: this.#t.get("help.close")
     });
   }
   /**
    * One question at a time. The Director is told that the mascot is waiting, so that the character thinks with the
    * person and the lens keeps quiet about the mascot's own request. The text is passed to the call and kept nowhere.
    */
-  #Se(e) {
-    const t = this.#i.help.api;
-    if (t === null || this.#b !== null || !this.#o.authenticated || !this.#i.help.ask) return;
+  #Pt(t) {
+    const e = this.#i.help.api;
+    if (e === null || this.#T !== null || !this.#r.authenticated || !this.#i.help.ask) return;
     const n = new AbortController();
-    this.#b = n, this.#l({ type: "asking", on: !0 }), this.#t?.showAsk({ kind: "busy", text: this.#e.get("ask.sending") }), mt(t, e, this.#ee(), this.#s.locale, n.signal).then(
+    this.#T = n, this.#h({ type: "asking", on: !0 }), this.#e?.showAsk({ kind: "busy", text: this.#t.get("ask.sending") }), pe(e, t, this.#nt(), this.#s.locale, n.signal).then(
       this.#a((s) => {
-        this.#b === n && (this.#b = null, this.#l({ type: "asking", on: !1 }), this.#t?.showAsk(this.#Ce(s)));
+        this.#T === n && (this.#T = null, this.#h({ type: "asking", on: !1 }), this.#e?.showAsk(this.#_t(s)));
       })
     );
   }
-  #Ce(e) {
-    if (e.kind === "answer")
+  #_t(t) {
+    if (t.kind === "answer")
       return {
         kind: "answer",
-        text: e.answer,
-        note: this.#e.get("ask.note"),
-        sourcesLabel: this.#e.get("ask.sources"),
-        sources: e.sources
+        text: t.answer,
+        note: this.#t.get("ask.note"),
+        sourcesLabel: this.#t.get("ask.sources"),
+        sources: t.sources
       };
-    const t = this.#X(), n = [];
-    e.kind !== "limit" && (t.search === !0 && n.push({ id: "search", label: this.#e.get("menu.search") }), t.support != null && n.push({ id: "support", label: t.support }));
-    const s = e.kind === "none" ? "ask.none" : e.kind === "limit" ? "ask.limit" : "ask.unavailable";
-    return { kind: "failure", text: this.#e.get(s), actions: n };
+    const e = this.#Z(), n = [];
+    t.kind !== "limit" && (e.search === !0 && n.push({ id: "search", label: this.#t.get("menu.search") }), e.support != null && n.push({ id: "support", label: e.support }));
+    const s = t.kind === "none" ? "ask.none" : t.kind === "limit" ? "ask.limit" : "ask.unavailable";
+    return { kind: "failure", text: this.#t.get(s), actions: n };
   }
   /** Takes the question back: nothing waits for its answer any more. */
-  #fe() {
-    const e = this.#b;
-    e !== null && (this.#b = null, e.abort(), this.#l({ type: "asking", on: !1 }));
+  #vt() {
+    const t = this.#T;
+    t !== null && (this.#T = null, t.abort(), this.#h({ type: "asking", on: !1 }));
   }
   /** The panel's own search opens; what is typed there is not known to the mascot (ADR-004). */
-  #Te() {
-    this.#o.authenticated && this.#i.help.search && this.#s.search?.open();
+  #It() {
+    this.#r.authenticated && this.#i.help.search && this.#s.search?.open();
   }
-  #me() {
+  #wt() {
     this.#i.menu.dropped > 0 && this.#s.warn(`${this.#i.menu.dropped} project menu item(s) were left out: over the limit of the menu.max_items setting.`);
   }
   /** Only the id of the item leaves the mascot; what to do about it is the project's script. */
-  #Le(e) {
-    window.dispatchEvent(new CustomEvent(Fe, { detail: { id: e } }));
+  #Dt(t) {
+    window.dispatchEvent(new CustomEvent(Ht, { detail: { id: t } }));
   }
-  #qe(e) {
-    e === "pause" ? this.#n.toggle("paused") : e === "quiet" ? this.#n.toggle("quiet") : e === "hide" ? this.#n.setHidden(!0) : e === "show" ? this.#Ne() : e === "hint" ? this.#ve() : e === "ask" ? this.#Me() : e === "search" ? this.#Te() : e === "support" ? this.#Ee() : this.#Oe(e === "dnd-hour" ? Date.now() + Bs : Zs());
+  #zt(t) {
+    t === "pause" ? this.#n.toggle("paused") : t === "quiet" ? this.#n.toggle("quiet") : t === "hide" ? this.#n.setHidden(!0) : t === "show" ? this.#$t() : t === "hint" ? this.#Ct() : t === "ask" ? this.#Rt() : t === "search" ? this.#It() : t === "support" ? this.#Ot() : t === "notes" ? this.#dt(!0) : this.#jt(t === "dnd-hour" ? Date.now() + Ks : tn());
   }
   /** The way back ends a do-not-disturb and a hide, whichever the person chose. */
-  #Ne() {
-    this.#f > 0 && (this.#f = 0, this.#n.suspendUntil(null), this.#oe()), this.#n.view().hidden && this.#n.setHidden(!1);
+  #$t() {
+    this.#p > 0 && (this.#p = 0, this.#n.suspendUntil(null), this.#mt()), this.#n.view().hidden && this.#n.setHidden(!1);
   }
   /**
    * Do not disturb hides the character like "Hide" does, with the way back, until the time is up. Only the server
    * keeps it: after a reload the loader does not fetch the runtime before then (PRF-01).
    */
-  #Oe(e) {
-    this.#n.suspendUntil(e), this.#f = e, this.#oe();
+  #jt(t) {
+    this.#n.suspendUntil(t), this.#p = t, this.#mt();
   }
-  #oe() {
-    this.#g !== null && clearTimeout(this.#g), this.#g = null;
-    const e = this.#f - Date.now();
-    e > 0 ? this.#g = setTimeout(
+  #mt() {
+    this.#y !== null && clearTimeout(this.#y), this.#y = null;
+    const t = this.#p - Date.now();
+    t > 0 ? this.#y = setTimeout(
       this.#a(() => {
-        this.#f = 0, this.#oe();
+        this.#p = 0, this.#mt();
       }),
-      e
-    ) : this.#f = 0, this.#t?.setPrefs(this.#le());
+      t
+    ) : this.#p = 0, this.#e?.setPrefs(this.#pt());
   }
-  #le(e = this.#n.view()) {
-    return this.#f > 0 ? { ...e, hidden: !0 } : e;
+  #pt(t = this.#n.view()) {
+    return this.#p > 0 ? { ...t, hidden: !0 } : t;
   }
-  #Pe(e) {
-    this.#m || (this.#t?.setPrefs(this.#le(e)), this.#t?.setCapabilities(this.#X()), this.#t !== null && this.#$(this.#t), this.#l({ type: "quiet", on: e.quiet, announce: this.#S && this.#n.canQuiet }), this.#pe());
+  #Ut(t) {
+    this.#f || (this.#e?.setPrefs(this.#pt(t)), this.#e?.setCapabilities(this.#Z()), this.#e !== null && this.#st(this.#e), this.#h({ type: "quiet", on: t.quiet, announce: this.#H && this.#n.canQuiet }), this.#At());
   }
-  #pe() {
-    this.#l({ type: "hidden", on: document.hidden }), this.#l({ type: "modifier", name: "paused", on: this.#n.view().paused || document.hidden });
+  #At() {
+    this.#h({ type: "hidden", on: document.hidden }), this.#h({ type: "modifier", name: "paused", on: this.#n.view().paused || document.hidden });
   }
-  #ce() {
-    const e = Date.now();
-    e - this.#y < Fs || (this.#y = e, this.#l({ type: "activity" }));
+  #gt() {
+    const t = Date.now();
+    t - this.#w < Hs || (this.#w = t, this.#h({ type: "activity" }));
   }
-  #_e(e) {
-    this.#Y = { x: e.clientX, y: e.clientY }, !(this.#h !== 0 || this.#o.modifiers.reduced) && (this.#h = requestAnimationFrame(
+  #Ft(t) {
+    this.#J = { x: t.clientX, y: t.clientY }, !(this.#m !== 0 || this.#r.modifiers.reduced) && (this.#m = requestAnimationFrame(
       this.#a(() => {
-        this.#h = 0;
-        const t = this.#Y, n = this.#t?.center() ?? null;
-        if (t === null || n === null) return;
-        const s = t.x - n.x, a = t.y - n.y, r = Math.hypot(s, a);
-        if (r < 1) return this.#t?.look(0, 0);
+        this.#m = 0;
+        const e = this.#J, n = this.#e?.center() ?? null;
+        if (e === null || n === null) return;
+        const s = e.x - n.x, a = e.y - n.y, r = Math.hypot(s, a);
+        if (r < 1) return this.#e?.look(0, 0);
         const o = Math.min(1, r / 160);
-        this.#t?.look(s / r * o, a / r * o);
+        this.#e?.look(s / r * o, a / r * o);
       })
     ));
   }
 }
-function Zs() {
+function tn() {
   const i = /* @__PURE__ */ new Date();
   return i.setHours(24, 0, 0, 0), i.getTime();
 }
-function le(i) {
-  return i.modifiers.concern ? vt(i) : null;
+function lt(i) {
+  return i.modifiers.concern ? we(i) : null;
 }
-function Js(i, e) {
-  return Object.keys(i.modifiers).every((n) => i.modifiers[n] === e.modifiers[n]);
+function en(i, t) {
+  return Object.keys(i.modifiers).every((n) => i.modifiers[n] === t.modifiers[n]);
 }
-function en(i, e, t, n = {}) {
-  const s = new Gs(i, Ie(e), t, n);
+function sn(i, t, e, n = {}) {
+  const s = new Js(i, It(t), e, n);
   try {
     s.start();
   } catch (a) {
@@ -2974,5 +3117,5 @@ function en(i, e, t, n = {}) {
   return { stop: () => s.stop(), apply: (a, r) => s.apply(a, r) };
 }
 export {
-  en as start
+  sn as start
 };

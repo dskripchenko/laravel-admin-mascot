@@ -20,7 +20,7 @@ function mascotSpec(): array
 it('hands the panel the controllers of the personal settings and of the help', function (): void {
     $controllers = (new MascotPlugin)->apiControllers();
 
-    expect(array_keys($controllers))->toBe(['mascot_prefs', 'mascot_help'])
+    expect(array_keys($controllers))->toBe(['mascot_prefs', 'mascot_help', 'mascot_notes'])
         ->and(array_keys($controllers['mascot_prefs']['actions']))->toBe(['show', 'update', 'reset']);
 });
 

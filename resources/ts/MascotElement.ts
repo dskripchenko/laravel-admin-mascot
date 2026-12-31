@@ -24,7 +24,7 @@ const RING_PAD_PX = 4
 /** The character points only from a state of this priority or a lower one: a danger or an error is not put aside for a hint. */
 const POINT_FROM_PRIORITY = 8
 /** The items that close the menu when they are picked: they open something else, or take the character away. */
-const CLOSING: ReadonlySet<MenuAction> = new Set<MenuAction>(['hide', 'dnd-hour', 'dnd-day', 'hint', 'ask', 'search', 'support'])
+const CLOSING: ReadonlySet<MenuAction> = new Set<MenuAction>(['hide', 'dnd-hour', 'dnd-day', 'hint', 'ask', 'search', 'support', 'notes'])
 
 /** The press on the character that may become a drag. */
 interface Press {
@@ -52,7 +52,7 @@ function nearestCorner(x: number, y: number): Corner {
   return right ? 'top-right' : 'top-left'
 }
 
-export type MenuAction = 'pause' | 'quiet' | 'dnd-hour' | 'dnd-day' | 'hide' | 'show' | 'hint' | 'ask' | 'search' | 'support'
+export type MenuAction = 'pause' | 'quiet' | 'dnd-hour' | 'dnd-day' | 'hide' | 'show' | 'hint' | 'ask' | 'search' | 'support' | 'notes'
 
 export interface MascotLabels {
   open: string
@@ -67,6 +67,7 @@ export interface MascotLabels {
   ask: string
   search: string
   support: string
+  notes: string
 }
 
 /** What the menu may offer this person: some items make no sense for a guest or on a locked panel. */
@@ -83,6 +84,8 @@ export interface Capabilities {
   search?: boolean
   /** The label of the item that leads to the support, or null when the project has none. */
   support?: string | null
+  /** The person has notes (NTE-09). */
+  notes?: boolean
 }
 
 /**
@@ -104,6 +107,10 @@ export interface CardSpec {
     plain: { href: string; label: string }
     external: boolean
   }
+  /** A card whose content is made by someone else (the notes module): it fills the node it is given. */
+  body?: (node: HTMLElement) => void
+  /** The card is the person's own work place, not a help: a reminder may come while it is open, and a new page leaves it. */
+  own?: boolean
   closeLabel: string
 }
 
@@ -118,17 +125,22 @@ export interface MountOptions {
   capabilities?: Capabilities
   /** The project's own items, drawn above the built-in ones. */
   items?: readonly MenuItemSpec[]
+  /** More stylesheets for the shadow root (the notes module's). */
+  styles?: readonly string[]
 }
 
-function applyStyles(root: ShadowRoot, sheets: string[]): void {
+function applyStyles(root: ShadowRoot, sheets: readonly string[]): void {
   // A constructed stylesheet is not subject to the page's style-src, unlike a
   // <style> element, so it works under a strict Content-Security-Policy too.
   if ('adoptedStyleSheets' in root && typeof CSSStyleSheet !== 'undefined' && 'replaceSync' in CSSStyleSheet.prototype) {
-    root.adoptedStyleSheets = sheets.map((css) => {
-      const sheet = new CSSStyleSheet()
-      sheet.replaceSync(css)
-      return sheet
-    })
+    root.adoptedStyleSheets = [
+      ...root.adoptedStyleSheets,
+      ...sheets.map((css) => {
+        const sheet = new CSSStyleSheet()
+        sheet.replaceSync(css)
+        return sheet
+      }),
+    ]
     return
   }
   for (const css of sheets) {
@@ -196,8 +208,11 @@ export class MascotElement extends HTMLElement {
   #askForm: AskForm | null = null
   #search: HTMLButtonElement | null = null
   #support: HTMLButtonElement | null = null
+  #notes: HTMLButtonElement | null = null
   #helpDivider: HTMLElement | null = null
   #card: HTMLElement | null = null
+  #cardOwn = false
+  #layer: HTMLElement | null = null
   #ring: HTMLElement | null = null
   #state: MascotState = 'idle'
   #pointing = false
@@ -212,7 +227,9 @@ export class MascotElement extends HTMLElement {
   mount(options: MountOptions): void {
     const shadow = this.shadowRoot as ShadowRoot
     shadow.replaceChildren()
-    applyStyles(shadow, [baseCss, options.pack.css])
+    // A character drawn again starts from its own sheets: the ones added later (addStyles) come with the options.
+    if ('adoptedStyleSheets' in shadow) shadow.adoptedStyleSheets = []
+    applyStyles(shadow, [baseCss, options.pack.css, ...(options.styles ?? [])])
     if (options.renderer !== undefined) this.#renderer = options.renderer
     this.#pack = options.pack
 
@@ -267,6 +284,7 @@ export class MascotElement extends HTMLElement {
     const ask = this.#item(options.labels.ask, 'mascot-menu-ask', 'menuitem', 'ask')
     const search = this.#item(options.labels.search, 'mascot-menu-search', 'menuitem', 'search')
     const support = this.#item(options.labels.support, 'mascot-menu-support', 'menuitem', 'support')
+    const notes = this.#item(options.labels.notes, 'mascot-menu-notes', 'menuitem', 'notes')
     const helpDivider = document.createElement('div')
     helpDivider.className = 'separator'
     helpDivider.setAttribute('role', 'separator')
@@ -283,7 +301,7 @@ export class MascotElement extends HTMLElement {
     // The link leaves the page, so the menu only needs to close; the focus goes with the new page.
     settings.addEventListener('click', this.#safe(() => this.closeMenu()))
     const hide = this.#item(options.labels.hide, 'mascot-menu-hide', 'menuitem', 'hide')
-    menu.append(hint, ask, search, support, helpDivider, pause, quiet, dndHour, dndDay, settings, hide)
+    menu.append(hint, ask, search, support, notes, helpDivider, pause, quiet, dndHour, dndDay, settings, hide)
 
     const restore = document.createElement('button')
     restore.type = 'button'
@@ -319,6 +337,7 @@ export class MascotElement extends HTMLElement {
     this.#ask = ask
     this.#search = search
     this.#support = support
+    this.#notes = notes
     this.#helpDivider = helpDivider
 
     this.#renderer.mount(character, options.pack)
@@ -388,7 +407,10 @@ export class MascotElement extends HTMLElement {
       this.#support.hidden = label === null
       if (label !== null) this.#support.textContent = label
     }
-    if (this.#helpDivider !== null) this.#helpDivider.hidden = capabilities.hint !== true && capabilities.ask !== true && capabilities.search !== true && label === null
+    if (this.#notes !== null) this.#notes.hidden = capabilities.notes !== true
+    if (this.#helpDivider !== null) {
+      this.#helpDivider.hidden = capabilities.hint !== true && capabilities.ask !== true && capabilities.search !== true && label === null && capabilities.notes !== true
+    }
   }
 
   /** Moves the character up by this many pixels, away from what stands over its place (toasts, the bar of unsaved changes). */
@@ -535,6 +557,14 @@ export class MascotElement extends HTMLElement {
     card.append(title)
 
     if (spec.text !== undefined && spec.text !== '') card.append(this.#cardText(spec.text, 'mascot-card-text'))
+    if (spec.body !== undefined) {
+      const body = document.createElement('div')
+      body.className = 'card-body'
+      body.setAttribute('data-testid', 'mascot-card-body')
+      spec.body(body)
+      card.append(body)
+    }
+    if (spec.own === true) card.setAttribute('data-own', '')
 
     const actions = document.createElement('div')
     actions.className = 'card-actions'
@@ -585,6 +615,7 @@ export class MascotElement extends HTMLElement {
 
     root.append(card)
     this.#card = card
+    this.#cardOwn = spec.own === true
     this.#askForm = form
     // The field takes the focus in a card of a question, so that the person can type at once.
     if (form === null) card.focus()
@@ -596,11 +627,47 @@ export class MascotElement extends HTMLElement {
     this.#askForm?.show(view)
   }
 
+  /** Whether the open card is a person's own work place (the notes), which a new page does not take away. */
+  ownCardOpen(): boolean {
+    return this.#card !== null && this.#cardOwn
+  }
+
+  /** Whether the mascot is in the middle of something a reminder must not break: the menu, a card of the help, or no character at all. */
+  busy(): boolean {
+    return this.hidden || this.hasAttribute('data-hidden') || (this.#menu !== null && !this.#menu.hidden) || (this.#card !== null && !this.#cardOwn)
+  }
+
+  /** Puts the focus on the open card, or on the character's button when there is none; Escape works from both. */
+  focusHome(): void {
+    ;(this.#card ?? this.#trigger)?.focus()
+  }
+
+  /** The layer reminders are drawn in: a live region of its own, over the card, that takes no focus (ADR-010, item 15). */
+  layer(): HTMLElement | null {
+    if (this.#root === null) return null
+    if (this.#layer === null) {
+      const layer = document.createElement('div')
+      layer.className = 'reminders'
+      layer.setAttribute('role', 'status')
+      layer.setAttribute('aria-live', 'polite')
+      layer.setAttribute('data-testid', 'mascot-reminders')
+      this.#root.append(layer)
+      this.#layer = layer
+    }
+    return this.#layer
+  }
+
+  /** Adds a stylesheet to the shadow root; a later mount does not know it, so the caller passes it in `styles` as well. */
+  addStyles(css: string): void {
+    if (this.shadowRoot !== null) applyStyles(this.shadowRoot, [css])
+  }
+
   /** Takes the card and its ring away; `restoreFocus` gives the focus back to the character's button. */
   closeCard(restoreFocus = false): void {
     const card = this.#card
     if (card === null) return
     this.#card = null
+    this.#cardOwn = false
     this.#askForm = null
     card.remove()
     this.setRing(null)

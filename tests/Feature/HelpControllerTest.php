@@ -23,7 +23,7 @@ function registerClientsHint(): void
 it('hands the panel the controller of the cards of the help', function (): void {
     $controllers = (new MascotPlugin)->apiControllers();
 
-    expect(array_keys($controllers))->toBe(['mascot_prefs', 'mascot_help'])
+    expect(array_keys($controllers))->toBe(['mascot_prefs', 'mascot_help', 'mascot_notes'])
         ->and(array_keys($controllers['mascot_help']['actions']))->toBe(['hint', 'ask'])
         ->and($controllers['mascot_help']['actions']['hint']['method'])->toBe(['get'])
         ->and($controllers['mascot_help']['actions']['ask']['method'])->toBe(['post']);

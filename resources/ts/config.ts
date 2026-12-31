@@ -47,6 +47,8 @@ export interface MascotConfig {
   menu: ParsedMenu
   /** The hints of the screens, the search and the support, already checked; nothing for a guest. */
   help: HelpConfig
+  /** The notes API of the person and whether a reminder waits, or null when the person has no notes (NTE-09). Nothing of any note. */
+  notes: { api: string; pending: boolean } | null
   director: DirectorConfig
 }
 
@@ -89,6 +91,8 @@ export function parseConfig(raw: unknown, base: string = location.href): MascotC
   const size = SIZES.find((s) => s === source['size']) ?? 'm'
   const personality = PROFILES.find((profile) => profile === source['personality']) ?? 'plain'
   const screen = typeof source['screen'] === 'string' && SLUG.test(source['screen']) ? source['screen'] : null
+  const notes = record(source['notes'])
+  const notesApi = sitePath(notes['api'], base)
 
   return {
     corner,
@@ -107,6 +111,7 @@ export function parseConfig(raw: unknown, base: string = location.href): MascotC
     phrases: parseBooks(source['phrases']),
     menu: parseMenu(source['menu'], base),
     help: parseHelp(source['help'], base),
+    notes: notesApi === null ? null : { api: notesApi, pending: notes['pending'] === true },
     director: {
       ...DEFAULT_CONFIG,
       thinkingMs: positive(thresholds['thinking_ms'], DEFAULT_CONFIG.thinkingMs),

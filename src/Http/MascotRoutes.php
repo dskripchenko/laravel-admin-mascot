@@ -20,6 +20,13 @@ use Illuminate\Support\Facades\Route;
  *     GET    /{panel api path}/mascot_help/hint?key=r/clients
  *     POST   /{panel api path}/mascot_help/ask   (a question to the language model, see HelpController::ask())
  *
+ * The personal notes are the controller `mascot_notes` (see NotesController):
+ *
+ *     GET    /{panel api path}/mascot_notes/index, due
+ *     POST   /{panel api path}/mascot_notes/store, claim, snooze
+ *     PUT    /{panel api path}/mascot_notes/update
+ *     DELETE /{panel api path}/mascot_notes/destroy
+ *
  * And one route that is not the API's, because it is open to guests:
  *
  *     GET /{panel api path}/mascot/pack/{id}/{hash}   (a checked pack)
@@ -35,6 +42,9 @@ final class MascotRoutes
     /** The key of the controller that gives the cards of the help. */
     public const HELP_KEY = 'mascot_help';
 
+    /** The key of the controller of the personal notes. */
+    public const NOTES_KEY = 'mascot_notes';
+
     /** The address the browser calls: the actions are `show`, `update` and `reset` under it. */
     public static function apiPath(string $apiPath): string
     {
@@ -45,6 +55,12 @@ final class MascotRoutes
     public static function helpPath(string $apiPath): string
     {
         return self::controllerPath($apiPath, self::HELP_KEY);
+    }
+
+    /** The address the browser calls for the notes: the actions are `index`, `due`, `store` and the rest under it. */
+    public static function notesPath(string $apiPath): string
+    {
+        return self::controllerPath($apiPath, self::NOTES_KEY);
     }
 
     public static function packPath(string $apiPath, string $id, string $hash): string

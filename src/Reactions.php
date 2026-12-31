@@ -32,6 +32,7 @@ final class Reactions
         'grumble',
         'poke',
         'seasons',
+        'notes',
     ];
 
     /** @var list<string> */
@@ -65,6 +66,7 @@ final class Reactions
             'grumble' => 'Remarks while waiting, on waking and in quiet mode',
             'poke' => 'Replies to clicks on the character',
             'seasons' => 'Seasonal looks and holiday remarks',
+            'notes' => 'Personal notes and their reminders',
         ];
     }
 

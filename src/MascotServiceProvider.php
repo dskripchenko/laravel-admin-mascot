@@ -17,6 +17,7 @@ use Dskripchenko\LaravelAdminMascot\Help\SourceRegistry;
 use Dskripchenko\LaravelAdminMascot\Help\WikiHints;
 use Dskripchenko\LaravelAdminMascot\Help\WikiSource;
 use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
+use Dskripchenko\LaravelAdminMascot\Notes\NoteBook;
 use Dskripchenko\LaravelAdminMascot\Pack\CssValidator;
 use Dskripchenko\LaravelAdminMascot\Pack\ManifestValidator;
 use Dskripchenko\LaravelAdminMascot\Pack\PackRepository;
@@ -34,12 +35,12 @@ use Illuminate\Support\ServiceProvider;
  *
  * - merges config/admin-mascot.php
  * - binds the registries of the project's menu items, screen hints, documentation sources and pack renderers (the
- *   Mascot facade), the question to the language model and its limits, the settings of a panel, the writer of
- *   personal settings and the finder and checker of packs
+ *   Mascot facade), the question to the language model and its limits, the personal notes, the settings of a panel,
+ *   the writer of personal settings and the finder and checker of packs
  * - adds the command `mascot:validate`
  * - loads the phrases under the `admin-mascot` namespace and the JSON
  *   translations of the panel's own labels
- * - loads the migration of the personal settings
+ * - loads the migrations of the personal settings and of the personal notes
  * - registers MascotPlugin in config('admin.plugins')
  * - publishes the prebuilt script to public/vendor/admin-mascot, which `admin:publish`
  *   does together with the panel's own files (the core's plugin assets tag)
@@ -61,6 +62,7 @@ final class MascotServiceProvider extends ServiceProvider
         $this->app->singleton(LlmBridge::class);
         $this->app->singleton(Asker::class);
         $this->app->singleton(AskLimits::class);
+        $this->app->singleton(NoteBook::class);
         $this->app->singleton(MascotConfig::class);
         $this->app->singleton(Preferences::class);
         $this->app->singleton(RendererRegistry::class);

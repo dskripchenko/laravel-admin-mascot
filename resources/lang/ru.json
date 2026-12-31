@@ -81,5 +81,15 @@
     "Mascot: hear remarks about slow requests": "Маскот: слышать реплики о медленных запросах",
     "Remarks about slow requests": "Реплики о медленных запросах",
     "The mascot says how long a slow request took and, when the server reports it (Server-Timing, for example from laravel-telemetry), where the time went. Only people with the permission to hear remarks about slow requests get them.": "Маскот говорит, сколько длился медленный запрос и, если сервер это сообщает (Server-Timing, например от laravel-telemetry), куда ушло время. Реплики слышат только люди с правом на них.",
-    "Too many questions, try again later": "Слишком много вопросов, попробуйте позже"
+    "Too many questions, try again later": "Слишком много вопросов, попробуйте позже",
+    "The first line of the note is its title and cannot be empty.": "Первая строка заметки это её заголовок, он не может быть пустым.",
+    "The title (the first line) is longer than :max characters.": "Заголовок (первая строка) длиннее :max знаков.",
+    "The note is longer than :max characters.": "Заметка длиннее :max знаков.",
+    "The text of the note is not valid.": "Текст заметки недопустим.",
+    "You already have :max notes. Delete one to add another.": "У вас уже :max заметок. Удалите одну, чтобы добавить другую.",
+    "The reminder time must be in the future.": "Время напоминания должно быть в будущем.",
+    "The reminder time is too far ahead.": "Время напоминания слишком далеко.",
+    "The reminder time is not valid.": "Время напоминания недопустимо.",
+    "The request is not valid.": "Запрос недопустим.",
+    "Personal notes and their reminders": "Личные заметки и напоминания"
 }

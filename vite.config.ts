@@ -30,8 +30,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['resources/ts/**/*.ts'],
-      // contract.ts is types only; testkit.ts is the tests' own stand-in for the panel.
-      exclude: ['resources/ts/**/*.test.ts', 'resources/ts/testkit.ts', 'resources/ts/contract.ts'],
+      // contract.ts and notesKit.ts are types only; the testkits are the tests' own stand-ins for the panel and for the notes API.
+      exclude: ['resources/ts/**/*.test.ts', 'resources/ts/testkit.ts', 'resources/ts/notes/testkit.ts', 'resources/ts/contract.ts', 'resources/ts/notesKit.ts'],
       reporter: ['text'],
       // TEST-01: 70% of the frontend logic.
       thresholds: { lines: 70 },
