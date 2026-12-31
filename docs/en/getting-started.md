@@ -14,10 +14,10 @@ panel and reacts, and it stays out of the way. One character ships in the packag
 
 - PHP 8.2 to 8.5
 - Laravel 11, 12 or 13
-- `dskripchenko/laravel-admin` ^1.86, the release with the frontend extension API the package needs, the working
+- `dskripchenko/laravel-admin` ^1.87, the release with the frontend extension API the package needs, the working
   page of a settings group, where the panel settings of the mascot are edited, the API controllers of plugins, which
-  carry the personal settings, and the search that a plugin can open, for the menu item "Search" (see
-  [Roadmap](roadmap.md))
+  carry the personal settings, the search that a plugin can open, for the menu item "Search", and the timing of requests that the
+  speed lens reads (see [Roadmap](roadmap.md))
 - PostgreSQL for the table of personal settings, as the panel itself uses
 
 ## Install

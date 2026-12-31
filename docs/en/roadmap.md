@@ -24,8 +24,8 @@ The preview of a pack on the settings page was planned for 1.2 and has no releas
 
 The panel core got the frontend extension API in the release `1.83.0` (2026-12-29), the working page of a settings
 group in `1.84.0`, the API controllers of plugins in `1.85.0` (2026-12-30) and the search that a plugin can open in
-`1.86.0` (2026-12-31). The mascot needs all four, so it needs `dskripchenko/laravel-admin` ^1.86. Release 1.5 also needs the field `timing`
-of the event `request:end`, which the lens reads, so it needs ^1.87.
+`1.86.0` (2026-12-31). The mascot needs all four. Release 1.5 also needs the field `timing` of the event `request:end`, which the lens reads, in
+`1.87.0` (2026-12-31), so it needs `dskripchenko/laravel-admin` ^1.87.
 
 ## Not planned
 

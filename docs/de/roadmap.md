@@ -27,9 +27,8 @@ Die Vorschau eines Packs auf der Einstellungsseite war für 1.2 geplant und hat 
 
 Der Panel-Kern erhielt die Frontend-Erweiterungs-API im Release `1.83.0` (2026-12-29) und die funktionierende Seite
 einer Einstellungsgruppe in `1.84.0`, die API-Controller von Plugins in `1.85.0` (2026-12-30) und die Suche, die ein
-Plugin öffnen kann, in `1.86.0` (2026-12-31). Das Maskottchen braucht alle vier, deshalb braucht es
-`dskripchenko/laravel-admin` ^1.86. Das Release 1.5 braucht außerdem das Feld `timing` des Ereignisses `request:end`, das
-die Linse liest, und damit ^1.87.
+Plugin öffnen kann, in `1.86.0` (2026-12-31). Das Maskottchen braucht alle vier. Das Release 1.5 braucht außerdem das Feld `timing` des Ereignisses `request:end`, das
+die Linse liest, in `1.87.0` (2026-12-31), und damit `dskripchenko/laravel-admin` ^1.87.
 
 ## Nicht geplant
 

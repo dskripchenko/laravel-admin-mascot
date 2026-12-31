@@ -16,10 +16,11 @@ passiert, reagiert darauf und bleibt dabei im Hintergrund. Im Paket ist eine Fig
 
 - PHP 8.2 bis 8.5
 - Laravel 11, 12 oder 13
-- `dskripchenko/laravel-admin` ^1.86, das Release mit der Frontend-Erweiterungs-API, die das Paket braucht, mit der
+- `dskripchenko/laravel-admin` ^1.87, das Release mit der Frontend-Erweiterungs-API, die das Paket braucht, mit der
   funktionierenden Seite einer Einstellungsgruppe, auf der die Panel-Einstellungen des Maskottchens bearbeitet werden,
-  mit API-Controllern für Plugins, über die die persönlichen Einstellungen laufen, und mit der Suche, die ein Plugin
-  öffnen kann, für den Menüeintrag „Suche“ (siehe [Roadmap](roadmap.md))
+  mit API-Controllern für Plugins, über die die persönlichen Einstellungen laufen, mit der Suche, die ein Plugin
+  öffnen kann, für den Menüeintrag „Suche“, und mit der Zeit der Anfragen, die die Linse liest (siehe
+  [Roadmap](roadmap.md))
 - PostgreSQL für die Tabelle der persönlichen Einstellungen, wie sie auch das Panel selbst verwendet
 
 ## Installation

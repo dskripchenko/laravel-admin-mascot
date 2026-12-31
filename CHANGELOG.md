@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-31
+
 Answers of a language model and remarks about speed (release 1.5). A person can ask a question and get a short answer
 made from your documentation, and the mascot can say how long a slow request took and where the time went. Both are off
 until you switch them on. The release needs `dskripchenko/laravel-admin` ^1.87 (it was ^1.86) for the timing of
@@ -324,7 +326,8 @@ settings group), PHP 8.2 to 8.5 and Laravel 11, 12 or 13.
 - A CI workflow: Pint, PHPStan at level max, Pest on PostgreSQL 18 for PHP 8.2 to 8.5 and Laravel 11 to 13, the
   frontend checks with a coverage threshold and a size budget.
 
-[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.1.0...v1.2.0
