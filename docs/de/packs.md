@@ -102,14 +102,15 @@ Das Ergebnis der Prüfungen wird zwischengespeichert und folgt Ihren Dateien (Na
 | `version` | string | ja | Die Version des Packs (semver) |
 | `author` | string | ja | Der Autor, bis zu 100 Zeichen |
 | `license` | string | ja | Die SPDX-ID der Lizenz der Grafik (`MIT`, `CC-BY-4.0`) |
-| `renderer` | string | ja | In Schema 1 nur `svg`. `rive`, `lottie` und `sprite` sind reserviert |
-| `files` | object | ja | `image` (eine `.svg`-Datei) und `styles` (eine `.css`-Datei), Pfade relativ zum Ordner des Packs |
+| `renderer` | string | ja | `svg` oder die ID eines Renderers, den ein Adapter-Paket installiert hat, etwa `lottie` (seit 1.6, siehe [Andere Renderer](#andere-renderer)) |
+| `files` | object | ja | Für `svg`: `image` (eine `.svg`-Datei) und `styles` (eine `.css`-Datei), Pfade relativ zum Ordner des Packs. Ein anderer Renderer nennt seine eigenen Einträge |
 | `size` | object | ja | `width` und `height` der Basisgröße in px, ganze Zahlen von 16 bis 1024 |
 | `anchor` | object | nein | `x` und `y` von 0 bis 1: der Punkt, an dem Sprechblase und Zeiger ansetzen |
 | `look` | object | nein | `group` (die ID der Pupillengruppe, sie muss im SVG vorkommen) und `radius` (0 bis 32 px): schaltet den Blick ein, der dem Cursor folgt |
 | `states` | object | ja | Die Zustände, die das Pack zeichnet, darunter `idle` |
 | `fallbacks` | object | nein | Ihre eigenen Rückfallketten für Zustände, die das Pack nicht zeichnet |
 | `moves` | object | nein | Die Posen, die das Pack kann (seit 1.1): `yawn`, `stretch`, `squint`, `huff`, `nod`. Jede hat eine `duration` in ms, höchstens 2000 |
+| `seasons` | array | nein | Die saisonalen Looks, die das Pack zeichnet (seit 1.6): eine Liste aus `new-year`, `valentines-day`, `defenders-day`, `womens-day`, `programmers-day` und `halloween`. Siehe [Saisonale Looks](#saisonale-looks) |
 | `variables` | object | nein | Stilvariablen für `light` und `dark` |
 | `phrases` | object | nein | Phrasen, die die eingebauten ersetzen, pro Sprache |
 
@@ -180,6 +181,7 @@ Das Maskottchen setzt das SVG des Packs in einen Shadow Root und setzt am Wurzel
 - `data-state`, den aktuellen Zustand (`idle`, `thinking`, `privacy` und so weiter);
 - `data-modifiers`, die Modifikatoren, durch Leerzeichen getrennt;
 - `data-move`, die Pose, die gerade läuft (seit 1.1), und nur solange sie läuft;
+- `data-season`, den Look der laufenden Saison (seit 1.6), und nur solange sie läuft;
 - `--life-a` und `--life-b`, zwei zufällige Verzögerungen in Sekunden (0 bis 60) für das Leben im Ruhezustand (seit 1.1);
 - `--look-x` und `--look-y` von -1 bis 1, die Richtung des Blicks, wenn das Manifest `look` setzt;
 - die Stilvariablen.
@@ -279,6 +281,44 @@ Regeln für die Autorin oder den Autor:
 4. **Verlassen Sie sich nicht auf einen Timer in JavaScript.** Das Pack hat keinen. Die langen Perioden des CSS sind der
    ganze Zeitplan.
 
+## Saisonale Looks
+
+Ein Pack kann Looks für Feiertage zeichnen (seit 1.6). Es führt sie in `seasons` auf, als Liste aus einer
+geschlossenen Menge, und das Maskottchen rechnet die Daten selbst aus. Der eingebaute Ball zeichnet alle sechs.
+
+| Id | Wann er läuft (nach der Uhr des Browsers) |
+| --- | --- |
+| `new-year` | vom 20. Dezember bis zum 10. Januar |
+| `valentines-day` | 14. Februar, drei Tage davor und danach |
+| `defenders-day` | 23. Februar, drei Tage davor und danach |
+| `womens-day` | 8. März, drei Tage davor und danach |
+| `programmers-day` | der 256. Tag des Jahres (13. September, im Schaltjahr der 12.), drei Tage davor und danach |
+| `halloween` | vom 24. bis zum 31. Oktober |
+
+Solange eine Saison läuft, setzt das Maskottchen `data-season="{id}"` am Wurzelelement `<svg>` und entfernt es, wenn die
+Saison endet. Das Attribut ist nur da, wenn das Profil `lively` ist, die Reaktion `seasons` nicht abgeschaltet ist, das
+Pack die Saison aufführt und der Renderer Saisons zeichnen kann. Ruhemodus und Pause entfernen es nicht. Ihr CSS
+zeichnet den Look: Halten Sie eine Gruppe des SVG verborgen und zeigen Sie sie in der Saison.
+
+```json
+"seasons": ["new-year", "halloween"]
+```
+
+```css
+.season { opacity: 0; }
+svg[data-season="new-year"] .season-new-year,
+svg[data-season="halloween"] .season-halloween { opacity: 1; }
+```
+
+Drei Regeln halten einen Look ruhig. Er verdeckt die Augen nicht und bleibt im Rahmen der Zeichnung. Seine Animationen
+enden nach wenigen Durchläufen (das Herz des Balls pulsiert dreimal), danach steht er still. Und er gehört zur
+Zeichnung, nicht zum Zustand: Ein Look ändert nie den Zustand des Maskottchens.
+
+Die Bemerkungen eines Feiertags gehören zum Look und werden nur gesagt, solange er gezeigt wird. Am Tag des Feiertags
+selbst gratuliert das Maskottchen statt der Begrüßung (`season.{id}.greeting`), und im Zeitfenster der Saison bekommt
+eine Klickserie `season.{id}.poke` statt des Brummens. Das Paket hat sie auf Englisch und Russisch. Ein Pack kann sie
+wie jede andere Phrase ersetzen (siehe [Phrasen](#phrasen)).
+
 ## Themes
 
 `variables.light` und `variables.dark` enthalten Paare aus Variablenname und Wert. Hat das Manifest Variablen, hat es
@@ -297,7 +337,7 @@ Listen der ersten Version, sie wachsen, wenn ein echter Bedarf und eine Sicherhe
 | | Erlaubt | Verboten |
 | --- | --- | --- |
 | **SVG** | `svg` (mit `viewBox`), `g`, `defs`, `symbol`, `use` (nur `href="#id"`, und nicht auf ein Element, das ein weiteres `use` enthält), `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `title` und `desc` (ein kurzer Text). Geometrie- und Darstellungsattribute, `id`, `class`. `fill`, `stroke` und `stop-color` nehmen eine Farbe, `none`, `currentColor`, `url(#id)` oder `var(--name)` | `script`, `style`, `foreignObject`, `image`, `a`, `animate*`, `set`, jeder Filter (`filter`, `fe*`), jedes andere Element und Text, die Attribute `on*` und `style`, ein externes `href`, ein DOCTYPE oder eine Entität, Editor-Metadaten in einem Namensraum (Inkscape, Sketch: SVGO entfernt sie) |
-| **CSS** | Selektoren nach den SVG-Elementen des Packs, Klassen, IDs und den Attributen `data-state`, `data-modifiers` und `data-move`, mit `:not()`, `:is()`, `:where()`, `:nth-child()`, `:first-child` und Ähnlichem. Die Eigenschaften `transform`, `transform-origin`, `transform-box`, `opacity`, `fill*`, `stroke*`, `stop-color`, `stop-opacity`, `visibility`, `animation*`, `transition*` und benutzerdefinierte Eigenschaften. `@keyframes`. `url(#id)` auf einen Verlauf oder eine Maske im SVG. `var()`, `calc()`, `min()`, `max()`, `clamp()`, die Transform- und Farbfunktionen, `cubic-bezier()`, `steps()` | `@import`, `@font-face`, `@media` und jede andere At-Regel außer `@keyframes`, ein `url()`, das kein Fragment ist, `filter`, `backdrop-filter`, `position`, `content`, `background` und jede Eigenschaft, die nicht in der Liste steht, `!important`, Escapes mit Backslash, verschachtelte Regeln |
+| **CSS** | Selektoren nach den SVG-Elementen des Packs, Klassen, IDs und den Attributen `data-state`, `data-modifiers`, `data-move` und (seit 1.6) `data-season`, mit `:not()`, `:is()`, `:where()`, `:nth-child()`, `:first-child` und Ähnlichem. Die Eigenschaften `transform`, `transform-origin`, `transform-box`, `opacity`, `fill*`, `stroke*`, `stop-color`, `stop-opacity`, `visibility`, `animation*`, `transition*` und benutzerdefinierte Eigenschaften. `@keyframes`. `url(#id)` auf einen Verlauf oder eine Maske im SVG. `var()`, `calc()`, `min()`, `max()`, `clamp()`, die Transform- und Farbfunktionen, `cubic-bezier()`, `steps()` | `@import`, `@font-face`, `@media` und jede andere At-Regel außer `@keyframes`, ein `url()`, das kein Fragment ist, `filter`, `backdrop-filter`, `position`, `content`, `background` und jede Eigenschaft, die nicht in der Liste steht, `!important`, Escapes mit Backslash, verschachtelte Regeln |
 
 Zwei weitere Regeln. Die Klassennamen `bubble`, `menu`, `item`, `root`, `restore`, `trigger`, `character`,
 `separator`, `badge`, `card`, `point-ring` und jeder Name, der mit `card-` beginnt, gehören der eigenen Sprechblase, dem
@@ -356,12 +396,84 @@ weil eine geänderte Datei den Hash ändert. Der Browser prüft das Pack noch ei
 Pack angekommen ist. Kommt das Pack nicht binnen 5 Sekunden an oder besteht die Prüfung nicht, wird das eingebaute
 „Ball“ gezeigt, und in der Browser-Konsole erscheint eine Warnung.
 
+## Andere Renderer
+
+Seit 1.6 darf das Feld `renderer` auch einen anderen Renderer als `svg` nennen. Das Hauptpaket bringt keinen mit und
+braucht keinen: Ein Adapter ist ein eigenes Composer-Paket mit eigenem Repository und eigenen Versionen. Er registriert
+einen Renderer auf dem Server und bringt ein JavaScript-Modul für den Browser mit. Der Adapter für Lottie kommt als
+eigenes Paket, `dskripchenko/laravel-admin-mascot-lottie`.
+
+Was jedes Pack gemeinsam hat, was auch immer es zeichnet: `schema`, `id`, `name`, `version`, `author`, `license`,
+`size`, `anchor`, `states`, `fallbacks` und `phrases`. Sie werden geprüft wie bei `svg`. Den Rest bestimmt der
+Renderer:
+
+- **`files`.** Die Einträge und ihre Endungen sind die des Renderers. Er prüft die Dateien selbst und nennt Datei, Stelle
+  und Grund jedes Problems. Statt einer Zeichnung und eines Stylesheets reicht der Server dem Browser die Daten, die der
+  Renderer aus den Dateien gemacht hat.
+- **Was er zeichnen kann.** Ein Renderer sagt, welche der Felder `look`, `moves`, `seasons` und `variables` er zeichnen
+  kann. Ein Pack mit einem Feld, das der Renderer nicht angegeben hat, wird abgelehnt, und die Meldung nennt das Feld
+  und den Renderer. Das Maskottchen fragt einen Renderer nur nach dem, was er angegeben hat.
+
+`php artisan mascot:validate`, der Server und die Einstellungsseite lesen dieselbe Liste der installierten Renderer.
+Ein Pack, dessen Renderer nicht installiert ist, wird nicht geladen, und der eingebaute Ball arbeitet an seiner
+Stelle. Die Meldung nennt den Renderer und die installierten (`renderer: "lottie" is not installed (installed: svg)`).
+Die Versionen 1.2 bis 1.5 lehnen ein solches Pack genauso ab.
+
+Im Browser lädt die Runtime das Modul eines Adapters nur, wenn ein Pack dieses Renderers gewählt ist. Die Seite nennt
+die Adresse des Moduls, mit der Version des Adapters in der Query, damit ein Update neu geholt wird, und der Browser
+nimmt sie nur als Pfad Ihrer eigenen Website an. Lädt das Modul nicht (404, ein Fehler, keine Factory, keine Antwort
+in 5 Sekunden) oder kann der Renderer das Pack nicht einhängen, erscheint der eingebaute Ball, und eine Warnung geht
+an die Konsole. Ein Renderer, der nach dem Start ausfällt, schaltet das Maskottchen bis zum Ende der Sitzung ab, und
+das Panel arbeitet weiter.
+
+### Für Autoren von Adaptern
+
+Ein Adapter registriert seinen Renderer in `boot()`:
+
+```php
+use Dskripchenko\LaravelAdminMascot\Facades\Mascot;
+
+Mascot::renderers()->add(new LottieRenderer);
+```
+
+Der Renderer implementiert `Dskripchenko\LaravelAdminMascot\Pack\PackRenderer`:
+
+| Methode | Was sie liefert |
+| --- | --- |
+| `id()` | Den Wert von `renderer` in den Manifesten: 2 bis 32 Zeichen aus a-z, 0-9 und `-`, beginnt mit einem Buchstaben, nie `svg` |
+| `version()` | Die Version des Adapters. Sie geht in die Adresse des Moduls ein |
+| `module()` | Den Pfad des Browser-Moduls auf Ihrer Website, etwa `/vendor/admin-mascot-lottie/lottie.js` |
+| `capabilities()` | Einige von `look`, `moves`, `seasons` und `variables` |
+| `files()` | Die Einträge von `files` und ihre Endungen, etwa `['scene' => 'json']`. Alle sind Pflicht, andere sind nicht erlaubt |
+| `check($files, $manifest)` | Prüft die Dateien. Liefert `RendererCheck::failed('scene.json: …')` oder `RendererCheck::passed($data)`, wobei `$data` das ist, was das Browser-Modul bekommt. Bewahren Sie ein dekodiertes Objekt als Objekt auf, damit `{}` ein `{}` bleibt |
+
+Ein Adapter, der den Vertrag bricht, scheitert beim Start der Anwendung mit einer Meldung, die den Grund nennt. Der
+Default-Export des Browser-Moduls ist eine Funktion ohne Argumente, die einen Renderer liefert (der Vertrag steht in
+`resources/ts/Renderer.ts` dieses Pakets):
+
+```ts
+export default function createRenderer(): Renderer {
+  return {
+    capabilities: {},          // beliebige von look, moves, seasons, variables
+    mount(parent, pack) {},    // pack.data in parent zeichnen, und werfen, wenn es nicht geht
+    play(state) {},
+    setModifiers(modifiers) {}, // das Theme, die Pause und reduzierte Bewegung
+    destroy() {},
+  }
+}
+```
+
+Zu einer Fähigkeit gehören die optionalen Methoden: `move` und `setLifeOffsets` zu `moves`, `look` zu `look`,
+`setSeason` zu `seasons`. Liefern Sie das Modul von Ihrer eigenen Website aus, neben der Runtime. Es muss unter einer
+strengen Content-Security-Policy laufen: ohne `eval`, ohne `new Function` und ohne WASM. Ein Pack bittet nie darum, die
+Policy zu lockern.
+
 ## Phrasen
 
 `phrases` im Manifest ersetzen die eingebauten Phrasen pro Sprache, damit eine Figur mit eigener Stimme sprechen kann.
 Die Schlüssel sind die IDs der Phrasen: `welcome` (der Text nimmt `:name`), `long-wait`, `error`, `danger`,
 `hint.search` (nimmt `:key`), `notification`, `concern` (diese beiden erklingen nur, wenn der Administrator `signal_phrases` eingeschaltet hat), `grumble.wait`, `grumble.wait-long`, `grumble.relief`, `grumble.wake`, `grumble.poke.1`,
-`grumble.poke.2`, `grumble.poke.3` und `grumble.quiet`. Ein Wert ist ein Text oder eine Liste von bis zu 8 Varianten mit
+`grumble.poke.2`, `grumble.poke.3`, `grumble.quiet` und, seit 1.6, `season.{id}.greeting` und `season.{id}.poke` für jeden Look der geschlossenen Menge. Ein Wert ist ein Text oder eine Liste von bis zu 8 Varianten mit
 1 bis 160 Zeichen, das Maskottchen wählt zufällig eine und wiederholt nicht die letzte. Die Wörter des Menüs und der Karten der Hilfe
 lassen sich nicht ersetzen. Für eine Sprache, in der das Pack keine Phrase hat, gilt die eingebaute Phrase dieser Sprache. Phrasen
 werden als Text gezeigt und nie als HTML.

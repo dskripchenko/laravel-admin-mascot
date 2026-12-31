@@ -86,7 +86,13 @@ through the panel.
 - **A pack comes from your own server,** from an address that carries a hash of the files, without a session and
   without cookies. It makes no request to a third party.
 - **A pack does not see the page.** It is drawn inside a shadow root and receives the name of the state, nothing else.
-
+- **Other renderers (1.6).** A pack of another renderer, such as Lottie, is still only data. The code that draws it
+  comes with an adapter package, which the developer of the project installs through Composer like any package. The
+  address of its module comes from the page and not from the pack, and the browser takes it only as a path of your own
+  site. The module is served from the same source as the runtime and has to work under a strict content security
+  policy: no `eval`, no WASM. The adapter checks the files of its packs on the server and refuses what can run code or
+  reach outside, and the module checks them once more in the browser. If the module does not load, the built-in "Ball"
+  is shown.
 
 ## Help
 
@@ -134,6 +140,14 @@ the database, the count of queries and the time of outgoing calls. The core pass
 (`total`, `db`, `dbCount` and `http`), never an address, the name of a metric or the text of a query, and the mascot
 says only those numbers. It sends nothing and stores nothing. See
 [Concepts](concepts.md#remarks-about-speed-the-lens).
+
+## Seasonal looks and holiday remarks (1.6)
+
+The mascot reads the date from the clock of the browser, only to choose a look and a remark, and sends it nowhere. It
+reads nothing that a person types and nothing of the content of the page: the festive remarks depend only on the date
+and on clicks on the mascot itself. It stores nothing new, so there are no counters, no achievements and no record of
+what a person saw. The reaction `seasons` switches both off. See
+[Concepts](concepts.md#seasonal-looks-and-holiday-remarks).
 
 ## Report a vulnerability
 

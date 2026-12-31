@@ -96,14 +96,15 @@ next request checks the pack again. There is no cache to clear.
 | `version` | string | yes | The version of the pack (semver) |
 | `author` | string | yes | The author, up to 100 characters |
 | `license` | string | yes | The SPDX id of the licence of the artwork (`MIT`, `CC-BY-4.0`) |
-| `renderer` | string | yes | In schema 1 only `svg`. `rive`, `lottie` and `sprite` are reserved |
-| `files` | object | yes | `image` (an `.svg` file) and `styles` (a `.css` file), paths relative to the folder of the pack |
+| `renderer` | string | yes | `svg`, or the id of a renderer that an adapter package installed, such as `lottie` (since 1.6, see [Other renderers](#other-renderers)) |
+| `files` | object | yes | For `svg`: `image` (an `.svg` file) and `styles` (a `.css` file), paths relative to the folder of the pack. Another renderer names its own entries |
 | `size` | object | yes | `width` and `height` of the base size in px, whole numbers from 16 to 1024 |
 | `anchor` | object | no | `x` and `y` from 0 to 1: the point the bubble and the pointer attach to |
 | `look` | object | no | `group` (the id of the group of pupils, which must exist in the SVG) and `radius` (0 to 32 px): turns on the gaze that follows the cursor |
 | `states` | object | yes | The states the pack draws, `idle` among them |
 | `fallbacks` | object | no | Your own chains of replacement for states the pack does not draw |
 | `moves` | object | no | The poses the pack can do (since 1.1): `yawn`, `stretch`, `squint`, `huff`, `nod`. Each has a `duration` in ms, at most 2000 |
+| `seasons` | array | no | The seasonal looks the pack draws (since 1.6): a list taken from `new-year`, `valentines-day`, `defenders-day`, `womens-day`, `programmers-day` and `halloween`. See [Seasonal looks](#seasonal-looks) |
 | `variables` | object | no | Styling variables for `light` and `dark` |
 | `phrases` | object | no | Phrases that replace the built-in ones, per language |
 
@@ -172,6 +173,7 @@ The mascot puts the SVG of the pack into a shadow root and sets these on the roo
 - `data-state`, the current state (`idle`, `thinking`, `privacy` and so on);
 - `data-modifiers`, the modifiers separated by spaces;
 - `data-move`, the pose that is playing (since 1.1), and only while it plays;
+- `data-season`, the look of the season that is on (since 1.6), and only while it is on;
 - `--life-a` and `--life-b`, two random delays in seconds (0 to 60) for the idle life (since 1.1);
 - `--look-x` and `--look-y` from -1 to 1, the direction of the gaze, when the manifest sets `look`;
 - the styling variables.
@@ -266,6 +268,44 @@ Rules for the author:
    does it with `animation-play-state`.
 4. **Do not rely on a timer in JavaScript.** The pack has none. The long periods of the CSS are the whole schedule.
 
+## Seasonal looks
+
+A pack may draw looks for holidays (since 1.6). It lists them in `seasons`, a list taken from a closed set, and the
+mascot works out the dates itself. The built-in Ball draws all six.
+
+| Id | When it is on (by the clock of the browser) |
+| --- | --- |
+| `new-year` | 20 December to 10 January |
+| `valentines-day` | 14 February, three days either side |
+| `defenders-day` | 23 February, three days either side |
+| `womens-day` | 8 March, three days either side |
+| `programmers-day` | The 256th day of the year (13 September, in a leap year the 12th), three days either side |
+| `halloween` | 24 to 31 October |
+
+While a season is on, the mascot sets `data-season="{id}"` on the root `<svg>` and removes it when the season ends. The
+attribute is there only when the profile is `lively`, the reaction `seasons` is not switched off, the pack lists the
+season and the renderer can draw seasons. Quiet mode and the pause do not remove it. Your CSS draws the look: keep a
+group of the SVG hidden and show it for the season.
+
+```json
+"seasons": ["new-year", "halloween"]
+```
+
+```css
+.season { opacity: 0; }
+svg[data-season="new-year"] .season-new-year,
+svg[data-season="halloween"] .season-halloween { opacity: 1; }
+```
+
+Three rules keep a look calm. It does not cover the eyes and stays inside the frame of the drawing. Its animations end
+after a few turns (the heart of the Ball pulses three times) and then it keeps still. And it belongs to the drawing,
+not to the state: a look never changes the state of the mascot.
+
+The remarks of a holiday go with the look and are said only while it is shown. On the day of the holiday itself the
+mascot congratulates in place of the greeting (`season.{id}.greeting`), and in the window of the season a series of
+clicks gets `season.{id}.poke` in place of the grumble. The package has them in English and Russian. A pack can replace
+them like any other phrase (see [Phrases](#phrases)).
+
 ## Themes
 
 `variables.light` and `variables.dark` hold pairs of a variable name and a value. If the manifest has variables, it has
@@ -284,7 +324,7 @@ when a real need and a security check appear.
 | | Allowed | Forbidden |
 | --- | --- | --- |
 | **SVG** | `svg` (with a `viewBox`), `g`, `defs`, `symbol`, `use` (only `href="#id"`, not at an element that holds another `use`), `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `title` and `desc` (a short text). Geometry and presentation attributes, `id`, `class`. `fill`, `stroke` and `stop-color` take a colour, `none`, `currentColor`, `url(#id)` or `var(--name)` | `script`, `style`, `foreignObject`, `image`, `a`, `animate*`, `set`, every filter (`filter`, `fe*`), any other element or text, the attributes `on*` and `style`, an external `href`, a DOCTYPE or an entity, editor metadata in a namespace (Inkscape, Sketch: SVGO removes it) |
-| **CSS** | Selectors by the SVG elements of the pack, classes, ids and the attributes `data-state`, `data-modifiers` and `data-move`, with `:not()`, `:is()`, `:where()`, `:nth-child()` and `:first-child` and the like. The properties `transform`, `transform-origin`, `transform-box`, `opacity`, `fill*`, `stroke*`, `stop-color`, `stop-opacity`, `visibility`, `animation*`, `transition*` and custom properties. `@keyframes`. `url(#id)` to a gradient or mask inside the SVG. `var()`, `calc()`, `min()`, `max()`, `clamp()`, the transform and colour functions, `cubic-bezier()`, `steps()` | `@import`, `@font-face`, `@media` and every other at-rule but `@keyframes`, a `url()` that is not a fragment, `filter`, `backdrop-filter`, `position`, `content`, `background` and any property not in the list, `!important`, backslash escapes, nested rules |
+| **CSS** | Selectors by the SVG elements of the pack, classes, ids and the attributes `data-state`, `data-modifiers`, `data-move` and (since 1.6) `data-season`, with `:not()`, `:is()`, `:where()`, `:nth-child()` and `:first-child` and the like. The properties `transform`, `transform-origin`, `transform-box`, `opacity`, `fill*`, `stroke*`, `stop-color`, `stop-opacity`, `visibility`, `animation*`, `transition*` and custom properties. `@keyframes`. `url(#id)` to a gradient or mask inside the SVG. `var()`, `calc()`, `min()`, `max()`, `clamp()`, the transform and colour functions, `cubic-bezier()`, `steps()` | `@import`, `@font-face`, `@media` and every other at-rule but `@keyframes`, a `url()` that is not a fragment, `filter`, `backdrop-filter`, `position`, `content`, `background` and any property not in the list, `!important`, backslash escapes, nested rules |
 
 Two more rules. The class names `bubble`, `menu`, `item`, `root`, `restore`, `trigger`, `character`, `separator`,
 `badge`, `card`, `point-ring` and every name that starts with `card-` belong to the mascot's own bubble, menu and cards,
@@ -339,12 +379,81 @@ browser checks the pack once more (no scripts, no `foreignObject`, no event hand
 starts the mascot only when the pack has arrived. If the pack does not arrive within 5 seconds or fails the check, the
 built-in "Ball" is shown and a warning goes to the browser console.
 
+## Other renderers
+
+Since 1.6 the field `renderer` may name a renderer other than `svg`. The main package ships none and needs none: an
+adapter is a separate Composer package with its own repository and its own versions. It registers a renderer on the
+server and brings a JavaScript module for the browser. The adapter for Lottie comes as its own package,
+`dskripchenko/laravel-admin-mascot-lottie`.
+
+What every pack has in common, whatever draws it: `schema`, `id`, `name`, `version`, `author`, `license`, `size`,
+`anchor`, `states`, `fallbacks` and `phrases`. They are checked as for `svg`. The renderer decides the rest:
+
+- **`files`.** The entries and their extensions are the renderer's own. It checks the files itself and names the file,
+  the place and the reason of every problem. In place of a drawing and a style sheet the server hands the browser the
+  data the renderer made of the files.
+- **What it can draw.** A renderer says which of `look`, `moves`, `seasons` and `variables` it can draw. A pack that has
+  a field the renderer did not claim is refused, and the message names the field and the renderer. The mascot asks a
+  renderer only for what it claimed.
+
+`php artisan mascot:validate`, the server and the settings page read the same list of installed renderers. A pack whose
+renderer is not installed is not loaded, and the built-in Ball works instead. The message names the renderer and the
+installed ones (`renderer: "lottie" is not installed (installed: svg)`). Versions 1.2 to 1.5 refuse such a pack in the
+same way.
+
+In the browser the runtime loads the module of an adapter only when a pack of that renderer is chosen. The page names
+the address of the module, with the version of the adapter in the query so that an update is fetched again, and the
+browser takes it only as a path of your own site. If the module does not load (404, an error, no factory, no answer in
+5 seconds) or the renderer cannot mount the pack, the built-in Ball is shown and one warning goes to the console. A
+renderer that fails after the start switches the mascot off until the end of the session, and the panel goes on working.
+
+### For the authors of adapters
+
+An adapter registers its renderer in `boot()`:
+
+```php
+use Dskripchenko\LaravelAdminMascot\Facades\Mascot;
+
+Mascot::renderers()->add(new LottieRenderer);
+```
+
+The renderer implements `Dskripchenko\LaravelAdminMascot\Pack\PackRenderer`:
+
+| Method | What it returns |
+| --- | --- |
+| `id()` | The value of `renderer` in the manifests: 2 to 32 characters of a-z, 0-9 and `-`, starting with a letter, never `svg` |
+| `version()` | The version of the adapter. It goes into the address of the module |
+| `module()` | The path on your site of the browser module, such as `/vendor/admin-mascot-lottie/lottie.js` |
+| `capabilities()` | Some of `look`, `moves`, `seasons` and `variables` |
+| `files()` | The entries of `files` and their extensions, such as `['scene' => 'json']`. All are required and no others are allowed |
+| `check($files, $manifest)` | Looks at the files. Returns `RendererCheck::failed('scene.json: …')` or `RendererCheck::passed($data)`, where `$data` is what the browser module gets. Keep a decoded object as an object, so that `{}` stays `{}` |
+
+An adapter that breaks the contract fails when the application boots, with a message that says why. The default export
+of the browser module is a function with no arguments that returns a renderer (the contract is
+`resources/ts/Renderer.ts` of this package):
+
+```ts
+export default function createRenderer(): Renderer {
+  return {
+    capabilities: {},          // any of look, moves, seasons, variables
+    mount(parent, pack) {},    // draw pack.data into parent, and throw if you cannot
+    play(state) {},
+    setModifiers(modifiers) {}, // the theme, the pause and reduced motion
+    destroy() {},
+  }
+}
+```
+
+With a capability come the optional methods: `move` and `setLifeOffsets` with `moves`, `look` with `look`, `setSeason`
+with `seasons`. Serve the module from your own site, next to the runtime. It has to work under a strict content
+security policy: no `eval`, no `new Function` and no WASM. A pack never asks to loosen the policy.
+
 ## Phrases
 
 `phrases` in the manifest replace the built-in phrases per language, so a character can speak in its own voice. The keys
 are the ids of the phrases: `welcome` (the text takes `:name`), `long-wait`, `error`, `danger`, `hint.search` (takes
 `:key`), `notification`, `concern` (these two are said only when the administrator turned `signal_phrases` on), `grumble.wait`, `grumble.wait-long`, `grumble.relief`, `grumble.wake`, `grumble.poke.1`, `grumble.poke.2`,
-`grumble.poke.3` and `grumble.quiet`. A value is a text or a list of up to 8 variants of 1 to 160 characters, and the
+`grumble.poke.3`, `grumble.quiet` and, since 1.6, `season.{id}.greeting` and `season.{id}.poke` for each look of the closed set. A value is a text or a list of up to 8 variants of 1 to 160 characters, and the
 mascot picks one at random without repeating the last. The words of the menu and of the cards of the help are not replaceable. For a language in
 which the pack has no phrase, the built-in phrase of that language is used. Phrases are shown as text and never as HTML.
 

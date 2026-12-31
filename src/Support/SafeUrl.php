@@ -18,6 +18,12 @@ final class SafeUrl
         return preg_match(self::PATTERN, $url) === 1;
     }
 
+    /** A path of the site only: it starts with a single slash, and an address with a host is out. */
+    public static function isSitePath(string $url): bool
+    {
+        return str_starts_with($url, '/') && self::isSafe($url);
+    }
+
     /** An http(s) address only, no path of the site. */
     public static function isWebAddress(string $url): bool
     {

@@ -185,6 +185,6 @@ it('runs mascot:validate on a folder', function (): void {
 
 it('validates the built-in pack from the command line too', function (): void {
     $this->artisan('mascot:validate', ['path' => PackRepository::builtInDirectory()])
-        ->expectsOutputToContain('The pack "ball" 0.1.0 is valid: 14 states')
+        ->expectsOutputToContain('The pack "ball" 0.2.0 is valid: 14 states')
         ->assertExitCode(0);
 });

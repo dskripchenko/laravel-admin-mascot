@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "ball",
   "name": { "en": "Ball", "ru": "Шарик" },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Denis Skripchenko",
   "license": "MIT",
   "renderer": "svg",
@@ -26,6 +26,7 @@
     "lost": { "duration": 2000 },
     "offline": {}
   },
+  "seasons": ["new-year", "valentines-day", "defenders-day", "womens-day", "programmers-day", "halloween"],
   "moves": {
     "yawn": { "duration": 1500 },
     "stretch": { "duration": 1400 },

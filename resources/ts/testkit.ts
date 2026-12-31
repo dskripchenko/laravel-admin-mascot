@@ -5,6 +5,8 @@
  */
 import { vi } from 'vitest'
 import type { BusEventName, PageKind, PluginContext } from './contract'
+import type { LoadedPack } from './pack'
+import type { Renderer, RendererCapabilities } from './Renderer'
 
 type Handler = (payload: unknown) => void
 
@@ -19,6 +21,40 @@ export interface Stand {
   /** How many handlers listen to everything. */
   anySize(): number
   warn: ReturnType<typeof vi.fn>
+}
+
+export type StubCall = [name: string, ...args: unknown[]]
+
+export interface StubRenderer extends Renderer {
+  readonly calls: StubCall[]
+  /** The names of the calls, in order, without the arguments. */
+  names(): string[]
+}
+
+/**
+ * A renderer that has every optional method and records each call. Whether the host calls a method then depends on
+ * what the double claims, and on nothing else.
+ */
+export function stubRenderer(capabilities: RendererCapabilities): StubRenderer {
+  const calls: StubCall[] = []
+  return {
+    capabilities,
+    calls,
+    names: () => calls.map(([name]) => name),
+    mount(parent: Element, pack: LoadedPack) {
+      calls.push(['mount', pack.manifest.id])
+      const node = document.createElement('div')
+      node.setAttribute('data-stub', pack.manifest.id)
+      parent.replaceChildren(node)
+    },
+    play: (state) => void calls.push(['play', state]),
+    setModifiers: () => void calls.push(['setModifiers']),
+    destroy: () => void calls.push(['destroy']),
+    move: (name) => void calls.push(['move', name]),
+    setLifeOffsets: (a, b) => void calls.push(['setLifeOffsets', a, b]),
+    look: (x, y) => void calls.push(['look', x, y]),
+    setSeason: (id) => void calls.push(['setSeason', id]),
+  }
 }
 
 export function stand(config: unknown, authenticated: boolean, extra: Partial<PluginContext> = {}): Stand {

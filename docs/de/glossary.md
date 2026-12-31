@@ -113,7 +113,7 @@ Funktion von Ereignis und Zeit.
 
 ## Renderer
 
-Der Teil der Runtime, der einen Zustand anzeigt. Es gibt einen, `svg`.
+Der Teil der Runtime, der einen Zustand anzeigt. Der eingebaute heißt `svg`. Seit 1.6 kann ein Adapter-Paket einen weiteren mitbringen, etwa für Lottie. Siehe [Eine eigene Figur](packs.md#andere-renderer).
 
 ## Event-Bus
 
@@ -123,6 +123,10 @@ Ereignisse, nie die Werte.
 ## Schema
 
 Die Version des Formats von `mascot.json`. Heute `1`. Das Format ist in [Eine eigene Figur](packs.md) beschrieben.
+
+## Saisonaler Look
+
+Der Look, den der eingebaute Ball und manche Packs in der Nähe eines Feiertags tragen (seit 1.6). Solange die Saison läuft, setzt das Maskottchen `data-season` auf die Zeichnung, und das CSS des Packs zeichnet den Look. Siehe [Konzepte](concepts.md#saisonale-looks-und-bemerkungen-an-feiertagen).
 
 ## Siehe auch
 

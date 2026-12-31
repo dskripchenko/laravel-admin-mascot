@@ -148,6 +148,14 @@ describe('the config in the bootstrap', function (): void {
             ->and($config['seen'])->toBe(['search']);
     });
 
+    it('takes the seasonal looks away from everybody when the administrator switches them off (SCN-138)', function (): void {
+        $me = $this->actingAsAdmin(permissions: [Permissions::VIEW]);
+        adminSettings(['disabled_reactions' => ['seasons']]);
+        MascotPreference::for($me, 'admin')->fill(['disabled_reactions' => []])->save();
+
+        expect(mascotConfig()['disabled_reactions'])->toBe(['seasons']);
+    });
+
     it('hands the time of the do not disturb mode over in milliseconds, only while it lasts', function (): void {
         $me = $this->actingAsAdmin(permissions: [Permissions::VIEW]);
         $until = now()->addHour()->startOfSecond();

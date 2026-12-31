@@ -41,6 +41,7 @@ final class PackRepository
     public function __construct(
         private readonly PackValidator $validator,
         private readonly ?string $installed = null,
+        private readonly ?RendererRegistry $renderers = null,
     ) {}
 
     public static function builtInDirectory(): string
@@ -85,12 +86,13 @@ final class PackRepository
         }
 
         $entries = $this->entries();
-        $stamp = md5(serialize(array_map(
+        // The renderers installed are part of the stamp: a pack that needs one is valid only while it is there.
+        $stamp = md5(serialize([$this->renderers?->stamp(), array_map(
             fn (array $entry): array => [$entry['source'], $entry['directory'], $this->validator->fingerprint($entry['directory'])],
             $entries,
-        )));
+        )]));
 
-        /** @var array{packs: list<array{source: string, directory: string, manifest: array<string, mixed>, svg: string, css: string}>, problems: list<Problem>} $data */
+        /** @var array{packs: list<array{source: string, directory: string, manifest: array<string, mixed>, svg: string, css: string, data?: array<array-key, mixed>|object|null}>, problems: list<Problem>} $data */
         $data = $this->remember('admin-mascot.packs.'.$stamp, fn (): array => $this->build($entries));
 
         $packs = [];
@@ -104,7 +106,7 @@ final class PackRepository
 
     /**
      * @param  list<array{source: string, directory: string}>  $entries
-     * @return array{packs: list<array{source: string, directory: string, manifest: array<string, mixed>, svg: string, css: string}>, problems: list<Problem>}
+     * @return array{packs: list<array{source: string, directory: string, manifest: array<string, mixed>, svg: string, css: string, data?: array<array-key, mixed>|object|null}>, problems: list<Problem>}
      */
     private function build(array $entries): array
     {

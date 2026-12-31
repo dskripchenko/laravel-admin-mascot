@@ -21,19 +21,21 @@ use Dskripchenko\LaravelAdminMascot\Pack\CssValidator;
 use Dskripchenko\LaravelAdminMascot\Pack\ManifestValidator;
 use Dskripchenko\LaravelAdminMascot\Pack\PackRepository;
 use Dskripchenko\LaravelAdminMascot\Pack\PackValidator;
+use Dskripchenko\LaravelAdminMascot\Pack\RendererRegistry;
 use Dskripchenko\LaravelAdminMascot\Pack\SvgSanitizer;
 use Dskripchenko\LaravelAdminMascot\Support\MascotConfig;
 use Dskripchenko\LaravelAdminMascot\Support\PhraseBook;
 use Dskripchenko\LaravelAdminMascot\Support\Preferences;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
  * The package's service provider.
  *
  * - merges config/admin-mascot.php
- * - binds the registries of the project's menu items, screen hints and documentation sources (the Mascot
- *   facade), the question to the language model and its limits, the settings of a panel, the writer of personal settings and the finder and
- *   checker of packs
+ * - binds the registries of the project's menu items, screen hints, documentation sources and pack renderers (the
+ *   Mascot facade), the question to the language model and its limits, the settings of a panel, the writer of
+ *   personal settings and the finder and checker of packs
  * - adds the command `mascot:validate`
  * - loads the phrases under the `admin-mascot` namespace and the JSON
  *   translations of the panel's own labels
@@ -61,10 +63,12 @@ final class MascotServiceProvider extends ServiceProvider
         $this->app->singleton(AskLimits::class);
         $this->app->singleton(MascotConfig::class);
         $this->app->singleton(Preferences::class);
-        $this->app->singleton(PackValidator::class, static fn (): PackValidator => new PackValidator(
-            new ManifestValidator(PhraseBook::characterIds()),
+        $this->app->singleton(RendererRegistry::class);
+        $this->app->singleton(PackValidator::class, static fn (Application $app): PackValidator => new PackValidator(
+            new ManifestValidator(PhraseBook::characterIds(), $app->make(RendererRegistry::class)),
             new SvgSanitizer,
             new CssValidator,
+            $app->make(RendererRegistry::class),
         ));
         $this->app->singleton(PackRepository::class);
 

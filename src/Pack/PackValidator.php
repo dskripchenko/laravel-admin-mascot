@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dskripchenko\LaravelAdminMascot\Pack;
 
 use JsonException;
+use Throwable;
 
 /**
  * Checks a folder as a pack: the files and their sizes, the manifest, the
@@ -29,6 +30,7 @@ final class PackValidator
         private readonly ManifestValidator $manifests,
         private readonly SvgSanitizer $svg,
         private readonly CssValidator $css,
+        private readonly ?RendererRegistry $renderers = null,
     ) {}
 
     public function validate(string $directory): PackReport
@@ -49,10 +51,17 @@ final class PackValidator
         $errors = [...$errors, ...array_map(static fn (string $line): string => 'mascot.json: '.$line, $this->manifests->validate($manifest))];
 
         $files = $manifest['files'] ?? null;
+        $adapter = is_string($manifest['renderer'] ?? null) ? $this->renderers?->get($manifest['renderer']) : null;
         $svg = null;
         $css = null;
+        $data = null;
         $ids = [];
-        if (is_array($files) && ! $this->hasFileErrors($errors)) {
+        if (is_array($files) && $adapter !== null && ! $this->hasFileErrors($errors)) {
+            [$data, $errors] = $this->adapterFiles($adapter, $manifest, $real, $files, $errors);
+            // The drawing and the stylesheet belong to the renderer `svg`; a pack of another renderer has neither.
+            $svg = '';
+            $css = '';
+        } elseif (is_array($files) && ($manifest['renderer'] ?? null) === RendererRegistry::BUILT_IN && ! $this->hasFileErrors($errors)) {
             $imageName = is_string($files['image'] ?? null) ? $files['image'] : '';
             $stylesName = is_string($files['styles'] ?? null) ? $files['styles'] : '';
             $image = $this->read($real, $imageName, self::MAX_SVG, $errors);
@@ -70,11 +79,48 @@ final class PackValidator
         }
 
         $group = is_array($manifest['look'] ?? null) ? ($manifest['look']['group'] ?? null) : null;
-        if (is_string($group) && $svg !== null && ! in_array($group, $ids, true)) {
+        if (is_string($group) && $svg !== null && $adapter === null && ! in_array($group, $ids, true)) {
             $errors[] = 'mascot.json: look.group: the drawing has no element with the id "'.$group.'"';
         }
 
-        return new PackReport($real, $errors, $manifest, $errors === [] ? $svg : null, $errors === [] ? $css : null, $inventory['bytes']);
+        return new PackReport($real, $errors, $manifest, $errors === [] ? $svg : null, $errors === [] ? $css : null, $inventory['bytes'], $errors === [] ? $data : null);
+    }
+
+    /**
+     * Reads the files of a pack of an adapter's renderer, lets the renderer look at them and takes its data. A
+     * renderer that throws, or says nothing is wrong and gives no data, fails the pack: nothing unchecked reaches the
+     * browser.
+     *
+     * @param  array<string, mixed>  $manifest
+     * @param  array<array-key, mixed>  $files
+     * @param  list<string>  $errors
+     * @return array{0: array<array-key, mixed>|object|null, 1: list<string>}
+     */
+    private function adapterFiles(PackRenderer $adapter, array $manifest, string $directory, array $files, array $errors): array
+    {
+        $contents = [];
+        foreach (array_keys($adapter->files()) as $key) {
+            $name = is_string($files[$key] ?? null) ? $files[$key] : '';
+            $content = $this->read($directory, $name, self::MAX_PACK, $errors);
+            if ($content !== null) {
+                $contents[$key] = $content;
+            }
+        }
+        if (count($contents) !== count($adapter->files())) {
+            return [null, $errors];
+        }
+
+        try {
+            $check = $adapter->check($contents, $manifest);
+        } catch (Throwable $e) {
+            return [null, [...$errors, 'the renderer "'.$adapter->id().'" failed while checking the pack: '.$e->getMessage()]];
+        }
+        $errors = [...$errors, ...$check->errors];
+        if ($errors === [] && $check->data === null) {
+            $errors[] = 'the renderer "'.$adapter->id().'" gave the browser no data';
+        }
+
+        return [$check->data, $errors];
     }
 
     /**

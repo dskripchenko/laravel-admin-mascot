@@ -3,6 +3,10 @@ import ballSvg from '../packs/ball/ball.svg?raw'
 import ballManifest from '../packs/ball/mascot.json'
 import type { MascotState, Modifiers, MoveId, PlayState } from './Director'
 import { parseBooks, type PhraseBook } from './phrases'
+import { SEASONS, type SeasonId } from './seasons'
+
+/** The renderer the host has in itself; any other id names an adapter package (ADR-009). */
+export const BUILT_IN_RENDERER = 'svg'
 
 export interface PackManifest {
   schema: number
@@ -11,12 +15,15 @@ export interface PackManifest {
   version: string
   author: string
   license: string
-  renderer: 'svg'
-  files: { image: string; styles: string }
+  /** `svg` or the id of an adapter's renderer. */
+  renderer: string
+  files: Record<string, string>
   size: { width: number; height: number }
   anchor?: { x: number; y: number }
   look?: { group: string; radius: number }
   states: Partial<Record<MascotState, { duration?: number }>>
+  /** The seasonal looks the pack draws (R-19); the runtime asks for one only when the renderer can draw it too. */
+  seasons?: readonly SeasonId[]
   /** The short poses the pack can draw, with how long each lasts in milliseconds (docs/internal/mascot-pack.md, section 4). */
   moves?: Partial<Record<MoveId, { duration: number }>>
   variables?: { light?: Record<string, string>; dark?: Record<string, string> }
@@ -28,8 +35,11 @@ export interface PackManifest {
 
 export interface LoadedPack {
   manifest: PackManifest
+  /** Empty for a pack of an adapter's renderer: its drawing is in `data`. */
   svg: string
   css: string
+  /** What the adapter's server side checked and made for its module; the host does not look inside. Absent for `svg`. */
+  data?: unknown
 }
 
 /** What replaces a state the pack does not draw (docs/internal/mascot-pack.md, section 3; src/Pack/ManifestValidator.php keeps the same list). */
@@ -50,9 +60,12 @@ const STATE_NAMES: readonly string[] = [
 const MOVE_NAMES: readonly string[] = ['yawn', 'stretch', 'squint', 'huff', 'nod']
 
 const PACK_ID = /^[a-z0-9][a-z0-9-]{1,31}$/
+const RENDERER_ID = /^[a-z0-9][a-z0-9-]{0,31}$/
 const VARIABLE = /^--mascot-[a-z0-9]+(?:-[a-z0-9]+)*$/
 /** The server holds a drawing to 100 KB and a stylesheet to 50 KB; a bigger text is not from it. */
 const MAX_TEXT = 150_000
+/** The data an adapter's server side made: bigger than this is not from it (src/Pack/PackValidator.php holds the files to 200 KB). */
+const MAX_DATA = 1_000_000
 const MAX_VARIABLE_VALUE = 100
 const FETCH_TIMEOUT_MS = 5000
 
@@ -125,16 +138,31 @@ function checkDrawing(svg: string): void {
 export function parsePack(raw: unknown): LoadedPack {
   const source = record(raw)
   const manifest = record(source['manifest'])
-  const svg = source['svg']
-  const css = source['css']
 
-  if (typeof svg !== 'string' || typeof css !== 'string' || svg === '' || svg.length > MAX_TEXT || css.length > MAX_TEXT) {
-    throw new Error('the drawing or the stylesheet is missing or too big')
-  }
   if (manifest['schema'] !== 1) throw new Error('the pack is of a schema this version does not read')
   const id = manifest['id']
   if (typeof id !== 'string' || !PACK_ID.test(id)) throw new Error('the pack has no valid id')
-  if (manifest['renderer'] !== 'svg') throw new Error('the pack needs a renderer this version does not have')
+  const renderer = manifest['renderer']
+  if (typeof renderer !== 'string' || !RENDERER_ID.test(renderer)) throw new Error('the pack names no valid renderer')
+
+  let svg = ''
+  let css = ''
+  let data: unknown
+  if (renderer === BUILT_IN_RENDERER) {
+    const drawing = source['svg']
+    const styles = source['css']
+    if (typeof drawing !== 'string' || typeof styles !== 'string' || drawing === '' || drawing.length > MAX_TEXT || styles.length > MAX_TEXT) {
+      throw new Error('the drawing or the stylesheet is missing or too big')
+    }
+    svg = drawing
+    css = styles
+    checkDrawing(svg)
+  } else {
+    data = source['data']
+    if (typeof data !== 'object' || data === null || JSON.stringify(data).length > MAX_DATA) {
+      throw new Error(`the pack of the renderer ${renderer} has no data, or too much`)
+    }
+  }
 
   const states: Partial<Record<MascotState, { duration?: number }>> = {}
   for (const [name, state] of Object.entries(record(manifest['states']))) {
@@ -162,7 +190,7 @@ export function parsePack(raw: unknown): LoadedPack {
   const variables = record(manifest['variables'])
   const names = Object.entries(record(manifest['name'])).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
 
-  checkDrawing(svg)
+  const seasons = Array.isArray(manifest['seasons']) ? SEASONS.filter((season) => (manifest['seasons'] as unknown[]).includes(season)) : []
 
   return {
     manifest: {
@@ -172,11 +200,12 @@ export function parsePack(raw: unknown): LoadedPack {
       version: text(manifest['version']),
       author: text(manifest['author']),
       license: text(manifest['license']),
-      renderer: 'svg',
-      files: { image: text(files['image']), styles: text(files['styles']) },
+      renderer,
+      files: Object.fromEntries(Object.entries(files).filter((entry): entry is [string, string] => typeof entry[1] === 'string')),
       size: { width: count(size['width']), height: count(size['height']) },
       ...(typeof look['group'] === 'string' && typeof look['radius'] === 'number' ? { look: { group: look['group'], radius: look['radius'] } } : {}),
       states,
+      ...(seasons.length > 0 ? { seasons } : {}),
       moves,
       fallbacks,
       variables: { light: theme(variables['light']), dark: theme(variables['dark']) },
@@ -184,6 +213,7 @@ export function parsePack(raw: unknown): LoadedPack {
     },
     svg,
     css,
+    ...(renderer === BUILT_IN_RENDERER ? {} : { data }),
   }
 }
 

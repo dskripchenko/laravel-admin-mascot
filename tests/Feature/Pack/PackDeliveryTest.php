@@ -160,8 +160,8 @@ describe('the settings page', function (): void {
         $this->actingAsAdmin(permissions: [Permissions::SETTINGS_VIEW]);
         useProjectPack(['name' => ['en' => 'Tiny', 'ru' => 'Малыш']]);
 
-        expect(packOptions())->toBe(['ball' => 'Ball (0.1.0)', 'tiny' => 'Tiny (1.0.0)'])
-            ->and(packOptions(['X-Admin-Locale' => 'ru']))->toBe(['ball' => 'Шарик (0.1.0)', 'tiny' => 'Малыш (1.0.0)'])
+        expect(packOptions())->toBe(['ball' => 'Ball (0.2.0)', 'tiny' => 'Tiny (1.0.0)'])
+            ->and(packOptions(['X-Admin-Locale' => 'ru']))->toBe(['ball' => 'Шарик (0.2.0)', 'tiny' => 'Малыш (1.0.0)'])
             ->and(packField()['defaultValue'])->toBe('tiny');
     });
 

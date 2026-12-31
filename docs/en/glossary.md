@@ -107,7 +107,7 @@ the event and the time.
 
 ## Renderer
 
-The part of the runtime that shows a state. There is one, `svg`.
+The part of the runtime that shows a state. The built-in one is `svg`. Since 1.6 an adapter package can bring another, such as Lottie. See [Your own character](packs.md#other-renderers).
 
 ## Event bus
 
@@ -117,6 +117,10 @@ never the values.
 ## Schema
 
 The version of the format of `mascot.json`. Today `1`. The format is described in [Your own character](packs.md).
+
+## Seasonal look
+
+The look that the built-in Ball and some packs wear near a holiday (since 1.6). While the season is on, the mascot sets `data-season` on the drawing, and the CSS of the pack draws the look. See [Concepts](concepts.md#seasonal-looks-and-holiday-remarks).
 
 ## See also
 

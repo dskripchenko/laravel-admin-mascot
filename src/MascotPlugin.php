@@ -23,6 +23,7 @@ use Dskripchenko\LaravelAdminMascot\Http\MascotThrottle;
 use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
 use Dskripchenko\LaravelAdminMascot\Pack\Pack;
 use Dskripchenko\LaravelAdminMascot\Pack\PackRepository;
+use Dskripchenko\LaravelAdminMascot\Pack\RendererRegistry;
 use Dskripchenko\LaravelAdminMascot\Screens\MascotScreen;
 use Dskripchenko\LaravelAdminMascot\Settings\MascotSettings;
 use Dskripchenko\LaravelAdminMascot\Support\MascotConfig;
@@ -205,7 +206,10 @@ class MascotPlugin implements AdminPlugin, ProvidesApi, ProvidesFrontend
      * is not there any more (a folder removed, a check failed) gives way to
      * the built-in one.
      *
-     * @return array{id: string, version?: string, hash?: string, url?: string}
+     * A pack of an adapter's renderer also names where the browser gets the module of that renderer. The address is the
+     * page's and not the pack's: the answer for a pack never changes, an adapter's version does.
+     *
+     * @return array{id: string, version?: string, hash?: string, url?: string, renderer?: array{id: string, module: string}}
      */
     private function pack(string $panel, string $apiPath): array
     {
@@ -214,12 +218,24 @@ class MascotPlugin implements AdminPlugin, ProvidesApi, ProvidesFrontend
             return ['id' => PackRepository::BUILT_IN];
         }
 
-        return [
+        $config = [
             'id' => $pack->id(),
             'version' => $pack->version(),
             'hash' => $pack->hash(),
             'url' => MascotRoutes::packPath($apiPath, $pack->id(), $pack->hash()),
         ];
+        if ($pack->renderer() === RendererRegistry::BUILT_IN) {
+            return $config;
+        }
+
+        $renderers = app(RendererRegistry::class);
+        $renderer = $renderers->get($pack->renderer());
+        // The adapter was removed after the pack was read: the built-in character stands in.
+        if ($renderer === null) {
+            return ['id' => PackRepository::BUILT_IN];
+        }
+
+        return [...$config, 'renderer' => ['id' => $renderer->id(), 'module' => $renderers->moduleUrl($renderer)]];
     }
 
     private function user(): ?Model

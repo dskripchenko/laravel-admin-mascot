@@ -71,6 +71,7 @@
     "Idle life: looks around, stretches": "空闲动作：四处张望、伸懒腰",
     "Remarks while waiting, on waking and in quiet mode": "等待、醒来和安静模式下的评论",
     "Replies to clicks on the character": "对点击角色的回应",
+    "Seasonal looks and holiday remarks": "季节性外观和节日台词",
     "Character pack": "角色包",
     "The drawing of the character. Packs come from the folders listed in the config and from installed packages.": "角色的外观。角色包来自配置中列出的文件夹和已安装的软件包。",
     "The chosen pack \":id\" is not available, the built-in one is shown.": "所选角色包“:id”不可用，已显示内置角色包。",

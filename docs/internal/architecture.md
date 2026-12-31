@@ -105,6 +105,9 @@ flowchart LR
 | `character.ts` (план 1.1) | Профиль характера: какие возможности он разрешает, выбор варианта реплики без повтора (случайность подаётся снаружи), счётчики и охлаждения ворчания, проверка безопасных контекстов. Чистые функции без DOM (`CHR-01`, `CHR-05` до `CHR-07`) |
 | `lens.ts` (план 1.5) | Реплика линзы скорости: условия (успешный не фоновый запрос, `ms` не меньше 3000, итог сервера не больше `ms`, раз в минуту, безопасный момент, не во время вопроса к модели) и текст из чисел `timing` у `request:end` (`BHV-11`). Без DOM, время подаётся снаружи |
 | `ask.ts` (план 1.5) | Карточка вопроса к модели: поле, `POST mascot_help/ask`, ожидание, ответ и источники, сбои. Текст вопроса живёт только в переменной до отправки (`SAF-11`) |
+| `Renderer.ts` (1.6) | Интерфейс `Renderer` и перечень возможностей (`PCK-13`), общий у встроенного рендерера и адаптеров |
+| `rendererLoader.ts` (1.6) | Ленивая загрузка модуля адаптера по адресу, который прислал сервер, таймаут 5 с, проверка формы экспорта. Для `svg` ничего не запрашивает |
+| `seasons.ts` (1.6) | Шесть сезонов и их окна, чистая функция «дата → сезон или `null`» по часовому поясу браузера, день праздника (`CHR-12`, `CHR-13`). Без DOM и без таймеров: дату читают при старте, на `page:enter` и при возвращении на вкладку |
 
 **Теневой DOM.** Стили маскота действуют только внутри теневого корня. Они не могут повлиять на панель, а стили панели не ломают персонажа. Переменные оформления (токены кита) наследуются внутрь, поэтому темизация работает.
 
@@ -113,16 +116,20 @@ flowchart LR
 ### Интерфейс рендерера
 
 ```ts
-export class SvgRenderer {
-  readonly capabilities: { look: true }
-  mount(parent: Element, pack: LoadedPack): void
-  play(state: MascotState): void              // a state the pack cannot draw is replaced along its chain
-  look(x: number, y: number): void            // -1..1, only when the pack has a gaze group
+export interface Renderer {
+  readonly capabilities: Readonly<{ look?: boolean; moves?: boolean; seasons?: boolean; variables?: boolean }>
+  mount(parent: Element, pack: LoadedPack): void   // throws when it cannot draw: the host shows the built-in character
+  play(state: PlayState): void                     // a state the pack cannot draw is replaced along its chain
   setModifiers(modifiers: Modifiers): void
+  destroy(): void
+  move?(name: MoveId): void                        // only with `moves`
+  setLifeOffsets?(a: number, b: number): void      // only with `moves`
+  look?(x: number, y: number): void                // only with `look`, -1..1
+  setSeason?(id: SeasonId | null): void            // only with `seasons`
 }
 ```
 
-Рендерер выбирается по полю `renderer` манифеста. В версии схемы `1` поддержан только `svg`, остальные значения зарезервированы (см. [mascot-pack.md](mascot-pack.md)). Общего интерфейса `Renderer` в 1.0 нет: он появится вместе с адаптерами Rive и Lottie (1.6).
+С `1.6` интерфейс `Renderer` общий: встроенный `SvgRenderer` реализует его, модуль адаптера отдаёт `createRenderer(): Renderer` как экспорт по умолчанию. Хост вызывает только то, что рендерер заявил в `capabilities`. Рендерер выбирается по полю `renderer` манифеста: `svg` значит встроенный, любое другое значение сервер сверяет с реестром адаптеров (`Mascot::renderers()`, [ADR-009](../adr/ADR-009-renderers-seasons.md)) и передаёт браузеру адрес модуля. Модуль грузится лениво, с таймаутом 5 с. Если он не пришёл или бросил исключение, на его место встаёт встроенный «Шарик», в консоль идёт одно предупреждение, панель работает (`PCK-13`). См. [mascot-pack.md](mascot-pack.md).
 
 ## 4. Режиссёр
 

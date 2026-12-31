@@ -53,7 +53,7 @@ translated_at: 2026-12-31
 
 ## 可以关闭的反应
 
-`blocked`、`concern`、`danger`、`error`、`grumble`、`lens`、`life`、`long-wait`、`lost`、`notifications`、`offline`、`poke`、`privacy`、`search`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。其中四个与角色本身及其台词有关：
+`blocked`、`concern`、`danger`、`error`、`grumble`、`lens`、`life`、`long-wait`、`lost`、`notifications`、`offline`、`poke`、`privacy`、`search`、`seasons`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。其中五个与角色本身及其台词有关：
 
 | 反应 | 关闭的是什么 |
 | --- | --- |
@@ -61,6 +61,7 @@ translated_at: 2026-12-31
 | `grumble` | 等待时、唤醒时和打开安静模式时的嘀咕 |
 | `poke` | 对点击角色的回应 |
 | `lens` | 关于慢请求的台词（1.5） |
+| `seasons` | 角色的节日外观和节日台词（1.6）。只有 `lively` 档案会显示它们 |
 
 另外两个回应其他包的信号，需要核心 1.85：
 

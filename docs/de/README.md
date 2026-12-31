@@ -31,8 +31,12 @@ Einstellungsgruppen, einer Suche, die ein Plugin öffnen kann, und der Zeit der 
 - **Charakter.** Kleine Bewegungen im Ruhezustand (ein Blick, ein Wiegen, ein Strecken) und kurzes Brummen in ruhigen
   Momenten: beim Warten, beim Aufwachen, bei Klicks. Drei Profile, `plain`, `calm` und `lively`, mit einer Obergrenze
   des Administrators. Standard ist `lively`, und `plain` gibt die Ruhe von 1.0 zurück.
+- **Saisonale Looks.** Sechs Looks des eingebauten Balls in der Nähe eines Feiertags (Neujahr, Tag des Programmierers,
+  Halloween, 8. März, 23. Februar, 14. Februar) und eine Gratulation am Tag selbst. Nur `lively` zeigt sie, und die
+  Reaktion `seasons` schaltet sie ab ([Konzepte](concepts.md#saisonale-looks-und-bemerkungen-an-feiertagen)).
 - **Eine eigene Figur.** Ein Pack aus einer SVG- und einer CSS-Datei, geprüft auf dem Server und im Browser, mit
-  `php artisan mascot:validate` ([Eine eigene Figur](packs.md)).
+  `php artisan mascot:validate`. Ein anderer Renderer, etwa für Lottie, kommt mit einem Adapter-Paket
+  ([Eine eigene Figur](packs.md)).
 - **Wo Sie es wollen.** Das Maskottchen lässt sich in jede der vier Ecken ziehen. Die Wahl gilt nur für Sie und folgt
   Ihnen in einen anderen Browser.
 - **Standardmäßig leise.** Kein Ton, nimmt nie den Fokus, spricht selten und nie zweimal hintereinander. Jede Person hat
@@ -58,14 +62,13 @@ Einstellungsgruppen, einer Suche, die ein Plugin öffnen kann, und der Zeit der 
   kein Schutz.
 - **Barrierefrei.** Beachtet `prefers-reduced-motion`, lässt sich anhalten, ist für Screenreader dekorativ und auf
   schmalen Bildschirmen und beim Drucken ausgeblendet.
-- **Leicht.** Ein Loader von 1,5 KB (gzip) entscheidet, ob der Rest gebraucht wird. Die Runtime von 32 KB wird nur für
+- **Leicht.** Ein Loader von 1,5 KB (gzip) entscheidet, ob der Rest gebraucht wird. Die Runtime von 35 KB wird nur für
   eine Person geladen, die das Maskottchen sehen soll. CSS und Web Animations, kein WASM, keine Inline-Skripte.
 - **Pro Panel.** Ein eigenes Panel bekommt eigene Einstellungen ([Konfiguration](configuration.md#panels)).
 - **Lokalisiert.** Die Oberfläche auf Englisch, Russisch, Deutsch und Chinesisch, die Bemerkungen der Figur auf Englisch und Russisch.
 
 ## Geplant
 
-- **1.6.** Austauschbarer Renderer (Adapter für Lottie und später Rive als eigene Pakete), saisonale Looks und kleine Überraschungen zu Feiertagen.
 - **1.7.** Persönliche Notizen mit Erinnerungen.
 - **Später.** Eine Vorschau eines Packs auf der Einstellungsseite. Sie braucht ein Feld im Kern, das eine Zeichnung zeigt.
 

@@ -94,7 +94,13 @@ Ein Pack ist eine Zeichnung und ein Stylesheet, und es kann keinen Code ausführ
   Cookies. Es richtet keine Anfrage an Dritte.
 - **Ein Pack sieht die Seite nicht.** Es wird innerhalb eines Shadow Root gezeichnet und erhält nur den Namen des
   Zustands, sonst nichts.
-
+- **Andere Renderer (1.6).** Ein Pack eines anderen Renderers, etwa für Lottie, besteht weiterhin nur aus Daten. Der
+  Code, der es zeichnet, kommt mit einem Adapter-Paket, das, wer das Projekt entwickelt, über Composer installiert wie
+  jedes Paket. Die Adresse seines Moduls kommt von der Seite und nicht aus dem Pack, und der Browser nimmt sie nur als
+  Pfad Ihrer eigenen Website an. Das Modul wird aus derselben Quelle ausgeliefert wie die Runtime und muss unter einer
+  strengen Content-Security-Policy laufen: ohne `eval`, ohne WASM. Der Adapter prüft die Dateien seiner Packs auf dem
+  Server und lehnt ab, was Code ausführen oder nach außen greifen kann, und das Modul prüft sie im Browser noch einmal.
+  Lädt das Modul nicht, erscheint der eingebaute Ball.
 
 ## Hilfe
 
@@ -145,6 +151,14 @@ Datenbank, die Zahl der Abfragen und die Zeit ausgehender Aufrufe. Der Kern gibt
 weiter (`total`, `db`, `dbCount` und `http`), nie eine Adresse, den Namen einer Metrik oder den Text einer Abfrage, und
 das Maskottchen sagt nur diese Zahlen. Es sendet nichts und speichert nichts. Siehe
 [Konzepte](concepts.md#bemerkungen-zur-geschwindigkeit-die-linse).
+
+## Saisonale Looks und Bemerkungen an Feiertagen (1.6)
+
+Das Maskottchen liest das Datum von der Uhr des Browsers, nur um einen Look und eine Bemerkung zu wählen, und sendet es
+nirgendwohin. Es liest nichts, was eine Person eintippt, und nichts vom Inhalt der Seite: Die festlichen Bemerkungen
+hängen nur vom Datum und von Klicks auf das Maskottchen selbst ab. Es speichert nichts Neues, es gibt also keine
+Zähler, keine Erfolge und keine Aufzeichnung dessen, was eine Person gesehen hat. Die Reaktion `seasons` schaltet beides
+ab. Siehe [Konzepte](concepts.md#saisonale-looks-und-bemerkungen-an-feiertagen).
 
 ## Eine Schwachstelle melden
 

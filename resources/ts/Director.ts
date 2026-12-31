@@ -9,6 +9,7 @@
 import type { BusEventName, BusEvents, RequestTiming } from './contract'
 import { readTiming } from './lens'
 import type { HintId, ReactionId } from './reactions'
+import type { SeasonId, SeasonNow } from './seasons'
 
 export type MascotState =
   | 'idle'
@@ -56,6 +57,8 @@ export type PhraseKey =
   | 'grumble.poke.2'
   | 'grumble.poke.3'
   | 'grumble.quiet'
+  | `season.${SeasonId}.greeting`
+  | `season.${SeasonId}.poke`
 
 export interface Modifiers {
   disguise: boolean
@@ -140,6 +143,11 @@ export interface DirectorConfig {
   lensMs: number
   /** The least time between two remarks of the lens. */
   lensEveryMs: number
+  /**
+   * The season the festive remarks may be about (R-28), or null: the runtime has already weighed the pack, the renderer
+   * and the language, so that a remark is never said for a look that is not drawn or in a language it is not written in.
+   */
+  season: SeasonNow | null
 }
 
 export const DEFAULT_CHARACTER: CharacterConfig = {
@@ -171,6 +179,7 @@ export const DEFAULT_CONFIG: DirectorConfig = {
   lens: false,
   lensMs: 3000,
   lensEveryMs: 60_000,
+  season: null,
 }
 
 export interface DirectorState {
@@ -429,7 +438,9 @@ export function reduce(
           if (due && !off('welcome') && startMoment('welcome')) {
             s.lastWelcomeAt = now
             effects.push({ type: 'persist', lastWelcomeAt: now })
-            speak('welcome')
+            const holiday = holidayGreeting()
+            if (holiday === null) speak('welcome')
+            else if (speak(holiday) && !s.modifiers.paused && !s.modifiers.reduced) effects.push({ type: 'move', move: 'nod' })
           }
         }
       }
@@ -522,6 +533,17 @@ export function reduce(
       if (theme !== null) s.modifiers.dark = theme.theme === 'dark'
       break
     }
+  }
+
+  /**
+   * R-28: on the day of a holiday itself the greeting is the congratulation. It waits for the same safe moments as the
+   * remarks of the character, and with none of them it is the plain greeting that is said.
+   */
+  function holidayGreeting(): PhraseKey | null {
+    const season = cfg.season
+    if (season === null || !season.today || cfg.profile !== 'lively' || off('seasons') || s.hidden) return null
+    if (UNSAFE.has(prev.state) || now < s.silentUntil) return null
+    return `season.${season.id}.greeting`
   }
 
   /** An error moment, at most once in the cooldown, with a short phrase unless it comes from a notification. */
@@ -678,14 +700,17 @@ export function reduce(
     // R-26: a series of clicks on the character. The person started it, so the common cooldown does not hold it back.
     if (poked && talking && !off('poke') && now >= s.pokeQuietUntil) {
       const step = s.pokeStep > 0 && now - s.pokeAt <= c.pokeStepMs ? Math.min(3, s.pokeStep + 1) : 1
-      if (line(`grumble.poke.${step}` as PhraseKey, false)) {
+      // R-28: in the window of a season the answers are festive, and the pose is a nod; the steps and the silence are the same.
+      const season = off('seasons') ? null : cfg.season
+      const answer: PhraseKey = season === null ? (`grumble.poke.${step}` as PhraseKey) : `season.${season.id}.poke`
+      if (line(answer, false)) {
         s.pokeAt = now
         s.pokeStep = step
         if (step === 3) {
           s.pokeStep = 0
           s.pokeQuietUntil = now + c.pokeQuietMs
         }
-        pose('huff')
+        pose(season === null ? 'huff' : 'nod')
       }
     }
 

@@ -87,14 +87,15 @@ pebble/
 | `version` | string | 是 | 角色包的版本（semver） |
 | `author` | string | 是 | 作者，最多 100 个字符 |
 | `license` | string | 是 | 图形许可证的 SPDX id（`MIT`、`CC-BY-4.0`） |
-| `renderer` | string | 是 | 在 Schema 1 中只有 `svg`。`rive`、`lottie` 和 `sprite` 为保留值 |
-| `files` | object | 是 | `image`（`.svg` 文件）和 `styles`（`.css` 文件），路径相对于角色包的文件夹 |
+| `renderer` | string | 是 | `svg`，或适配器软件包安装的渲染器的 id，例如 `lottie`（自 1.6 起，参见[其他渲染器](#其他渲染器)） |
+| `files` | object | 是 | 对 `svg`：`image`（`.svg` 文件）和 `styles`（`.css` 文件），路径相对于角色包的文件夹。其他渲染器规定自己的条目 |
 | `size` | object | 是 | 基础尺寸的 `width` 和 `height`，单位 px，16 到 1024 的整数 |
 | `anchor` | object | 否 | `x` 和 `y`，范围 0 到 1：气泡和指针所附着的点 |
 | `look` | object | 否 | `group`（瞳孔所在分组的 id，必须存在于 SVG 中）和 `radius`（0 到 32 px）：开启跟随光标的注视 |
 | `states` | object | 是 | 角色包绘制的状态，其中必须有 `idle` |
 | `fallbacks` | object | 否 | 您自己的回退链，用于角色包没有绘制的状态 |
 | `moves` | object | 否 | 角色包能做的姿态（自 1.1 起）：`yawn`、`stretch`、`squint`、`huff`、`nod`。每个姿态有 `duration`，单位毫秒，不超过 2000 |
+| `seasons` | array | 否 | 角色包绘制的节日外观（自 1.6 起）：取自 `new-year`、`valentines-day`、`defenders-day`、`womens-day`、`programmers-day` 和 `halloween` 的列表。参见[节日外观](#节日外观) |
 | `variables` | object | 否 | 用于 `light` 和 `dark` 的样式变量 |
 | `phrases` | object | 否 | 替换内置台词的台词，按语言给出 |
 
@@ -155,6 +156,7 @@ pebble/
 - `data-state`，当前状态（`idle`、`thinking`、`privacy` 等）；
 - `data-modifiers`，用空格分隔的修饰符；
 - `data-move`，正在播放的姿态（自 1.1 起），仅在播放期间存在；
+- `data-season`，正在进行的节日的外观（自 1.6 起），仅在节日期间存在；
 - `--life-a` 和 `--life-b`，两个以秒为单位的随机延迟（0 到 60），用于待机小动作（自 1.1 起）；
 - `--look-x` 和 `--look-y`，范围 -1 到 1，表示注视的方向，在清单设置了 `look` 时提供；
 - 样式变量。
@@ -233,6 +235,35 @@ svg[data-move="huff"] .squash { animation: huff 0.9s ease-out 1; }
 3. **动作要缓慢而轻微。** 超过 5 秒的循环动画必须可以停止，吉祥物的暂停通过 `animation-play-state` 做到这一点。
 4. **不要依赖 JavaScript 定时器。** 角色包里没有。CSS 的长周期就是完整的日程表。
 
+## 节日外观
+
+角色包可以绘制节日外观（自 1.6 起）。它在 `seasons` 中列出这些外观，取自一个封闭集合的列表，日期由吉祥物自己计算。内置的小球绘制全部六个。
+
+| Id | 何时显示（按浏览器的时钟） |
+| --- | --- |
+| `new-year` | 12 月 20 日至 1 月 10 日 |
+| `valentines-day` | 2 月 14 日，前后各三天 |
+| `defenders-day` | 2 月 23 日，前后各三天 |
+| `womens-day` | 3 月 8 日，前后各三天 |
+| `programmers-day` | 一年的第 256 天（9 月 13 日，闰年为 12 日），前后各三天 |
+| `halloween` | 10 月 24 日至 31 日 |
+
+节日期间，吉祥物会在根元素 `<svg>` 上设置 `data-season="{id}"`，节日结束时移除。只有同时满足以下条件才会有这个属性：档案是 `lively`，反应 `seasons` 没有被关闭，角色包列出了这个节日，并且渲染器能绘制节日外观。安静模式和暂停不会移除它。外观由角色包的 CSS 绘制：让 SVG 中的一个组保持隐藏，在节日期间显示它。
+
+```json
+"seasons": ["new-year", "halloween"]
+```
+
+```css
+.season { opacity: 0; }
+svg[data-season="new-year"] .season-new-year,
+svg[data-season="halloween"] .season-halloween { opacity: 1; }
+```
+
+三条规则让外观保持平静。它不遮住眼睛，也不超出图形的边框。它的动画在几次循环后结束（小球的爱心跳三下），之后保持不动。它属于图形，而不属于状态：外观从不改变吉祥物的状态。
+
+节日台词跟着外观走，只在外观显示期间才会说。在节日当天，吉祥物用祝贺（`season.{id}.greeting`）代替问候；在节日期间，连续点击会得到 `season.{id}.poke`，代替嘀咕。软件包提供英文和俄文版本。角色包可以像替换其他台词一样替换它们（参见[台词](#台词)）。
+
 ## 主题
 
 `variables.light` 和 `variables.dark` 包含“变量名与值”的配对。只要清单中有变量，就必须同时有两组，且两组的变量名相同，这样切换主题时不会留下任何残留。变量名以 `--mascot-` 开头。吉祥物在启动时和主题变化时，应用与面板主题相匹配的那一组。值可以是颜色（`#4f46e5`、`rgb()`、`hsl()`、`oklch()` 等）、带单位的数字或关键字，最多 64 个字符，不含 `url()`。推荐的名称是 `--mascot-body`、`--mascot-accent`、`--mascot-outline`、`--mascot-eye` 和 `--mascot-bubble`。Pebble 还添加了自己的变量，例如 `--mascot-moss`。
@@ -244,7 +275,7 @@ svg[data-move="huff"] .squash { animation: huff 0.9s ease-out 1; }
 | | 允许 | 禁止 |
 | --- | --- | --- |
 | **SVG** | `svg`（带 `viewBox`）、`g`、`defs`、`symbol`、`use`（只能是 `href="#id"`，且不能指向内部还有 `use` 的元素）、`path`、`circle`、`ellipse`、`rect`、`line`、`polyline`、`polygon`、`linearGradient`、`radialGradient`、`stop`、`clipPath`、`mask`、`title` 和 `desc`（短文本）。几何和呈现属性、`id`、`class`。`fill`、`stroke` 和 `stop-color` 可取颜色、`none`、`currentColor`、`url(#id)` 或 `var(--name)` | `script`、`style`、`foreignObject`、`image`、`a`、`animate*`、`set`、所有滤镜（`filter`、`fe*`）、任何其他元素和文本、属性 `on*` 和 `style`、外部 `href`、DOCTYPE 或实体、命名空间中的编辑器元数据（Inkscape、Sketch：SVGO 会去掉它们） |
-| **CSS** | 按角色包的 SVG 元素、类、id 以及属性 `data-state`、`data-modifiers` 和 `data-move` 编写的选择器，可配合 `:not()`、`:is()`、`:where()`、`:nth-child()`、`:first-child` 等。属性 `transform`、`transform-origin`、`transform-box`、`opacity`、`fill*`、`stroke*`、`stop-color`、`stop-opacity`、`visibility`、`animation*`、`transition*` 以及自定义属性。`@keyframes`。指向 SVG 内部渐变或蒙版的 `url(#id)`。`var()`、`calc()`、`min()`、`max()`、`clamp()`、变换和颜色函数、`cubic-bezier()`、`steps()` | `@import`、`@font-face`、`@media` 以及除 `@keyframes` 之外的所有 at 规则、不是片段的 `url()`、`filter`、`backdrop-filter`、`position`、`content`、`background` 和任何不在清单中的属性、`!important`、反斜杠转义、嵌套规则 |
+| **CSS** | 按角色包的 SVG 元素、类、id 以及属性 `data-state`、`data-modifiers`、`data-move` 和（自 1.6 起）`data-season` 编写的选择器，可配合 `:not()`、`:is()`、`:where()`、`:nth-child()`、`:first-child` 等。属性 `transform`、`transform-origin`、`transform-box`、`opacity`、`fill*`、`stroke*`、`stop-color`、`stop-opacity`、`visibility`、`animation*`、`transition*` 以及自定义属性。`@keyframes`。指向 SVG 内部渐变或蒙版的 `url(#id)`。`var()`、`calc()`、`min()`、`max()`、`clamp()`、变换和颜色函数、`cubic-bezier()`、`steps()` | `@import`、`@font-face`、`@media` 以及除 `@keyframes` 之外的所有 at 规则、不是片段的 `url()`、`filter`、`backdrop-filter`、`position`、`content`、`background` 和任何不在清单中的属性、`!important`、反斜杠转义、嵌套规则 |
 
 还有两条规则。类名 `bubble`、`menu`、`item`、`root`、`restore`、`trigger`、`character`、`separator`、`badge`、`card`、`point-ring` 以及所有以 `card-` 开头的名称，属于吉祥物自己的气泡、菜单和卡片，它们与图形共用同一个 shadow root，所以角色包不能使用这些名称。`!important` 被排除，因为它会覆盖吉祥物的暂停规则和减少动态效果的规则。
 
@@ -290,9 +321,59 @@ pebble.css:116: the rule @import is not allowed, only @keyframes
 
 管理员在吉祥物的设置页选择角色包。之后面板页面只携带 id、版本和一个带文件哈希的地址 `…/mascot/pack/{id}/{hash}`。浏览器不带会话、不带 cookie 地获取该地址，响应会缓存一年，因为文件一变，哈希就会变。浏览器会再检查一次角色包（无脚本、无 `foreignObject`、无事件处理器、有大小上限），然后绘制它，并且只在角色包到达后才启动吉祥物。如果角色包在 5 秒内没有到达，或没有通过检查，就显示内置的“Ball”，同时浏览器控制台会出现一条警告。
 
+## 其他渲染器
+
+从 1.6 起，`renderer` 字段可以填 `svg` 以外的渲染器。主软件包不自带，也不需要：适配器是独立的 Composer 软件包，有自己的仓库和版本。它在服务器上注册一个渲染器，并为浏览器带来一个 JavaScript 模块。Lottie 的适配器作为独立软件包提供，即 `dskripchenko/laravel-admin-mascot-lottie`。
+
+所有角色包不论由谁绘制都共有这些字段：`schema`、`id`、`name`、`version`、`author`、`license`、`size`、`anchor`、`states`、`fallbacks` 和 `phrases`。它们的检查方式与 `svg` 相同。其余由渲染器决定：
+
+- **`files`。** 条目及其扩展名由渲染器自己规定。它自己检查文件，并指出每个问题的文件、位置和原因。服务器交给浏览器的不是图形和样式表，而是渲染器根据这些文件生成的数据。
+- **它能绘制什么。** 渲染器声明 `look`、`moves`、`seasons` 和 `variables` 中哪些它能绘制。角色包中含有渲染器没有声明的字段时会被拒绝，消息会指出字段和渲染器。吉祥物只向渲染器索取它声明过的内容。
+
+`php artisan mascot:validate`、服务器和设置页面读取同一份已安装渲染器的列表。渲染器未安装的角色包不会被加载，改由内置的小球工作。消息会指出该渲染器和已安装的渲染器（`renderer: "lottie" is not installed (installed: svg)`）。1.2 到 1.5 版本以同样的方式拒绝这样的角色包。
+
+在浏览器中，只有选择了该渲染器的角色包时，运行时才会加载适配器的模块。模块的地址由页面给出，查询参数中带有适配器的版本，以便更新后重新获取，浏览器只接受它作为您自己网站的路径。如果模块没有加载（404、出错、没有工厂函数、5 秒内没有响应），或者渲染器无法挂载角色包，就显示内置的小球，并在控制台输出一条警告。渲染器在启动之后出错，会让吉祥物关闭直到会话结束，面板继续工作。
+
+### 写给适配器作者
+
+适配器在 `boot()` 中注册自己的渲染器：
+
+```php
+use Dskripchenko\LaravelAdminMascot\Facades\Mascot;
+
+Mascot::renderers()->add(new LottieRenderer);
+```
+
+渲染器实现 `Dskripchenko\LaravelAdminMascot\Pack\PackRenderer`：
+
+| 方法 | 返回什么 |
+| --- | --- |
+| `id()` | 清单中 `renderer` 的值：2 到 32 个字符，取自 a-z、0-9 和 `-`，以字母开头，不能是 `svg` |
+| `version()` | 适配器的版本，它会进入模块的地址 |
+| `module()` | 浏览器模块在您网站上的路径，例如 `/vendor/admin-mascot-lottie/lottie.js` |
+| `capabilities()` | `look`、`moves`、`seasons` 和 `variables` 中的若干项 |
+| `files()` | `files` 的条目及其扩展名，例如 `['scene' => 'json']`。全部必填，不允许其他条目 |
+| `check($files, $manifest)` | 检查文件。返回 `RendererCheck::failed('scene.json: …')` 或 `RendererCheck::passed($data)`，其中 `$data` 是浏览器模块得到的数据。解码后的对象请保持为对象，这样 `{}` 仍然是 `{}` |
+
+违反约定的适配器会在应用启动时失败，并给出原因。浏览器模块的默认导出是一个不带参数、返回渲染器的函数（约定见本软件包的 `resources/ts/Renderer.ts`）：
+
+```ts
+export default function createRenderer(): Renderer {
+  return {
+    capabilities: {},          // look、moves、seasons、variables 中的任意项
+    mount(parent, pack) {},    // 把 pack.data 画进 parent，画不出来就抛出异常
+    play(state) {},
+    setModifiers(modifiers) {}, // 主题、暂停和减弱动效
+    destroy() {},
+  }
+}
+```
+
+声明某项能力后，才有相应的可选方法：`moves` 对应 `move` 和 `setLifeOffsets`，`look` 对应 `look`，`seasons` 对应 `setSeason`。请从您自己的网站提供这个模块，放在运行时旁边。它必须在严格的内容安全策略下工作：没有 `eval`，没有 `new Function`，也没有 WASM。角色包永远不会要求放宽策略。
+
 ## 台词
 
-清单中的 `phrases` 按语言替换内置台词，让角色用自己的声音说话。键是台词的 id：`welcome`（文本可用 `:name`）、`long-wait`、`error`、`danger`、`hint.search`（可用 `:key`）、`notification`、`concern`（这两条仅在管理员打开 `signal_phrases` 时才会说）、`grumble.wait`、`grumble.wait-long`、`grumble.relief`、`grumble.wake`、`grumble.poke.1`、`grumble.poke.2`、`grumble.poke.3` 和 `grumble.quiet`。值可以是一段文本，或最多 8 个变体的列表，每个 1 到 160 个字符，吉祥物随机选一个，并且不重复上一个。菜单和帮助卡片中的文字不能替换。对于角色包没有提供台词的语言，使用该语言的内置台词。台词按文本显示，绝不当作 HTML。
+清单中的 `phrases` 按语言替换内置台词，让角色用自己的声音说话。键是台词的 id：`welcome`（文本可用 `:name`）、`long-wait`、`error`、`danger`、`hint.search`（可用 `:key`）、`notification`、`concern`（这两条仅在管理员打开 `signal_phrases` 时才会说）、`grumble.wait`、`grumble.wait-long`、`grumble.relief`、`grumble.wake`、`grumble.poke.1`、`grumble.poke.2`、`grumble.poke.3`、`grumble.quiet`，以及自 1.6 起的 `season.{id}.greeting` 和 `season.{id}.poke`（封闭集合中的每个外观各有一组）。值可以是一段文本，或最多 8 个变体的列表，每个 1 到 160 个字符，吉祥物随机选一个，并且不重复上一个。菜单和帮助卡片中的文字不能替换。对于角色包没有提供台词的语言，使用该语言的内置台词。台词按文本显示，绝不当作 HTML。
 
 ## 许可证与版本
 

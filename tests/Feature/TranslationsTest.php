@@ -64,7 +64,7 @@ function requiredIn(string $locale): array
     $keys = array_keys(phrasesOf('en'));
 
     return in_array($locale, ['de', 'zh'], true)
-        ? array_values(array_filter($keys, static fn (string $key): bool => ! str_starts_with($key, 'grumble.')))
+        ? array_values(array_filter($keys, static fn (string $key): bool => ! str_starts_with($key, 'grumble.') && ! str_starts_with($key, 'season.')))
         : $keys;
 }
 
@@ -79,7 +79,7 @@ it('has the same number of variants in every language', function (string $locale
 })->with(['ru', 'de', 'zh']);
 
 it('leaves the remarks of the character in German and Chinese until a native speaker has read them', function (string $locale): void {
-    expect(array_filter(array_keys(phrasesOf($locale)), static fn (string $key): bool => str_starts_with($key, 'grumble.')))->toBe([]);
+    expect(array_filter(array_keys(phrasesOf($locale)), static fn (string $key): bool => str_starts_with($key, 'grumble.') || str_starts_with($key, 'season.')))->toBe([]);
 })->with(['de', 'zh']);
 
 it('has no empty phrase', function (string $locale): void {
@@ -124,6 +124,10 @@ it('keeps the phrases short and calm, in every variant', function (string $local
 
 it('gives the phrases with variants at least the number of variants the character needs', function (string $locale): void {
     $few = ['grumble.poke.1', 'grumble.poke.2', 'grumble.poke.3', 'grumble.quiet'];
+    foreach (['new-year', 'valentines-day', 'defenders-day', 'womens-day', 'programmers-day', 'halloween'] as $season) {
+        $few[] = "season.{$season}.greeting";
+        $few[] = "season.{$season}.poke";
+    }
     $single = ['error', 'danger', 'hint.search', 'notification', 'concern'];
 
     foreach (variantsOf($locale) as $key => $texts) {
@@ -194,7 +198,7 @@ it('keeps the settings and the screen in German and in Chinese, down to the last
 
     // Not texts of this package: the name of the built-in pack, and the title the core gives to every confirmation
     // (the core translates it only into the languages it ships).
-    $foreign = ['Ball (0.1.0)', 'Подтверждение'];
+    $foreign = ['Ball (0.2.0)', 'Подтверждение'];
 
     $texts = array_values(array_diff(panelTextsIn($locale), $foreign));
     $untranslated = array_values(array_filter(

@@ -63,9 +63,9 @@ Bereich zurückgeholt.
 ## Abschaltbare Reaktionen
 
 `blocked`, `concern`, `danger`, `error`, `grumble`, `lens`, `life`, `long-wait`, `lost`, `notifications`, `offline`, `poke`,
-`privacy`, `search`, `shrug`, `success`, `thinking` und `welcome`. Die Liste ist die Konstante `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. Eine
+`privacy`, `search`, `seasons`, `shrug`, `success`, `thinking` und `welcome`. Die Liste ist die Konstante `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. Eine
 abgeschaltete Reaktion verändert die Figur nicht und sagt nichts. Ein Administrator schaltet sie für alle ab, eine
-Person für sich selbst. Vier davon betreffen die Figur selbst und ihre Bemerkungen:
+Person für sich selbst. Fünf davon betreffen die Figur selbst und ihre Bemerkungen:
 
 | Reaktion | Was sie abschaltet |
 | --- | --- |
@@ -73,6 +73,7 @@ Person für sich selbst. Vier davon betreffen die Figur selbst und ihre Bemerkun
 | `grumble` | Die Bemerkungen beim Warten, beim Aufwachen und beim Einschalten des Ruhemodus |
 | `poke` | Die Antworten auf Klicks auf die Figur |
 | `lens` | Die Bemerkungen zu langsamen Anfragen (1.5) |
+| `seasons` | Die saisonalen Looks der Figur und die Bemerkungen an Feiertagen (1.6). Nur das Profil `lively` zeigt sie |
 
 Zwei weitere antworten auf die Signale anderer Pakete, sie brauchen den Kern 1.85:
 

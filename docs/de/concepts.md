@@ -140,7 +140,7 @@ das die Leute bekommen, und das lebendigste, das jemand wählen darf ([Konfigura
 | --- | --- |
 | `plain` | Nichts. Das Maskottchen verhält sich wie in 1.0: eine Phrase pro Fall, kein Leben im Ruhezustand, keine Bemerkungen |
 | `calm` | Leben im Ruhezustand und einige Varianten der Phrasen für die Begrüßung und die lange Wartezeit |
-| `lively` | Alles von `calm` und die Bemerkungen unten. Das ist der Standard |
+| `lively` | Alles von `calm`, die Bemerkungen unten und die saisonalen Looks. Das ist der Standard |
 
 ### Leben im Ruhezustand
 
@@ -180,6 +180,37 @@ Die Grenzen halten die Bemerkungen selten:
 Die Bemerkungen scherzen nie über die Person, darüber, wie schnell oder wie oft sie arbeitet, oder über die Uhrzeit.
 Nach einem Fehler, einem Verbindungsverlust oder einer Ablehnung sagt das Maskottchen nur, was zählt.
 
+### Saisonale Looks und Bemerkungen an Feiertagen
+
+Seit 1.6 hat der eingebaute Ball einen Look für sechs Feiertage, und das Profil `lively` zeigt ihn, solange der
+Feiertag nah ist. Die Daten stammen von der Uhr des Browsers: Jede Person sieht den Look nach ihrem eigenen Kalender,
+und der Server erfährt das Datum nicht.
+
+| Look | Wann er läuft |
+| --- | --- |
+| `new-year` | vom 20. Dezember bis zum 10. Januar |
+| `valentines-day` | 14. Februar, drei Tage davor und danach |
+| `defenders-day` | 23. Februar, drei Tage davor und danach |
+| `womens-day` | 8. März, drei Tage davor und danach |
+| `programmers-day` | der 256. Tag des Jahres (13. September, im Schaltjahr der 12.), drei Tage davor und danach |
+| `halloween` | vom 24. bis zum 31. Oktober |
+
+Zu den Looks kommen zwei kleine Überraschungen, sonst nichts. Am Tag des Feiertags selbst gratuliert das Maskottchen
+statt der Begrüßung, einmal pro Sitzung. Im Zeitfenster einer Saison bekommt eine Klickserie eine festliche Antwort
+statt des Brummens. Beides hängt nur vom Datum und von Klicks auf das Maskottchen selbst ab: Es liest nichts, was eine
+Person eintippt, zählt nichts und merkt sich nichts Neues.
+
+Ein Look erscheint nur, wenn das Profil `lively` ist, die Reaktion `seasons` nicht abgeschaltet ist, das Pack den Look
+zeichnet (das Beispiel Pebble zeichnet keinen) und sein Renderer Saisons zeichnen kann. Ruhemodus und Pause nehmen einen
+Look nicht weg, denn ein Look hat keine Worte und bewegt sich nur kurz. Die Bemerkungen zu den Feiertagen gibt es auf
+Englisch und Russisch. Auf Deutsch und Chinesisch sind die Looks zu sehen, die Bemerkungen warten auf die Durchsicht
+durch Muttersprachler. In den unsicheren Momenten schweigen sie wie die übrigen Bemerkungen (siehe
+[Wo es schweigt](#wo-es-schweigt)).
+
+Das Datum wird gelesen, wenn die Seite sich öffnet, auf jeder neuen Seite des Panels und wenn ein Tab wieder nach vorn
+kommt. Ein lange offener Tab wechselt den Look beim nächsten dieser Anlässe, nicht um Mitternacht: Die Seite führt
+dafür keinen Timer.
+
 ### Wo es schweigt
 
 Leben im Ruhezustand, Posen und Bemerkungen beginnen und laufen in diesen Fällen nicht weiter:
@@ -189,7 +220,7 @@ Leben im Ruhezustand, Posen und Bemerkungen beginnen und laufen in diesen Fälle
 - im Ruhemodus (die Phrasen), außer der letzten Zeile beim Einschalten des Ruhemodus;
 - in einer Sprache, für die das Paket keine Varianten der Bemerkungen hat: Dort arbeitet `lively` wie `calm`. In 1.1 sind
   das Englisch und Russisch;
-- wenn die Reaktion abgeschaltet ist, von einem Administrator oder von der Person (`life`, `grumble` und `poke`, siehe
+- wenn die Reaktion abgeschaltet ist, von einem Administrator oder von der Person (`life`, `grumble`, `poke` und `seasons`, siehe
   [Konfiguration](configuration.md#abschaltbare-reaktionen)).
 
 Die Phrasen von `error`, `danger` und der ⌘K-Hinweis bleiben in einer Variante und sachlich.

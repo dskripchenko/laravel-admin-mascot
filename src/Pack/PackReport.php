@@ -13,6 +13,7 @@ final readonly class PackReport
     /**
      * @param  list<string>  $errors
      * @param  array<string, mixed>|null  $manifest
+     * @param  array<array-key, mixed>|object|null  $data  What an adapter's renderer made for the browser.
      */
     public function __construct(
         public string $directory,
@@ -21,6 +22,7 @@ final readonly class PackReport
         public ?string $svg,
         public ?string $css,
         public int $bytes,
+        public array|object|null $data = null,
     ) {}
 
     public function valid(): bool
@@ -34,6 +36,6 @@ final readonly class PackReport
             return null;
         }
 
-        return new Pack($source, $this->directory, $this->manifest, $this->svg, $this->css);
+        return new Pack($source, $this->directory, $this->manifest, $this->svg, $this->css, $this->data);
     }
 }

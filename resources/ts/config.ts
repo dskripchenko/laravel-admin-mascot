@@ -12,6 +12,11 @@ export type Size = 's' | 'm' | 'l'
 export interface PackRef {
   id: string
   url: string | null
+  /**
+   * The renderer of an adapter package that draws the pack, or null for the built-in `svg`. A `module` that is not a
+   * path of this site is null here, and the runtime then shows the built-in character (SAF-03, ADR-009).
+   */
+  renderer: { id: string; module: string | null } | null
 }
 
 export const BUILT_IN_PACK = 'ball'
@@ -49,6 +54,7 @@ export const CORNERS: readonly Corner[] = ['bottom-right', 'bottom-left', 'top-r
 const SIZES: readonly Size[] = ['s', 'm', 'l']
 const SLUG = /^[a-z0-9][a-z0-9_-]{0,63}$/
 const PACK_ID = /^[a-z0-9][a-z0-9-]{1,31}$/
+const RENDERER_ID = /^[a-z0-9][a-z0-9-]{0,31}$/
 
 /** The corner a value names, or null when it names none. */
 export function cornerOf(value: unknown): Corner | null {
@@ -72,7 +78,12 @@ export function parseConfig(raw: unknown, base: string = location.href): MascotC
   const id = typeof wanted['id'] === 'string' && PACK_ID.test(wanted['id']) ? wanted['id'] : BUILT_IN_PACK
   const url = id === BUILT_IN_PACK ? null : sitePath(wanted['url'], base)
   // A pack without a place to fetch it from cannot be shown: the built-in one stands in.
-  const pack: PackRef = url === null ? { id: BUILT_IN_PACK, url: null } : { id, url }
+  const renderer = record(wanted['renderer'])
+  const rendererId = typeof renderer['id'] === 'string' && RENDERER_ID.test(renderer['id']) && renderer['id'] !== 'svg' ? renderer['id'] : null
+  const pack: PackRef =
+    url === null
+      ? { id: BUILT_IN_PACK, url: null, renderer: null }
+      : { id, url, renderer: rendererId === null ? null : { id: rendererId, module: sitePath(renderer['module'], base) } }
 
   const corner = cornerOf(source['corner']) ?? 'bottom-right'
   const size = SIZES.find((s) => s === source['size']) ?? 'm'

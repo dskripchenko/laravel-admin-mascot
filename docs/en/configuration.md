@@ -58,9 +58,9 @@ Environment variables are read only inside the config file. A value out of its r
 ## Reactions that can be switched off
 
 `blocked`, `concern`, `danger`, `error`, `grumble`, `lens`, `life`, `long-wait`, `lost`, `notifications`,
-`offline`, `poke`, `privacy`, `search`, `shrug`, `success`, `thinking` and `welcome`. The list is the constant
+`offline`, `poke`, `privacy`, `search`, `seasons`, `shrug`, `success`, `thinking` and `welcome`. The list is the constant
 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. A switched-off reaction does not change the character and says
-nothing. An administrator switches them off for everyone, and a person for themselves. Four of them are about the
+nothing. An administrator switches them off for everyone, and a person for themselves. Five of them are about the
 character itself and its remarks:
 
 | Reaction | What it switches off |
@@ -69,6 +69,7 @@ character itself and its remarks:
 | `grumble` | The remarks while waiting, on waking and when quiet mode is switched on |
 | `poke` | The answers to clicks on the character |
 | `lens` | The remarks about slow requests (1.5) |
+| `seasons` | The seasonal looks of the character and the remarks on holidays (1.6). Only the profile `lively` shows them |
 
 Two more answer the signals of other packages, which need the core 1.85:
 

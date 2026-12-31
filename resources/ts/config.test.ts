@@ -77,9 +77,33 @@ describe('parseConfig, the pack', () => {
   const url = '/api/admin/mascot/pack/forest/0123456789ab'
 
   it('is the built-in pack unless the server names another and says where to fetch it', () => {
-    expect(parseConfig({}).pack).toEqual({ id: 'ball', url: null })
-    expect(parseConfig({ pack: { id: 'ball' } }).pack).toEqual({ id: 'ball', url: null })
-    expect(parseConfig({ pack: { id: 'forest', url } }).pack).toEqual({ id: 'forest', url })
+    expect(parseConfig({}).pack).toEqual({ id: 'ball', url: null, renderer: null })
+    expect(parseConfig({ pack: { id: 'ball' } }).pack).toEqual({ id: 'ball', url: null, renderer: null })
+    expect(parseConfig({ pack: { id: 'forest', url } }).pack).toEqual({ id: 'forest', url, renderer: null })
+  })
+
+  it('names the renderer of an adapter and its module, as a path of the site', () => {
+    const module = '/vendor/admin-mascot-lottie/lottie.js?v=0.1.0'
+    expect(parseConfig({ pack: { id: 'forest', url, renderer: { id: 'lottie', module } } }).pack).toEqual({
+      id: 'forest',
+      url,
+      renderer: { id: 'lottie', module },
+    })
+  })
+
+  it('treats the renderer svg, or none, as the built-in one', () => {
+    expect(parseConfig({ pack: { id: 'forest', url, renderer: { id: 'svg', module: null } } }).pack.renderer).toBeNull()
+    expect(parseConfig({ pack: { id: 'forest', url, renderer: 'lottie' } }).pack.renderer).toBeNull()
+    expect(parseConfig({ pack: { id: 'forest', url, renderer: { id: '../x', module: '/a.js' } } }).pack.renderer).toBeNull()
+  })
+
+  it.each([
+    ['another site', 'https://evil.example/x.js'],
+    ['no scheme', '//evil.example/x.js'],
+    ['a script', 'javascript:alert(1)'],
+    ['nothing', null],
+  ])('keeps no module from %s', (_name, module) => {
+    expect(parseConfig({ pack: { id: 'forest', url, renderer: { id: 'lottie', module } } }).pack.renderer).toEqual({ id: 'lottie', module: null })
   })
 
   it.each([
@@ -90,11 +114,11 @@ describe('parseConfig, the pack', () => {
     ['a script address', { id: 'forest', url: 'javascript:alert(1)' }],
     ['not an object', 'forest'],
   ])('keeps the built-in pack for %s', (_name, pack) => {
-    expect(parseConfig({ pack }).pack).toEqual({ id: 'ball', url: null })
+    expect(parseConfig({ pack }).pack).toEqual({ id: 'ball', url: null, renderer: null })
   })
 
   it('does not ask the built-in pack for an address', () => {
-    expect(parseConfig({ pack: { id: 'ball', url } }).pack).toEqual({ id: 'ball', url: null })
+    expect(parseConfig({ pack: { id: 'ball', url } }).pack).toEqual({ id: 'ball', url: null, renderer: null })
   })
 })
 

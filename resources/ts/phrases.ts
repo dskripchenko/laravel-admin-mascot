@@ -14,6 +14,18 @@ export type PhraseId =
   | 'grumble.poke.2'
   | 'grumble.poke.3'
   | 'grumble.quiet'
+  | 'season.new-year.greeting'
+  | 'season.new-year.poke'
+  | 'season.valentines-day.greeting'
+  | 'season.valentines-day.poke'
+  | 'season.defenders-day.greeting'
+  | 'season.defenders-day.poke'
+  | 'season.womens-day.greeting'
+  | 'season.womens-day.poke'
+  | 'season.programmers-day.greeting'
+  | 'season.programmers-day.poke'
+  | 'season.halloween.greeting'
+  | 'season.halloween.poke'
   | 'menu.open'
   | 'menu.pause'
   | 'menu.quiet'
@@ -78,6 +90,18 @@ const BUILT_IN: Record<PhraseId, PhraseText> = {
   'grumble.poke.2': ['Okay, okay, I am awake.', 'I felt that.'],
   'grumble.poke.3': ['There is a menu for that.', 'Try the menu. It is nicer.'],
   'grumble.quiet': ['Quiet mode. Not a word.', 'Understood. Silence.'],
+  'season.new-year.greeting': ['Happy New Year.', 'New year, same ball. Happy holidays.'],
+  'season.new-year.poke': ['Careful, the pompom.', 'Happy holidays to you too.'],
+  'season.valentines-day.greeting': ['Happy Valentine’s Day.', 'Be kind to someone today.'],
+  'season.valentines-day.poke': ['Aw, thank you.', 'I am blushing. Honest.'],
+  'season.defenders-day.greeting': ['Happy Defender of the Fatherland Day.', 'Congratulations on February 23.'],
+  'season.defenders-day.poke': ['Cap on. Reporting for duty.', 'At ease. It is only a click.'],
+  'season.womens-day.greeting': ['Happy International Women’s Day.', 'Congratulations on March 8.'],
+  'season.womens-day.poke': ['Mimosa for you.', 'Spring is coming. Almost.'],
+  'season.programmers-day.greeting': ['Happy Programmer’s Day.', 'It is day 256. Happy Programmer’s Day.'],
+  'season.programmers-day.poke': ['A click is not a commit.', 'No bugs today. Probably.'],
+  'season.halloween.greeting': ['Happy Halloween.', 'Boo. Just kidding, happy Halloween.'],
+  'season.halloween.poke': ['Boo. Did I scare you?', 'The bat is shy. Do not poke it.'],
   'menu.open': 'Mascot menu',
   'menu.pause': 'Pause animation',
   'menu.quiet': 'Quiet mode',

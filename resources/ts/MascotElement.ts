@@ -4,9 +4,11 @@ import type { Corner, Size } from './config'
 import { PRIORITY, type MascotState, type Modifiers, type MoveId, type PlayState } from './Director'
 import type { Box } from './help'
 import type { MenuItemSpec } from './menuItems'
-import { SvgRenderer } from './SvgRenderer'
 import type { LoadedPack } from './pack'
 import type { PrefsView } from './prefs'
+import type { Renderer } from './Renderer'
+import type { SeasonId } from './seasons'
+import { SvgRenderer } from './SvgRenderer'
 
 export const MASCOT_TAG = 'admin-mascot'
 
@@ -107,6 +109,8 @@ export interface CardSpec {
 
 export interface MountOptions {
   pack: LoadedPack
+  /** What draws the pack: the built-in SVG renderer when none is given. The element owns it from here on and destroys it. */
+  renderer?: Renderer
   corner: Corner
   size: Size
   labels: MascotLabels
@@ -158,7 +162,7 @@ export class MascotElement extends HTMLElement {
   /** Called when the card of the help is gone, whatever closed it. */
   onCardClose: (() => void) | null = null
 
-  readonly #renderer = new SvgRenderer()
+  #renderer: Renderer = new SvgRenderer()
   #root: HTMLElement | null = null
   #trigger: HTMLButtonElement | null = null
   #corner: Corner = 'bottom-right'
@@ -208,6 +212,7 @@ export class MascotElement extends HTMLElement {
     const shadow = this.shadowRoot as ShadowRoot
     shadow.replaceChildren()
     applyStyles(shadow, [baseCss, options.pack.css])
+    if (options.renderer !== undefined) this.#renderer = options.renderer
 
     this.setAttribute('data-testid', 'mascot')
     this.setCorner(options.corner)
@@ -398,18 +403,27 @@ export class MascotElement extends HTMLElement {
     return { left: rect.left, right: rect.right, top: bottom - rect.height, bottom }
   }
 
+  /** The renderer is asked only for what it claimed (PCK-13): the three methods below and `setSeason` do nothing otherwise. */
   look(x: number, y: number): void {
-    this.#renderer.look(x, y)
+    if (this.#renderer.capabilities.look === true) this.#renderer.look?.(x, y)
   }
 
   /** A short pose of the character; the pack skips one it does not draw. */
   move(name: MoveId): void {
-    this.#renderer.move(name)
+    if (this.#renderer.capabilities.moves === true) this.#renderer.move?.(name)
   }
 
   /** Puts this person's idle life out of step with everybody else's. */
   setLifeOffsets(a: number, b: number): void {
-    this.#renderer.setLifeOffsets(a, b)
+    if (this.#renderer.capabilities.moves === true) this.#renderer.setLifeOffsets?.(a, b)
+  }
+
+  /** The look of a season; null takes it away. Mirrored on the host as `data-season`, for the tests and the page's own CSS. */
+  setSeason(id: SeasonId | null): void {
+    if (this.#renderer.capabilities.seasons !== true) return
+    if (id === null) this.removeAttribute('data-season')
+    else this.setAttribute('data-season', id)
+    this.#renderer.setSeason?.(id)
   }
 
   /**

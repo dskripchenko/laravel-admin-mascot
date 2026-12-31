@@ -131,7 +131,7 @@ the liveliest one anyone may choose ([Configuration](configuration.md#character)
 | --- | --- |
 | `plain` | Nothing. The mascot behaves as in 1.0: one phrase per case, no idle life, no remarks |
 | `calm` | Idle life, and a few variants of the phrases for the greeting and the long wait |
-| `lively` | Everything of `calm`, and the remarks below. It is the default |
+| `lively` | Everything of `calm`, the remarks below and the seasonal looks. It is the default |
 
 ### Idle life
 
@@ -169,6 +169,35 @@ The limits keep the remarks rare:
 The remarks never joke about the person, how fast or how often they work, or what time it is. After an error, a loss of
 connection or a refusal the mascot says only what matters.
 
+### Seasonal looks and holiday remarks
+
+Since 1.6 the built-in Ball has a look for six holidays, and the profile `lively` shows it while the holiday is near.
+The dates come from the clock of the browser: each person sees the look by their own calendar, and the server never
+learns the date.
+
+| Look | When it is on |
+| --- | --- |
+| `new-year` | 20 December to 10 January |
+| `valentines-day` | 14 February, three days either side |
+| `defenders-day` | 23 February, three days either side |
+| `womens-day` | 8 March, three days either side |
+| `programmers-day` | The 256th day of the year (13 September, in a leap year the 12th), three days either side |
+| `halloween` | 24 to 31 October |
+
+Two small surprises come with the looks, and nothing more. On the day of the holiday itself the mascot congratulates in
+place of the greeting, once in a session. In the window of a season a series of clicks gets a festive answer in place
+of the grumble. Both depend only on the date and on the clicks on the mascot itself: it reads nothing a person types,
+counts nothing and remembers nothing new.
+
+A look shows only when the profile is `lively`, the reaction `seasons` is not switched off, the pack draws the look (the
+Pebble example does not) and its renderer can draw seasons. Quiet mode and the pause do not take a look away, because a
+look has no words and moves only for a moment. The remarks of the holidays exist in English and Russian. In German and
+Chinese the looks show, and the remarks wait for a reading by native speakers. In the unsafe moments they stay silent
+like the other remarks (see [Where it keeps silent](#where-it-keeps-silent)).
+
+The date is read when the page opens, on every new page of the panel and when a tab comes back to the front. A tab that
+stays open for long changes its look at the next of these, not at midnight: the page runs no timer for it.
+
 ### Where it keeps silent
 
 Idle life, poses and remarks do not start, and do not go on, in these cases:
@@ -178,7 +207,7 @@ Idle life, poses and remarks do not start, and do not go on, in these cases:
 - in quiet mode (the phrases), except the last line when quiet mode is switched on;
 - in a language that has no variants of the remarks in the package: there `lively` works as `calm`. In 1.1 these are
   English and Russian;
-- when the reaction is switched off, by an administrator or by the person (`life`, `grumble` and `poke`, see
+- when the reaction is switched off, by an administrator or by the person (`life`, `grumble`, `poke` and `seasons`, see
   [Configuration](configuration.md#reactions-that-can-be-switched-off)).
 
 The phrases of `error`, `danger` and the ⌘K tip stay in one variant and to the point.
