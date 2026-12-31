@@ -53,7 +53,7 @@ needs no change of an existing `config/admin-mascot.php`. Packs of 1.2 to 1.5 wo
   (`renderer: "lottie" is not installed (installed: svg)`). It replaces the earlier `renderer: "lottie" is reserved, schema 1 has only "svg"`.
 - The pack cache is stamped with the installed renderers as well, so a pack that needs an adapter is checked again when
   the adapter is installed or updated.
-- The runtime is 36191 bytes gzip (it was 32230) and the loader 1528 bytes. The limits stay at 40 KB and 2 KB.
+- The runtime is 36225 bytes gzip (it was 32230) and the loader 1528 bytes. The limits stay at 40 KB and 2 KB.
 
 ## [1.5.0] - 2026-12-31
 
