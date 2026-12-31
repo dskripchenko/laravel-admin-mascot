@@ -6,8 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-It needs `dskripchenko/laravel-admin` ^1.85 (it was ^1.84).
+## [1.3.0] - 2026-12-30
 
+The companions. The mascot reacts to the notifications of the panel and to the mood of the system, its personal settings
+moved to the API of the panel, and there is a guide for the authors of companion packages. It needs
+`dskripchenko/laravel-admin` ^1.85 (it was ^1.84), PHP 8.2 to 8.5 and Laravel 11, 12 or 13. It adds no migration. The
+new config key `signal_phrases` has a default, so an existing `config/admin-mascot.php` keeps working.
 ### Added
 - Reactions to the notifications of the panel (`BHV-09`). When the unread count grows, the mascot reacts to the most
   important level among the new ones: `success` gives the `success` moment, `error` gives `error` (without a remark),
@@ -27,6 +31,7 @@ It needs `dskripchenko/laravel-admin` ^1.85 (it was ^1.84).
   starts with the name of the package), with a sample provider on the page "Project items in the menu" in English,
   Russian, German and Chinese. A test runs a provider written as the guide shows. The mascot itself needed no change:
   the menu already took items from any provider.
+
 ### Changed
 - The personal settings are the controller `mascot_prefs` of the panel's API (`ProvidesApi` of the core 1.85):
   `show` (GET), `update` (PUT) and `reset` (DELETE) under `/{api path}/mascot_prefs/`. They are listed in the OpenAPI
@@ -39,6 +44,10 @@ It needs `dskripchenko/laravel-admin` ^1.85 (it was ^1.84).
 ### Deprecated
 - `GET`, `PUT` and `DELETE /{api path}/mascot/me/prefs`, the addresses of the first releases. They stay as aliases of
   the three actions, answer as before and go in the next minor release.
+
+### Not in this release
+- The preview of a pack on the settings page: the core has no field that shows a drawing.
+- The celebration after a big import or download. The mascot does not listen to `import:progress` yet.
 
 ## [1.2.0] - 2026-12-30
 
@@ -173,7 +182,8 @@ settings group), PHP 8.2 to 8.5 and Laravel 11, 12 or 13.
 - A CI workflow: Pint, PHPStan at level max, Pest on PostgreSQL 18 for PHP 8.2 to 8.5 and Laravel 11 to 13, the
   frontend checks with a coverage threshold and a size budget.
 
-[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/dskripchenko/laravel-admin-mascot/releases/tag/v1.0.0

@@ -134,7 +134,7 @@ The states of vocabulary v1:
 | `blocked` | moment | No access, the 403 page |
 | `lost` | moment | The 404 page |
 | `offline` | lasts | No connection to the server |
-| `point-at` | moment | Points at an element (since 1.3) |
+| `point-at` | moment | Points at an element (since 1.4) |
 
 The default chains:
 

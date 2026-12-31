@@ -26,7 +26,8 @@ and the API controllers of plugins. Details:
 ## What it does
 
 - **Reactions** - thinks during long requests, looks at the search palette, turns serious before a destructive action,
-  closes its eyes while a secret is typed, reacts to success and to errors, falls asleep when nobody is there.
+  closes its eyes while a secret is typed, reacts to success and to errors, falls asleep when nobody is there. It also
+  reacts to a new notification and wears a small badge while a status indicator of the top bar shows a warning or an error.
 - **Character** - small movements at rest (a glance, a sway, a stretch) and short remarks in calm moments: while you
   wait, on waking, on clicks. Three profiles, `plain`, `calm` and `lively`, with a ceiling set by the administrator.
   `lively` is the default, and `plain` keeps the quiet of 1.0.
@@ -51,13 +52,10 @@ and the API controllers of plugins. Details:
 
 ## Planned
 
-- **1.3** - hints for screens, search in the documentation, a link to your support.
-- **1.4** - answers of a language model through `laravel-llm`, on an explicit question only.
-- **1.5** - adapters for Rive and Lottie, seasonal looks.
-- **Later** - reactions to notifications and to the mood of the system, items of the companion packages in the menu, a
-  preview of a pack on the settings page. The core release 1.85 has the
-  events and extension points they need. The reactions to notifications and to the mood of the system and the guide for
-  the authors of companion packages are written and wait for a release number. The preview needs a core field that shows a drawing.
+- **1.4** - hints for screens, search in the documentation, a link to your support.
+- **1.5** - answers of a language model through `laravel-llm`, on an explicit question only.
+- **1.6** - adapters for Rive and Lottie, seasonal looks.
+- **Later** - a preview of a pack on the settings page. It needs a core field that shows a drawing.
 
 The built-in character, "Ball", is part of the bundle in 1.0. See the [roadmap](docs/en/roadmap.md).
 

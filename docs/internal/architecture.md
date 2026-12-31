@@ -69,11 +69,11 @@ flowchart LR
 | `Pack\SvgSanitizer`, `Pack\SanitizedSvg`, `Pack\CssValidator` | Проверка SVG по списку разрешённого и сборка чистого SVG заново, проверка CSS | 1.2 |
 | `Http\PackController` | `GET {api}/mascot/pack/{id}/{hash}`: проверенный пак без сессии, кеш на год | 1.2 |
 | `Console\ValidatePackCommand` | `php artisan mascot:validate {path}` | 1.2 |
-| `Help\HintRegistry`, `Help\SearchBridge`, `Help\EscalationController` | Подсказки экранов, мост к поиску, переход в поддержку | 1.3 |
-| `Help\WikiHints` | Источник подсказок из страниц вики, только если `laravel-admin-wiki` установлен (`HLP-07`) | 1.3 |
-| `Help\LlmBridge` | Мост к `laravel-llm`, только если пакет установлен | 1.4 |
+| `Help\HintRegistry`, `Help\SearchBridge`, `Help\EscalationController` | Подсказки экранов, мост к поиску, переход в поддержку | 1.4 |
+| `Help\WikiHints` | Источник подсказок из страниц вики, только если `laravel-admin-wiki` установлен (`HLP-07`) | 1.4 |
+| `Help\LlmBridge` | Мост к `laravel-llm`, только если пакет установлен | 1.5 |
 
-Права: `admin.mascot.view` (видеть маскота и хранить личные настройки), `admin.mascot.settings.view` (открывать страницу настроек панели), `admin.mascot.settings.update` (менять её). С 1.4 добавится `admin.mascot.lens` (линза скорости, `BHV-11`).
+Права: `admin.mascot.view` (видеть маскота и хранить личные настройки), `admin.mascot.settings.view` (открывать страницу настроек панели), `admin.mascot.settings.update` (менять её). С 1.5 добавится `admin.mascot.lens` (линза скорости, `BHV-11`).
 
 С 1.1 добавляется профиль характера ([personality.md](personality.md)): ключи `personality` и `personality_max` в `MascotConfig` и в `MascotSettings`, колонка `personality` в `admin_mascot_preferences` (миграция), поле в `Preferences` и на экране «Маскот», три выключателя `life`, `grumble`, `poke` в `Reactions`, списки вариантов в `resources/lang/{en,ru}/mascot.php`.
 
@@ -100,7 +100,7 @@ flowchart LR
 | `toastLift.ts` | Считает, насколько поднять маскота над тостами ядра и над панелью несохранённых изменений (`PRS-11`) |
 | Сигналы спутников (в `Director.ts`, отдельного `signals.ts` не вышло: логика на пять строк) | `notifications:change` и `status:change` разбирает сам Режиссёр: уровень нового уведомления даёт момент `success` или `error`, множество ключей индикаторов не в `ok` (`DirectorState.concern`, `Map` ключ → `warning` или `error`) даёт модификатор `concern`. Реплики этих реакций идут только при `signal_phrases`. Хранит только ключи и статусы, на диск ничего не пишет; выход человека очищает множество (`BHV-09`, `BHV-10`) |
 | `character.ts` (план 1.1) | Профиль характера: какие возможности он разрешает, выбор варианта реплики без повтора (случайность подаётся снаружи), счётчики и охлаждения ворчания, проверка безопасных контекстов. Чистые функции без DOM (`CHR-01`, `CHR-05` до `CHR-07`) |
-| `lens.ts` (план 1.4) | Реплика линзы скорости из чисел `timing` у `request:end` (`BHV-11`) |
+| `lens.ts` (план 1.5) | Реплика линзы скорости из чисел `timing` у `request:end` (`BHV-11`) |
 
 **Теневой DOM.** Стили маскота действуют только внутри теневого корня. Они не могут повлиять на панель, а стили панели не ломают персонажа. Переменные оформления (токены кита) наследуются внутрь, поэтому темизация работает.
 
@@ -118,7 +118,7 @@ export class SvgRenderer {
 }
 ```
 
-Рендерер выбирается по полю `renderer` манифеста. В версии схемы `1` поддержан только `svg`, остальные значения зарезервированы (см. [mascot-pack.md](mascot-pack.md)). Общего интерфейса `Renderer` в 1.0 нет: он появится вместе с адаптерами Rive и Lottie (1.5).
+Рендерер выбирается по полю `renderer` манифеста. В версии схемы `1` поддержан только `svg`, остальные значения зарезервированы (см. [mascot-pack.md](mascot-pack.md)). Общего интерфейса `Renderer` в 1.0 нет: он появится вместе с адаптерами Rive и Lottie (1.6).
 
 ## 4. Режиссёр
 
@@ -183,10 +183,10 @@ export class SvgRenderer {
 | DELETE | `/{api path}/mascot_prefs/reset` | Сбросить | с ядром 1.85 |
 | GET, PUT, DELETE | `/{api path}/mascot/me/prefs` | Устаревшие алиасы трёх действий выше, ответы прежние (ошибка проверки в формате Laravel). Уйдут в следующем минорном выпуске | 1.0 |
 | GET | `/{api path}/mascot/pack/{id}/{hash}` | Проверенный пак: манифест, SVG, CSS. Без сессии и кук, ответ кешируется на год, чужой хеш даёт 404, не больше 120 запросов в минуту с адреса | 1.2 |
-| GET | `/mascot/help/hints` | Подсказка для экрана | 1.3 |
-| POST | `/mascot/help/search` | Поиск по документации | 1.3 |
-| POST | `/mascot/help/escalate` | Передать вопрос в поддержку | 1.3 |
-| POST | `/mascot/help/ask` | Ответ языковой модели | 1.4 |
+| GET | `/mascot/help/hints` | Подсказка для экрана | 1.4 |
+| POST | `/mascot/help/search` | Поиск по документации | 1.4 |
+| POST | `/mascot/help/escalate` | Передать вопрос в поддержку | 1.4 |
+| POST | `/mascot/help/ask` | Ответ языковой модели | 1.5 |
 
 Алиасы с четвёртым сегментом (`/mascot/me/prefs`) остались такими, какими были в `1.0`: `laravel-api` обслуживает только `{version}/{controller}/{action}`, и маршрут такой формы он принял бы за свой. Маршрут пака остался отдельным по той же причине и потому, что он открыт гостю.
 
@@ -210,7 +210,7 @@ export class SvgRenderer {
 | `locales` | Языки реплик, которые уходят в браузер |
 | `pack` | С 1.2: идентификатор пака персонажа, по умолчанию `ball`. Слой администратора: есть в `panels.{id}` и на странице настроек |
 | `packs` | С 1.2: пути к папкам с паками, только в конфиге (в `panels.{id}` не задаётся) |
-| `help.*` | С 1.3 |
+| `help.*` | С 1.4 |
 
 Слои: конфиг, `panels.{id}`, страница настроек, личные (учитываются, пока нет `lock_user_prefs`). Значения по умолчанию совпадают с [behaviors.md](behaviors.md), раздел 4. Переменные окружения читаются только в самом файле конфигурации.
 

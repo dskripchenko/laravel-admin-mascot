@@ -90,9 +90,9 @@ through the panel.
 
 These arrive in later releases. The rules below are the design they are built to.
 
-- **Support** (1.3): a link, an e-mail address or a webhook that you set. The context (the route, the version of the
+- **Support** (1.4): a link, an e-mail address or a webhook that you set. The context (the route, the version of the
   panel, the language) is attached only with the consent of the person and is shown before it is sent.
-- **Language model** (1.4): answers through `laravel-llm`, only on an explicit question and based on the
+- **Language model** (1.5): answers through `laravel-llm`, only on an explicit question and based on the
   documentation. Records the person may not see do not get into the request. A cloud provider is not used until an
   administrator allows it.
 
