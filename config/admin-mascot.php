@@ -69,6 +69,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Personal notes
+    |--------------------------------------------------------------------------
+    | notes: the menu has an item "Notes": short notes only their author can read, each with an optional reminder.
+    | The text is encrypted with the application key (change APP_KEY without APP_PREVIOUS_KEYS and the notes cannot be
+    | read any more) and is never written to a log. Reminders come only while the panel is open. The table is made by
+    | the migration of the package: run "php artisan migrate" after an update. A person can switch the notes off for
+    | themselves with the reaction "notes" on the "Mascot" screen, and the reaction can be switched off for everyone in
+    | "disabled_reactions". With false here the notes are gone for the whole panel; what was written stays in the table.
+    */
+    'notes' => true,
+
+    /*
+    |--------------------------------------------------------------------------
     | The character's look: packs
     |--------------------------------------------------------------------------
     | pack: the id of the pack the panel draws; "ball" is the one that ships with

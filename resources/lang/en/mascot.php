@@ -103,6 +103,8 @@ return [
         'ask' => 'Ask a question',
         'search' => 'Search',
         'support' => 'Contact support',
+        'notes' => 'Notes',
+        'notes-unavailable' => 'Notes are not available right now',
     ],
     // The labels of the cards of the help. The panel's own, like the menu: a pack cannot replace them.
     'help' => [

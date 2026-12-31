@@ -81,5 +81,15 @@
     "Mascot: hear remarks about slow requests": "Maskottchen: Hinweise zu langsamen Anfragen hören",
     "Remarks about slow requests": "Hinweise zu langsamen Anfragen",
     "The mascot says how long a slow request took and, when the server reports it (Server-Timing, for example from laravel-telemetry), where the time went. Only people with the permission to hear remarks about slow requests get them.": "Das Maskottchen sagt, wie lange eine langsame Anfrage gedauert hat und, wenn der Server es meldet (Server-Timing, zum Beispiel von laravel-telemetry), wohin die Zeit ging. Nur Personen mit dem Recht dafür hören diese Hinweise.",
-    "Too many questions, try again later": "Zu viele Fragen, bitte später erneut versuchen"
+    "Too many questions, try again later": "Zu viele Fragen, bitte später erneut versuchen",
+    "The first line of the note is its title and cannot be empty.": "Die erste Zeile der Notiz ist ihr Titel und darf nicht leer sein.",
+    "The title (the first line) is longer than :max characters.": "Der Titel (die erste Zeile) ist länger als :max Zeichen.",
+    "The note is longer than :max characters.": "Die Notiz ist länger als :max Zeichen.",
+    "The text of the note is not valid.": "Der Text der Notiz ist nicht gültig.",
+    "You already have :max notes. Delete one to add another.": "Sie haben bereits :max Notizen. Löschen Sie eine, um eine neue anzulegen.",
+    "The reminder time must be in the future.": "Die Erinnerungszeit muss in der Zukunft liegen.",
+    "The reminder time is too far ahead.": "Die Erinnerungszeit liegt zu weit in der Zukunft.",
+    "The reminder time is not valid.": "Die Erinnerungszeit ist nicht gültig.",
+    "The request is not valid.": "Die Anfrage ist nicht gültig.",
+    "Personal notes and their reminders": "Persönliche Notizen und ihre Erinnerungen"
 }
