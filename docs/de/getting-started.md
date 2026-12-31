@@ -62,7 +62,7 @@ Wer `admin.mascot.view` nicht hat, bekommt kein Maskottchen, keinen Menüeintrag
   Einstellungen, Ausblenden. Ihr Projekt kann darüber eigene Einträge hinzufügen
   ([Projekteinträge im Menü](project-menu.md)).
 - Wo das Projekt oder sein Wiki eine Hilfe hat, bietet das Menü außerdem „Hinweis zu dieser Seite“, „Suche“ und „Support
-  kontaktieren“. Sie antworten nur auf Nachfrage ([Hilfe](help.md)).
+  kontaktieren“ und, wenn Sie es einschalten, „Frage stellen“. Sie antworten nur auf Nachfrage ([Hilfe](help.md)).
 - Man kann es in eine andere Ecke ziehen. Es setzt sich in die nächste, und die Wahl gilt nur für Sie
   ([Das Maskottchen ziehen](configuration.md#das-maskottchen-ziehen)).
 - Eine Begrüßung auf der ersten Seite nach der Anmeldung und ein einmaliger Hinweis auf die Suche mit ⌘K (anderswo

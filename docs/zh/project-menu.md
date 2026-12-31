@@ -73,7 +73,7 @@ window.addEventListener('admin-mascot:select', (event) => {
 ## 顺序与上限
 
 - `->order(10)`：数字小的排在前面。默认值是 `0`，数字相同的项目保持注册的顺序。
-- 您的项目排在最前面，然后是分隔线，然后是适用的[帮助](help.md)项目（本页提示、搜索、联系支持），再是一条分隔线，最后是内置项目：暂停、安静模式、勿扰（一小时、到当天结束）、设置、隐藏。没有您的项目时，没有第一条分隔线；没有帮助项目时，没有第二条。帮助项目不计入 `menu.max_items`。
+- 您的项目排在最前面，然后是分隔线，然后是适用的[帮助](help.md)项目（本页提示、提问、搜索、联系支持），再是一条分隔线，最后是内置项目：暂停、安静模式、勿扰（一小时、到当天结束）、设置、隐藏。没有您的项目时，没有第一条分隔线；没有帮助项目时，没有第二条。帮助项目不计入 `menu.max_items`。
 - 每个人最多看到 `menu.max_items` 个您的项目（默认 6 个，最多 12 个，`0` 表示关闭）。其余的会被丢弃，浏览器的控制台会说明丢弃了多少个。参见[配置](configuration.md)。
 - 当管理员禁止个人设置（`lock_user_prefs`）时，您的项目会保留。
 
@@ -152,7 +152,7 @@ class HealthServiceProvider extends ServiceProvider
 | --- | --- |
 | `mascot-menu-item-<id>` | 您项目的一个菜单项：链接或按钮 |
 | `mascot-menu-separator` | 您的项目下方的分隔线 |
-| `mascot-menu-hint`、`mascot-menu-search`、`mascot-menu-support` | [帮助](help.md)的菜单项 |
+| `mascot-menu-hint`、`mascot-menu-ask`、`mascot-menu-search`、`mascot-menu-support` | [帮助](help.md)的菜单项 |
 | `mascot-menu-separator-help` | 帮助项目下方的分隔线 |
 
 内置项目的 id 是 `mascot-menu-pause`、`mascot-menu-quiet`、`mascot-menu-dnd-hour`、`mascot-menu-dnd-day`、`mascot-menu-settings` 和 `mascot-menu-hide`。让被隐藏的吉祥物回来的按钮是 `mascot-restore`。

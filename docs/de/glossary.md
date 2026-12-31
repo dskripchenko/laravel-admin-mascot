@@ -95,6 +95,17 @@ Sprechblase hat eine Karte einen Link, nimmt den Fokus und schließt sich mit Es
 Der Ring, den das Maskottchen um das Element zeichnet, auf das ein Hinweis zeigt. Er nimmt keine Klicks an und ist vor
 Screenreadern verborgen.
 
+## Quelle
+
+Ein Ort, an dem das Maskottchen in der Dokumentation nachsieht, um eine Frage zu beantworten (seit 1.5): der Hinweis der
+Seite, die Seiten des Wikis oder eine Quelle, die Ihr Projekt mit `Mascot::sources()` registriert. Eine Quelle liefert
+Auszüge für diese Person und nichts, was sie nicht lesen darf. Siehe [Hilfe](help.md#frage-stellen).
+
+## Linse
+
+Die Bemerkung zu einer langsamen Anfrage, gebildet aus den Zahlen, die der Server in `Server-Timing` gemeldet hat (seit
+1.5). Standardmäßig aus. Siehe [Konzepte](concepts.md#bemerkungen-zur-geschwindigkeit-die-linse).
+
 ## Director
 
 Der Teil der Runtime, der aus den Ereignissen den Zustand wählt, mit Prioritäten und Cooldowns. Er ist eine reine

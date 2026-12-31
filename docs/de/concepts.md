@@ -45,6 +45,7 @@ Die Schwellenwerte in der Tabelle sind die Standardwerte, ein Administrator kann
 | Stimmung des Systems | Ein Indikator der oberen Leiste steht auf `warning` oder `error` (Kern 1.85) | `concern` (ein Modifikator, ein Abzeichen an der Figur) |
 | Verkleidung | Sie arbeiten unter dem Konto einer anderen Person oder sehen das Panel als eine Rolle | `disguise` (ein Modifikator) |
 | Blick | Der Cursor bewegt sich, wenn das Pack es unterstützt | `idle`, der dem Cursor folgt |
+| Langsame Anfrage | Eine Anfrage dauerte 3 s oder länger, und der Server hat gemeldet, wohin die Zeit ging (Kern 1.87, standardmäßig aus), siehe [Bemerkungen zur Geschwindigkeit](#bemerkungen-zur-geschwindigkeit-die-linse) | eine Bemerkung in der Sprechblase, keine Pose |
 | Schlaf | Keine Eingabe seit 5 Minuten | `sleep` |
 
 Spätere Versionen ergänzen das Zeigen auf Elemente der Oberfläche (1.4) und eine Feier nach einem großen
@@ -98,6 +99,32 @@ Beschriftung, den Hinweis oder die Adresse eines Indikators.
 - Beide lassen sich als Reaktionen abschalten, `notifications` und `concern`.
 
 Was gezeigt wird, entscheidet das Paket, dem der Indikator oder die Benachrichtigung gehört. Das Maskottchen folgt nur der oberen Leiste. Die beiden Phrasen gibt es bisher auf Englisch und Russisch.
+
+## Bemerkungen zur Geschwindigkeit (die Linse)
+
+Seit 1.5 kann das Maskottchen sagen, wie lange eine langsame Anfrage gedauert hat und wo der Server die Zeit verbracht
+hat. Es ist eine kurze Bemerkung in der Sprechblase, zum Beispiel „Das hat 4,2 s gedauert. Der Server antwortete in
+3,9 s: Datenbank 2,7 s, Abfragen: 41, ausgehende Aufrufe 0,6 s“. Meldet der Server nur die Gesamtzeit, ist die Bemerkung
+kürzer: „Das hat 4,2 s gedauert, der Server antwortete in 3,9 s“.
+
+- **Standardmäßig aus.** Der Administrator schaltet sie mit dem Schlüssel `lens` der Konfiguration oder auf der
+  Einstellungsseite ein. Nur Personen mit dem Recht `admin.mascot.lens` hören die Bemerkungen, und jede Person kann die
+  Reaktion `lens` für sich abschalten.
+- **Die Zahlen kommen vom Server.** Der Kern 1.87 liest den Header `Server-Timing` einer API-Antwort und gibt vier Zahlen
+  in `request:end` als `timing` weiter: die Gesamtzeit, die Zeit der Datenbank, die Zahl der Abfragen und die Zeit
+  ausgehender Aufrufe. `laravel-telemetry` sendet den Header: Einer angemeldeten Person gibt es alle vier, einem Gast und
+  in seinem Modus `total` nur die Gesamtzeit. Ohne den Header gibt es keine Bemerkung. Eine API auf einer anderen Origin
+  muss den Header mit `Access-Control-Expose-Headers: Server-Timing` freigeben.
+- **Wann.** Eine Anfrage war erfolgreich, war kein Hintergrund-Polling, und die Person hat 3 Sekunden oder länger
+  gewartet (eine feste Schwelle). Die Gesamtzeit des Servers ist nicht größer als die Wartezeit. Höchstens eine
+  Bemerkung in 60 Sekunden, und nur in einem sicheren Moment: nicht im Ruhemodus oder in der Pause, der Tab ist sichtbar,
+  nicht während `privacy`, `danger`, `offline`, `error`, `blocked` oder `lost` und nicht in den 10 Sekunden danach, und
+  unter der gemeinsamen Pause der Bemerkungen (20 Sekunden).
+- **Nicht für die eigene Frage.** Die Anfrage einer Frage an ein Sprachmodell ([Hilfe](help.md#frage-stellen)) löst keine
+  Bemerkung aus.
+- **Was sie sagt.** Nur Zahlen und die Namen der Teile: nie eine Adresse, den Namen einer Metrik oder den Text einer
+  Abfrage. Sekunden haben eine Nachkommastelle in der Sprache des Panels, und weniger als eine Sekunde steht in
+  Millisekunden. Wie die anderen Bemerkungen der Figur ist sie dekorativ und für Screenreader verborgen.
 
 ## Charakter
 

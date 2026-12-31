@@ -31,6 +31,7 @@ translated_at: 2026-12-31
 | `personality` | `lively` | 人们在选择自己之前的性格配置档：`plain`、`calm` 或 `lively`，参见[性格](#性格) |
 | `personality_max` | `lively` | 任何人可以选择的最活泼的配置档。更高的 `personality` 或更高的个人选择会被降低到它 |
 | `signal_phrases` | `false` | 关于其他包信号的台词：等级为 `warning` 的通知到来时说 “New notification”，顶部栏的指示器变为 `error` 时说一句台词。默认关闭：画面有反应，吉祥物不说话。安静模式以及 `notifications`、`concern` 这两个反应也会关闭这些台词。只能在配置文件中设置，设置页面上没有 |
+| `lens` | `false` | 关于慢请求的台词：请求用了多长时间，以及服务器把时间花在哪里（3 秒或更久）。需要核心 1.87 和权限 `admin.mascot.lens`。设置页面上也有。参见[概念](concepts.md#速度提示透镜) |
 | `pack` | `ball` | 绘制角色的角色包的 id。`ball` 随软件包提供。找不到或未通过检查的角色包会被 `ball` 取代。参见[自定义角色](packs.md) |
 | `packs` | `[]` | 存放您自己的角色包的文件夹：指向一个角色包（含有 `mascot.json` 的文件夹）或一个装有多个角色包的文件夹的路径。相对路径从 `base_path()` 开始。Composer 软件包中的角色包通过 `extra.admin-mascot.packs` 找到。不能按面板单独设置 |
 | `thresholds.thinking_ms` | `1200` | 请求持续这么久之后，吉祥物开始思考（100 至 60000） |
@@ -42,6 +43,9 @@ translated_at: 2026-12-31
 | `panels` | `[]` | 针对单个面板的上述键，以面板的 id 为索引：`'panels' => ['client' => ['enabled' => false]]` |
 | `menu.max_items` | `6` | 菜单最多显示多少个项目菜单项，从 0（不显示）到 12。这些项目在代码中添加，参见[项目菜单项](project-menu.md) |
 | `help.search` | `true` | 菜单项“搜索”，它会打开面板的命令面板。参见[帮助](help.md#搜索) |
+| `help.ask` | `false` | 菜单项“提问”：通过 `laravel-llm` 向语言模型提问，根据您的文档回答。只从配置文件读取。需要权限 `admin.mascot.ask`。参见[帮助](help.md#提问) |
+| `help.ask_per_minute` | `5` | 每位用户每分钟最多可提的问题数。不是大于零的整数的值会被默认值取代 |
+| `help.ask_per_day` | `50` | 每位用户每天最多可提的问题数。规则相同 |
 | `help.support` | 未设置 | 菜单项“联系支持”：`type`（`link` 或 `mail`）、`target` 和 `label`。未设置则没有这个菜单项。参见[帮助](help.md#联系支持) |
 | `locales` | `['en', 'ru', 'de', 'zh']` | 发送到浏览器的台词所使用的语言 |
 
@@ -49,13 +53,14 @@ translated_at: 2026-12-31
 
 ## 可以关闭的反应
 
-`blocked`、`concern`、`danger`、`error`、`grumble`、`life`、`long-wait`、`lost`、`notifications`、`offline`、`poke`、`privacy`、`search`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。其中三个属于性格：
+`blocked`、`concern`、`danger`、`error`、`grumble`、`lens`、`life`、`long-wait`、`lost`、`notifications`、`offline`、`poke`、`privacy`、`search`、`shrug`、`success`、`thinking` 和 `welcome`。这份列表就是常量 `Dskripchenko\LaravelAdminMascot\Reactions::ALL`。被关闭的反应不会改变角色，也不会说话。管理员可以为所有人关闭，个人可以为自己关闭。其中四个与角色本身及其台词有关：
 
 | 反应 | 关闭的是什么 |
 | --- | --- |
 | `life` | 待机小动作（左右看、摇晃、伸懒腰、抖动），以及姿态中的打哈欠和伸懒腰 |
 | `grumble` | 等待时、唤醒时和打开安静模式时的嘀咕 |
 | `poke` | 对点击角色的回应 |
+| `lens` | 关于慢请求的台词（1.5） |
 
 另外两个回应其他包的信号，需要核心 1.85：
 
@@ -101,6 +106,7 @@ translated_at: 2026-12-31
 - 绘制角色的角色包（“Character pack”）；
 - 性格配置档，以及个人选择的上限；
 - “对所有人启用安静模式”；
+- “慢请求提示”（透镜，默认关闭）；
 - “禁止个人设置”；
 - 三个阈值；
 - 被关闭的反应。
@@ -154,6 +160,8 @@ DELETE /{api path}/mascot_prefs/reset
 | 键 | 允许 |
 | --- | --- |
 | `admin.mascot.view` | 看到吉祥物并保存个人设置 |
+| `admin.mascot.ask` | 在 `help.ask` 开启时向语言模型提问（1.5）。`admin.*.view` 这样的掩码不涵盖它 |
+| `admin.mascot.lens` | 在管理员开启后听到关于慢请求的台词（1.5）。`admin.*.view` 这样的掩码不涵盖它 |
 | `admin.mascot.settings.view` | 打开面板的设置页面 |
 | `admin.mascot.settings.update` | 修改面板的设置 |
 
