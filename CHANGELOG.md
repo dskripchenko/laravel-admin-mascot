@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-31
+
 Help on request. The mascot answers "what is this screen?" and "where do I write if it does not work?", and only when a
 person asks. It needs `dskripchenko/laravel-admin` ^1.86 (it was ^1.85), PHP 8.2 to 8.5 and Laravel 11, 12 or 13. It
 adds no migration. The new config key `help` has defaults, so an existing `config/admin-mascot.php` keeps working.
@@ -257,7 +259,8 @@ settings group), PHP 8.2 to 8.5 and Laravel 11, 12 or 13.
 - A CI workflow: Pint, PHPStan at level max, Pest on PostgreSQL 18 for PHP 8.2 to 8.5 and Laravel 11 to 13, the
   frontend checks with a coverage threshold and a size budget.
 
-[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.0.0...v1.1.0
