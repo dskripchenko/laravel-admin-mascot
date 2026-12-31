@@ -21,8 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
  * the session, so there is no id in the URL and nobody can reach another
  * person's row. The answers use the panel's envelope: `{success, payload}`.
  *
- * The panel serves it as the controller `mascot_prefs` (MascotPlugin::apiControllers()). The routes
- * `mascot/me/prefs` of the first release answer the same way, as aliases (MascotRoutes).
+ * The panel serves it as the controller `mascot_prefs` (MascotPlugin::apiControllers()).
  */
 final class MascotController extends ApiController
 {

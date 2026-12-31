@@ -25,6 +25,9 @@ export type MascotState =
   | 'lost'
   | 'offline'
 
+/** What the character can be drawn in: the Director's states and the pointing the runtime itself asks for (R-18). */
+export type PlayState = MascotState | 'point-at'
+
 /** A state that lasts a set time and then goes away by itself. */
 export type Moment = 'success' | 'error' | 'welcome' | 'shrug' | 'blocked' | 'lost'
 

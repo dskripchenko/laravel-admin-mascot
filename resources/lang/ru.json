@@ -74,5 +74,6 @@
     "Character pack": "Пак персонажа",
     "The drawing of the character. Packs come from the folders listed in the config and from installed packages.": "Рисунок персонажа. Паки берутся из папок, указанных в конфигурации, и из установленных пакетов.",
     "The chosen pack \":id\" is not available, the built-in one is shown.": "Выбранный пак «:id» недоступен, показан встроенный.",
-    "Left out, because they failed the check (run \"php artisan mascot:validate <folder>\" for the full list): :list": "Не вошли в список, потому что не прошли проверку (полный список ошибок: «php artisan mascot:validate <папка>»): :list"
+    "Left out, because they failed the check (run \"php artisan mascot:validate <folder>\" for the full list): :list": "Не вошли в список, потому что не прошли проверку (полный список ошибок: «php artisan mascot:validate <папка>»): :list",
+    "Not found": "Не найдено"
 }

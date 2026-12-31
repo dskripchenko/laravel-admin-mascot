@@ -19,6 +19,19 @@ import {
   type DirectorState,
   type Profile,
 } from './Director'
+import {
+  fetchHint,
+  isExternal,
+  NO_HELP,
+  pointBox,
+  screenKey,
+  supportDetails,
+  supportLabel,
+  supportLinks,
+  type HintCard,
+  type SupportContext,
+  type SupportLabels,
+} from './help'
 import { defineMascotElement, type Capabilities, type MascotElement, type MenuAction } from './MascotElement'
 import { resolveItems, safeUrl, SELECT_EVENT, type MenuItemSpec } from './menuItems'
 import { ballPack, fetchPack, type LoadedPack } from './pack'
@@ -133,6 +146,11 @@ class Mascot {
   readonly #random: () => number
   /** Whether a change of the quiet mode that arrives now is one the person has just made on this page. */
   #announceQuiet = true
+  /** Counts the asks for a hint, so that an answer that comes after the person went elsewhere is dropped. */
+  #helpToken = 0
+  /** Takes the listeners of the ring off; null while no ring stands. */
+  #unring: (() => void) | null = null
+  #ringFrame = 0
 
   constructor(ctx: PluginContext, config: MascotConfig, host: RuntimeHost, options: RuntimeOptions = {}) {
     const random = options.random ?? Math.random
@@ -219,6 +237,8 @@ class Mascot {
     this.#stopped = true
     this.#offBus?.()
     this.#offBus = null
+    this.#helpToken++
+    this.#endRing()
     this.#toastWatch?.disconnect()
     this.#toastWatch = null
     this.#toastList = null
@@ -353,6 +373,7 @@ class Mascot {
     element.onSelect = this.#guard((id: string) => this.#onSelect(id))
     element.onError = (error) => this.crash(error)
     element.onPoke = this.#guard(() => this.#feed({ type: 'poke' }))
+    element.onCardClose = this.#guard(() => this.#endRing())
     element.onMove = this.#guard((corner: Corner) => this.#prefs.setCorner(corner))
     // Added hidden when the login page is not to show it, so nothing flashes.
     element.hidden = !this.#visibleOnThisPage()
@@ -373,6 +394,9 @@ class Mascot {
         settings: this.#phrases.get('menu.settings'),
         hide: this.#phrases.get('menu.hide'),
         show: this.#phrases.get('menu.show'),
+        hint: this.#phrases.get('menu.hint'),
+        search: this.#phrases.get('menu.search'),
+        support: this.#phrases.get('menu.support'),
       },
     })
     this.#element = element
@@ -408,14 +432,19 @@ class Mascot {
 
     // What the previous person was given must not outlive the sign-out, nor show to the next one before the new config arrives.
     if (input.type === 'event' && input.name === 'auth:change' && !result.state.authenticated) {
-      this.#config = { ...this.#config, menu: { items: [], dropped: 0 }, api: null, screen: null }
+      this.#config = { ...this.#config, menu: { items: [], dropped: 0 }, help: NO_HELP, api: null, screen: null }
     }
 
     if (this.#element !== null) {
       if (input.type === 'event' && input.name === 'page:enter') {
         this.#element.hidden = !this.#visibleOnThisPage()
+        // A card belongs to the screen it was asked on; the next screen has its own hint, or none.
+        this.#closeHelp()
+        this.#element.setCapabilities(this.#capabilities())
       }
       if (input.type === 'event' && input.name === 'auth:change') {
+        // What the previous person was shown does not outlive the sign-out.
+        this.#closeHelp()
         this.#element.setItems(this.#menuItems())
         this.#element.setCapabilities(this.#capabilities())
       }
@@ -554,7 +583,127 @@ class Mascot {
     const personal = this.#director.authenticated && this.#prefs.remote
     const screen = this.#config.screen
     const href = personal && screen !== null ? safeUrl(`${this.#ctx.base}/screens/${screen}`, location.href) : null
-    return { quiet: this.#prefs.canQuiet, dnd: personal, settingsHref: href }
+    const help = this.#config.help
+    const signedIn = this.#director.authenticated
+    return {
+      quiet: this.#prefs.canQuiet,
+      dnd: personal,
+      settingsHref: href,
+      hint: this.#hasHint(),
+      // The core before 1.86 has no `ctx.search`: there is nothing to open, so the item is not offered.
+      search: signedIn && help.search && this.#ctx.search !== undefined,
+      support: signedIn && help.support !== null ? supportLabel(help.support, this.#ctx.locale, this.#phrases.get('menu.support')) : null,
+    }
+  }
+
+  /** The key of the screen the person is on, from the address of the page. */
+  #screenKey(): string | null {
+    return screenKey(location.pathname, this.#ctx.base)
+  }
+
+  #hasHint(): boolean {
+    const key = this.#screenKey()
+    return this.#director.authenticated && this.#config.help.api !== null && key !== null && this.#config.help.keys.includes(key)
+  }
+
+  /** The text of a hint is asked for only now, by the person's choice: the wiki changes between loads and the server checks the access each time. */
+  #showHint(): void {
+    const api = this.#config.help.api
+    const key = this.#screenKey()
+    if (api === null || key === null || !this.#hasHint()) return
+    const token = ++this.#helpToken
+    void fetchHint(api, key, this.#ctx.locale).then(
+      this.#guard((card: HintCard | null) => {
+        if (token === this.#helpToken && !this.#stopped) this.#openHint(card)
+      }),
+    )
+  }
+
+  /** A hint that cannot be had (gone, closed, the network) is told as no hint: the card never says which. */
+  #openHint(card: HintCard | null): void {
+    const element = this.#element
+    if (element === null) return
+    const href = card?.url ?? null
+    element.showCard({
+      title: card?.title ?? this.#phrases.get('menu.hint'),
+      text: card?.text ?? this.#phrases.get('help.none'),
+      ...(href === null ? {} : { link: { href, label: this.#phrases.get('help.more'), external: isExternal(href) } }),
+      closeLabel: this.#phrases.get('help.close'),
+    })
+    const point = card?.point ?? null
+    if (point !== null) this.#startRing(point)
+  }
+
+  /** The ring follows the element while the card is open: it goes when the element is out of sight and comes back with it. */
+  #startRing(testId: string): void {
+    this.#endRing()
+    const box = pointBox(testId)
+    if (box === null) return
+    this.#element?.setRing(box)
+
+    const follow = this.#guard(() => {
+      if (this.#ringFrame !== 0) return
+      this.#ringFrame = requestAnimationFrame(
+        this.#guard(() => {
+          this.#ringFrame = 0
+          this.#element?.setRing(pointBox(testId))
+        }),
+      )
+    })
+    const options = { passive: true, capture: true } as const
+    window.addEventListener('scroll', follow, options)
+    window.addEventListener('resize', follow, options)
+    this.#unring = () => {
+      window.removeEventListener('scroll', follow, options)
+      window.removeEventListener('resize', follow, options)
+      cancelAnimationFrame(this.#ringFrame)
+      this.#ringFrame = 0
+    }
+  }
+
+  #endRing(): void {
+    this.#unring?.()
+    this.#unring = null
+  }
+
+  #closeHelp(): void {
+    this.#helpToken++
+    this.#element?.closeCard()
+  }
+
+  #supportLabels(): SupportLabels {
+    return {
+      screen: this.#phrases.get('help.screen'),
+      language: this.#phrases.get('help.language'),
+      version: this.#phrases.get('help.version'),
+      subject: this.#phrases.get('help.subject'),
+    }
+  }
+
+  /** The window of the consent: it lists what can go along before the person chooses, and nothing goes to a server of the package. */
+  #showSupport(): void {
+    const support = this.#config.help.support
+    if (support === null || !this.#director.authenticated) return
+    const labels = this.#supportLabels()
+    const context: SupportContext = { screen: this.#screenKey(), locale: this.#ctx.locale, version: this.#config.help.version }
+    const links = supportLinks(support, context, labels)
+    if (links === null) return
+    this.#element?.showCard({
+      title: this.#phrases.get('help.support-title'),
+      consent: {
+        text: this.#phrases.get('help.support-text'),
+        details: supportDetails(context, labels),
+        attach: { href: links.attach, label: this.#phrases.get('help.attach') },
+        plain: { href: links.plain, label: this.#phrases.get('help.plain') },
+        external: links.external,
+      },
+      closeLabel: this.#phrases.get('help.close'),
+    })
+  }
+
+  /** The panel's own search opens; what is typed there is not known to the mascot (ADR-004). */
+  #openSearch(): void {
+    if (this.#director.authenticated && this.#config.help.search) this.#ctx.search?.open()
   }
 
   #warnDropped(): void {
@@ -573,6 +722,9 @@ class Mascot {
     else if (action === 'quiet') this.#prefs.toggle('quiet')
     else if (action === 'hide') this.#prefs.setHidden(true)
     else if (action === 'show') this.#comeBack()
+    else if (action === 'hint') this.#showHint()
+    else if (action === 'search') this.#openSearch()
+    else if (action === 'support') this.#showSupport()
     else this.#suspend(action === 'dnd-hour' ? Date.now() + HOUR_MS : endOfToday())
   }
 

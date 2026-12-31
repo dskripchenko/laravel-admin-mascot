@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { parseConfig } from './config'
 import { DEFAULT_CONFIG, PROFILES } from './Director'
+import { NO_HELP } from './help'
 
 describe('parseConfig', () => {
   it('falls back to defaults for anything that is not an object', () => {
     for (const raw of [undefined, null, 'x', 42, [], true]) {
       const config = parseConfig(raw, 'https://panel.test/admin/')
       expect(config.menu).toEqual({ items: [], dropped: 0 })
+      expect(config.help).toEqual(NO_HELP)
       expect(config.corner).toBe('bottom-right')
       expect(config.size).toBe('m')
       expect(config.showOnLogin).toBe(false)
@@ -183,5 +185,31 @@ describe('parseConfig, the character', () => {
   it('drops a phrase that has no text left', () => {
     const config = parseConfig({ phrases: { en: { welcome: [], 'long-wait': ['', 3], error: '', danger: {} } } })
     expect(config.phrases['en']).toEqual({})
+  })
+
+  it('reads the help the server sends, checked again in the browser', () => {
+    const config = parseConfig(
+      {
+        help: {
+          api: '/api/admin/mascot_help',
+          keys: ['r/clients', 'javascript:x'],
+          search: true,
+          support: { type: 'link', target: 'https://support.example.test/new', label: { en: 'Support' } },
+          version: '1.86.0',
+        },
+      },
+      'https://panel.test/admin/',
+    )
+    expect(config.help).toEqual({
+      api: '/api/admin/mascot_help',
+      keys: ['r/clients'],
+      search: true,
+      support: { type: 'link', target: 'https://support.example.test/new', labels: { en: 'Support' } },
+      version: '1.86.0',
+    })
+  })
+
+  it('takes no help from a help that points off the site', () => {
+    expect(parseConfig({ help: { api: 'https://evil.test/hint', keys: ['r/clients'] } }, 'https://panel.test/admin/').help.api).toBeNull()
   })
 })

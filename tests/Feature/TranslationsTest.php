@@ -53,13 +53,34 @@ function readableTexts(mixed $node, array $keys = ['title', 'help', 'label', 'de
     return $out;
 }
 
-it('has the same phrases in every language', function (): void {
-    expect(array_keys(phrasesOf('ru')))->toEqualCanonicalizing(array_keys(phrasesOf('en')));
-});
+/**
+ * The phrases a language must have: all of them, but for the remarks of the character in a language whose remarks a
+ * native speaker has not read yet (CHR-09, O-23).
+ *
+ * @return list<string>
+ */
+function requiredIn(string $locale): array
+{
+    $keys = array_keys(phrasesOf('en'));
 
-it('has the same number of variants in every language', function (): void {
-    expect(array_map('count', variantsOf('ru')))->toEqual(array_map('count', variantsOf('en')));
-});
+    return in_array($locale, ['de', 'zh'], true)
+        ? array_values(array_filter($keys, static fn (string $key): bool => ! str_starts_with($key, 'grumble.')))
+        : $keys;
+}
+
+it('has the same phrases in every language', function (string $locale): void {
+    expect(array_keys(phrasesOf($locale)))->toEqualCanonicalizing(requiredIn($locale));
+})->with(['ru', 'de', 'zh']);
+
+it('has the same number of variants in every language', function (string $locale): void {
+    $english = array_map('count', variantsOf('en'));
+
+    expect(array_map('count', variantsOf($locale)))->toEqual(array_intersect_key($english, array_flip(requiredIn($locale))));
+})->with(['ru', 'de', 'zh']);
+
+it('leaves the remarks of the character in German and Chinese until a native speaker has read them', function (string $locale): void {
+    expect(array_filter(array_keys(phrasesOf($locale)), static fn (string $key): bool => str_starts_with($key, 'grumble.')))->toBe([]);
+})->with(['de', 'zh']);
 
 it('has no empty phrase', function (string $locale): void {
     foreach (variantsOf($locale) as $key => $texts) {
@@ -67,12 +88,12 @@ it('has no empty phrase', function (string $locale): void {
             expect(trim($text))->not->toBe('', "{$locale}: {$key} is empty");
         }
     }
-})->with(['en', 'ru']);
+})->with(['en', 'ru', 'de', 'zh']);
 
 it('puts nothing of the person in a phrase, apart from the name in the greeting and the key in the search hint', function (): void {
     $allowed = ['welcome' => ['name'], 'hint.search' => ['key']];
 
-    foreach (['en', 'ru'] as $locale) {
+    foreach (['en', 'ru', 'de', 'zh'] as $locale) {
         foreach (variantsOf($locale) as $key => $texts) {
             foreach ($texts as $text) {
                 expect(placeholdersOf($text))->toBe($allowed[$key] ?? [], "{$locale}: {$key}");
@@ -92,20 +113,20 @@ it('keeps the phrases short and calm, in every variant', function (string $local
             expect(preg_match_all('/[.?!]\s+\p{Lu}/u', $text))->toBeLessThanOrEqual(1, "{$locale}: {$key}: {$text}");
         }
     }
-})->with(['en', 'ru']);
+})->with(['en', 'ru', 'de', 'zh']);
 
 it('gives the phrases with variants at least the number of variants the character needs', function (string $locale): void {
     $few = ['grumble.poke.1', 'grumble.poke.2', 'grumble.poke.3', 'grumble.quiet'];
     $single = ['error', 'danger', 'hint.search', 'notification', 'concern'];
 
     foreach (variantsOf($locale) as $key => $texts) {
-        if (str_starts_with($key, 'menu.') || in_array($key, $single, true)) {
+        if (str_starts_with($key, 'menu.') || str_starts_with($key, 'help.') || in_array($key, $single, true)) {
             expect($texts)->toHaveCount(1, "{$locale}: {$key}");
         } else {
             expect(count($texts))->toBeGreaterThanOrEqual(in_array($key, $few, true) ? 2 : 3, "{$locale}: {$key}");
         }
     }
-})->with(['en', 'ru']);
+})->with(['en', 'ru', 'de', 'zh']);
 
 it('keeps the settings and the screen in Russian, down to the last label', function (): void {
     $me = $this->actingAsAdmin(permissions: [Permissions::VIEW, Permissions::SETTINGS_VIEW]);
@@ -125,3 +146,54 @@ it('keeps the settings and the screen in Russian, down to the last label', funct
 
     expect($texts)->not->toBeEmpty()->and($english)->toBe([]);
 });
+
+/**
+ * The readable texts of the settings page, the screen, the permissions and the menu in the language of the header.
+ *
+ * @return list<string>
+ */
+function panelTextsIn(string $locale): array
+{
+    $headers = ['X-Admin-Locale' => $locale];
+    $texts = [];
+
+    $texts[] = readableTexts(test()->getJson('/api/admin/settings_mascot/meta', $headers)->assertOk()->json());
+    $texts[] = readableTexts(test()->getJson('/api/admin/mascot/state', $headers)->assertOk()->json());
+    app(SettingsStorage::class)->save('mascot', ['lock_user_prefs' => true]);
+    $texts[] = readableTexts(test()->getJson('/api/admin/mascot/state', $headers)->assertOk()->json());
+    app(SettingsStorage::class)->save('mascot', ['lock_user_prefs' => false]);
+    $texts[] = readableTexts(test()->getJson('/api/admin/system/permissions', $headers)->assertOk()->json('payload'));
+    $texts[] = readableTexts(test()->getJson('/api/admin/system/menu', $headers)->assertOk()->json('payload'));
+
+    return array_values(array_unique(array_merge(...$texts)));
+}
+
+it('keeps the labels of the panel in every language one for one with the Russian ones', function (string $locale): void {
+    $dir = dirname(__DIR__, 2).'/resources/lang';
+    $russian = json_decode((string) file_get_contents("{$dir}/ru.json"), true, 512, JSON_THROW_ON_ERROR);
+    $labels = json_decode((string) file_get_contents("{$dir}/{$locale}.json"), true, 512, JSON_THROW_ON_ERROR);
+
+    expect(array_keys($labels))->toBe(array_keys($russian));
+    foreach ($labels as $source => $text) {
+        expect(trim($text))->not->toBe('', "{$locale}: {$source}");
+        expect(placeholdersOf($text))->toBe(placeholdersOf($source), "{$locale}: {$source}");
+    }
+})->with(['de', 'zh']);
+
+it('keeps the settings and the screen in German and in Chinese, down to the last label', function (string $locale): void {
+    config(['admin.ui.available_locales' => ['ru', 'en', 'de', 'zh']]);
+    $this->actingAsAdmin(permissions: [Permissions::VIEW, Permissions::SETTINGS_VIEW]);
+    $sources = array_keys(json_decode((string) file_get_contents(dirname(__DIR__, 2)."/resources/lang/{$locale}.json"), true, 512, JSON_THROW_ON_ERROR));
+
+    // Not texts of this package: the name of the built-in pack, and the title the core gives to every confirmation
+    // (the core translates it only into the languages it ships).
+    $foreign = ['Ball (0.1.0)', 'Подтверждение'];
+
+    $texts = array_values(array_diff(panelTextsIn($locale), $foreign));
+    $untranslated = array_values(array_filter(
+        $texts,
+        static fn (string $text): bool => in_array($text, $sources, true) || ($locale === 'zh' && preg_match('/\p{Han}/u', $text) !== 1),
+    ));
+
+    expect($texts)->not->toBeEmpty()->and($untranslated)->toBe([]);
+})->with(['de', 'zh']);

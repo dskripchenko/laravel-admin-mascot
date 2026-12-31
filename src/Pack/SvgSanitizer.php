@@ -28,8 +28,16 @@ final class SvgSanitizer
         'polygon', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'mask', 'title', 'desc',
     ];
 
-    /** The classes the mascot's own bubble, menu and button use in the same shadow root. */
-    public const RESERVED_CLASSES = ['bubble', 'menu', 'item', 'root', 'restore', 'trigger', 'character', 'separator'];
+    /** The classes the mascot's own bubble, menu, card and button use in the same shadow root, besides `card-…`. */
+    public const RESERVED_CLASSES = [
+        'bubble', 'menu', 'item', 'root', 'restore', 'trigger', 'character', 'separator', 'badge', 'card', 'point-ring',
+    ];
+
+    /** Whether the mascot's own interface uses the class: the listed names and every name that starts with `card-`. */
+    public static function isReservedClass(string $class): bool
+    {
+        return in_array($class, self::RESERVED_CLASSES, true) || str_starts_with($class, 'card-');
+    }
 
     private const MAX_DEPTH = 32;
 
@@ -258,7 +266,7 @@ final class SvgSanitizer
 
         if ($name === 'class') {
             foreach ($this->classes($value) ?? [] as $class) {
-                if (in_array($class, self::RESERVED_CLASSES, true)) {
+                if (self::isReservedClass($class)) {
                     return 'the class "'.$class.'" is used by the mascot\'s own interface, choose another name';
                 }
             }

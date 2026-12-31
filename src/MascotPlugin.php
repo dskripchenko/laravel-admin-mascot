@@ -15,6 +15,8 @@ use Dskripchenko\LaravelAdmin\Plugin\AdminPlugin;
 use Dskripchenko\LaravelAdmin\Plugin\ProvidesApi;
 use Dskripchenko\LaravelAdmin\Plugin\ProvidesFrontend;
 use Dskripchenko\LaravelAdmin\Settings\SettingsRegistry;
+use Dskripchenko\LaravelAdminMascot\Help\HelpConfig;
+use Dskripchenko\LaravelAdminMascot\Http\HelpController;
 use Dskripchenko\LaravelAdminMascot\Http\MascotController;
 use Dskripchenko\LaravelAdminMascot\Http\MascotRoutes;
 use Dskripchenko\LaravelAdminMascot\Http\MascotThrottle;
@@ -25,6 +27,7 @@ use Dskripchenko\LaravelAdminMascot\Screens\MascotScreen;
 use Dskripchenko\LaravelAdminMascot\Settings\MascotSettings;
 use Dskripchenko\LaravelAdminMascot\Support\MascotConfig;
 use Dskripchenko\LaravelAdminMascot\Support\PhraseBook;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,8 +35,8 @@ use Illuminate\Support\Facades\Auth;
 /**
  * The mascot as an admin plugin. It hands the panel's shell a script and the
  * script its settings, adds the administrator's settings page, a person's own
- * "Mascot" screen and the API behind it (the controller `mascot_prefs`, which
- * the panel's OpenAPI document lists).
+ * "Mascot" screen and the API behind it (the controllers `mascot_prefs` and
+ * `mascot_help`, which the panel's OpenAPI document lists).
  *
  * One plugin serves one panel. A second panel registers a subclass that
  * overrides name(), settingsClass() and screenClass(), so that its settings,
@@ -95,8 +98,9 @@ class MascotPlugin implements AdminPlugin, ProvidesApi, ProvidesFrontend
     }
 
     /**
-     * The person's own settings as a controller of the panel's API. The panel asks while it builds its routes, so
-     * nothing here needs a request or the database. The key is not `mascot`: the screen of the same name holds it.
+     * The person's own settings and the cards of the help as controllers of the panel's API. The panel asks while it
+     * builds its routes, so nothing here needs a request or the database. The key of the settings is not `mascot`: the
+     * screen of the same name holds it.
      *
      * @return array<string, array<string, mixed>>
      */
@@ -110,6 +114,13 @@ class MascotPlugin implements AdminPlugin, ProvidesApi, ProvidesFrontend
                     'show' => ['method' => ['get']],
                     'update' => ['method' => ['put']],
                     'reset' => ['method' => ['delete']],
+                ],
+            ],
+            MascotRoutes::HELP_KEY => [
+                'controller' => HelpController::class,
+                'middleware' => [AdminAccess::class.':'.Permissions::VIEW, MascotThrottle::class],
+                'actions' => [
+                    'hint' => ['method' => ['get']],
                 ],
             ],
         ];
@@ -176,6 +187,12 @@ class MascotPlugin implements AdminPlugin, ProvidesApi, ProvidesFrontend
             'pack' => $this->pack($panel->id, $panel->apiPath),
             'phrases' => $this->phrases(),
             'menu' => $this->menu($request),
+            'help' => app(HelpConfig::class)->forBrowser(
+                $request,
+                $user instanceof Authenticatable ? $user : null,
+                $panel->apiPath,
+                $this->locales(),
+            ),
         ];
     }
 

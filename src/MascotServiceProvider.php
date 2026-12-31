@@ -7,6 +7,9 @@ namespace Dskripchenko\LaravelAdminMascot;
 use Dskripchenko\LaravelAdmin\Plugin\Concerns\RegistersAdminPlugin;
 use Dskripchenko\LaravelAdmin\Plugin\ProvidesFrontend;
 use Dskripchenko\LaravelAdminMascot\Console\ValidatePackCommand;
+use Dskripchenko\LaravelAdminMascot\Help\HintRegistry;
+use Dskripchenko\LaravelAdminMascot\Help\HintResolver;
+use Dskripchenko\LaravelAdminMascot\Help\WikiHints;
 use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
 use Dskripchenko\LaravelAdminMascot\Pack\CssValidator;
 use Dskripchenko\LaravelAdminMascot\Pack\ManifestValidator;
@@ -22,8 +25,8 @@ use Illuminate\Support\ServiceProvider;
  * The package's service provider.
  *
  * - merges config/admin-mascot.php
- * - binds the registry of the project's menu items (the Mascot facade), the
- *   settings of a panel, the writer of personal settings and the finder and
+ * - binds the registries of the project's menu items and screen hints (the Mascot
+ *   facade), the settings of a panel, the writer of personal settings and the finder and
  *   checker of packs
  * - adds the command `mascot:validate`
  * - loads the phrases under the `admin-mascot` namespace and the JSON
@@ -41,6 +44,9 @@ final class MascotServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/admin-mascot.php', 'admin-mascot');
         $this->app->singleton(MascotMenu::class);
+        $this->app->singleton(HintRegistry::class);
+        $this->app->singleton(WikiHints::class);
+        $this->app->singleton(HintResolver::class);
         $this->app->singleton(MascotConfig::class);
         $this->app->singleton(Preferences::class);
         $this->app->singleton(PackValidator::class, static fn (): PackValidator => new PackValidator(

@@ -6,6 +6,8 @@ namespace Dskripchenko\LaravelAdminMascot\Menu;
 
 use Closure;
 use Dskripchenko\LaravelAdmin\Permission\PermissionCheck;
+use Dskripchenko\LaravelAdminMascot\Support\LocalizedText;
+use Dskripchenko\LaravelAdminMascot\Support\SafeUrl;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
 
@@ -27,13 +29,6 @@ final class MascotItem
 {
     /** The id reaches the browser as event detail and inside a test id, so it stays plain. */
     public const ID_PATTERN = '/^[a-z0-9][a-z0-9_.-]{0,47}$/';
-
-    /**
-     * An absolute path or an http(s) address: never a script, data or protocol-relative URL.
-     * A backslash is out everywhere, since a browser reads "/\host" as "//host", and the
-     * end is \z, because "$" would let a trailing line break through.
-     */
-    private const URL_PATTERN = '~^(?:https?://[^\x00-\x20\x7F\\\\]+|/(?![/\\\\])[^\x00-\x20\x7F\\\\]*)\z~i';
 
     private ?string $url = null;
 
@@ -65,7 +60,7 @@ final class MascotItem
             );
         }
 
-        if (is_string($label) ? trim($label) === '' : self::textsOf($label) === []) {
+        if (is_string($label) ? trim($label) === '' : LocalizedText::map($label) === []) {
             throw new InvalidArgumentException("The mascot menu item [{$id}] needs a label.");
         }
 
@@ -78,7 +73,7 @@ final class MascotItem
      */
     public function url(string $url, bool $newTab = false): self
     {
-        if (preg_match(self::URL_PATTERN, $url) !== 1) {
+        if (! SafeUrl::isSafe($url)) {
             throw new InvalidArgumentException(
                 "The url of the mascot menu item [{$this->id}] must be an absolute path or an http(s) address.",
             );
@@ -195,35 +190,6 @@ final class MascotItem
      */
     private function labels(array $locales): array
     {
-        if (is_array($this->label)) {
-            return self::textsOf($this->label);
-        }
-
-        $out = [];
-        foreach ($locales as $locale) {
-            // A missing translation returns the key itself, so a plain text works as it is.
-            $text = trans($this->label, [], $locale);
-            if (is_string($text) && $text !== '') {
-                $out[$locale] = $text;
-            }
-        }
-
-        return $out !== [] ? $out : ['en' => $this->label];
-    }
-
-    /**
-     * @param  array<mixed>  $label
-     * @return array<string, string>
-     */
-    private static function textsOf(array $label): array
-    {
-        $out = [];
-        foreach ($label as $locale => $text) {
-            if (is_string($locale) && is_string($text) && trim($text) !== '') {
-                $out[$locale] = $text;
-            }
-        }
-
-        return $out;
+        return LocalizedText::forLocales($this->label, $locales);
     }
 }

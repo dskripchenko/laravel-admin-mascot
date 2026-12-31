@@ -59,6 +59,11 @@ export interface PluginEvents {
   onAny(handler: (name: BusEventName, payload: unknown) => void): () => void
 }
 
+/** The shell's search (core 1.86). The mascot only asks it to open: what is typed there never reaches the mascot (ADR-004). */
+export interface PluginSearch {
+  open(): void
+}
+
 export interface PluginContext {
   readonly api: number
   readonly config: unknown
@@ -70,6 +75,8 @@ export interface PluginContext {
   readonly page: PageKind | null
   readonly base: string
   readonly panel: string | null
+  /** Absent in a core older than 1.86. */
+  readonly search?: PluginSearch
   t(key: string, fallback?: string): string
   warn(message: string): void
 }

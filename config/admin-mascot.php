@@ -124,9 +124,35 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Help
+    |--------------------------------------------------------------------------
+    | The hints themselves are added in code, with Mascot::hints()->add(...), or written as pages of
+    | laravel-admin-wiki that name their screen (a page of the wiki is shown before a hint of the code).
+    | search: the menu has an item "Search" that opens the command palette of the panel (Ctrl+K). The item is not
+    | there on a panel that cannot open it.
+    | support: the item "Contact support". It is a link or a mail address of your own, and nothing goes through a
+    | server of the package.
+    |   type:   "link" (target is an http(s) address) or "mail" (target is an address of a mailbox).
+    |   target: where it leads. {screen}, {locale} and {version} in it are replaced, encoded, with the screen, the
+    |           language and the version of the panel, but only when the person agrees to send them.
+    |   label:  the text of the item: a translation key, a plain text or a map of language to text. Empty: "Contact support".
+    |
+    |   'support' => ['type' => 'mail', 'target' => 'support@example.com'],
+    */
+    'help' => [
+        'search' => true,
+        'support' => [
+            'type' => null,
+            'target' => null,
+            'label' => null,
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Languages of the phrases sent to the browser
     |--------------------------------------------------------------------------
     | The browser picks by the panel's current language and falls back to en.
     */
-    'locales' => ['en', 'ru'],
+    'locales' => ['en', 'ru', 'de', 'zh'],
 ];

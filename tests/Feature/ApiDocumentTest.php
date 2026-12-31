@@ -17,10 +17,10 @@ function mascotSpec(): array
     return json_decode(json_encode(AdminApi::getOpenApiConfig('admin'), JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
 }
 
-it('hands the panel the controller of the personal settings', function (): void {
+it('hands the panel the controllers of the personal settings and of the help', function (): void {
     $controllers = (new MascotPlugin)->apiControllers();
 
-    expect(array_keys($controllers))->toBe(['mascot_prefs'])
+    expect(array_keys($controllers))->toBe(['mascot_prefs', 'mascot_help'])
         ->and(array_keys($controllers['mascot_prefs']['actions']))->toBe(['show', 'update', 'reset']);
 });
 

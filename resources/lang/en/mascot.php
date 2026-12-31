@@ -72,5 +72,22 @@ return [
         'hide' => 'Hide',
         'show' => 'Show the mascot',
         'settings' => 'Settings',
+        'hint' => 'Hint for this screen',
+        'search' => 'Search',
+        'support' => 'Contact support',
+    ],
+    // The labels of the cards of the help. The panel's own, like the menu: a pack cannot replace them.
+    'help' => [
+        'more' => 'More',
+        'close' => 'Close',
+        'none' => 'There is no hint for this screen',
+        'support-title' => 'Contact support',
+        'support-text' => 'These details can go with your message:',
+        'screen' => 'Screen',
+        'language' => 'Language',
+        'version' => 'Panel version',
+        'attach' => 'Attach and continue',
+        'plain' => 'Without details',
+        'subject' => 'Question about the admin panel',
     ],
 ];

@@ -72,5 +72,22 @@ return [
         'hide' => 'Скрыть',
         'show' => 'Показать маскота',
         'settings' => 'Настройки',
+        'hint' => 'Подсказка к этому экрану',
+        'search' => 'Поиск',
+        'support' => 'Связаться с поддержкой',
+    ],
+    // The labels of the cards of the help. The panel's own, like the menu: a pack cannot replace them.
+    'help' => [
+        'more' => 'Подробнее',
+        'close' => 'Закрыть',
+        'none' => 'Для этого экрана подсказки нет',
+        'support-title' => 'Связаться с поддержкой',
+        'support-text' => 'К сообщению можно приложить эти данные:',
+        'screen' => 'Экран',
+        'language' => 'Язык',
+        'version' => 'Версия панели',
+        'attach' => 'Приложить и продолжить',
+        'plain' => 'Без данных',
+        'subject' => 'Вопрос по админ-панели',
     ],
 ];

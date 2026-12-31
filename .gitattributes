@@ -12,6 +12,7 @@
 /CHANGELOG.md          export-ignore
 /phpunit.xml.dist      export-ignore
 /phpstan.neon          export-ignore
+/phpstan-stubs         export-ignore
 /pint.json             export-ignore
 /tests                 export-ignore
 /docs                  export-ignore

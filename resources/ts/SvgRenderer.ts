@@ -1,4 +1,4 @@
-import type { MascotState, Modifiers, MoveId } from './Director'
+import type { Modifiers, MoveId, PlayState } from './Director'
 import { resolveState, variablesFor, type LoadedPack } from './pack'
 
 /** No pose lasts longer than this, whatever the manifest says (docs/internal/mascot-pack.md, section 4). */
@@ -15,7 +15,7 @@ export class SvgRenderer {
   readonly capabilities = { look: true } as const
   private svg: SVGSVGElement | null = null
   private pack: LoadedPack | null = null
-  private current: MascotState | null = null
+  private current: PlayState | null = null
   private moveTimer: ReturnType<typeof setTimeout> | null = null
 
   mount(parent: Element, pack: LoadedPack): void {
@@ -40,7 +40,7 @@ export class SvgRenderer {
   }
 
   /** Draws a state; one the pack cannot draw is replaced along its chain. */
-  play(state: MascotState): void {
+  play(state: PlayState): void {
     if (this.svg === null || this.pack === null) return
     const resolved = resolveState(state, this.pack.manifest)
     if (resolved === null || resolved === this.current) return
