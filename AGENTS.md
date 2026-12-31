@@ -11,7 +11,7 @@ the import line from `templates/claude-import.md`.
 | Standards | `dskripchenko/laravel-standards` @ 1.0.0 |
 | AI agents | Droid (Factory), recorded in [docs/internal/agent-compatibility.md](docs/internal/agent-compatibility.md). Confirmation by the owner is pending |
 | Shape | None of the four application shapes. A published package: `PKG-01`, `docs/packages.md` |
-| PHP / Laravel | PHP ^8.2 (CI 8.2 to 8.5), Laravel 11, 12, 13, `dskripchenko/laravel-admin` ^1.85 (the release with the frontend extension API, the working settings page and the API controllers of plugins) |
+| PHP / Laravel | PHP ^8.2 (CI 8.2 to 8.5), Laravel 11, 12, 13, `dskripchenko/laravel-admin` ^1.86 (the release with the frontend extension API, the working settings page, the API controllers of plugins and `ctx.search.open()`) |
 | Database | PostgreSQL 18 in tests and CI, no SQLite (`STACK-03`, `DB-01`) |
 | Formatter | `pint`, preset `laravel` with `declare_strict_types` (`pint.json`) |
 | Line length in old files | 120 |
@@ -27,7 +27,7 @@ the import line from `templates/claude-import.md`.
 ## Project notes
 
 - **Status.** Release `1.0.0` was published on 2026-12-30 (tag `v1.0.0`, GitHub Release, Packagist). The requirements
-  are approved (`docs/internal/requirements.md`, 2026-12-30). Release `1.1.0` (the character) was published on 2026-12-30 (tag `v1.1.0`, GitHub Release, Packagist), and the core patch `1.84.1` (`EXT-14`) is out. Release `1.2.0` (your own character: the pack format v1, `mascot:validate`, choosing a pack, dragging, `PRS-07`) was published on 2026-12-30 (tag `v1.2.0`, GitHub Release, Packagist). The core `1.85.0` is out. The signals of the companions (`EXT-12`, the reactions to notifications and to the mood of the system `BHV-09` and `BHV-10`, the guide for the authors of companion packages `PRS-12`) were merged into `main` by PR #12 and went out as release `1.3.0` on 2026-12-31 (tag `v1.3.0`, GitHub Release, Packagist). The pack preview is still open and has no release number. Open: the manual check in Firefox, Safari and Edge
+  are approved (`docs/internal/requirements.md`, 2026-12-30). Release `1.1.0` (the character) was published on 2026-12-30 (tag `v1.1.0`, GitHub Release, Packagist), and the core patch `1.84.1` (`EXT-14`) is out. Release `1.2.0` (your own character: the pack format v1, `mascot:validate`, choosing a pack, dragging, `PRS-07`) was published on 2026-12-30 (tag `v1.2.0`, GitHub Release, Packagist). The core `1.85.0` is out. The signals of the companions (`EXT-12`, the reactions to notifications and to the mood of the system `BHV-09` and `BHV-10`, the guide for the authors of companion packages `PRS-12`) were merged into `main` by PR #12 and went out as release `1.3.0` on 2026-12-31 (tag `v1.3.0`, GitHub Release, Packagist). Release `1.4.0` (help: hints of a screen, the card and the ring, search through the palette of the core, contact support, German and Chinese interface, the old `mascot/me/prefs` routes removed) is built on the branch `feature/help-1-4` and waits for the pull request and the owner's go-ahead; it needs the core `1.86.0` and works with the wiki `0.2.0` (both released on 2026-12-31). The pack preview is still open and has no release number. Open: the manual check in Firefox, Safari and Edge
   (`CMP-04`). `ADR-004` was accepted by the owner on 2026-12-30. Publishing (push, pull request, tag, Packagist) needs the owner's
   go-ahead each time.
 - **Built files are committed.** `public/mascot.js` and `public/mascot-runtime.js` come from `npm run build`. Change

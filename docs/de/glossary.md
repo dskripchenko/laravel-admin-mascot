@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: de
 translated_from: en/glossary.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # Glossar
@@ -73,6 +73,27 @@ Begrüßung.
 ## Sprechblase
 
 Das Element, das eine Phrase zeigt. Höchstens eine ist gleichzeitig sichtbar, und sie nimmt nie den Fokus.
+
+## Hinweis
+
+Die kurze Hilfe zu einer Seite: ein Titel, ein Text und, wenn Sie möchten, ein Link und ein Element, auf das gezeigt
+wird. Ein Hinweis wird im Code mit `Mascot::hints()` geschrieben oder stammt aus einer Seite des Wikis. Siehe
+[Hilfe](help.md).
+
+## Seitenschlüssel
+
+Der Name einer Seite, wie ihn der Browser aus der Adresse ableitet: `dashboard`, `r/{slug}`, `screens/{key}` oder
+`settings/{slug}`. Ein Hinweis gehört zu einem Schlüssel. Siehe [Hilfe](help.md#seitenschlüssel).
+
+## Karte
+
+Das Element, das einen Hinweis zeigt, oder das Fenster der Zustimmung zur Kontaktaufnahme mit dem Support. Anders als die
+Sprechblase hat eine Karte einen Link, nimmt den Fokus und schließt sich mit Esc.
+
+## Ring
+
+Der Ring, den das Maskottchen um das Element zeichnet, auf das ein Hinweis zeigt. Er nimmt keine Klicks an und ist vor
+Screenreadern verborgen.
 
 ## Director
 

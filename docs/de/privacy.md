@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: de
 translated_from: en/privacy.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # Datenschutz und Sicherheit
@@ -36,7 +36,8 @@ Sorgfalt wie vorher.
 
 ## Was den Browser verlässt
 
-Nichts außer den Anfragen an die eigene API des Pakets (`mascot_prefs`, die persönlichen Einstellungen). Es gibt keine
+Nichts außer den Anfragen an die eigene API des Pakets: `mascot_prefs` (die persönlichen Einstellungen) und, wenn eine
+Person „Hinweis zu dieser Seite“ wählt, `mascot_help` (die Karte eines Hinweises, mit dem Schlüssel der Seite). Es gibt keine
 Telemetrie, keine Anfrage an Dritte und keine Auswertung dessen, was Personen tun.
 
 ## Was gespeichert wird
@@ -94,12 +95,28 @@ Ein Pack ist eine Zeichnung und ein Stylesheet, und es kann keinen Code ausführ
 - **Ein Pack sieht die Seite nicht.** Es wird innerhalb eines Shadow Root gezeichnet und erhält nur den Namen des
   Zustands, sonst nichts.
 
-## Hilfe und Sprachmodelle (spätere Versionen)
 
-Diese kommen in späteren Releases. Die folgenden Regeln sind der Entwurf, nach dem sie gebaut werden.
+## Hilfe
 
-- **Support** (1.4): ein Link, eine E-Mail-Adresse oder ein Webhook, die Sie festlegen. Der Kontext (die Route, die
-  Version des Panels, die Sprache) wird nur mit Zustimmung der Person angehängt und vor dem Senden angezeigt.
+- **Der Schlüssel der Seite.** „Hinweis zu dieser Seite“ sendet den Schlüssel der Seite, etwa `r/clients`, an die eigene
+  API des Pakets, und nur, wenn die Person den Eintrag wählt. Der Schlüssel stammt aus der Adresse ohne die ID eines
+  Datensatzes und ohne den Query-String. Die Seite trägt die Liste der Schlüssel, für die es eine Karte gibt, nie einen
+  Text.
+- **Zugriff.** Die Karte wird bei jeder Anfrage auf dem Server gebaut, und die Regel des Hinweises (das Recht, die
+  Closure, der Bereich und die Einschränkungen einer Wiki-Seite) wird dann geprüft. Eine Karte, die fehlt, und eine Karte,
+  die die Person nicht sehen darf, bekommen dieselbe Antwort, 404.
+- **Nur Text.** Der Text einer Karte wird als Text gesetzt, nie als HTML. Ihr Link ist ein Pfad der Site oder eine
+  `http(s)`-Adresse, und das Element, auf das sie zeigt, wird durch sein `data-testid` benannt und durch nichts sonst.
+- **Suche.** Sie öffnet die Befehlspalette des Panels. Das Maskottchen sieht die Anfrage nicht und erhält die Ergebnisse
+  nicht.
+- **Support.** Ein Link oder eine E-Mail-Adresse, die Sie festlegen. Über einen Server des Pakets geht nichts. Ein Fenster
+  zeigt die Seite, die Sprache und die Version des Panels, bevor sie in die Adresse eingesetzt werden, und nur die Wahl
+  „Anhängen und weiter“ setzt sie ein. Siehe [Hilfe](help.md).
+
+## Sprachmodelle (spätere Versionen)
+
+Das kommt in einem späteren Release. Die folgenden Regeln sind der Entwurf, nach dem es gebaut wird.
+
 - **Sprachmodell** (1.5): Antworten über `laravel-llm`, nur auf eine ausdrückliche Frage und auf Grundlage der
   Dokumentation. Datensätze, die die Person nicht sehen darf, gelangen nicht in die Anfrage. Ein Cloud-Anbieter wird
   erst verwendet, wenn ein Administrator es erlaubt.

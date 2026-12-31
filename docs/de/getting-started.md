@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: de
 translated_from: en/getting-started.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # Erste Schritte
@@ -16,9 +16,10 @@ passiert, reagiert darauf und bleibt dabei im Hintergrund. Im Paket ist eine Fig
 
 - PHP 8.2 bis 8.5
 - Laravel 11, 12 oder 13
-- `dskripchenko/laravel-admin` ^1.85, das Release mit der Frontend-Erweiterungs-API, die das Paket braucht, mit der
+- `dskripchenko/laravel-admin` ^1.86, das Release mit der Frontend-Erweiterungs-API, die das Paket braucht, mit der
   funktionierenden Seite einer Einstellungsgruppe, auf der die Panel-Einstellungen des Maskottchens bearbeitet werden,
-  und mit API-Controllern für Plugins, über die die persönlichen Einstellungen laufen (siehe [Roadmap](roadmap.md))
+  mit API-Controllern für Plugins, über die die persönlichen Einstellungen laufen, und mit der Suche, die ein Plugin
+  öffnen kann, für den Menüeintrag „Suche“ (siehe [Roadmap](roadmap.md))
 - PostgreSQL für die Tabelle der persönlichen Einstellungen, wie sie auch das Panel selbst verwendet
 
 ## Installation
@@ -60,6 +61,8 @@ Wer `admin.mascot.view` nicht hat, bekommt kein Maskottchen, keinen Menüeintrag
 - Ein Klick öffnet ein kleines Menü: Pause, Ruhemodus, „Nicht stören“ für eine Stunde oder bis zum Ende des Tages, die
   Einstellungen, Ausblenden. Ihr Projekt kann darüber eigene Einträge hinzufügen
   ([Projekteinträge im Menü](project-menu.md)).
+- Wo das Projekt oder sein Wiki eine Hilfe hat, bietet das Menü außerdem „Hinweis zu dieser Seite“, „Suche“ und „Support
+  kontaktieren“. Sie antworten nur auf Nachfrage ([Hilfe](help.md)).
 - Man kann es in eine andere Ecke ziehen. Es setzt sich in die nächste, und die Wahl gilt nur für Sie
   ([Das Maskottchen ziehen](configuration.md#das-maskottchen-ziehen)).
 - Eine Begrüßung auf der ersten Seite nach der Anmeldung und ein einmaliger Hinweis auf die Suche mit ⌘K (anderswo
@@ -87,5 +90,6 @@ Wer `admin.mascot.view` nicht hat, bekommt kein Maskottchen, keinen Menüeintrag
 - [Konzepte](concepts.md): worauf es reagiert und was es nie tut
 - [Konfiguration](configuration.md): die Ebenen der Einstellungen, die Schlüssel, die Berechtigungen, mehrere Panels
 - [Projekteinträge im Menü](project-menu.md): eigene Links und Aktionen im Menü des Maskottchens
+- [Hilfe](help.md): Hinweise für Seiten, die Suche und der Weg zu Ihrem Support
 - [Datenschutz und Sicherheit](privacy.md): was das Maskottchen sehen kann und was nicht
 - [Eine eigene Figur](packs.md): ein Pack aus SVG- und CSS-Dateien und wie man es prüft

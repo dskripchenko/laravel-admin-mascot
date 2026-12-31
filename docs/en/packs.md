@@ -286,8 +286,9 @@ when a real need and a security check appear.
 | **SVG** | `svg` (with a `viewBox`), `g`, `defs`, `symbol`, `use` (only `href="#id"`, not at an element that holds another `use`), `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `title` and `desc` (a short text). Geometry and presentation attributes, `id`, `class`. `fill`, `stroke` and `stop-color` take a colour, `none`, `currentColor`, `url(#id)` or `var(--name)` | `script`, `style`, `foreignObject`, `image`, `a`, `animate*`, `set`, every filter (`filter`, `fe*`), any other element or text, the attributes `on*` and `style`, an external `href`, a DOCTYPE or an entity, editor metadata in a namespace (Inkscape, Sketch: SVGO removes it) |
 | **CSS** | Selectors by the SVG elements of the pack, classes, ids and the attributes `data-state`, `data-modifiers` and `data-move`, with `:not()`, `:is()`, `:where()`, `:nth-child()` and `:first-child` and the like. The properties `transform`, `transform-origin`, `transform-box`, `opacity`, `fill*`, `stroke*`, `stop-color`, `stop-opacity`, `visibility`, `animation*`, `transition*` and custom properties. `@keyframes`. `url(#id)` to a gradient or mask inside the SVG. `var()`, `calc()`, `min()`, `max()`, `clamp()`, the transform and colour functions, `cubic-bezier()`, `steps()` | `@import`, `@font-face`, `@media` and every other at-rule but `@keyframes`, a `url()` that is not a fragment, `filter`, `backdrop-filter`, `position`, `content`, `background` and any property not in the list, `!important`, backslash escapes, nested rules |
 
-Two more rules. The class names `bubble`, `menu`, `item`, `root`, `restore`, `trigger`, `character` and `separator`
-belong to the mascot's own bubble and menu, which share the shadow root with the drawing, so a pack may not use them.
+Two more rules. The class names `bubble`, `menu`, `item`, `root`, `restore`, `trigger`, `character`, `separator`,
+`badge`, `card`, `point-ring` and every name that starts with `card-` belong to the mascot's own bubble, menu and cards,
+which share the shadow root with the drawing, so a pack may not use them.
 `!important` is out because it would override the pause and the reduced-motion rules of the mascot.
 
 Filters are out because of the cost of drawing them and because of the attack surface.
@@ -344,7 +345,7 @@ built-in "Ball" is shown and a warning goes to the browser console.
 are the ids of the phrases: `welcome` (the text takes `:name`), `long-wait`, `error`, `danger`, `hint.search` (takes
 `:key`), `notification`, `concern` (these two are said only when the administrator turned `signal_phrases` on), `grumble.wait`, `grumble.wait-long`, `grumble.relief`, `grumble.wake`, `grumble.poke.1`, `grumble.poke.2`,
 `grumble.poke.3` and `grumble.quiet`. A value is a text or a list of up to 8 variants of 1 to 160 characters, and the
-mascot picks one at random without repeating the last. The words of the menu are not replaceable. For a language in
+mascot picks one at random without repeating the last. The words of the menu and of the cards of the help are not replaceable. For a language in
 which the pack has no phrase, the built-in phrase of that language is used. Phrases are shown as text and never as HTML.
 
 ## Licence and versions

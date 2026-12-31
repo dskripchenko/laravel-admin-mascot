@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: zh
 translated_from: en/configuration.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # 配置
@@ -41,7 +41,9 @@ translated_at: 2026-12-30
 | `throttle` | `'60,1'` | 吉祥物自身 API 的请求限制，格式为 `次数,分钟`，与面板的限制分开计算（面板的总体限制也会计入这些调用） |
 | `panels` | `[]` | 针对单个面板的上述键，以面板的 id 为索引：`'panels' => ['client' => ['enabled' => false]]` |
 | `menu.max_items` | `6` | 菜单最多显示多少个项目菜单项，从 0（不显示）到 12。这些项目在代码中添加，参见[项目菜单项](project-menu.md) |
-| `locales` | `['en', 'ru']` | 发送到浏览器的台词所使用的语言 |
+| `help.search` | `true` | 菜单项“搜索”，它会打开面板的命令面板。参见[帮助](help.md#搜索) |
+| `help.support` | 未设置 | 菜单项“联系支持”：`type`（`link` 或 `mail`）、`target` 和 `label`。未设置则没有这个菜单项。参见[帮助](help.md#联系支持) |
+| `locales` | `['en', 'ru', 'de', 'zh']` | 发送到浏览器的台词所使用的语言 |
 
 环境变量只在配置文件内部读取。超出范围的值会被调整回范围之内。
 
@@ -145,7 +147,7 @@ DELETE /{api path}/mascot_prefs/reset
 
 这些操作需要 `admin.mascot.view` 和限制 `throttle`。当设置被锁定时，`update` 和 `reset` 会返回 403（`prefs_locked`），脚本也不会调用它们。在只读演示模式下它们同样返回 403（`demo_readonly`）。
 
-前几个版本的地址 `/{api path}/mascot/me/prefs`（同样的三个动词）作为别名保留一个次要版本，并已弃用。它们的响应与以前相同。
+前几个版本的地址 `/{api path}/mascot/me/prefs` 已在 1.4 中移除：请使用上面的三个地址。帮助卡片同样由控制器 `mascot_help` 提供，参见[帮助](help.md#背后的-api)。
 
 ## 权限
 
@@ -204,6 +206,7 @@ final class ClientMascotPlugin extends MascotPlugin
 
 ## 另请参阅
 
+- [帮助](help.md)
 - [快速开始](getting-started.md)
 - [概念](concepts.md)
 - [隐私与安全](privacy.md)

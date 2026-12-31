@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: zh
 translated_from: en/getting-started.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # 快速开始
@@ -15,7 +15,7 @@ translated_at: 2026-12-30
 
 - PHP 8.2 至 8.5
 - Laravel 11、12 或 13
-- `dskripchenko/laravel-admin` ^1.85：该版本带有软件包所需的前端扩展 API、可用的设置组页面（吉祥物的面板设置就在这个页面里编辑）以及插件的 API 控制器（个人设置通过它们传输）（参见[路线图](roadmap.md)）
+- `dskripchenko/laravel-admin` ^1.86：该版本带有软件包所需的前端扩展 API、可用的设置组页面（吉祥物的面板设置就在这个页面里编辑）、插件的 API 控制器（个人设置通过它们传输），以及插件可以打开的搜索（用于菜单项“搜索”）（参见[路线图](roadmap.md)）
 - PostgreSQL，用于存放个人设置的数据表，与面板本身使用的数据库相同
 
 ## 安装
@@ -46,6 +46,7 @@ php artisan vendor:publish --tag=admin-mascot-config
 
 - 窗口角落里有一个小角色：在面板内显示；当 `show_on_login` 开启时，登录页上也会显示。屏幕宽度小于 768 px 时以及打印时，它会被隐藏。
 - 点击它会打开一个小菜单：暂停、安静模式、“勿扰”（一小时或到当天结束）、设置、隐藏。您的项目可以在这些项目上方添加自己的菜单项（[项目菜单项](project-menu.md)）。
+- 如果项目或其 wiki 有帮助内容，菜单里还会出现“本页提示”“搜索”和“联系支持”。它们只在被询问时才回答（[帮助](help.md)）。
 - 可以把它拖到另一个角落。它会落入最近的角落，这个选择只属于您自己（[拖动吉祥物](configuration.md#拖动吉祥物)）。
 - 登录后第一个页面上的问候，以及一条只出现一次的 ⌘K 搜索提示（其他系统上是 Ctrl+K）。
 - 对[概念](concepts.md#它会对什么做出反应)中列出的事件做出反应。
@@ -63,5 +64,6 @@ php artisan vendor:publish --tag=admin-mascot-config
 - [概念](concepts.md)：它对什么做出反应，以及它绝不会做什么
 - [配置](configuration.md)：设置的各个层级、配置键、权限、多个面板
 - [项目菜单项](project-menu.md)：向吉祥物的菜单添加自己的链接和动作
+- [帮助](help.md)：页面提示、搜索，以及通往您的支持渠道的入口
 - [隐私与安全](privacy.md)：吉祥物能看到什么，不能看到什么
 - [自定义角色](packs.md)：由 SVG 和 CSS 文件组成的角色包，以及如何检查它

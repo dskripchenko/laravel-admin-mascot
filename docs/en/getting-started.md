@@ -14,9 +14,10 @@ panel and reacts, and it stays out of the way. One character ships in the packag
 
 - PHP 8.2 to 8.5
 - Laravel 11, 12 or 13
-- `dskripchenko/laravel-admin` ^1.85, the release with the frontend extension API the package needs, the working
-  page of a settings group, where the panel settings of the mascot are edited, and the API controllers of plugins, which
-  carry the personal settings (see [Roadmap](roadmap.md))
+- `dskripchenko/laravel-admin` ^1.86, the release with the frontend extension API the package needs, the working
+  page of a settings group, where the panel settings of the mascot are edited, the API controllers of plugins, which
+  carry the personal settings, and the search that a plugin can open, for the menu item "Search" (see
+  [Roadmap](roadmap.md))
 - PostgreSQL for the table of personal settings, as the panel itself uses
 
 ## Install
@@ -54,6 +55,8 @@ A person without `admin.mascot.view` gets no mascot, no menu entry and no script
   On screens narrower than 768 px, and when printing, it is hidden.
 - A click opens a small menu: pause, quiet mode, "do not disturb" for an hour or until the end of the day, the
   settings, hide. Your project can add its own items above them ([Project items in the menu](project-menu.md)).
+- Where the project or its wiki has help, the menu also offers "Hint for this screen", "Search" and "Contact support".
+  They answer only when asked ([Help](help.md)).
 - You can drag it to another corner. It settles into the nearest one, and the choice is yours alone
   ([Dragging the mascot](configuration.md#dragging-the-mascot)).
 - A greeting on the first page after sign-in, and a one-time tip about the ⌘K search (Ctrl+K elsewhere).
@@ -76,5 +79,6 @@ A person without `admin.mascot.view` gets no mascot, no menu entry and no script
 - [Concepts](concepts.md): what it reacts to and what it never does
 - [Configuration](configuration.md): the levels of settings, the keys, the permissions, several panels
 - [Project items in the menu](project-menu.md): add your own links and actions to the menu of the mascot
+- [Help](help.md): hints for screens, the search and the way to your support
 - [Privacy and security](privacy.md): what the mascot can and cannot see
 - [Your own character](packs.md): a pack of SVG and CSS files, and how to check it

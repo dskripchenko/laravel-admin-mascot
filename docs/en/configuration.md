@@ -45,7 +45,9 @@ project added to the menu stay.
 | `throttle` | `'60,1'` | The request limit of the mascot's own API, `attempts,minutes`, counted apart from the panel's limit (the panel's general limit counts these calls too) |
 | `panels` | `[]` | The keys above for one panel, by its id: `'panels' => ['client' => ['enabled' => false]]` |
 | `menu.max_items` | `6` | How many project items the menu shows, from 0 (none) to 12. The items are added in code, see [Project items in the menu](project-menu.md) |
-| `locales` | `['en', 'ru']` | The languages of the phrases sent to the browser |
+| `help.search` | `true` | The menu item "Search", which opens the command palette of the panel. See [Help](help.md#search) |
+| `help.support` | not set | The menu item "Contact support": `type` (`link` or `mail`), `target` and `label`. Not set, no item. See [Help](help.md#contact-support) |
+| `locales` | `['en', 'ru', 'de', 'zh']` | The languages of the phrases sent to the browser |
 
 Environment variables are read only inside the config file. A value out of its range is brought back into it.
 
@@ -185,8 +187,8 @@ the allowed ones, such as a `personality` above the ceiling, gets the status 422
 The actions need `admin.mascot.view` and the limit `throttle`. When the settings are locked, `update` and `reset` answer
 403 (`prefs_locked`) and the script does not call them. In the read-only demo mode they answer 403 (`demo_readonly`).
 
-The addresses of the first releases, `/{api path}/mascot/me/prefs` with the same three verbs, are kept as aliases for one
-minor release and are deprecated. They answer as they always did.
+The addresses of the first releases, `/{api path}/mascot/me/prefs`, were removed in 1.4: use the three above. The card of
+the help is served by the controller `mascot_help` the same way, see [Help](help.md#the-api-behind-it).
 
 ## Permissions
 
@@ -254,6 +256,7 @@ The styles of the character live inside its shadow root and need no `style-src` 
 
 ## See also
 
+- [Help](help.md)
 - [Getting started](getting-started.md)
 - [Concepts](concepts.md)
 - [Privacy and security](privacy.md)

@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: zh
 translated_from: en/glossary.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # 术语表
@@ -66,6 +66,22 @@ translated_at: 2026-12-30
 ## Bubble（气泡）
 
 显示台词的元素。同一时间最多可见一个，并且从不抢占焦点。
+
+## Hint（提示）
+
+针对某一个页面的简短帮助：标题、文字，以及（如果需要）一个链接和一个要指向的元素。提示用 `Mascot::hints()` 在代码中编写，或来自 wiki 的页面。参见[帮助](help.md)。
+
+## Screen key（页面键）
+
+浏览器根据地址推出的页面名称：`dashboard`、`r/{slug}`、`screens/{key}` 或 `settings/{slug}`。提示属于一个键。参见[帮助](help.md#页面键)。
+
+## Card（卡片）
+
+显示提示的元素，或联系支持前征求同意的窗口。与气泡不同，卡片带有链接、会获得焦点，并可用 Esc 关闭。
+
+## Ring（圆环）
+
+吉祥物围绕提示所指向的元素画出的圆环。它不接收点击，对屏幕阅读器隐藏。
 
 ## Director（调度器）
 

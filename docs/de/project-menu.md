@@ -85,8 +85,10 @@ Das Menü blendet nur den Eintrag aus. Die Seite hinter einem Link muss die Bere
 
 - `->order(10)`: Kleinere Zahlen kommen zuerst. Der Standard ist `0`, und Einträge mit derselben Zahl behalten die
   Reihenfolge der Registrierung.
-- Ihre Einträge kommen zuerst, dann ein Trenner, dann die eingebauten: Pause, Ruhemodus, Nicht stören (eine Stunde, bis
-  zum Ende des Tages), Einstellungen, Ausblenden. Ohne Ihre Einträge gibt es keinen Trenner.
+- Ihre Einträge kommen zuerst, dann ein Trenner, dann die passenden Einträge der [Hilfe](help.md) (Hinweis zu dieser
+  Seite, Suche, Support kontaktieren), dann ein Trenner, dann die eingebauten: Pause, Ruhemodus, Nicht stören (eine
+  Stunde, bis zum Ende des Tages), Einstellungen, Ausblenden. Ohne Ihre Einträge gibt es den ersten Trenner nicht, und
+  ohne Einträge der Hilfe gibt es den zweiten nicht. Die Einträge der Hilfe zählen nicht zu `menu.max_items`.
 - Eine Person sieht höchstens `menu.max_items` Ihrer Einträge (standardmäßig 6, bis zu 12, und `0` schaltet sie ab). Die
   übrigen entfallen, und die Konsole des Browsers sagt, wie viele. Siehe [Konfiguration](configuration.md).
 - Verbietet der Administrator die persönlichen Einstellungen (`lock_user_prefs`), bleiben Ihre Einträge.
@@ -181,6 +183,8 @@ Nach einer Abmeldung verschwinden die Einträge, und die nächste Person sieht d
 | --- | --- |
 | `mascot-menu-item-<id>` | Ein Eintrag Ihres Projekts: ein Link oder ein Button |
 | `mascot-menu-separator` | Der Trenner unter Ihren Einträgen |
+| `mascot-menu-hint`, `mascot-menu-search`, `mascot-menu-support` | Die Einträge der [Hilfe](help.md) |
+| `mascot-menu-separator-help` | Der Trenner unter den Einträgen der Hilfe |
 
 Die eingebauten Einträge haben die IDs `mascot-menu-pause`, `mascot-menu-quiet`, `mascot-menu-dnd-hour`,
 `mascot-menu-dnd-day`, `mascot-menu-settings` und `mascot-menu-hide`. Der Button, der ein ausgeblendetes Maskottchen

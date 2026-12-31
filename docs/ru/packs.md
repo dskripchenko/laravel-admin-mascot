@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: ru
 translated_from: en/packs.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # Свой персонаж
@@ -288,9 +288,9 @@ svg[data-move="huff"] .squash { animation: huff 0.9s ease-out 1; }
 | **SVG** | `svg` (с `viewBox`), `g`, `defs`, `symbol`, `use` (только `href="#id"`, и не на элемент, внутри которого ещё один `use`), `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `title` и `desc` (короткий текст). Атрибуты геометрии и представления, `id`, `class`. `fill`, `stroke` и `stop-color` принимают цвет, `none`, `currentColor`, `url(#id)` или `var(--name)` | `script`, `style`, `foreignObject`, `image`, `a`, `animate*`, `set`, любые фильтры (`filter`, `fe*`), любые другие элементы и текст, атрибуты `on*` и `style`, внешний `href`, DOCTYPE и сущности, метаданные редактора в пространстве имён (Inkscape, Sketch: SVGO их убирает) |
 | **CSS** | Селекторы по SVG-элементам пака, классам, id и атрибутам `data-state`, `data-modifiers` и `data-move`, с `:not()`, `:is()`, `:where()`, `:nth-child()`, `:first-child` и подобными. Свойства `transform`, `transform-origin`, `transform-box`, `opacity`, `fill*`, `stroke*`, `stop-color`, `stop-opacity`, `visibility`, `animation*`, `transition*` и пользовательские свойства. `@keyframes`. `url(#id)` на градиент или маску внутри SVG. `var()`, `calc()`, `min()`, `max()`, `clamp()`, функции преобразований и цвета, `cubic-bezier()`, `steps()` | `@import`, `@font-face`, `@media` и любые другие at-правила, кроме `@keyframes`, `url()` не на фрагмент, `filter`, `backdrop-filter`, `position`, `content`, `background` и любое свойство не из списка, `!important`, экранирование обратной косой чертой, вложенные правила |
 
-Ещё два правила. Имена классов `bubble`, `menu`, `item`, `root`, `restore`, `trigger`, `character` и `separator`
-принадлежат пузырю и меню самого маскота, которые делят теневой корень с рисунком, поэтому паку их использовать
-нельзя. `!important` запрещён, потому что он перебил бы правила паузы и уменьшенного движения маскота.
+Ещё два правила. Имена классов `bubble`, `menu`, `item`, `root`, `restore`, `trigger`, `character`, `separator`,
+`badge`, `card`, `point-ring` и все имена, которые начинаются с `card-`, принадлежат пузырю, меню и карточкам самого
+маскота, которые делят теневой корень с рисунком, поэтому паку их использовать нельзя. `!important` запрещён, потому что он перебил бы правила паузы и уменьшенного движения маскота.
 
 Фильтры исключены из-за стоимости отрисовки и поверхности атаки.
 
@@ -346,7 +346,7 @@ pebble.css:116: the rule @import is not allowed, only @keyframes
 `welcome` (в тексте работает `:name`), `long-wait`, `error`, `danger`, `hint.search` (работает `:key`),
 `notification`, `concern` (эти две звучат, только если администратор включил `signal_phrases`), `grumble.wait`, `grumble.wait-long`, `grumble.relief`, `grumble.wake`, `grumble.poke.1`, `grumble.poke.2`,
 `grumble.poke.3` и `grumble.quiet`. Значение это текст или список до 8 вариантов длиной от 1 до 160 символов, маскот
-берёт один случайно и не повторяет прошлый. Слова меню заменить нельзя. Для языка, на котором у пака нет реплики,
+берёт один случайно и не повторяет прошлый. Слова меню и карточек помощи заменить нельзя. Для языка, на котором у пака нет реплики,
 берётся встроенная реплика этого языка. Реплики показываются как текст и никогда как HTML.
 
 ## Лицензия и версии
