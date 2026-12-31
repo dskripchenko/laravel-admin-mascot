@@ -120,9 +120,12 @@ class HealthServiceProvider extends ServiceProvider
             return;
         }
 
+        // The panel's own prefix: another one, or none when it is mounted at the root.
+        $path = trim((string) config('admin.path', 'admin'), '/');
+
         Mascot::menu()->add(
             MascotItem::make('health.status', 'health::mascot.status')
-                ->url('/admin/r/system-health-results')
+                ->url(($path === '' ? '' : '/'.$path).'/r/system-health-results')
                 ->permission('admin.health.view')
                 ->order(30),
         );
@@ -153,6 +156,9 @@ The rules:
   are loaded with `loadTranslationsFrom`) or a map of languages. A key the server cannot find is shown as it is.
 - Use the permission of the package itself (`->permission('admin.health.view')`), so that only the people who may open
   the page behind the item see it.
+- Build the address from the path of the panel, `config('admin.path')`, as the sample does, and not by hand. The panel can
+  live under another prefix, or at the root, where the prefix is empty. `url()` accepts only an absolute path or an
+  http(s) address, so `//r/...` (an empty prefix glued to a slash) throws and stops the application from booting.
 - Add one item, not several. A person sees at most `menu.max_items` items (6 by default), and your item shares that
   room with the items of the project and of other packages.
 - Without the mascot the package works as before: no item and no error. Test both cases, with the mascot and without it.

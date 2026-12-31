@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: ru
 translated_from: en/project-menu.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # Пункты проекта в меню
@@ -120,9 +120,12 @@ class HealthServiceProvider extends ServiceProvider
             return;
         }
 
+        // Префикс самой панели: другой или пустой, если панель в корне.
+        $path = trim((string) config('admin.path', 'admin'), '/');
+
         Mascot::menu()->add(
             MascotItem::make('health.status', 'health::mascot.status')
-                ->url('/admin/r/system-health-results')
+                ->url(($path === '' ? '' : '/'.$path).'/r/system-health-results')
                 ->permission('admin.health.view')
                 ->order(30),
         );
@@ -152,6 +155,9 @@ class HealthServiceProvider extends ServiceProvider
   `loadTranslationsFrom`) или карта языков. Ключ, которого сервер не нашёл, показывается как есть.
 - Ставьте право самого пакета (`->permission('admin.health.view')`): пункт увидят только те, кому можно открыть
   страницу за ним.
+- Собирайте адрес из пути панели, `config('admin.path')`, как в образце, а не вручную. Панель может жить под другим
+  префиксом или в корне, где префикс пустой. `url()` принимает только абсолютный путь или адрес http(s), поэтому
+  `//r/...` (пустой префикс, склеенный со слэшем) бросит исключение и не даст приложению загрузиться.
 - Добавляйте один пункт, а не несколько. Человек видит не больше `menu.max_items` пунктов (по умолчанию 6), и ваш
   пункт делит это место с пунктами проекта и других пакетов.
 - Без маскота пакет работает как раньше: пункта нет, ошибок нет. Проверьте оба случая, с маскотом и без него.

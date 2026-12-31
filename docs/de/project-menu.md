@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: de
 translated_from: en/project-menu.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # Projekteinträge im Menü
@@ -124,9 +124,12 @@ class HealthServiceProvider extends ServiceProvider
             return;
         }
 
+        // Das Präfix des Panels selbst: ein anderes oder keines, wenn es im Wurzelverzeichnis liegt.
+        $path = trim((string) config('admin.path', 'admin'), '/');
+
         Mascot::menu()->add(
             MascotItem::make('health.status', 'health::mascot.status')
-                ->url('/admin/r/system-health-results')
+                ->url(($path === '' ? '' : '/'.$path).'/r/system-health-results')
                 ->permission('admin.health.view')
                 ->order(30),
         );
@@ -158,6 +161,10 @@ Die Regeln:
   der Server nicht findet, wird unverändert angezeigt.
 - Verwenden Sie das Recht des Pakets selbst (`->permission('admin.health.view')`), damit nur Personen den Eintrag
   sehen, die die Seite dahinter öffnen dürfen.
+- Bauen Sie die Adresse aus dem Pfad des Panels, `config('admin.path')`, wie im Beispiel, nicht von Hand. Das Panel kann
+  unter einem anderen Präfix oder im Wurzelverzeichnis liegen, wo das Präfix leer ist. `url()` nimmt nur einen
+  absoluten Pfad oder eine http(s)-Adresse an, daher löst `//r/...` (ein leeres Präfix, an einen Schrägstrich geklebt)
+  eine Exception aus und verhindert, dass die Anwendung startet.
 - Fügen Sie einen Eintrag hinzu, nicht mehrere. Eine Person sieht höchstens `menu.max_items` Einträge (standardmäßig
   6), und Ihr Eintrag teilt sich den Platz mit den Einträgen des Projekts und anderer Pakete.
 - Ohne Maskottchen arbeitet das Paket wie vorher: kein Eintrag, kein Fehler. Prüfen Sie beide Fälle, mit und ohne

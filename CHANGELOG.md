@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The guide for the authors of companion packages (`project-menu.md`, "Items from another package") builds the address of
+  the item from `config('admin.path')` instead of a fixed `/admin/...`, and says why: a panel mounted at the root has an
+  empty prefix, and `//r/...` is refused by `MascotItem::url()`.
+
 ## [1.3.0] - 2026-12-31
 
 The companions. The mascot reacts to the notifications of the panel and to the mood of the system, its personal settings

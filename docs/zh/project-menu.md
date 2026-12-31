@@ -4,7 +4,7 @@ audience: developer
 status: stable
 locale: zh
 translated_from: en/project-menu.md
-translated_at: 2026-12-30
+translated_at: 2026-12-31
 ---
 
 # 项目菜单项
@@ -107,9 +107,12 @@ class HealthServiceProvider extends ServiceProvider
             return;
         }
 
+        // 面板自己的前缀：可能是别的前缀，面板挂在根路径时则为空。
+        $path = trim((string) config('admin.path', 'admin'), '/');
+
         Mascot::menu()->add(
             MascotItem::make('health.status', 'health::mascot.status')
-                ->url('/admin/r/system-health-results')
+                ->url(($path === '' ? '' : '/'.$path).'/r/system-health-results')
                 ->permission('admin.health.view')
                 ->order(30),
         );
@@ -136,6 +139,7 @@ class HealthServiceProvider extends ServiceProvider
 - 标签随软件包一起提供：来自自己命名空间的翻译键（`health::mascot.status`，翻译由 `loadTranslationsFrom` 加载），
   或语言映射。服务器找不到的键会原样显示。
 - 使用软件包自己的权限（`->permission('admin.health.view')`），这样只有能打开其背后页面的人才会看到这个菜单项。
+- 用面板的路径 `config('admin.path')` 拼出地址，如示例所示，不要手写。面板可能挂在其他前缀下，也可能挂在根路径，此时前缀为空。`url()` 只接受绝对路径或 http(s) 地址，所以 `//r/...`（空前缀拼上斜杠）会抛出异常，导致应用无法启动。
 - 只添加一个菜单项，不要添加多个。每个人最多看到 `menu.max_items` 个菜单项（默认 6 个），你的菜单项与项目和其他软件包的菜单项共用这些位置。
 - 没有吉祥物时，软件包照常工作：没有菜单项，也没有错误。两种情况都要测试：有吉祥物和没有吉祥物。
 ## 登录之后
