@@ -19,7 +19,7 @@ holds the exit criteria and the risks. The package starts at 1.0, and the later 
 | 1.4 | Help: a hint for the screen, the search of the panel, a link or a mail address of your support, pointing at elements. German and Chinese interface. Needs the core 1.86 | released |
 | 1.5 | Answers of a language model through `laravel-llm`, on an explicit question and from your documentation and the wiki, and remarks about slow requests (the lens). Needs the core 1.87 | released |
 | 1.6 | A replaceable renderer (the adapter for Lottie is a separate package, released as 0.1.0; Rive later), seasonal looks of the built-in character and small surprises on holidays | released |
-| 1.7 | Personal notes with reminders, visible only to their author | planned |
+| 1.7 | Personal notes with reminders, visible only to their author | released |
 
 The preview of a pack on the settings page was planned for 1.2 and has no release yet: it needs a core field that shows a drawing.
 
