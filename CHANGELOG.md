@@ -6,6 +6,71 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+Answers of a language model and remarks about speed (release 1.5). A person can ask a question and get a short answer
+made from your documentation, and the mascot can say how long a slow request took and where the time went. Both are off
+until you switch them on. The release needs `dskripchenko/laravel-admin` ^1.87 (it was ^1.86) for the timing of
+requests, PHP 8.2 to 8.5 and Laravel 11, 12 or 13. It adds no migration. The new config keys have defaults, so an
+existing `config/admin-mascot.php` keeps working.
+
+### Added
+
+- The menu item "Ask a question" and its card (`HLP-04`). The person types a question of up to 500 characters and gets
+  an answer as plain text, with the list of the pages it was made from and the note to check it against the source.
+  The item is there only when `help.ask` is on, the person has the permission `admin.mascot.ask` and
+  `dskripchenko/laravel-llm` is installed. A direct call gets the same 404 in all three other cases. The card is not a
+  modal window: Enter sends, Shift+Enter starts a new line, Esc closes it and returns the focus to the mascot, the
+  answer is announced politely, and an answer that comes after the person left the page does not open it. See
+  [Help](docs/en/help.md#ask-a-question).
+- `POST /{api path}/mascot_help/ask`, the second action of the controller `mascot_help`, in `/api/doc` and passing
+  `api:lint`. It answers 401, 404, 422 (a question shorter than 3 or longer than 500 characters) and 429 with
+  `Retry-After`.
+- `Mascot::sources()` (`HLP-08`), a registry of sources of documentation like the search providers of the core:
+  `HelpSource::make($key)->permission()->using(fn ($question, $user, $locale, $screen) => [new Passage(...)])`. Two
+  sources come with the package: the hint of the screen and the pages of `laravel-admin-wiki` 0.3 (`HLP-09`). At most 5
+  excerpts from a source and 6 in all, taken in turn. An excerpt with an address that is not a path of the site or an
+  `http(s)` address is dropped. A source that fails is reported and left out.
+- The call to the model goes through `laravel-llm` only (`SAF-06`): the purpose `chat`, the scenario `mascot.help`, the
+  question and the excerpts as data blocks, no tools, at most 400 tokens, no name, mail, id or permission of the person.
+  With no excerpt the model is not asked. Any failure is one answer, "Cannot answer right now.", and the cause goes to
+  the log of the application without the question. The cloud stays closed until the administrator of `laravel-llm`
+  enables a cloud provider.
+- The config keys `help.ask` (default `false`, read from the file only), `help.ask_per_minute` (5) and
+  `help.ask_per_day` (50), counted for each person and each panel.
+- The remarks about slow requests, the lens (`BHV-11`): the config key `lens` (default `false`, also on the settings page
+  and in the audit log), the permission `admin.mascot.lens` and the reaction `lens` that a person can switch off. The
+  mascot says how long a request took and, when the server reports it, where the time went. The threshold is 3 seconds,
+  one remark in 60 seconds at most, and only in a safe moment. See [Concepts](docs/en/concepts.md#remarks-about-speed-the-lens).
+- The field `timing` of the event `request:end` (`EXT-15`): four numbers, `total`, `db`, `dbCount` and `http`, which the
+  core 1.87 reads from the header `Server-Timing`. The copy of the types in the mascot refuses any other field.
+- `Help\Passage`, `Help\HelpSource`, `Help\SourceRegistry`, `Help\ScreenSource`, `Help\WikiSource`, `Help\LlmBridge`,
+  `Help\Asker` and `Help\AskLimits`, and `ask` and `lens` in the configuration of the page.
+- Strings of the question and the lens in English, Russian, German and Chinese. The German and Chinese lines wait for a
+  check by native speakers, like the rest.
+- The pages [Help](docs/en/help.md), [Concepts](docs/en/concepts.md), [Configuration](docs/en/configuration.md) and
+  [Privacy](docs/en/privacy.md) in four languages, the terms Source and Lens in the glossary, the scenarios SCN-107 to
+  SCN-124 and [ADR-008](docs/adr/ADR-008-llm-and-lens.md).
+
+### Changed
+
+- The package needs `dskripchenko/laravel-admin` ^1.87 (it was ^1.86).
+- `dskripchenko/laravel-llm` ^0.3 is in `suggest` and `require-dev`, not in `require`: the mascot works without it, the
+  way it works without the wiki.
+- The class names of the card of the question start with `card-ask-`, so they are covered by `card-*`, which a pack may
+  not use. Nothing changes for packs.
+
+### Upgrade notes
+
+- Run `composer update dskripchenko/laravel-admin dskripchenko/laravel-admin-mascot`. The core must be 1.87 or newer.
+- Nothing changes until you switch something on. To switch on the questions: install `dskripchenko/laravel-llm`, give
+  it a provider and a route for the scenario `mascot.help`, set `'help' => ['ask' => true]` in the config file and give
+  the permission `admin.mascot.ask` to the roles that may ask. `laravel-llm` keeps the bodies of its calls for 30 days
+  (`LLM_LOG_BODIES=false` keeps none), and a cloud provider receives the questions once its administrator enables it.
+- To switch on the lens: set `lens` on the settings page or in the config file, give `admin.mascot.lens` to the roles
+  that should hear it, and send the header `Server-Timing` (for example with `laravel-telemetry`). An API on another
+  origin has to expose the header. The panel signs people in through its own guard, so `laravel-telemetry` in its
+  default mode `auto` gives it the total only and the remark is the short one: set `TELEMETRY_SERVER_TIMING=full` for
+  the long one.
+
 ## [1.4.0] - 2026-12-31
 
 Help on request. The mascot answers "what is this screen?" and "where do I write if it does not work?", and only when a

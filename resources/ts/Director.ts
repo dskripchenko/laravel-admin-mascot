@@ -6,7 +6,8 @@
  * It sees event types and technical numbers only (ADR-004). Nothing here reads
  * what a person typed, searched for or was shown.
  */
-import type { BusEventName, BusEvents } from './contract'
+import type { BusEventName, BusEvents, RequestTiming } from './contract'
+import { readTiming } from './lens'
 import type { HintId, ReactionId } from './reactions'
 
 export type MascotState =
@@ -133,6 +134,12 @@ export interface DirectorConfig {
   signalPhrases: boolean
   /** The least time between two lines about the top bar. */
   concernEveryMs: number
+  /** Whether the person hears the remarks about slow requests: the server's word (setting, right and the person's own choice, ADR-008). */
+  lens: boolean
+  /** A request that kept the person this long, at least, earns a remark (O-27: fixed, no setting). */
+  lensMs: number
+  /** The least time between two remarks of the lens. */
+  lensEveryMs: number
 }
 
 export const DEFAULT_CHARACTER: CharacterConfig = {
@@ -161,6 +168,9 @@ export const DEFAULT_CONFIG: DirectorConfig = {
   disabled: [],
   signalPhrases: false,
   concernEveryMs: 30 * 60_000,
+  lens: false,
+  lensMs: 3000,
+  lensEveryMs: 60_000,
 }
 
 export interface DirectorState {
@@ -182,6 +192,8 @@ export interface DirectorState {
   /** The requests in flight: id to the start time and whether the panel made it on its own. */
   requests: Record<number, { at: number; background: boolean }>
   longWaitSpoken: boolean
+  /** Whether the line "still working" was really said in this wait: it holds the common cooldown, and the line of the lens may follow it. */
+  longWaitLine: boolean
   /** Whether the person has been told about the search shortcut, in this or an earlier session. */
   hintSeen: boolean
   /** When the search hint is due, or null while none is planned. */
@@ -211,6 +223,9 @@ export interface DirectorState {
   /** The indicators of the top bar that are not fine, by key (R-21). Keys and statuses only: never a label, a hint or an address. */
   concern: Map<string, 'warning' | 'error'>
   concernLineNextAt: number
+  /** The person's question to the model is in flight. The lens says nothing meanwhile: the mascot would comment on its own request. */
+  asking: boolean
+  lensNextAt: number
 }
 
 export type DirectorInput =
@@ -226,6 +241,8 @@ export type DirectorInput =
   | { type: 'hidden'; on: boolean }
   /** A series of clicks on the character (the element counts them: three within a moment). */
   | { type: 'poke' }
+  /** The question to the language model went out (`on`) or was answered, dropped or failed. The mascot makes the request itself, the bus does not see it. */
+  | { type: 'asking'; on: boolean }
 
 export type DirectorEffect =
   | { type: 'speak'; phrase: PhraseKey }
@@ -234,6 +251,8 @@ export type DirectorEffect =
   | { type: 'seen'; hint: HintId }
   /** A short pose; it goes with a remark or comes by itself, and the pack skips the ones it cannot draw. */
   | { type: 'move'; move: MoveId }
+  /** A remark about a slow request: the runtime puts it into words in the panel's language (src/lens.ts). */
+  | { type: 'lens'; ms: number; timing: RequestTiming }
 
 export interface DirectorResult {
   state: DirectorState
@@ -270,6 +289,7 @@ export function createDirector(init: DirectorInit): DirectorState {
     networkDown: false,
     requests: {},
     longWaitSpoken: false,
+    longWaitLine: false,
     hintSeen: init.hintSeen ?? false,
     hintAt: null,
     hintPlanned: false,
@@ -289,6 +309,8 @@ export function createDirector(init: DirectorInit): DirectorState {
     lines: 0,
     concern: new Map(),
     concernLineNextAt: 0,
+    asking: false,
+    lensNextAt: 0,
   }
 }
 
@@ -301,6 +323,9 @@ export function concernLevel(state: DirectorState): 'warning' | 'error' | null {
   }
   return level
 }
+
+/** The place of the question to the model among the requests in flight: the panel's own ids are positive. */
+const ASK_REQUEST = -1
 
 function event<K extends BusEventName>(input: Extract<DirectorInput, { type: 'event' }>, name: K): BusEvents[K] | null {
   return input.name === name ? (input.payload as BusEvents[K]) : null
@@ -328,6 +353,8 @@ export function reduce(
   let relief = false
   let noticeWarned = false
   let concernRaised = false
+  let lensed: { ms: number; timing: RequestTiming } | null = null
+  let lensAfterLongWait = false
 
   if (s.moment !== null && now >= s.moment.until) s.moment = null
 
@@ -360,6 +387,19 @@ export function reduce(
       break
     case 'poke':
       poked = true
+      break
+    case 'asking':
+      s.asking = input.on
+      if (input.on) {
+        // A question that is waited for is a wait like any other: the character thinks with the person.
+        s.requests[ASK_REQUEST] = { at: now, background: false }
+      } else {
+        delete s.requests[ASK_REQUEST]
+        if (Object.keys(s.requests).length === 0) {
+          s.longWaitSpoken = false
+          s.longWaitLine = false
+        }
+      }
       break
     case 'online':
       s.browserOffline = !input.online
@@ -401,10 +441,22 @@ export function reduce(
       if (end !== null) {
         const started = s.requests[end.id]
         delete s.requests[end.id]
-        if (Object.keys(s.requests).length === 0) s.longWaitSpoken = false
+        const saidStillWorking = s.longWaitLine
+        if (Object.keys(s.requests).length === 0) {
+          s.longWaitSpoken = false
+          s.longWaitLine = false
+        }
         if (end.ok) {
           s.networkDown = false
           relief = started?.background !== true
+          // R-22: the person waited, and the numbers of the server fit what the person saw (a total larger than the wait is not this request's).
+          if (started !== undefined && !started.background && end.ms >= cfg.lensMs) {
+            const timing = readTiming(end.timing)
+            if (timing !== null && timing.total <= end.ms) {
+              lensed = { ms: end.ms, timing }
+              lensAfterLongWait = saidStillWorking
+            }
+          }
         } else if (end.error === 'network') {
           s.networkDown = true
         } else if (end.error === 'server' && started?.background !== true) {
@@ -510,11 +562,12 @@ export function reduce(
 
   if (waited >= cfg.longWaitMs && !s.longWaitSpoken) {
     s.longWaitSpoken = true
-    if (!off('long-wait')) speak('long-wait')
+    if (!off('long-wait')) s.longWaitLine = speak('long-wait')
   }
 
   character()
   signals()
+  lens()
 
   if (s.hintAt !== null && now >= s.hintAt) {
     s.hintAt = null
@@ -538,6 +591,20 @@ export function reduce(
     if (concernRaised && !off('concern') && now >= s.concernLineNextAt && speak('concern')) {
       s.concernLineNextAt = now + cfg.concernEveryMs
     }
+  }
+
+  /**
+   * R-22: one remark about a request the person waited for. It has the same moments as the lines about the signals,
+   * and a gap of its own. The line that follows a "still working" line of the same wait does not wait for the common
+   * cooldown, which that line has just started: the numbers are the end of the same story.
+   */
+  function lens(): void {
+    if (lensed === null || !cfg.lens || off('lens') || !s.authenticated || s.asking) return
+    if (s.quiet || s.hidden || s.modifiers.paused || UNSAFE.has(best) || now < s.silentUntil || now < s.lensNextAt) return
+    if (now < s.cooldownUntil.speak && !lensAfterLongWait) return
+    s.lensNextAt = now + cfg.lensEveryMs
+    s.cooldownUntil.speak = now + cfg.cooldownMs.speak
+    effects.push({ type: 'lens', ms: lensed.ms, timing: lensed.timing })
   }
 
   /**

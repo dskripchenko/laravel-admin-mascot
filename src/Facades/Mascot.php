@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Dskripchenko\LaravelAdminMascot\Facades;
 
 use Dskripchenko\LaravelAdminMascot\Help\HintRegistry;
+use Dskripchenko\LaravelAdminMascot\Help\SourceRegistry;
 use Dskripchenko\LaravelAdminMascot\Menu\MascotMenu;
 use Illuminate\Support\Facades\Facade;
 
 /**
- * The entry point for a project's code: Mascot::menu()->add(...) and Mascot::hints()->add(...).
+ * The entry point for a project's code: Mascot::menu()->add(...), Mascot::hints()->add(...) and
+ * Mascot::sources()->add(...).
  */
 final class Mascot extends Facade
 {
@@ -28,6 +30,15 @@ final class Mascot extends Facade
     public static function hints(): HintRegistry
     {
         return app(HintRegistry::class);
+    }
+
+    /**
+     * The sources of documentation the answers of the language model are made from, in addition to the hint of the
+     * screen and the pages of the wiki. Only used where `admin-mascot.help.ask` is on.
+     */
+    public static function sources(): SourceRegistry
+    {
+        return app(SourceRegistry::class);
     }
 
     protected static function getFacadeAccessor(): string

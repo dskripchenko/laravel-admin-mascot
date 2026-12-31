@@ -75,5 +75,10 @@
     "The drawing of the character. Packs come from the folders listed in the config and from installed packages.": "Die Zeichnung der Figur. Packs stammen aus den in der Konfiguration genannten Ordnern und aus installierten Paketen.",
     "The chosen pack \":id\" is not available, the built-in one is shown.": "Das gewählte Pack „:id“ ist nicht verfügbar, das eingebaute wird angezeigt.",
     "Left out, because they failed the check (run \"php artisan mascot:validate <folder>\" for the full list): :list": "Nicht aufgeführt, weil sie die Prüfung nicht bestanden haben (die vollständige Liste: „php artisan mascot:validate <Ordner>“): :list",
-    "Not found": "Nicht gefunden"
+    "Not found": "Nicht gefunden",
+    "Mascot: ask a question about the documentation": "Maskottchen: Fragen zur Dokumentation stellen",
+    "Mascot: hear remarks about slow requests": "Maskottchen: Hinweise zu langsamen Anfragen hören",
+    "Remarks about slow requests": "Hinweise zu langsamen Anfragen",
+    "The mascot says how long a slow request took and, when the server reports it (Server-Timing, for example from laravel-telemetry), where the time went. Only people with the permission to hear remarks about slow requests get them.": "Das Maskottchen sagt, wie lange eine langsame Anfrage gedauert hat und, wenn der Server es meldet (Server-Timing, zum Beispiel von laravel-telemetry), wohin die Zeit ging. Nur Personen mit dem Recht dafür hören diese Hinweise.",
+    "Too many questions, try again later": "Zu viele Fragen, bitte später erneut versuchen"
 }

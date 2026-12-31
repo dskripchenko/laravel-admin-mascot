@@ -35,6 +35,7 @@ project added to the menu stay.
 | `personality` | `lively` | The character people get unless they choose their own: `plain`, `calm` or `lively`, see [Character](#character) |
 | `personality_max` | `lively` | The liveliest character anyone may choose. A higher `personality` or a higher personal choice is lowered to it |
 | `signal_phrases` | `false` | Lines about the signals of other packages: "New notification" for a notification of the level `warning`, and a line when an indicator of the top bar turns to `error`. Off by default: the picture reacts and the mascot stays quiet. Quiet mode and the reactions `notifications` and `concern` switch the lines off too. Set in the config only, not on the settings page |
+| `lens` | `false` | Remarks about slow requests: how long a request took and where the server spent the time (3 s or more). Needs the core 1.87 and the permission `admin.mascot.lens`. Also on the settings page. See [Concepts](concepts.md#remarks-about-speed-the-lens) |
 | `pack` | `ball` | The id of the pack that draws the character. `ball` ships with the package. A pack that is not found, or fails the checks, is replaced by `ball`. See [Your own character](packs.md) |
 | `packs` | `[]` | Folders with packs of your own: a path to one pack (the folder with `mascot.json`) or to a folder of packs. A relative path starts at `base_path()`. Packs in Composer packages are found by `extra.admin-mascot.packs`. Not set per panel |
 | `thresholds.thinking_ms` | `1200` | A request runs this long before the mascot starts to think (100 to 60000) |
@@ -46,6 +47,9 @@ project added to the menu stay.
 | `panels` | `[]` | The keys above for one panel, by its id: `'panels' => ['client' => ['enabled' => false]]` |
 | `menu.max_items` | `6` | How many project items the menu shows, from 0 (none) to 12. The items are added in code, see [Project items in the menu](project-menu.md) |
 | `help.search` | `true` | The menu item "Search", which opens the command palette of the panel. See [Help](help.md#search) |
+| `help.ask` | `false` | The menu item "Ask a question": a question to a language model through `laravel-llm`, answered from your documentation. Read from the config file only. Needs the permission `admin.mascot.ask`. See [Help](help.md#ask-a-question) |
+| `help.ask_per_minute` | `5` | The questions one person may ask in a minute. A value that is not a whole number above zero is the default |
+| `help.ask_per_day` | `50` | The questions one person may ask in a day. The same rule |
 | `help.support` | not set | The menu item "Contact support": `type` (`link` or `mail`), `target` and `label`. Not set, no item. See [Help](help.md#contact-support) |
 | `locales` | `['en', 'ru', 'de', 'zh']` | The languages of the phrases sent to the browser |
 
@@ -53,16 +57,18 @@ Environment variables are read only inside the config file. A value out of its r
 
 ## Reactions that can be switched off
 
-`blocked`, `concern`, `danger`, `error`, `grumble`, `life`, `long-wait`, `lost`, `notifications`, `offline`, `poke`,
-`privacy`, `search`, `shrug`, `success`, `thinking` and `welcome`. The list is the constant `Dskripchenko\LaravelAdminMascot\Reactions::ALL`. A
-switched-off reaction does not change the character and says nothing. An administrator switches them off for everyone,
-and a person for themselves. Three of them belong to the character:
+`blocked`, `concern`, `danger`, `error`, `grumble`, `lens`, `life`, `long-wait`, `lost`, `notifications`,
+`offline`, `poke`, `privacy`, `search`, `shrug`, `success`, `thinking` and `welcome`. The list is the constant
+`Dskripchenko\LaravelAdminMascot\Reactions::ALL`. A switched-off reaction does not change the character and says
+nothing. An administrator switches them off for everyone, and a person for themselves. Four of them are about the
+character itself and its remarks:
 
 | Reaction | What it switches off |
 | --- | --- |
 | `life` | Idle life (glances, sways, stretches, shakes) and the yawn and the stretch of the poses |
 | `grumble` | The remarks while waiting, on waking and when quiet mode is switched on |
 | `poke` | The answers to clicks on the character |
+| `lens` | The remarks about slow requests (1.5) |
 
 Two more answer the signals of other packages, which need the core 1.85:
 
@@ -120,6 +126,7 @@ An administrator sets:
 - the pack that draws the character ("Character pack");
 - the character, and the ceiling for the personal choice;
 - "Quiet mode for everyone";
+- "Remarks about slow requests" (the lens, off by default);
 - "Forbid personal settings";
 - the three thresholds;
 - the reactions that are switched off.
@@ -195,6 +202,8 @@ the help is served by the controller `mascot_help` the same way, see [Help](help
 | Key | Allows |
 | --- | --- |
 | `admin.mascot.view` | Sees the mascot and keeps personal settings |
+| `admin.mascot.ask` | Asks a question to a language model, when `help.ask` is on (1.5). Not covered by `admin.*.view` |
+| `admin.mascot.lens` | Hears the remarks about slow requests, when the administrator has switched them on (1.5). Not covered by `admin.*.view` |
 | `admin.mascot.settings.view` | Opens the settings page of the panel |
 | `admin.mascot.settings.update` | Changes the settings of the panel |
 

@@ -89,6 +89,17 @@ takes the focus and closes with Esc.
 
 The ring the mascot draws around the element that a hint points at. It takes no clicks and is hidden from screen readers.
 
+## Source
+
+A place the mascot looks in for the documentation to answer a question from (since 1.5): the hint of the screen, the
+pages of the wiki, or one that your project registers with `Mascot::sources()`. A source gives excerpts for this person
+and nothing it may not read. See [Help](help.md#ask-a-question).
+
+## Lens
+
+The remark about a slow request, made of the numbers the server reported in `Server-Timing` (since 1.5). Off by default.
+See [Concepts](concepts.md#remarks-about-speed-the-lens).
+
 ## Director
 
 The part of the runtime that chooses the state from the events, with priorities and cooldowns. It is a pure function of

@@ -67,6 +67,8 @@ class MascotPlugin implements AdminPlugin, ProvidesApi, ProvidesFrontend
         // Source strings: the core translates them per request.
         $admin->permissions(ItemPermission::group('Mascot')
             ->addPermission(Permissions::VIEW, 'Mascot: see the mascot and keep personal settings')
+            ->addPermission(Permissions::ASK, 'Mascot: ask a question about the documentation')
+            ->addPermission(Permissions::LENS, 'Mascot: hear remarks about slow requests')
             ->addPermission(Permissions::SETTINGS_VIEW, 'Mascot: open the settings of the panel')
             ->addPermission(Permissions::SETTINGS_UPDATE, 'Mascot: change the settings of the panel'));
 
@@ -121,6 +123,7 @@ class MascotPlugin implements AdminPlugin, ProvidesApi, ProvidesFrontend
                 'middleware' => [AdminAccess::class.':'.Permissions::VIEW, MascotThrottle::class],
                 'actions' => [
                     'hint' => ['method' => ['get']],
+                    'ask' => ['method' => ['post']],
                 ],
             ],
         ];

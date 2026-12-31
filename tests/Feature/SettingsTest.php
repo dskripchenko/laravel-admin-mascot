@@ -12,7 +12,7 @@ it('describes the page by its fields', function (): void {
     $response = $this->getJson('/api/admin/settings_mascot/meta')->assertOk();
 
     expect(collect($response->json('payload.fields'))->pluck('name')->all())->toBe([
-        'enabled', 'show_on_login', 'corner', 'size', 'pack', 'personality', 'personality_max', 'quiet', 'lock_user_prefs',
+        'enabled', 'show_on_login', 'corner', 'size', 'pack', 'personality', 'personality_max', 'quiet', 'lens', 'lock_user_prefs',
         'thinking_ms', 'long_wait_ms', 'sleep_ms', 'disabled_reactions',
     ])->and($response->json('payload.permissions'))->toBe([
         'view' => Permissions::SETTINGS_VIEW,

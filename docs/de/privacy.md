@@ -37,7 +37,7 @@ Sorgfalt wie vorher.
 ## Was den Browser verlässt
 
 Nichts außer den Anfragen an die eigene API des Pakets: `mascot_prefs` (die persönlichen Einstellungen) und, wenn eine
-Person „Hinweis zu dieser Seite“ wählt, `mascot_help` (die Karte eines Hinweises, mit dem Schlüssel der Seite). Es gibt keine
+Person „Hinweis zu dieser Seite“ wählt, `mascot_help` (die Karte eines Hinweises, mit dem Schlüssel der Seite und, seit 1.5, die Frage, die eine Person sendet). Es gibt keine
 Telemetrie, keine Anfrage an Dritte und keine Auswertung dessen, was Personen tun.
 
 ## Was gespeichert wird
@@ -113,13 +113,38 @@ Ein Pack ist eine Zeichnung und ein Stylesheet, und es kann keinen Code ausführ
   zeigt die Seite, die Sprache und die Version des Panels, bevor sie in die Adresse eingesetzt werden, und nur die Wahl
   „Anhängen und weiter“ setzt sie ein. Siehe [Hilfe](help.md).
 
-## Sprachmodelle (spätere Versionen)
+## Fragen an ein Sprachmodell (1.5)
 
-Das kommt in einem späteren Release. Die folgenden Regeln sind der Entwurf, nach dem es gebaut wird.
+Es ist aus, bis Sie es einschalten (`help.ask`), und nur Personen mit `admin.mascot.ask` können es nutzen. Die
+Einrichtung steht in [Hilfe](help.md#frage-stellen).
 
-- **Sprachmodell** (1.5): Antworten über `laravel-llm`, nur auf eine ausdrückliche Frage und auf Grundlage der
-  Dokumentation. Datensätze, die die Person nicht sehen darf, gelangen nicht in die Anfrage. Ein Cloud-Anbieter wird
-  erst verwendet, wenn ein Administrator es erlaubt.
+- **Was gesendet wird.** Nur bei einer ausdrücklichen Frage: die Anweisung des Pakets, die Frage, die die Person getippt
+  hat, Auszüge der Dokumentation, die die Quellen des Maskottchens für diese Person geliefert haben, der Schlüssel der
+  Seite und die Sprache. Nie die Daten von Datensätzen, die Werte von Feldern, der Query-String oder Name, Mail, ID oder
+  Rechte der Person. Die Frage und die Auszüge sind als nicht vertrauenswürdige Daten gekennzeichnet, und das Modell hat
+  keine Werkzeuge.
+- **Wohin es geht.** An das Modell, zu dem `laravel-llm` das Szenario `mascot.help` leitet. Die Cloud ist durch
+  `laravel-llm` geschlossen, bis dessen Administrator einen Cloud-Anbieter aktiviert. Ist einer aktiviert, gehen die
+  Fragen und die Auszüge in diese Cloud.
+- **Was gespeichert wird.** Das Maskottchen speichert nichts. Die Frage lebt im Feld der Karte, bis sie gesendet ist, und
+  die Antwort wird angezeigt und verworfen. Beides gelangt weder auf den Event-Bus noch in `localStorage`, ein Attribut
+  der Seite oder eine Tabelle des Pakets. `laravel-llm` speichert die Inhalte seiner Aufrufe 30 Tage lang (keine mit
+  `LLM_LOG_BODIES=false`), die Frage und die Antwort stehen also in seinem Log.
+- **Zugriff.** Jede Quelle prüft bei jeder Frage, was die Person lesen darf, und die Auszüge werden nicht
+  zwischengespeichert. Ein ausgeschaltetes `help.ask`, eine Person ohne `admin.mascot.ask` und ein fehlendes
+  `laravel-llm` bekommen alle dasselbe 404.
+- **Die Antwort.** Nur Text, auf 2000 Zeichen gekürzt. Die Links stammen aus den Quellen, nicht vom Modell. Ein Modell
+  kann sich trotzdem irren, deshalb bittet die Karte, die Antwort anhand der Quelle zu prüfen.
+- **Fehler.** Eine Antwort, „Antworten ist gerade nicht möglich.“, gleich aus welchem Grund. Die Ursache wird ohne die
+  Frage ins Log der Anwendung gemeldet.
+
+## Bemerkungen zur Geschwindigkeit (1.5)
+
+Die Linse liest Zahlen, die der Server schon im Header `Server-Timing` gesendet hat: die Zeit der Anfrage, die Zeit der
+Datenbank, die Zahl der Abfragen und die Zeit ausgehender Aufrufe. Der Kern gibt sie in `request:end` als vier Zahlen
+weiter (`total`, `db`, `dbCount` und `http`), nie eine Adresse, den Namen einer Metrik oder den Text einer Abfrage, und
+das Maskottchen sagt nur diese Zahlen. Es sendet nichts und speichert nichts. Siehe
+[Konzepte](concepts.md#bemerkungen-zur-geschwindigkeit-die-linse).
 
 ## Eine Schwachstelle melden
 

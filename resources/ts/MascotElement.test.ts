@@ -14,6 +14,7 @@ const LABELS = {
   hide: 'Hide',
   show: 'Show',
   hint: 'Hint for this screen',
+  ask: 'Ask a question',
   search: 'Search',
   support: 'Contact support',
 }

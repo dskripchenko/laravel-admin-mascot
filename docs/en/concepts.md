@@ -42,6 +42,7 @@ The thresholds in the table are the defaults, and an administrator can change th
 | Mood of the system | An indicator of the top bar is in `warning` or `error` (core 1.85) | `concern` (a modifier, a badge on the character) |
 | Disguise | You work under someone else's account or view the panel as a role | `disguise` (a modifier) |
 | Gaze | The cursor moves, if the pack supports it | `idle` that follows the cursor |
+| Slow request | A request took 3 s or more and the server told where the time went (core 1.87, off by default), see [Remarks about speed](#remarks-about-speed-the-lens) | a remark in the bubble, no pose |
 | Sleep | No input for 5 minutes | `sleep` |
 
 Later versions add pointing at elements of the interface (1.4) and a celebration after a big import or download.
@@ -92,6 +93,34 @@ indicator. It never sees the title or the text of a notification, nor the label,
 - Both can be switched off as reactions, `notifications` and `concern`.
 
 The package that owns the indicator or the notification decides what is shown. The mascot only follows the top bar.
+
+## Remarks about speed (the lens)
+
+Since 1.5 the mascot can say how long a slow request took and where the server spent the time. It is a short remark in
+the bubble, for example "It took 4.2 s. The server answered in 3.9 s: database 2.7 s, queries: 41, outgoing calls
+0.6 s". When the server reports only the total, the remark is shorter: "It took 4.2 s, the server answered in 3.9 s".
+
+- **Off by default.** The administrator switches it on with the key `lens` of the config or on the settings page. Only
+  people who have the permission `admin.mascot.lens` hear the remarks, and each person can switch the reaction `lens`
+  off for themselves.
+- **The numbers come from the server.** The core 1.87 reads the header `Server-Timing` of an API response and passes
+  four numbers in `request:end` as `timing`: the total, the time of the database, the count of queries and the time of
+  outgoing calls. `laravel-telemetry` sends the header: to a person who is signed in it gives all of them, to a guest and
+  in its mode `total` only the total. Without the header there is no remark. An API on another origin has to expose the
+  header with `Access-Control-Expose-Headers: Server-Timing`.
+- **The panel needs the mode `full` for the long remark.** In its mode `auto`, `laravel-telemetry` takes a person for
+  signed in when the default guard of the application has a user. The panel signs people in through its own guard
+  (`admin`), so with `auto` it gets the total only and the remark is the short one. Set `server_timing` to `full`
+  (`TELEMETRY_SERVER_TIMING=full`) to get the long one. Then every response carries the breakdown, a guest's too.
+- **When.** A request succeeded, it was not background polling, and the person waited 3 seconds or more (a fixed
+  threshold). The total of the server is not larger than the wait. One remark in 60 seconds at most, and only in a safe
+  moment: not in quiet mode or on pause, the tab is visible, not during `privacy`, `danger`, `offline`, `error`,
+  `blocked` or `lost` and not for 10 seconds after them, and under the common cooldown of remarks (20 seconds).
+- **Not for its own question.** The request of a question to a language model ([Help](help.md#ask-a-question)) does not
+  earn a remark.
+- **What it says.** Only numbers and the names of the parts: never an address, the name of a metric or the text of a
+  query. Seconds have one decimal place in the language of the panel, and less than a second is in milliseconds. Like
+  the other remarks of the character, it is decorative and hidden from screen readers.
 
 ## Character
 

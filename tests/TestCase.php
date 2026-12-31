@@ -7,6 +7,7 @@ namespace Dskripchenko\LaravelAdminMascot\Tests;
 use Dskripchenko\LaravelAdmin\Testing\Concerns\ActsAsAdmin;
 use Dskripchenko\LaravelAdmin\Testing\PackageTestCase;
 use Dskripchenko\LaravelAdminMascot\MascotServiceProvider;
+use Dskripchenko\Llm\LlmServiceProvider;
 
 abstract class TestCase extends PackageTestCase
 {
@@ -14,7 +15,8 @@ abstract class TestCase extends PackageTestCase
 
     protected function additionalProviders(): array
     {
-        return [MascotServiceProvider::class];
+        // laravel-llm is a suggested package; the answers of the language model are tested through its fake.
+        return [MascotServiceProvider::class, LlmServiceProvider::class];
     }
 
     /**
