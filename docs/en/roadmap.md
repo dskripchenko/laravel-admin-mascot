@@ -17,7 +17,7 @@ holds the exit criteria and the risks. The package starts at 1.0, and the later 
 | 1.2 | Your own character: the pack format v1, the cleaning of SVG and CSS, `php artisan mascot:validate`, packs from Composer packages, the guide for authors, dragging and snapping to the corners | released |
 | 1.3 | Signals of the companions: reactions to the notifications of the panel and to the mood of the system, the personal settings on the API of the panel, the guide for the authors of companion packages. Needs the core 1.85 | released |
 | 1.4 | Help: a hint for the screen, the search of the panel, a link or a mail address of your support, pointing at elements. German and Chinese interface. Needs the core 1.86 | released |
-| 1.5 | Answers of a language model through `laravel-llm`, on an explicit question and from your documentation and the wiki, and remarks about slow requests (the lens). Needs the core 1.87 | in development |
+| 1.5 | Answers of a language model through `laravel-llm`, on an explicit question and from your documentation and the wiki, and remarks about slow requests (the lens). Needs the core 1.87 | released |
 | 1.6 | Optional adapters for Rive and Lottie, seasonal looks | planned |
 
 The preview of a pack on the settings page was planned for 1.2 and has no release yet: it needs a core field that shows a drawing.

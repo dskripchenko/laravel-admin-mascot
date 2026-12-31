@@ -42,10 +42,19 @@ the API controllers of plugins, a search that a plugin can open and the timing o
 - **Help on request** - a hint for the screen the person is on, the search of the panel and a way to your support,
   only when the person asks. Hints are written in PHP or come from pages of
   [`laravel-admin-wiki`](https://github.com/dskripchenko/laravel-admin-wiki) ([Help](docs/en/help.md)).
+- **Answers of a language model** - a person types a question and gets a short answer made from your documentation
+  and the wiki, with links to the sources. It is off until you switch it on, it needs `laravel-llm` and the permission
+  `admin.mascot.ask`, and it has limits per minute and per day ([Help](docs/en/help.md#ask-a-question)).
+- **Remarks about speed** - after a slow request the mascot can say how long it took and where the server spent the
+  time. Off by default, heard only by people with the permission `admin.mascot.lens`
+  ([Concepts](docs/en/concepts.md#remarks-about-speed-the-lens)).
 - **Settings on three levels** - the config file, the settings page of the panel for administrators, and a "Mascot"
   screen for each person. The personal settings are stored on the server and follow the person to another browser.
-- **Private by design** - it receives event types only, never typed text, queries, records or messages. No telemetry,
-  no request to a third party. The closed eyes at a password field are a decoration, not a protection.
+- **Private by design** - the reactions receive event types only, never typed text, queries, records or messages. No
+  telemetry, no request to a third party of its own. The one exception is a question that a person sends from the card
+  "Ask a question": it goes to the model that `laravel-llm` routes to
+  ([Privacy](docs/en/privacy.md#questions-to-a-language-model-15)). The closed eyes at a password field are a
+  decoration, not a protection.
 - **Accessible** - follows `prefers-reduced-motion`, can be paused, decorative for screen readers, hidden on narrow
   screens and in print.
 - **Light** - a 1.5 KB loader (gzip) decides whether the rest is needed; the 32 KB runtime is fetched only for a
@@ -56,8 +65,6 @@ the API controllers of plugins, a search that a plugin can open and the timing o
 
 ## Planned
 
-- **1.5** (in development) - answers of a language model through `laravel-llm`, on an explicit question only and from
-  your documentation, and remarks about slow requests.
 - **1.6** - adapters for Rive and Lottie, seasonal looks.
 - **Later** - a preview of a pack on the settings page. It needs a core field that shows a drawing.
 
