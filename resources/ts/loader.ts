@@ -61,7 +61,7 @@ function supervise(ctx: PluginContext, load: LoadRuntime): () => void {
   const view = (): Raw =>
     ctx.session.authenticated
       ? raw
-      : { ...raw, api: null, screen: null, menu: null, help: null, hidden_until: null, paused: false, seen: [] }
+      : { ...raw, api: null, screen: null, menu: null, help: null, notes: null, hidden_until: null, paused: false, seen: [] }
 
   const stopRuntime = (): void => {
     handle?.stop()

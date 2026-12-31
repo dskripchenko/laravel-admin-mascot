@@ -7,6 +7,7 @@ import { stubRenderer, type StubRenderer } from './testkit'
 const LABELS = {
   open: 'Mascot menu', pause: 'Pause', quiet: 'Quiet', dndHour: 'Hour', dndDay: 'Day', settings: 'Settings', hide: 'Hide',
   show: 'Show', hint: 'Hint', ask: 'Ask', search: 'Search', support: 'Support',
+  notes: 'Notes',
 }
 const MODIFIERS = { disguise: false, dark: false, reduced: false, paused: false, life: false, concern: false }
 

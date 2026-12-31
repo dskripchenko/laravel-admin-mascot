@@ -17,6 +17,7 @@ const LABELS = {
   ask: 'Ask a question',
   search: 'Search',
   support: 'Contact support',
+  notes: 'Notes',
 }
 
 const docs: MenuItemSpec = { id: 'docs', label: 'Documentation', kind: 'link', href: '/docs', newTab: false }
@@ -1097,5 +1098,117 @@ describe('the ring around the place a hint points at (R-18)', () => {
     expect(element.getAttribute('data-state')).toBe('point-at')
     element.closeCard()
     expect(element.getAttribute('data-state')).toBe('sleep')
+  })
+})
+
+describe('the item "Notes" and the places of the notes (ADR-010)', () => {
+  const sheetText = (element: MascotElement): string =>
+    Array.from(element.shadowRoot?.adoptedStyleSheets ?? [])
+      .flatMap((sheet) => Array.from(sheet.cssRules).map((rule) => rule.cssText))
+      .join('\n') + Array.from(element.shadowRoot?.querySelectorAll('style') ?? []).map((node) => node.textContent).join('\n')
+
+  it('is not in the menu until the runtime says the person has notes, and then comes after the support, set apart from the settings', () => {
+    const element = mounted([])
+    expect(orderOf(element)).not.toContain('mascot-menu-notes')
+    expect(byId(element, 'mascot-menu-separator-help').hidden).toBe(true)
+    element.setCapabilities({ quiet: true, dnd: false, settingsHref: null, support: 'Write to us', notes: true })
+    expect(orderOf(element).slice(0, 4)).toEqual(['mascot-menu-support', 'mascot-menu-notes', 'mascot-menu-separator-help', 'mascot-menu-pause'])
+    expect(byId(element, 'mascot-menu-notes').textContent).toBe('Notes')
+    expect(byId(element, 'mascot-menu-notes').getAttribute('role')).toBe('menuitem')
+    element.setCapabilities({ quiet: true, dnd: false, settingsHref: null, notes: false })
+    expect(byId(element, 'mascot-menu-separator-help').hidden).toBe(true)
+  })
+
+  it('asks the runtime to open the notes and closes the menu', () => {
+    const element = mounted([])
+    const actions: string[] = []
+    element.onAction = (action) => void actions.push(action)
+    element.setCapabilities({ quiet: true, dnd: false, settingsHref: null, notes: true })
+    openMenu(element)
+    byId(element, 'mascot-menu-notes').click()
+    expect(actions).toEqual(['notes'])
+    expect(menuOf(element).hidden).toBe(true)
+  })
+
+  it('gives a card a body to fill, and marks the card as the person\'s own', () => {
+    const element = mounted([])
+    let given: HTMLElement | null = null
+    element.showCard({ title: 'Notes', closeLabel: 'Close', own: true, body: (node) => { given = node } })
+    expect(given).toBe(byId(element, 'mascot-card-body'))
+    expect(byId(element, 'mascot-card').hasAttribute('data-own')).toBe(true)
+    expect(element.ownCardOpen()).toBe(true)
+    element.closeCard()
+    expect(element.ownCardOpen()).toBe(false)
+  })
+
+  it('does not call a card of the help its own, and a card with no body has none', () => {
+    const element = mounted([])
+    element.showCard({ title: 'Hint', text: 'Text', closeLabel: 'Close' })
+    expect(element.ownCardOpen()).toBe(false)
+    expect(byId(element, 'mascot-card').hasAttribute('data-own')).toBe(false)
+    expect(element.shadowRoot?.querySelector('[data-testid="mascot-card-body"]')).toBeNull()
+  })
+
+  it('is busy for a reminder over a menu or a card of the help, and not over the card of the notes', () => {
+    const element = mounted([])
+    expect(element.busy()).toBe(false)
+    openMenu(element)
+    expect(element.busy()).toBe(true)
+    element.closeMenu()
+    element.showCard({ title: 'Hint', text: 'Text', closeLabel: 'Close' })
+    expect(element.busy()).toBe(true)
+    element.showCard({ title: 'Notes', closeLabel: 'Close', own: true, body: () => undefined })
+    expect(element.busy()).toBe(false)
+  })
+
+  it('is busy while it is hidden by the panel or put aside by the person', () => {
+    const element = mounted([])
+    element.hidden = true
+    expect(element.busy()).toBe(true)
+    element.hidden = false
+    element.setPrefs({ quiet: false, paused: false, hidden: true })
+    expect(element.busy()).toBe(true)
+  })
+
+  it('gives one layer for the reminders, a live region that takes no focus, and none before it is drawn', () => {
+    defineMascotElement()
+    const bare = document.createElement('admin-mascot') as MascotElement
+    document.body.append(bare)
+    expect(bare.layer()).toBeNull()
+
+    const element = mounted([])
+    const layer = element.layer() as HTMLElement
+    expect(layer.getAttribute('role')).toBe('status')
+    expect(layer.getAttribute('aria-live')).toBe('polite')
+    expect(layer.getAttribute('data-testid')).toBe('mascot-reminders')
+    expect(layer.hasAttribute('tabindex')).toBe(false)
+    expect(element.layer()).toBe(layer)
+  })
+
+  it('puts the focus on the open card, or on the button of the character when there is no card', () => {
+    defineMascotElement()
+    const bare = document.createElement('admin-mascot') as MascotElement
+    document.body.append(bare)
+    expect(() => bare.focusHome()).not.toThrow()
+
+    const element = mounted([])
+    element.focusHome()
+    expect(element.shadowRoot?.activeElement?.getAttribute('data-testid')).toBe('mascot-menu-button')
+    element.showCard({ title: 'Notes', closeLabel: 'Close', own: true })
+    ;(element.shadowRoot?.querySelector('[data-testid="mascot-menu-button"]') as HTMLElement).focus()
+    element.focusHome()
+    expect(element.shadowRoot?.activeElement?.getAttribute('data-testid')).toBe('mascot-card')
+  })
+
+  it('draws with the styles it is given, keeps one set of its own when drawn again, and takes more later', () => {
+    const element = mounted([])
+    element.mount({ ...options([]), styles: ['.from-options { color: red }'] })
+    element.mount({ ...options([]), styles: ['.from-options { color: red }'] })
+    element.addStyles('.added-later { color: blue }')
+    const css = sheetText(element)
+    expect(css).toContain('from-options')
+    expect(css).toContain('added-later')
+    expect(css.match(/from-options/g)).toHaveLength(1)
+    expect(css.match(/\.restore \{/g)).toHaveLength(1)
   })
 })

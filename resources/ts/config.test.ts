@@ -234,6 +234,23 @@ describe('parseConfig, the character', () => {
     })
   })
 
+  it('reads the address of the notes and whether a reminder waits, and nothing of any note', () => {
+    const config = parseConfig({ notes: { api: '/api/admin/mascot_notes', pending: true, title: 'Secret' } }, 'https://panel.test/admin/')
+    expect(config.notes).toEqual({ api: '/api/admin/mascot_notes', pending: true })
+    expect(parseConfig({ notes: { api: '/api/admin/mascot_notes', pending: 'yes' } }, 'https://panel.test/admin/').notes).toEqual({
+      api: '/api/admin/mascot_notes',
+      pending: false,
+    })
+  })
+
+  it('has no notes when the page names none, or a way off the site', () => {
+    expect(parseConfig({}).notes).toBeNull()
+    expect(parseConfig({ notes: null }).notes).toBeNull()
+    for (const api of ['https://evil.test/notes', '//evil.test/notes', 'javascript:x', 7, '']) {
+      expect(parseConfig({ notes: { api, pending: true } }, 'https://panel.test/admin/').notes).toBeNull()
+    }
+  })
+
   it('takes no help from a help that points off the site', () => {
     expect(parseConfig({ help: { api: 'https://evil.test/hint', keys: ['r/clients'] } }, 'https://panel.test/admin/').help.api).toBeNull()
   })

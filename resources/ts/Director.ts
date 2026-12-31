@@ -75,7 +75,7 @@ export interface Modifiers {
 type InputModifier = 'disguise' | 'dark' | 'reduced' | 'paused'
 
 /** The states in which the character is not in the mood for moves and remarks (docs/internal/personality.md, section 5). */
-const UNSAFE: ReadonlySet<MascotState> = new Set<MascotState>(['privacy', 'danger', 'offline', 'error', 'blocked', 'lost'])
+export const UNSAFE: ReadonlySet<MascotState> = new Set<MascotState>(['privacy', 'danger', 'offline', 'error', 'blocked', 'lost'])
 
 /** The lower the number, the higher the priority (docs/internal/behaviors.md, section 2). */
 export const PRIORITY: Record<MascotState, number> = {

@@ -5,7 +5,7 @@
   "description": "The browser runtime of dskripchenko/laravel-admin-mascot. Built into public/mascot.js and shipped with the Composer package.",
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.notes.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint resources/ts",
     "test": "vitest run",

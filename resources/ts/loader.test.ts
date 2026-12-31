@@ -257,7 +257,7 @@ describe('the panel signs a person in and out', () => {
 
     r.s.signOut()
     expect(r.handle.apply).toHaveBeenCalledTimes(1)
-    expect(r.handle.apply.mock.calls[0]?.[0]).toMatchObject({ api: null, screen: null, menu: null, help: null, hidden_until: null, paused: false, seen: [] })
+    expect(r.handle.apply.mock.calls[0]?.[0]).toMatchObject({ api: null, screen: null, menu: null, help: null, notes: null, hidden_until: null, paused: false, seen: [] })
   })
 
   it('starts after a sign-in that brings a config with the mascot on', async () => {

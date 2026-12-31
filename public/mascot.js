@@ -13,7 +13,7 @@ function k(e) {
 }
 function q(e, t) {
   let s = u(e.config), c = null, l = null, i = null, r = null, a = null, m = !1, f = !1, p = !1;
-  const g = matchMedia(N), R = () => e.session.authenticated ? s : { ...s, api: null, screen: null, menu: null, help: null, hidden_until: null, paused: !1, seen: [] }, d = () => {
+  const g = matchMedia(N), R = () => e.session.authenticated ? s : { ...s, api: null, screen: null, menu: null, help: null, notes: null, hidden_until: null, paused: !1, seen: [] }, d = () => {
     l?.stop(), l = null;
   }, A = {
     crashed() {
