@@ -159,9 +159,9 @@ export interface AdminPluginContext {
 
 Исправление (`EXT-14`): опросы `system/status` и автообновление `dashboard/widgets` по таймеру получают `background: true`. Смена периода человеком остаётся обычным запросом (тот же `refetchPeriod()` вызывается и из обработчиков периода, метку ставит только вызов по таймеру). Клиент метку уже поддерживает (`config.background`), контракт не меняется. На стенде с задержкой ответа 2 с без метки маскот каждый раз уходит в `thinking` ([companions.md](companions.md), раздел 5). Решено 2026-12-30 (вопрос O-16): исправление выходит отдельным патчем `1.84.1`, публикация по слову владельца. Выпущено 2026-12-30 (тег `v1.84.1`).
 
-Предложение (`EXT-15`, план 1.5): поле `timing` у `request:end`, см. раздел 3. Заголовок `Server-Timing` пишет `laravel-telemetry`.
+Решено (`EXT-15`, [ADR-008](../adr/ADR-008-llm-and-lens.md), пункт 14): поле `timing` у `request:end`, см. раздел 3. Заголовок `Server-Timing` пишет `laravel-telemetry`. Проверено 2026-12-31 по коду ядра `1.86.0`: событие отправляет `finish()` в `resources/ts/api/client.ts`, его вызывают перехватчики ответов, где `response` (при ошибке `error.response`) уже есть, значит заголовок разбирается там без нового запроса. Гость и режим `total` у `laravel-telemetry` получают только метрику `app`, поэтому в `timing` обязателен `total`, а `db`, `dbCount` и `http` необязательны.
 
-Выпуск: ядро `1.85` несёт `EXT-12`, `EXT-13` и `import:progress` (`EXT-14` вышло раньше, в `1.84.1`). `EXT-15` идёт в `1.86` или в `1.85`, если успеет. Номера уточняются при планировании выпуска. Приватность новых полей: [companions.md](companions.md), раздел 6, вопрос O-15.
+Выпуск: ядро `1.85` несёт `EXT-12`, `EXT-13` и `import:progress` (`EXT-14` вышло раньше, в `1.84.1`). `EXT-15` не вошёл ни в `1.85`, ни в `1.86.0` и идёт отдельным небольшим выпуском ядра `1.87.0`. Приватность новых полей: [companions.md](companions.md), раздел 6, вопрос O-15.
 
 ### 2.12 Открыть поиск из плагина (`HLP-02`, ядро `1.86`)
 
@@ -179,7 +179,7 @@ export interface AdminPluginContext {
 | `navigation:end` | `{}` | `router.afterEach`, `router.onError` |
 | `page:enter` | `{ kind: 'resource' \| 'screen' \| 'dashboard' \| 'settings' \| 'profile' \| 'login' \| 'forbidden' \| 'notFound' \| 'other' }` | `router.afterEach`, `route.meta.kind`, имя маршрута |
 | `request:start` | `{ id: number, background: boolean }` | новый перехватчик запросов клиента API |
-| `request:end` | `{ id: number, ms: number, ok: boolean, error?: 'network' \| 'unauthenticated' \| 'forbidden' \| 'notFound' \| 'validation' \| 'server' }` | перехватчик ответов, подклассы `ApiError` |
+| `request:end` | `{ id: number, ms: number, ok: boolean, error?: 'network' \| 'unauthenticated' \| 'forbidden' \| 'notFound' \| 'validation' \| 'server', timing?: { total: number, db?: number, dbCount?: number, http?: number } }` | перехватчик ответов, подклассы `ApiError` |
 | `toast` | `{ level: 'success' \| 'error' \| 'warning' \| 'info' }` | `adminToast` |
 | `confirm:open` | `{ destructive: boolean, origin: 'dialog' \| 'action' }` | `confirmDialog`, диалог `useActionRunner` |
 | `confirm:close` | `{ accepted: boolean }` | `resolveConfirmDialog` и закрытие диалога действий |
@@ -200,7 +200,7 @@ export interface AdminPluginContext {
 
 Флаг `background` ставится для опросов по расписанию: маскот их не учитывает как ожидание. Проверено 2026-12-30 по коду `1.84.0` и на стенде: ядро ставит его у трёх вызовов (повторное чтение `system/bootstrap`, `system/menuCounters`, `notifications/unread`), а `system/status` и `dashboard/widgets` по таймеру остаются без метки и при ответе дольше 1,2 с включают `thinking` (раздел 2.11, `EXT-14`, [companions.md](companions.md), раздел 5).
 
-Строки `notifications:change` и `status:change` и поле `timing` у `request:end` это план, их в ядре `1.84.0` нет. Поле `timing` (`EXT-15`, план 1.5): `{ total: number, db: number, dbCount: number, http: number }` в миллисекундах, разобранное из заголовка `Server-Timing` ответа, необязательное, без заголовка отсутствует.
+Строки `notifications:change` и `status:change` и поле `timing` у `request:end` это план, их в ядре `1.84.0` нет. Поле `timing` (`EXT-15`, план 1.5): `{ total: number, db?: number, dbCount?: number, http?: number }` в миллисекундах, разобранное из заголовка `Server-Timing` ответа, необязательное, без заголовка отсутствует.
 
 ## 4. Совместимость и версии
 
