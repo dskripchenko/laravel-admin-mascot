@@ -60,6 +60,22 @@
 | `health`, `jobs`, `wiki`, `process` | Пункт меню маскота при `class_exists(Mascot::class)`, в `composer.json` строка `suggest`. Образец и правила для авторов: раздел «Items from another package» страницы [project-menu.md](../en/project-menu.md), сторона маскота готова и покрыта тестом `CompanionMenuTest` | S каждому | `PRS-12` |
 | `laravel-telemetry` | Ничего: заголовок уже есть. Нужен `TELEMETRY_SERVER_TIMING=auto` или `full` | 0 | `BHV-11` |
 
+**Статус на 2026-12-31.** Сделано в репозиториях спутников:
+
+| Пакет | Что | PR |
+|---|---|---|
+| `jobs` | индикатор `admin.jobs`, пункт меню «Упавшие задачи» | [jobs#12](https://github.com/dskripchenko/laravel-admin-jobs/pull/12), слит |
+| `laravel-admin-process` | индикатор `admin.process`, пункт «Ждут оператора» | [process#6](https://github.com/dskripchenko/laravel-admin-process/pull/6), слит |
+| `health` | пункт «Проверки состояния». Отдельно: подпись индикатора на языке панели (в русской панели она выходила по-английски) | [health#11](https://github.com/dskripchenko/laravel-admin-health/pull/11) и [health#12](https://github.com/dskripchenko/laravel-admin-health/pull/12), слиты |
+| `laravel-admin-wiki` | пункт «Вики». Репозиторий создан 2026-12-31 закрытым, до этого у пакета не было remote | [wiki#1](https://github.com/dskripchenko/laravel-admin-wiki/pull/1), слит |
+
+Не сделано: `SearchProvider` вики (`HLP-06`) и служба «страница по ключу» (`HLP-07`), они войдут в работу над помощью. Версии пакетов не выпущены.
+
+Что выяснилось при работе (учтено в разделе «Items from another package» страницы [project-menu.md](../en/project-menu.md)):
+
+- Адрес пункта строится из `config('admin.path')`. У панели в корне префикс пустой, и `//r/...` не проходит проверку `MascotItem::url()`: исключение в `boot()` не даёт приложению загрузиться.
+- Подпись индикатора нельзя строить через `trans_choice` с русским ключом: в русской панели `trans_choice` берёт строку из запасной локали и выдаёт английский текст. Работает `__('Ключ: :count', ...)`.
+
 ## 5. Проверка совместимости на стенде (2026-12-30)
 
 **Вопрос.** Не включают ли опросы по расписанию, которые делают ядро и спутники, реакцию `thinking` без причины (`R-04`).
