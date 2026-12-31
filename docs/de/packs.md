@@ -400,8 +400,10 @@ Pack angekommen ist. Kommt das Pack nicht binnen 5 Sekunden an oder besteht die 
 
 Seit 1.6 darf das Feld `renderer` auch einen anderen Renderer als `svg` nennen. Das Hauptpaket bringt keinen mit und
 braucht keinen: Ein Adapter ist ein eigenes Composer-Paket mit eigenem Repository und eigenen Versionen. Er registriert
-einen Renderer auf dem Server und bringt ein JavaScript-Modul für den Browser mit. Der Adapter für Lottie kommt als
-eigenes Paket, `dskripchenko/laravel-admin-mascot-lottie`.
+einen Renderer auf dem Server und bringt ein JavaScript-Modul für den Browser mit. Der Adapter für Lottie ist ein
+eigenes Paket, [`dskripchenko/laravel-admin-mascot-lottie`](https://github.com/dskripchenko/laravel-admin-mascot-lottie) (Version 0.1.0): `composer require dskripchenko/laravel-admin-mascot-lottie`,
+danach `php artisan admin:publish`. Ein Lottie-Pack besteht aus einem Manifest und einer Datei, einer Lottie-Szene, die
+der Adapter auf Ausdrücke und auf Dateien von außen prüft.
 
 Was jedes Pack gemeinsam hat, was auch immer es zeichnet: `schema`, `id`, `name`, `version`, `author`, `license`,
 `size`, `anchor`, `states`, `fallbacks` und `phrases`. Sie werden geprüft wie bei `svg`. Den Rest bestimmt der

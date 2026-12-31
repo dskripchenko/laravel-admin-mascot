@@ -35,7 +35,8 @@ the API controllers of plugins, a search that a plugin can open and the timing o
   23 February, 14 February) and a congratulation on the day itself. Only `lively` shows them, and the reaction
   `seasons` switches them off ([Concepts](docs/en/concepts.md#seasonal-looks-and-holiday-remarks)).
 - **Your own character** - a pack of one SVG and one CSS file, checked on the server and in the browser, with
-  `php artisan mascot:validate`. Another renderer, such as Lottie, comes with an adapter package
+  `php artisan mascot:validate`. Another renderer, such as Lottie, comes with an adapter package, for Lottie it is
+  [`laravel-admin-mascot-lottie`](https://github.com/dskripchenko/laravel-admin-mascot-lottie)
   ([Your own character](docs/en/packs.md)).
 - **Where you want it** - drag the mascot to any of the four corners. The choice is yours alone and follows you to
   another browser.

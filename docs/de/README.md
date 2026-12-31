@@ -35,7 +35,8 @@ Einstellungsgruppen, einer Suche, die ein Plugin öffnen kann, und der Zeit der 
   Halloween, 8. März, 23. Februar, 14. Februar) und eine Gratulation am Tag selbst. Nur `lively` zeigt sie, und die
   Reaktion `seasons` schaltet sie ab ([Konzepte](concepts.md#saisonale-looks-und-bemerkungen-an-feiertagen)).
 - **Eine eigene Figur.** Ein Pack aus einer SVG- und einer CSS-Datei, geprüft auf dem Server und im Browser, mit
-  `php artisan mascot:validate`. Ein anderer Renderer, etwa für Lottie, kommt mit einem Adapter-Paket
+  `php artisan mascot:validate`. Ein anderer Renderer, etwa für Lottie, kommt mit einem Adapter-Paket, für Lottie ist das
+  [`laravel-admin-mascot-lottie`](https://github.com/dskripchenko/laravel-admin-mascot-lottie)
   ([Eine eigene Figur](packs.md)).
 - **Wo Sie es wollen.** Das Maskottchen lässt sich in jede der vier Ecken ziehen. Die Wahl gilt nur für Sie und folgt
   Ihnen in einen anderen Browser.
