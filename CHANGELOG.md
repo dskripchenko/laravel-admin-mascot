@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2027-01-01
+
 A replaceable renderer, seasonal looks and small surprises on holidays (release 1.6). The main package ships no other
 renderer: an adapter, such as the one for Lottie, is a separate Composer package. The release adds no migration and
 needs no change of an existing `config/admin-mascot.php`. Packs of 1.2 to 1.5 work as they did.
@@ -373,7 +375,8 @@ settings group), PHP 8.2 to 8.5 and Laravel 11, 12 or 13.
 - A CI workflow: Pint, PHPStan at level max, Pest on PostgreSQL 18 for PHP 8.2 to 8.5 and Laravel 11 to 13, the
   frontend checks with a coverage threshold and a size budget.
 
-[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.2.0...v1.3.0
