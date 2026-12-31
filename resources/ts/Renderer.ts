@@ -23,7 +23,7 @@ export interface Renderer {
   readonly capabilities: Readonly<RendererCapabilities>
   /** Draws the pack into `parent`; throws when it cannot, and the host then shows the built-in character. */
   mount(parent: Element, pack: LoadedPack): void
-  /** Draws a state; one the pack does not draw is replaced along its chain (`resolveState`). */
+  /** Draws a state. It is one the pack draws: the host has already put the stand-in of a state the pack lacks in its place. */
   play(state: PlayState): void
   /** The theme, the pause and the reduced motion, whenever one of them changes. */
   setModifiers(modifiers: Modifiers): void

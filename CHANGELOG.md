@@ -17,7 +17,8 @@ needs no change of an existing `config/admin-mascot.php`. Packs of 1.2 to 1.5 wo
   `files()` and `check()`, which returns `RendererCheck::failed(...)` or `RendererCheck::passed($data)`. The schema of
   a pack stays `1`. The field `renderer` takes `svg` or the id of an installed renderer, and `files` follows the
   renderer. A renderer says which of `look`, `moves`, `seasons` and `variables` it can draw. A manifest field it did not
-  claim is refused, naming the field and the renderer, and the browser asks a renderer only for what it claimed. See
+  claim is refused, naming the field and the renderer, and the browser asks a renderer only for what it claimed, and
+  only to play a state the pack draws (the host puts the stand-in of a missing one in its place). See
   [Your own character](docs/en/packs.md#other-renderers).
 - In the browser the runtime loads the module of an adapter only for a pack of that renderer. The page names its
   address, with the version of the adapter in the query, and the browser takes it only as a path of the site, so a pack

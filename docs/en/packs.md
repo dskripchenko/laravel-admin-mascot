@@ -437,7 +437,7 @@ export default function createRenderer(): Renderer {
   return {
     capabilities: {},          // any of look, moves, seasons, variables
     mount(parent, pack) {},    // draw pack.data into parent, and throw if you cannot
-    play(state) {},
+    play(state) {},            // a state the pack draws: the host already put a stand-in for one it lacks
     setModifiers(modifiers) {}, // the theme, the pause and reduced motion
     destroy() {},
   }

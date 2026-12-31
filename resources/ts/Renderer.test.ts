@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { defineMascotElement, type MascotElement } from './MascotElement'
-import { ballPack } from './pack'
+import { ballPack, type LoadedPack } from './pack'
 import type { RendererCapabilities } from './Renderer'
 import { stubRenderer, type StubRenderer } from './testkit'
 
@@ -10,13 +10,16 @@ const LABELS = {
 }
 const MODIFIERS = { disguise: false, dark: false, reduced: false, paused: false, life: false, concern: false }
 
-function mountWith(capabilities: RendererCapabilities): { element: MascotElement; stub: StubRenderer } {
+function mountWith(
+  capabilities: RendererCapabilities,
+  pack: LoadedPack = ballPack,
+): { element: MascotElement; stub: StubRenderer } {
   defineMascotElement()
   const stub = stubRenderer(capabilities)
   const element = document.createElement('admin-mascot') as MascotElement
   document.body.append(element)
   element.mount({
-    pack: ballPack,
+    pack,
     renderer: stub,
     corner: 'bottom-right',
     size: 'm',
@@ -42,6 +45,40 @@ beforeEach(() => {
 
 afterEach(() => document.body.replaceChildren())
 
+describe('a renderer is asked to play only what the pack draws', () => {
+  const small = (extra: object = {}): LoadedPack => ({
+    ...ballPack,
+    manifest: { ...ballPack.manifest, states: { idle: {}, success: { duration: 1500 } }, ...extra },
+  })
+  const played = (stub: StubRenderer): unknown[] => stub.calls.filter(([name]) => name === 'play').map(([, state]) => state)
+
+  it('passes a state the pack draws as it is', () => {
+    const { element, stub } = mountWith({}, small())
+    element.render('success', MODIFIERS)
+    expect(played(stub)).toEqual(['success'])
+  })
+
+  it('puts the stand-in of a state the pack lacks in its place, the default chain and the own chain of the pack', () => {
+    const plain = mountWith({}, small())
+    plain.element.render('shrug', MODIFIERS)
+    expect(played(plain.stub)).toEqual(['idle'])
+
+    const chained = mountWith({}, small({ states: { idle: {}, thinking: {} } }))
+    chained.element.render('long-wait', MODIFIERS)
+    expect(played(chained.stub)).toEqual(['thinking'])
+
+    const own = mountWith({}, small({ fallbacks: { thinking: ['success'] } }))
+    own.element.render('thinking', MODIFIERS)
+    expect(played(own.stub)).toEqual(['success'])
+  })
+
+  it('does not call the renderer when nothing stands in for the state', () => {
+    const noIdle = small({ states: { success: { duration: 1500 } } })
+    const { element, stub } = mountWith({}, noIdle)
+    element.render('thinking', MODIFIERS)
+    expect(played(stub)).toEqual([])
+  })
+})
 describe('the host and a renderer: only what is claimed is asked for (PCK-13)', () => {
   it('asks a renderer that claims everything for everything', () => {
     const { element, stub } = mountWith({ look: true, moves: true, seasons: true, variables: true })

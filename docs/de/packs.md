@@ -456,7 +456,7 @@ export default function createRenderer(): Renderer {
   return {
     capabilities: {},          // beliebige von look, moves, seasons, variables
     mount(parent, pack) {},    // pack.data in parent zeichnen, und werfen, wenn es nicht geht
-    play(state) {},
+    play(state) {},            // ein Zustand, den das Pack zeichnet: den Ersatz für einen fehlenden setzt der Host schon
     setModifiers(modifiers) {}, // das Theme, die Pause und reduzierte Bewegung
     destroy() {},
   }

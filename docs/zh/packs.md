@@ -362,7 +362,7 @@ export default function createRenderer(): Renderer {
   return {
     capabilities: {},          // look、moves、seasons、variables 中的任意项
     mount(parent, pack) {},    // 把 pack.data 画进 parent，画不出来就抛出异常
-    play(state) {},
+    play(state) {},            // 角色包绘制的状态：缺少的状态由宿主先替换好
     setModifiers(modifiers) {}, // 主题、暂停和减弱动效
     destroy() {},
   }

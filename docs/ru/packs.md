@@ -437,7 +437,7 @@ export default function createRenderer(): Renderer {
   return {
     capabilities: {},          // любые из look, moves, seasons, variables
     mount(parent, pack) {},    // нарисуйте pack.data в parent, а если не выходит, бросьте исключение
-    play(state) {},
+    play(state) {},            // состояние, которое пак рисует: замену отсутствующему хост уже подставил
     setModifiers(modifiers) {}, // тема, пауза и уменьшенное движение
     destroy() {},
   }

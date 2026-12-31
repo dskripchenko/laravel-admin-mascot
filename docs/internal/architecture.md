@@ -119,7 +119,7 @@ flowchart LR
 export interface Renderer {
   readonly capabilities: Readonly<{ look?: boolean; moves?: boolean; seasons?: boolean; variables?: boolean }>
   mount(parent: Element, pack: LoadedPack): void   // throws when it cannot draw: the host shows the built-in character
-  play(state: PlayState): void                     // a state the pack cannot draw is replaced along its chain
+  play(state: PlayState): void                     // a state the pack draws: the host replaces a missing one along its chain first
   setModifiers(modifiers: Modifiers): void
   destroy(): void
   move?(name: MoveId): void                        // only with `moves`

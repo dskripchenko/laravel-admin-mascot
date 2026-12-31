@@ -4,7 +4,7 @@ import type { Corner, Size } from './config'
 import { PRIORITY, type MascotState, type Modifiers, type MoveId, type PlayState } from './Director'
 import type { Box } from './help'
 import type { MenuItemSpec } from './menuItems'
-import type { LoadedPack } from './pack'
+import { resolveState, type LoadedPack } from './pack'
 import type { PrefsView } from './prefs'
 import type { Renderer } from './Renderer'
 import type { SeasonId } from './seasons'
@@ -163,6 +163,7 @@ export class MascotElement extends HTMLElement {
   onCardClose: (() => void) | null = null
 
   #renderer: Renderer = new SvgRenderer()
+  #pack: LoadedPack | null = null
   #root: HTMLElement | null = null
   #trigger: HTMLButtonElement | null = null
   #corner: Corner = 'bottom-right'
@@ -213,6 +214,7 @@ export class MascotElement extends HTMLElement {
     shadow.replaceChildren()
     applyStyles(shadow, [baseCss, options.pack.css])
     if (options.renderer !== undefined) this.#renderer = options.renderer
+    this.#pack = options.pack
 
     this.setAttribute('data-testid', 'mascot')
     this.setCorner(options.corner)
@@ -340,7 +342,9 @@ export class MascotElement extends HTMLElement {
   #paint(): void {
     const shown: PlayState = this.#pointing && PRIORITY[this.#state] >= POINT_FROM_PRIORITY ? 'point-at' : this.#state
     this.setAttribute('data-state', shown)
-    this.#renderer.play(shown)
+    // A renderer is asked only for a state the pack draws: a stand-in is found here, once, for every renderer.
+    const drawn = this.#pack === null ? shown : resolveState(shown, this.#pack.manifest)
+    if (drawn !== null) this.#renderer.play(drawn)
   }
 
   /** The worst status behind the `concern` modifier, for the colour of the badge; null takes it away. */
