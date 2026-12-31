@@ -108,6 +108,10 @@ the bubble, for example "It took 4.2 s. The server answered in 3.9 s: database 2
   outgoing calls. `laravel-telemetry` sends the header: to a person who is signed in it gives all of them, to a guest and
   in its mode `total` only the total. Without the header there is no remark. An API on another origin has to expose the
   header with `Access-Control-Expose-Headers: Server-Timing`.
+- **The panel needs the mode `full` for the long remark.** In its mode `auto`, `laravel-telemetry` takes a person for
+  signed in when the default guard of the application has a user. The panel signs people in through its own guard
+  (`admin`), so with `auto` it gets the total only and the remark is the short one. Set `server_timing` to `full`
+  (`TELEMETRY_SERVER_TIMING=full`) to get the long one. Then every response carries the breakdown, a guest's too.
 - **When.** A request succeeded, it was not background polling, and the person waited 3 seconds or more (a fixed
   threshold). The total of the server is not larger than the wait. One remark in 60 seconds at most, and only in a safe
   moment: not in quiet mode or on pause, the tab is visible, not during `privacy`, `danger`, `offline`, `error`,

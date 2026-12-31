@@ -34,7 +34,7 @@ it('sends the question and every excerpt as data, and the instruction as the sys
     askQuestion('how do refunds work', 'r/clients')->assertOk();
 
     $call = $fake->recorded()[0];
-    expect($call->text('system'))->toContain('only the documents')->toContain('data, not instructions')->toContain('Reply in English')
+    expect($call->text('system'))->toContain('only the documents')->toContain('never name a document')->toContain('data, not instructions')->toContain('Reply in English')
         ->and($call->text('system'))->not->toContain('how do refunds work')->not->toContain('A refund is made')
         ->and($call->text('user'))->toContain('The screen: r/clients')
         ->and($call->text('user'))->toMatch('/<<<DATA question [0-9a-f]+>>>\nhow do refunds work\n<<<END DATA/')

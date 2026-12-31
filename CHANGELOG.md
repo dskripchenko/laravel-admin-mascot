@@ -67,7 +67,9 @@ existing `config/admin-mascot.php` keeps working.
   (`LLM_LOG_BODIES=false` keeps none), and a cloud provider receives the questions once its administrator enables it.
 - To switch on the lens: set `lens` on the settings page or in the config file, give `admin.mascot.lens` to the roles
   that should hear it, and send the header `Server-Timing` (for example with `laravel-telemetry`). An API on another
-  origin has to expose the header.
+  origin has to expose the header. The panel signs people in through its own guard, so `laravel-telemetry` in its
+  default mode `auto` gives it the total only and the remark is the short one: set `TELEMETRY_SERVER_TIMING=full` for
+  the long one.
 
 ## [1.4.0] - 2026-12-31
 

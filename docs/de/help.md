@@ -189,7 +189,9 @@ Auszüge: `Passage`-Objekte oder Arrays mit `title`, `text` und `url`.
   Suchanbieter des Panels. `permission()` ist eine erste Schranke vor dieser Prüfung, kein Ersatz dafür.
 - **Nichts wird gespeichert.** Bei jeder Frage wird jede Quelle gefragt. Das Maskottchen nimmt höchstens 5 Auszüge von
   einer Quelle und 6 insgesamt, reihum je einen von jeder Quelle, damit eine Quelle, die immer fünf findet, die anderen
-  nicht verdrängt. Derselbe Auszug wird nur einmal genommen.
+  nicht verdrängt. Derselbe Auszug wird nur einmal genommen. Ebenso eine Seite, die zwei Quellen mit derselben Adresse
+  liefern (der Hinweis eines Bildschirms ist der Anfang der Wiki-Seite, die ihn nennt): Das Modell erhält ihren längeren
+  Text.
 - **Einfacher Text.** Ein Titel wird auf 120 Zeichen gekürzt, ein Text auf 1200. Ein Auszug mit einer Adresse, die weder
   ein Pfad der Site noch eine `http(s)`-Adresse ist, wird ganz verworfen.
 - **Eine Quelle, die ausfällt,** wird ins Log der Anwendung gemeldet und übergangen. Die anderen antworten weiter.

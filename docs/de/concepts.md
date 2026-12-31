@@ -115,6 +115,11 @@ kürzer: „Das hat 4,2 s gedauert, der Server antwortete in 3,9 s“.
   ausgehender Aufrufe. `laravel-telemetry` sendet den Header: Einer angemeldeten Person gibt es alle vier, einem Gast und
   in seinem Modus `total` nur die Gesamtzeit. Ohne den Header gibt es keine Bemerkung. Eine API auf einer anderen Origin
   muss den Header mit `Access-Control-Expose-Headers: Server-Timing` freigeben.
+- **Für die lange Bemerkung braucht das Panel den Modus `full`.** Im Modus `auto` hält `laravel-telemetry` eine Person
+  für angemeldet, wenn der Standard-Guard der Anwendung einen Benutzer hat. Das Panel meldet Personen über einen eigenen
+  Guard (`admin`) an, deshalb erhält es bei `auto` nur die Gesamtzeit, und die Bemerkung ist die kurze. Setzen Sie
+  `server_timing` auf `full` (`TELEMETRY_SERVER_TIMING=full`), um die lange zu erhalten. Dann trägt jede Antwort die
+  Aufschlüsselung, auch die an einen Gast.
 - **Wann.** Eine Anfrage war erfolgreich, war kein Hintergrund-Polling, und die Person hat 3 Sekunden oder länger
   gewartet (eine feste Schwelle). Die Gesamtzeit des Servers ist nicht größer als die Wartezeit. Höchstens eine
   Bemerkung in 60 Sekunden, und nur in einem sicheren Moment: nicht im Ruhemodus oder in der Pause, der Tab ist sichtbar,

@@ -111,6 +111,34 @@ describe('the excerpts', function (): void {
         expect(titlesOf('q', null, 'en', null))->toBe(['Refunds']);
     });
 
+    it('of one address from two sources are one page, with the longer text, where the first stood', function (): void {
+        app(SourceRegistry::class)->add(
+            sourceOf('head', [
+                ['title' => 'Orders', 'text' => 'The first paragraph.', 'url' => '/wiki/orders'],
+                ['title' => 'Other', 'text' => 'Something else.', 'url' => '/wiki/other'],
+            ]),
+            sourceOf('page', [
+                ['title' => 'Orders', 'text' => "The first paragraph.\nAnd the rest of the page.", 'url' => '/wiki/orders'],
+                ['title' => 'Orders (short)', 'text' => 'Short.', 'url' => '/wiki/other'],
+            ]),
+        );
+
+        $passages = app(SourceRegistry::class)->passages('q', null, 'en', null);
+
+        expect(array_map(static fn (Passage $p): string => $p->title, $passages))->toBe(['Orders', 'Other'])
+            ->and($passages[0]->text)->toBe("The first paragraph.\nAnd the rest of the page.")
+            ->and($passages[1]->text)->toBe('Something else.');
+    });
+
+    it('of one address from one source are all kept', function (): void {
+        app(SourceRegistry::class)->add(sourceOf('faq', [
+            ['title' => 'Refunds', 'text' => 'Five days.', 'url' => '/faq'],
+            ['title' => 'Delivery', 'text' => 'Two days.', 'url' => '/faq'],
+        ]));
+
+        expect(titlesOf('q', null, 'en', null))->toBe(['Refunds', 'Delivery']);
+    });
+
     it('are at most five from a source', function (): void {
         app(SourceRegistry::class)->add(sourceOf('faq', array_map(
             static fn (int $n): array => ['title' => 'T'.$n, 'text' => 'Text '.$n],

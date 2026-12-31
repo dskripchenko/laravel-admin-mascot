@@ -180,7 +180,8 @@ excerpts: `Passage` objects, or arrays with `title`, `text` and `url`.
   panel has. `permission()` is a first gate in front of that check, not a replacement for it.
 - **Nothing is kept.** Every source is asked on every question. The mascot takes at most 5 excerpts from a source and 6
   in all, one from each source in turn, so that a source that always finds five does not push the others out. The same
-  excerpt is taken once.
+  excerpt is taken once. So is a page that two sources give with the same address (the hint of a screen is the head of
+  the wiki page that names it): the model gets the longer text of it.
 - **Plain text.** A title is cut to 120 characters and a text to 1200. An excerpt with an address that is not a path of
   the site or an `http(s)` address is dropped whole.
 - **A source that fails** is reported to the log of the application and left out. The others still answer.
