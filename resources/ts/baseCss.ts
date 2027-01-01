@@ -11,6 +11,8 @@ export const baseCss = `
 :host {
   --mascot-gap: 16px;
   --mascot-size: 72px;
+  --mascot-focus: var(--uid-color-focus-ring, var(--uid-color-primary, #0d9488));
+  --mascot-focus-glow: var(--uid-focus-glow, 0 0 0 3px color-mix(in srgb, var(--mascot-focus) 24%, transparent), 0 0 14px 3px color-mix(in srgb, var(--mascot-focus) 34%, transparent));
   position: fixed;
   z-index: var(--uid-z-fixed, 150);
   display: block;
@@ -68,8 +70,9 @@ export const baseCss = `
 .card-ask-action:focus-visible,
 .card-ask-input:focus-visible,
 .restore:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring, var(--uid-color-primary, #0d9488));
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--mascot-focus-glow);
 }
 /* The artwork is a square box around a round body: only the round trigger takes clicks. */
 .character { width: 100%; height: 100%; pointer-events: none; }

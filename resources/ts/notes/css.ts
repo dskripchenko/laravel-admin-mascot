@@ -17,8 +17,9 @@ export const css = `
 .note-input:focus-visible,
 .note:focus-visible,
 .note-btn:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring, var(--uid-color-primary, #0d9488));
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--mascot-focus-glow);
 }
 .notes {
   display: flex;
