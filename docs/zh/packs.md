@@ -321,6 +321,8 @@ pebble.css:116: the rule @import is not allowed, only @keyframes
 
 管理员在吉祥物的设置页选择角色包。之后面板页面只携带 id、版本和一个带文件哈希的地址 `…/mascot/pack/{id}/{hash}`。浏览器不带会话、不带 cookie 地获取该地址，响应会缓存一年，因为文件一变，哈希就会变。浏览器会再检查一次角色包（无脚本、无 `foreignObject`、无事件处理器、有大小上限），然后绘制它，并且只在角色包到达后才启动吉祥物。如果角色包在 5 秒内没有到达，或没有通过检查，就显示内置的“Ball”，同时浏览器控制台会出现一条警告。
 
+角色包地址是吉祥物唯一在面板 API 之外提供的内容。其余一切，个人设置、帮助卡片和笔记，都是该 API 的控制器（`mascot_prefs`、`mascot_help`、`mascot_notes`），并列在 `/api/doc` 的参考文档中。角色包的路由是有意留在外面的。登录页在任何人登录之前就要显示吉祥物，所以该路由不能要求会话。角色包只是一幅图，不包含任何人员或项目数据。同一地址的响应永远不变，因此它是公开的、不可变的，并缓存一年，而面板 API 的调用（需要会话、没有共享缓存）做不到这一点。地址中的哈希就是版本：角色包改变后有新地址，旧地址返回 `404`。该路由限制为每个客户端地址每分钟 120 次请求。
+
 ## 其他渲染器
 
 从 1.6 起，`renderer` 字段可以填 `svg` 以外的渲染器。主软件包不自带，也不需要：适配器是独立的 Composer 软件包，有自己的仓库和版本。它在服务器上注册一个渲染器，并为浏览器带来一个 JavaScript 模块。Lottie 的适配器是独立软件包 [`dskripchenko/laravel-admin-mascot-lottie`](https://github.com/dskripchenko/laravel-admin-mascot-lottie)（版本 0.1.0）：运行 `composer require dskripchenko/laravel-admin-mascot-lottie`，再运行 `php artisan admin:publish`。Lottie 角色包由一个清单和一个文件（Lottie 场景）组成，适配器会检查其中是否有表达式和来自外部的文件。

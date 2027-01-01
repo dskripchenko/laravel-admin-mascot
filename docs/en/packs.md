@@ -379,6 +379,8 @@ browser checks the pack once more (no scripts, no `foreignObject`, no event hand
 starts the mascot only when the pack has arrived. If the pack does not arrive within 5 seconds or fails the check, the
 built-in "Ball" is shown and a warning goes to the browser console.
 
+The pack address is the one thing the mascot serves outside the API of the panel. Everything else, the personal settings, the cards of the help and the notes, is a controller of that API (`mascot_prefs`, `mascot_help`, `mascot_notes`) and stands in the reference at `/api/doc`. The pack route is left out on purpose. The sign-in page shows the mascot before anyone has signed in, so the route cannot ask for a session. A pack is a drawing and holds nothing of a person or of the project's data. The answer for an address never changes, so it is public, immutable and cached for a year, which a call of the panel API (a session, no shared cache) is not. The hash in the address is the version: a changed pack has a new address, and the old one answers `404`. The route is limited to 120 requests a minute per client address.
+
 ## Other renderers
 
 Since 1.6 the field `renderer` may name a renderer other than `svg`. The main package ships none and needs none: an
