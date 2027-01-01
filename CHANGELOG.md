@@ -6,6 +6,20 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.1] - 2027-01-01
+
+The keyboard focus of the character, the menu, the cards and the notes is a soft glow instead of a solid outline, as in
+the panel (`@dskripchenko/ui` 1.72.0 and the core 1.88.0). Nothing else changes, and there is no migration. The core
+stays at `dskripchenko/laravel-admin` ^1.87.
+
+### Changed
+
+- The focus ring of the button of the character, the menu items, and the links, buttons and fields of the cards and
+  the notes is a halo in the focus colour of the panel (`--uid-focus-glow`) with no line around it (`ACC-03`). A page
+  whose UI kit is older than 1.72.0 has no such token, and the mascot draws the same halo from the focus colour. The
+  halo goes away after a pointer click, as the ring did, and a transparent outline stays so that forced-colors mode
+  still paints a ring.
+
 ## [1.7.0] - 2027-01-01
 
 Personal notes with reminders (release 1.7). A person writes short notes that only they can read and can ask the mascot
@@ -437,7 +451,8 @@ settings group), PHP 8.2 to 8.5 and Laravel 11, 12 or 13.
 - A CI workflow: Pint, PHPStan at level max, Pest on PostgreSQL 18 for PHP 8.2 to 8.5 and Laravel 11 to 13, the
   frontend checks with a coverage threshold and a size budget.
 
-[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/dskripchenko/laravel-admin-mascot/compare/v1.4.0...v1.5.0

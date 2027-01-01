@@ -68,23 +68,23 @@ function X(t, o) {
       placeholder: t.t("filter")
     });
     u.value = m, u.hidden = i.length === 0;
-    const p = d("ul", { class: "notes", "aria-label": t.t("list"), "data-testid": "mascot-notes-list" }), b = d("p", { class: "note-muted", "data-testid": "mascot-notes-empty" }), g = () => {
+    const p = d("ul", { class: "notes", "aria-label": t.t("list"), "data-testid": "mascot-notes-list" }), b = d("p", { class: "note-muted", "data-testid": "mascot-notes-empty" }), w = () => {
       const r = m.trim().toLowerCase(), l = i.filter((c) => r === "" || `${c.title ?? ""}
 ${c.text ?? ""}`.toLowerCase().includes(r));
       p.replaceChildren(
         ...l.map((c) => {
-          const v = d(
+          const x = d(
             "button",
             { type: "button", class: "note", "data-testid": "mascot-notes-item", "data-id": String(c.id) },
             d("span", { class: "note-title" }, c.unreadable ? t.t("unreadable") : c.title ?? ""),
             d("span", { class: "note-muted" }, c.unreadable ? "" : j(c))
           );
-          return v.addEventListener("click", t.kit.safe(() => M(c))), d("li", {}, v);
+          return x.addEventListener("click", t.kit.safe(() => M(c))), d("li", {}, x);
         })
       ), p.hidden = l.length === 0, b.hidden = l.length > 0, b.textContent = i.length === 0 ? t.t("empty") : t.t("nothing_found");
     };
     u.addEventListener("input", t.kit.safe(() => {
-      m = u.value, g();
+      m = u.value, w();
     }));
     const e = T(L(t.t("new"), "mascot-notes-new", !0));
     i.length >= a.limit && (e.disabled = !0), e.addEventListener("click", t.kit.safe(() => M(null))), s.replaceChildren(
@@ -93,21 +93,21 @@ ${c.text ?? ""}`.toLowerCase().includes(r));
       b,
       d("div", { class: "note-row" }, e, d("span", { class: "note-muted" }, t.t("count", { n: i.length, max: a.limit }))),
       d("p", { class: "note-muted", "data-testid": "mascot-notes-footer" }, t.t("footer"))
-    ), g(), n && e.focus();
+    ), w(), n && e.focus();
   }
   function M(n) {
     if (s === null) return;
     E = [];
-    const u = s, p = O(), b = n?.unreadable === !0, g = [];
+    const u = s, p = O(), b = n?.unreadable === !0, w = [];
     let e = null, r = null, l = "";
     if (b)
-      g.push(d("p", { class: "note-muted" }, t.t("unreadable")));
+      w.push(d("p", { class: "note-muted" }, t.t("unreadable")));
     else {
       const f = d("textarea", { class: "note-input", rows: "5", "aria-describedby": "note-hint note-count", "data-testid": "mascot-notes-text" });
       f.value = n?.text ?? "";
-      const x = d("p", { id: "note-count", class: "note-muted", "data-testid": "mascot-notes-count" }), S = () => {
+      const v = d("p", { id: "note-count", class: "note-muted", "data-testid": "mascot-notes-count" }), S = () => {
         const P = U(f.value.trim());
-        x.textContent = t.t("counter", { n: P, max: a.textMax }), x.toggleAttribute("data-over", P > a.textMax);
+        v.textContent = t.t("counter", { n: P, max: a.textMax }), v.toggleAttribute("data-over", P > a.textMax);
       };
       f.addEventListener("input", t.kit.safe(() => {
         S(), p.textContent = "";
@@ -117,26 +117,26 @@ ${c.text ?? ""}`.toLowerCase().includes(r));
       const R = L(t.t("remind_clear"), "mascot-notes-remind-clear");
       R.addEventListener("click", t.kit.safe(() => {
         D.value = "", D.focus();
-      })), e = f, r = D, g.push(
+      })), e = f, r = D, w.push(
         d("label", { class: "note-field" }, t.t("text"), f),
         d("p", { id: "note-hint", class: "note-muted", "data-testid": "mascot-notes-privacy" }, t.t("text_hint")),
-        x,
+        v,
         d("label", { class: "note-field" }, t.t("remind"), D),
         d("div", { class: "note-row" }, R)
       );
     }
-    const c = b ? null : T(L(t.t("save"), "mascot-notes-save", !0)), v = L(t.t("cancel"), "mascot-notes-cancel"), _ = n === null ? null : T(L(t.t("delete"), "mascot-notes-delete")), w = (f) => {
-      for (const x of E) x.disabled = f || k;
+    const c = b ? null : T(L(t.t("save"), "mascot-notes-save", !0)), x = L(t.t("cancel"), "mascot-notes-cancel"), _ = n === null ? null : T(L(t.t("delete"), "mascot-notes-delete")), g = (f) => {
+      for (const v of E) v.disabled = f || k;
     }, h = () => s !== u;
     c?.addEventListener("click", t.kit.safe(() => {
       if (e === null || r === null) return;
       const f = { text: e.value };
-      n === null ? f.remind_at = F(r.value) : (f.id = n.id, r.value !== l && (f.remind_at = F(r.value))), w(!0), t.run(
-        t.call(n === null ? "POST" : "PUT", n === null ? "store" : "update", f).then((x) => {
+      n === null ? f.remind_at = F(r.value) : (f.id = n.id, r.value !== l && (f.remind_at = F(r.value))), g(!0), t.run(
+        t.call(n === null ? "POST" : "PUT", n === null ? "store" : "update", f).then((v) => {
           if (h()) return;
-          const S = x.status === 200 ? H(x.payload?.note) : null;
+          const S = v.status === 200 ? H(v.payload?.note) : null;
           if (S === null) {
-            w(!1), p.textContent = A(x);
+            g(!1), p.textContent = A(v);
             return;
           }
           i = [S, ...i.filter((D) => D.id !== S.id)], o(i), C(!0);
@@ -151,11 +151,11 @@ ${c.text ?? ""}`.toLowerCase().includes(r));
           N = !0, _.setAttribute("data-confirm", ""), p.textContent = t.t("delete_confirm");
           return;
         }
-        w(!0), t.run(
-          t.call("DELETE", "destroy", { id: f }).then((x) => {
+        g(!0), t.run(
+          t.call("DELETE", "destroy", { id: f }).then((v) => {
             if (!h()) {
-              if (x.status !== 200 && x.status !== 404) {
-                w(!1), p.textContent = A(x);
+              if (v.status !== 200 && v.status !== 404) {
+                g(!1), p.textContent = A(v);
                 return;
               }
               i = i.filter((S) => S.id !== f), o(i), C(!0);
@@ -164,7 +164,7 @@ ${c.text ?? ""}`.toLowerCase().includes(r));
         );
       }));
     }
-    v.addEventListener("click", t.kit.safe(() => C(!0))), u.replaceChildren(...g, p, d("div", { class: "note-row" }, ...[c, v, _].filter((f) => f !== null))), (e ?? v).focus();
+    x.addEventListener("click", t.kit.safe(() => C(!0))), u.replaceChildren(...w, p, d("div", { class: "note-row" }, ...[c, x, _].filter((f) => f !== null))), (e ?? x).focus();
   }
   async function z(n, u) {
     const p = await t.call("GET", "index");
@@ -175,8 +175,8 @@ ${c.text ?? ""}`.toLowerCase().includes(r));
       return;
     }
     t.adopt(b.texts), a = { limit: G(b.limit, 20), textMax: G(b.text_max, 300) }, i = Array.isArray(b.notes) ? b.notes.map(H).filter((e) => e !== null) : [], o(i);
-    const g = u === void 0 ? void 0 : i.find((e) => e.id === u);
-    g === void 0 ? C() : M(g);
+    const w = u === void 0 ? void 0 : i.find((e) => e.id === u);
+    w === void 0 ? C() : M(w);
   }
   return {
     open(n) {
@@ -214,8 +214,9 @@ const Z = `
 .note-input:focus-visible,
 .note:focus-visible,
 .note-btn:focus-visible {
-  outline: 2px solid var(--uid-color-focus-ring, var(--uid-color-primary, #0d9488));
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--mascot-focus-glow);
 }
 .notes {
   display: flex;
@@ -352,16 +353,16 @@ function tt(t, o) {
   async function j(e) {
     const r = e.map((h) => h.id), l = await t.call("POST", "claim", { ids: r });
     if (k = !1, a) return;
-    const c = l.status === 200 ? l.payload?.claimed : null, v = Array.isArray(c) ? c : null;
-    if (v === null && (l.status === 0 || l.status === 429 || l.status >= 500)) return E(V);
-    if (s = s.filter((h) => !r.includes(h.id)), L(), v === null) return;
+    const c = l.status === 200 ? l.payload?.claimed : null, x = Array.isArray(c) ? c : null;
+    if (x === null && (l.status === 0 || l.status === 429 || l.status >= 500)) return E(V);
+    if (s = s.filter((h) => !r.includes(h.id)), L(), x === null) return;
     const _ = new Set(e.filter((h) => h.late).map((h) => h.id));
-    let w = 0;
-    for (const h of v) {
+    let g = 0;
+    for (const h of x) {
       const N = typeof h == "object" && h !== null ? h : {}, f = N.id;
-      typeof f == "number" && (_.has(f) ? w++ : u(f, typeof N.title == "string" ? N.title : null));
+      typeof f == "number" && (_.has(f) ? g++ : u(f, typeof N.title == "string" ? N.title : null));
     }
-    w > 0 && p(w);
+    g > 0 && p(g);
   }
   function C(e) {
     const r = t.kit.layer();
@@ -380,27 +381,27 @@ function tt(t, o) {
       r !== null && d("div", { class: "note-muted" }, t.t("reminder.title")),
       d("div", { class: "reminder-title", "data-testid": "mascot-reminder-title" }, r ?? t.t("reminder.title")),
       l
-    ), v = W.map(
-      ([_, w, h]) => n(t.t(w), h, () => {
+    ), x = W.map(
+      ([_, g, h]) => n(t.t(g), h, () => {
         const N = M(c);
-        for (const x of v) x.disabled = !0;
+        for (const v of x) v.disabled = !0;
         const f = K(_, t.now());
         t.run(
-          t.call("POST", "snooze", { id: e, at: f }).then((x) => {
+          t.call("POST", "snooze", { id: e, at: f }).then((v) => {
             if (!a) {
-              if (x.status === 200) {
+              if (v.status === 200) {
                 z(c, N), T([...s.filter((S) => S.id !== e), { id: e, at: Date.parse(f), late: !1 }]);
                 return;
               }
-              for (const S of v) S.disabled = !1;
-              l.textContent = x.status === 429 ? t.t("error.throttle") : t.t("error.save");
+              for (const S of x) S.disabled = !1;
+              l.textContent = v.status === 429 ? t.t("error.throttle") : t.t("error.save");
             }
           })
         );
       })
     );
     c.append(
-      d("div", { class: "note-row" }, ...v),
+      d("div", { class: "note-row" }, ...x),
       d(
         "div",
         { class: "note-row" },
@@ -429,16 +430,16 @@ function tt(t, o) {
     if (a || e.status !== 200 || r === null || !Array.isArray(r.reminders)) return;
     m = !0, t.adopt(r.texts), t.clock(r.now);
     const l = t.now(), c = [];
-    for (const v of r.reminders) {
-      const _ = typeof v == "object" && v !== null ? v : {}, w = typeof _.at == "string" ? Date.parse(_.at) : NaN;
-      typeof _.id == "number" && !Number.isNaN(w) && c.push({ id: _.id, at: w, late: w <= l });
+    for (const x of r.reminders) {
+      const _ = typeof x == "object" && x !== null ? x : {}, g = typeof _.at == "string" ? Date.parse(_.at) : NaN;
+      typeof _.id == "number" && !Number.isNaN(g) && c.push({ id: _.id, at: g, late: g <= l });
     }
     T(c);
   }
-  const g = () => {
+  const w = () => {
     document.hidden || a || (m ? A() : t.run(b()));
   };
-  return document.addEventListener("visibilitychange", g), window.addEventListener("focus", g), t.run(b()), {
+  return document.addEventListener("visibilitychange", w), window.addEventListener("focus", w), t.run(b()), {
     replace(e) {
       const r = new Map(s.map((l) => [l.id, l.late]));
       T(
@@ -446,7 +447,7 @@ function tt(t, o) {
       );
     },
     stop() {
-      a = !0, i !== null && clearTimeout(i), i = null, document.removeEventListener("visibilitychange", g), window.removeEventListener("focus", g);
+      a = !0, i !== null && clearTimeout(i), i = null, document.removeEventListener("visibilitychange", w), window.removeEventListener("focus", w);
       for (const e of y) e.remove();
       y.clear();
     }
