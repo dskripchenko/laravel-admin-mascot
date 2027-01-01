@@ -20,7 +20,7 @@ final class ValidatePackCommand extends Command
 
     public function handle(PackValidator $validator): int
     {
-        $path = $this->argument('path');
+        $path = $this->input->getArgument('path');
         $report = $validator->validate(is_string($path) ? $path : '');
 
         if (! $report->valid()) {

@@ -6,6 +6,31 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.2] - 2027-01-01
+
+The settings screen of the mascot is described in the API reference. Nothing changes in how the mascot works, and there
+is no migration. The core stays at `dskripchenko/laravel-admin` ^1.87.
+
+### Changed
+
+- The two commands of the settings screen, `save` and `reset`, carry a summary and what `save` reads from `payload`
+  (the switches, the corner, the size, the character, the pause and the reactions the person switched off), so the
+  reference at `/api/doc` lists them one by one instead of saying that `method` is a string. A test keeps it so:
+  `ScreenCommandSchema::undeclared()` is empty for the screen (it needs the core 1.89.1 to run, as it leaves the
+  `saveMethod` of the screen out).
+
+### Documentation
+
+- The address of a pack (`GET …/mascot/pack/{id}/{hash}`) is documented as the one route that stays outside the API of
+  the panel, and why: the sign-in page shows the mascot before anyone has signed in, the answer is the same for an
+  address forever, and a pack holds nothing of a person (`docs/*/packs.md`, in all four languages).
+
+### Fixed
+
+- `mascot:validate` reads its argument with `$this->input->getArgument()`, so that PHPStan at level max passes on
+  Laravel 13.50, where `argument()` of a required argument is typed as a string and the `is_string` check was flagged.
+  Nothing changes at run time.
+
 ## [1.7.1] - 2027-01-01
 
 The keyboard focus of the character, the menu, the cards and the notes is a soft glow instead of a solid outline, as in

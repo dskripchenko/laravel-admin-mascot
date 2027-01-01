@@ -396,6 +396,8 @@ weil eine geänderte Datei den Hash ändert. Der Browser prüft das Pack noch ei
 Pack angekommen ist. Kommt das Pack nicht binnen 5 Sekunden an oder besteht die Prüfung nicht, wird das eingebaute
 „Ball“ gezeigt, und in der Browser-Konsole erscheint eine Warnung.
 
+Die Adresse des Packs ist das Einzige, was das Maskottchen außerhalb der API des Panels ausliefert. Alles andere, die persönlichen Einstellungen, die Hilfekarten und die Notizen, sind Controller dieser API (`mascot_prefs`, `mascot_help`, `mascot_notes`) und stehen in der Referenz unter `/api/doc`. Die Pack-Route bleibt mit Absicht draußen. Die Anmeldeseite zeigt das Maskottchen, bevor sich jemand angemeldet hat, die Route kann also keine Sitzung verlangen. Ein Pack ist eine Zeichnung und enthält nichts über Personen oder Daten des Projekts. Die Antwort für eine Adresse ändert sich nie, darum ist sie öffentlich, unveränderlich und ein Jahr zwischenspeicherbar, was ein Aufruf der Panel-API (Sitzung, kein gemeinsamer Cache) nicht ist. Der Hash in der Adresse ist die Version: Ein geänderter Pack bekommt eine neue Adresse, die alte antwortet mit `404`. Die Route ist auf 120 Anfragen pro Minute und Client-Adresse begrenzt.
+
 ## Andere Renderer
 
 Seit 1.6 darf das Feld `renderer` auch einen anderen Renderer als `svg` nennen. Das Hauptpaket bringt keinen mit und

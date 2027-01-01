@@ -155,6 +155,19 @@ class MascotScreen extends Screen
     }
 
     /**
+     * Saves the person's own settings of the mascot on this panel.
+     *
+     * Refused while the administrator has locked the personal settings, and on a demo stand.
+     *
+     * @input boolean ?$enabled Show the mascot.
+     * @input boolean ?$quiet Quiet mode: no bubbles with phrases, the character still reacts.
+     * @input boolean ?$paused Pause the animation.
+     * @input string $corner The corner of the page [bottom-right, bottom-left, top-right, top-left]
+     * @input string $size The size of the character [s, m, l]
+     * @input string ?$personality How much the mascot lives on its own, up to the most the administrator allows [plain, calm, lively]
+     * @input string ?$dnd Hide the mascot for a while, and bring it back by itself; keep leaves a pause that is running as it is [keep, off, hour, day]
+     * @input array ?$disabled_reactions The reactions the person switched off, by their names.
+     *
      * @param  array<string, mixed>  $state
      * @return array<string, mixed>
      */
@@ -181,6 +194,10 @@ class MascotScreen extends Screen
     }
 
     /**
+     * Removes the person's own choices: the mascot follows the administrator's values again.
+     *
+     * Refused while the administrator has locked the personal settings, and on a demo stand.
+     *
      * @return array<string, mixed>
      */
     public function reset(): array
